@@ -35,97 +35,131 @@
   .section-head__lead { font-size: 17px; }
 }
 
-/* ---------- How verification works ---------- */
-.verify {
-  padding: 67.5px 0 78px;
-  background: var(--neutral-0);
-}
 
-.steps {
-  list-style: none;
-  margin: 65.5px auto 0;
-  padding: 0;
-  width: min(1280px, 100% - 2 * var(--gutter));
+/* ---------- How verification works (sticky timeline) ----------
+   Inspired by a sticky-scroll "how it works": the intro stays pinned on the
+   left, a rail with numbered dots runs down the middle, and the four step
+   cards (all lilac) scroll past on the right. */
+.verify { padding: 120px 0 120px; background: var(--neutral-0); }
+.verify__inner {
+  width: min(1248px, 100% - 2 * var(--gutter));
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 620px);
+  gap: 72px;
+  align-items: start;
 }
 
-.step {
+.verify__intro {
+  position: sticky;
+  top: 160px; /* clears the sticky header */
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  min-height: 454px;
-  padding-bottom: 22px;
-  border-radius: 16px;
+  align-items: flex-start;
+  color: var(--navy-900);
 }
-
-/* Coloured panel with the grainy gradient texture blended on top */
-.step__panel {
-  position: relative;
-  height: 236px;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--panel);
-  isolation: isolate;
-  transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
-}
-/* very light lift — the mini UI replaying is the main hover feedback */
-.step:hover .step__panel {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px -16px rgba(8, 8, 63, 0.35);
-}
-.step__texture {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 318px;
-  height: 284px;
-  translate: -50% -50%;
-  background: url("/assets/shared/grain-gradient.jpg") center / cover;
-  mix-blend-mode: overlay;
-  opacity: 0.7;
-  pointer-events: none;
-}
-/* Wider panels (tablet / mobile) still get full texture coverage */
-@media (max-width: 1100px) {
-  .step__texture { width: 130%; height: 130%; }
-}
-
-.step__ui {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-}
-
-.step__body { display: flex; flex-direction: column; gap: 8px; }
-.step__tag {
-  align-self: flex-start;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--navy-900);
+.verify__intro .section-head__title { margin-top: 10px; max-width: 480px; }
+.verify__intro .section-head__lead { margin-top: 16px; max-width: 440px; }
+.verify__cta {
+  margin-top: 32px;
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 10px;
+  background: var(--navy-800);
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 16px;
   color: var(--neutral-0);
+  transition: background-color 0.25s var(--ease-out), transform 0.2s var(--ease-out);
 }
+.verify__cta:hover { background: var(--navy-600); }
+.verify__cta:active { transform: scale(0.98); }
+
+/* the track: rail on the left, cards on the right */
+.verify__track { position: relative; padding-left: 72px; }
+.verify__rail {
+  position: absolute;
+  left: 19px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: #efe5ff;
+}
+.verify__rail-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, #c8b0f3, var(--navy-800));
+  transform-origin: top;
+  transform: scaleY(1); /* JS scrubs this with scroll */
+}
+
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 28px; }
+.step { position: relative; }
+
+.step__dot {
+  position: absolute;
+  left: -72px;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 50%;
+  background: var(--neutral-0);
+  border: 1.5px solid #ddcdfb;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  color: #8873aa;
+  transition: background-color 0.4s var(--ease-out), border-color 0.4s var(--ease-out), color 0.4s var(--ease-out),
+    box-shadow 0.4s var(--ease-out);
+}
+.step.is-active .step__dot {
+  background: var(--navy-800);
+  border-color: var(--navy-800);
+  color: var(--neutral-0);
+  box-shadow: 0 0 0 6px #f5efff;
+}
+
+/* every card shares one lilac */
+.step__card {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 14px 14px 26px;
+  border-radius: 22px;
+  background: #efe5ff; /* brand lilac */
+  border: 1px solid #e4d6fc;
+  transition: border-color 0.5s var(--ease-out);
+}
+/* active card: no shadow, just a stronger lilac edge */
+.step.is-active .step__card { border-color: #c4a8f1; }
+
+.step__panel {
+  position: relative;
+  height: 230px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #e5d4ff, #f6f0ff);
+  overflow: hidden;
+}
+.step__ui { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+
+.step__body { display: flex; flex-direction: column; gap: 8px; padding: 0 14px; }
 .step__title {
+  font-family: var(--font-ui);
   font-weight: 700;
   font-size: 22px;
   line-height: 1.2;
-  letter-spacing: -0.66px;
+  letter-spacing: -0.02em;
   color: var(--navy-800);
 }
-.step__text {
-  margin-top: 4px; /* 12px total from the title block */
-  max-width: 264px;
-  font-weight: 500;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--navy-900);
-}
+.step__text { font-size: 16.5px; line-height: 1.5; color: var(--navy-900); max-width: 460px; }
 
 /* ---------- Mini UI inside the panels ---------- */
 .ui-stack { display: flex; flex-direction: column; gap: 4.5px; }
@@ -276,115 +310,24 @@
 .ui-row .pill { font-family: var(--font-sans); letter-spacing: -0.12px; }
 .step:nth-child(2) .pill { padding: 4.24px 10.59px; font-size: 11.65px; }
 .pill--live { position: relative; background: #ffe1d8; color: #c2391b; }
-
-/* ---------- In-progress states (animated by verify.js) ----------
-   Without JS these stay hidden and the panels show the finished design. */
-.ui-card { position: relative; }
-
-/* Step 1: upload ring + progress bar */
-.ui-check__icon { position: relative; width: 23.81px; height: 23.81px; flex-shrink: 0; }
-.ui-check__icon img { position: absolute; inset: 0; }
-.ui-ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  fill: none;
-  stroke-width: 2;
-}
-.ui-ring__track { stroke: var(--navy-100); }
-/* spinner arc — same navy as the finished tick so the hand-over is seamless */
-.ui-ring__fill {
-  stroke: var(--navy-800);
-  stroke-linecap: round;
-  stroke-dasharray: 0.28 1;
-}
-.ui-check__bar {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, var(--blue-400), var(--blue-500));
-  transform: scaleX(0);
-  transform-origin: left;
-  opacity: 0;
-}
-
-/* Step 2: scan beam + "Checking" pill */
-.ui-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 45%;
-  background: linear-gradient(to bottom, rgba(63, 116, 216, 0), rgba(63, 116, 216, 0.16));
-  border-bottom: 2px solid rgba(63, 116, 216, 0.85);
-  box-shadow: 0 4px 12px -2px rgba(63, 116, 216, 0.45);
-  opacity: 0;
-  pointer-events: none;
-}
-.pill-swap { display: grid; justify-items: end; align-items: center; }
-.pill-swap > .pill { grid-area: 1 / 1; }
-.pill--pending {
-  background: var(--navy-50);
-  color: var(--navy-600);
-  opacity: 0;
-}
-
-.spinner {
-  width: 10px;
-  height: 10px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 1.6px solid currentColor;
-  border-top-color: transparent;
-  animation: spin 0.8s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* Step 3: calling badges, text swap, live counter pill */
-.ui-referee__badge {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 18px;
-  height: 18px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--neutral-0);
-  box-shadow: 0 2px 6px rgba(13, 13, 94, 0.2);
-  color: var(--navy-800);
-  opacity: 0;
-}
-.ui-referee__badge > * { grid-area: 1 / 1; }
-.ui-referee__badge img { width: 10px; height: 10px; opacity: 0; }
-.ui-swap { display: grid; }
-.ui-swap > * { grid-area: 1 / 1; }
-.ui-swap__pending { opacity: 0; }
-.pill__dot {
-  width: 6.82px;
-  height: 6.82px;
-  border-radius: 50%;
-  background: currentColor;
-}
+.pill__dot { width: 6.82px; height: 6.82px; border-radius: 50%; background: currentColor; }
 .pill--dot { gap: 5.68px; letter-spacing: -0.125px; }
-[data-confirmed] { display: inline-block; min-width: 0.6em; text-align: center; font-variant-numeric: tabular-nums; }
-
-/* Step 4: confetti layer */
-.confetti { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
-.confetti i { position: absolute; display: block; }
+.ui-check span { min-width: 0; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
-  .steps { grid-template-columns: repeat(2, 1fr); row-gap: 32px; }
-  .step { min-height: 0; }
-  .step__text { max-width: none; }
+  .verify__inner { grid-template-columns: 1fr; gap: 48px; }
+  .verify__intro { position: static; }
 }
 @media (max-width: 640px) {
-  .verify { padding-top: 56px; padding-bottom: 56px; }
-  .steps { grid-template-columns: 1fr; margin-top: 40px; }
-  .step { padding-bottom: 0; }
+  .verify { padding: 64px 0; }
+  .verify__track { padding-left: 48px; }
+  .verify__rail { left: 13px; }
+  .step__dot { left: -48px; width: 28px; height: 28px; margin-top: -14px; font-size: 11px; }
+  .step__card { padding: 10px 10px 20px; border-radius: 18px; }
+  .step__panel { height: 210px; }
+  .step__ui { scale: 0.92; }
+  .step__body { padding: 0 8px; }
+  .step__title { font-size: 19px; }
+  .step__text { font-size: 15.5px; }
 }

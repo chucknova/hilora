@@ -10,7 +10,7 @@ src/animations/
   hero.js        hero entrance timeline + scroll parallax
   hero-search.js hero search demo: typing, search press, results reel (QUERIES data)
   hero-backdrop.js hero dot grid that ripples when the demo searches
-  stats.js       stats strip entrance + number count-up
+  creds.js       "Credentials checked with" band: seamless marquee, hover slow-down
   verify.js      "How we verify" heading, step cards, mini UI stories, panel loops
   recent.js      "Recently verified" heading, card entrance, badge sheen, Save toggle
   different.js   "What makes us different" accordion, auto-advance timer, preview stories
@@ -122,70 +122,44 @@ engineers, COREN civil engineers), each with `text`, `keywords`, `status` and
 Scroll: the background pattern moves down 120px and the text block fades to 0.25
 as the hero scrolls away.
 
-## Stats (`stats.js`)
+## Credentials band (`creds.js`)
 
-Layout: three stats separated by thin dividers, with a soft shadow under the card.
-Stacks into rows on phones.
+Replaces the old stats strip, directly under the hero. A navy band with a lilac
+**CREDENTIALS CHECKED WITH** label and a slow marquee of the 12 bodies Hilora checks
+with. Each item shows the verified badge, the **acronym** and the **full name**
+(COREN, ICAN, MDCN, NMCN, NBA, CIPM, PCN, CITN, QSRBN, ARCON, ANAN, MLSCN).
 
-| Trigger | Motion |
-|---|---|
-| card reaches 92% of the viewport (once) | card rises 60px + fades in, then each stat fades up (0.12s stagger) |
-| same | numbers count up from 0 to their `data-count` value over 2s, `power3.out` |
-| as each count settles | a 40px **coral rule draws in** under the number (scaleX 0 → 1) |
-
-If the card is already on screen at load, it waits 1.4s so the hero cards land first.
+- **Loop:** the list is cloned once and moved left at **38px/s** (`CONFIG.speed`),
+  so it reads the same at any width and never shows a gap. Edges fade out with a CSS
+  mask.
+- **Hover:** the loop eases to a stop (`timeScale → 0` over 0.6s); the item under
+  the cursor brightens while the others dim to 45%. Leaving eases it back up.
+- **Entrance:** label and strip fade up when the band reaches 92% of the viewport.
+- Pauses off-screen. Reduced motion: no loop, the strip scrolls sideways by hand.
+- Phones: the label sits above the strip.
 
 ## How verification works (`verify.js`)
 
-Scroll-in timeline, plays once when the section reaches 75% of the viewport
-(on a refresh with the section on screen, that's immediately):
+A sticky-scroll timeline (inspired by a reference, not copied). The intro (eyebrow,
+title, lead, "Get verified" button) is **pinned on the left** with
+`position: sticky; top: 160px`. A rail with numbered dots **01–04** runs beside four
+step cards on the right. **All cards share one lilac** (brand lilac `#EFE5FF`, panel gradient
+`#e5d4ff → #f6f0ff`); the rail, dots and halo use the same lilac family.
 
-| t (s) | Element | Motion |
-|---|---|---|
-| 0 | `.section-head__eyebrow` | fade + rise 16px |
-| 0.1 | `.section-head__title` | lines rise out of a mask (SplitText `mask: "lines"`), 0.1s stagger |
-| 0.35 | `.section-head__lead` | fade + rise 20px |
-| 0.4 | `.step` cards | rise 60px + fade, 0.12s stagger, `expo.out` |
-| 0.85 / 1.45 / 2.05 / 2.65 | panels 1–4 | each card's story starts (`CONFIG.stepGap` = 0.6s apart) |
+| Trigger | Motion |
+|---|---|
+| section reaches 75% of the viewport (once) | eyebrow fades up, title lines rise out of a mask, lead and button fade up |
+| each card reaches 88% of the viewport (once) | card rises 50px + fades in |
+| scrolling through the steps | the rail fills top → bottom, scrubbed to the scrollbar (lilac → navy) |
+| a card crosses the middle of the screen | that step becomes **active**: its dot fills navy with a soft lilac halo, and the card's border deepens to `#c4a8f1` (CSS transitions, no shadow) |
+| first time a card becomes active (once) | its mini UI fades up piece by piece (0.1s apart), ticks and pills pop in, and the "38" counts up |
 
-**Hover:** hovering a card replays its story. If the story is still playing, the
-hover is ignored so it never stutters.
+The micro-stories from the previous version (uploads, scan and stamp, reference
+calls, confetti) are gone, per design feedback: each card now shows its finished
+state with one light reveal. Reduced motion / no JS: finished state, rail drawn.
 
-Each story is a `reset()` that puts the mini UI into its "in progress" state and
-a `run()` that builds a fresh timeline ending exactly on the Figma design.
-Without JS or with reduced motion the panels just show the finished design.
-
-### Step 1 — Apply: uploads (~3.3s)
-Each row slides in with its label dimmed to 45% and a **loading spinner** in the
-tick's place (a navy arc on a faint track, turning steadily). A 3px progress bar
-runs along the bottom of the row with small stalls (`UPLOAD_CURVES`), different
-per row, so it feels like a real upload. When it finishes, the spinner's arc
-**closes into a full circle** and hands over to the tick (same size and colour, so
-there's no jump), and the label brightens. Rows start 0.7s apart, like a queue.
-
-### Step 2 — Credentials: scan and stamp (~3.5s)
-Tunde's card drops in, photo pops. The licence row shows a grey **"Checking COREN"**
-pill with a spinner while a blue scan beam passes down and back up over the card.
-Then the pending pill shrinks away, **"Valid to Dec 2026" stamps down**
-(scale 1.8 → 1, -8° → 0°) and the row flashes pale green.
-
-### Step 3 — References: calling referees (~4s)
-Both referee photos start greyed out with a white **spinner badge**; the status
-says **"Calling…"** and the pill is amber, **"0 of 2 confirmed"**, with a pulsing
-dot. Each referee confirms 1s apart: photo comes into colour and settles up, badge
-turns green with a tick, the counter rolls to **1**, then **2**, with a little pill
-bump. At 2 of 2 the pill turns green, "Calling…" becomes **"Called 13 Nov"**, and
-the badges step aside so the card matches the design.
-
-### Step 4 — Profile goes live: count + confetti (~3.5s)
-The card rises, the "Live" pill pops, the number counts 0 → 38 and the three check
-pills pop one by one. When the count lands, the number bumps and a **small confetti
-burst** (26 pieces, brand colours) fires from the "Live" pill using GSAP's
-`Physics2DPlugin`. It's clipped to the green panel and the pieces remove themselves.
-The "Live" pill keeps a soft red pulse ring afterwards.
-
-### Hover styling (CSS)
-The panel lifts only 2px with a faint shadow. The background texture does not move.
+Phones: the intro stops being sticky and sits above the steps; the rail and
+smaller dots run down the left of the cards.
 
 ## Recently verified professionals (`recent.js`)
 

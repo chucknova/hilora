@@ -1,0 +1,91 @@
+/* ---------- Credentials band ----------
+   Sits right under the hero. A slow, seamless marquee of the bodies Hilora
+   checks credentials with: acronym + full name + verified badge. */
+.creds {
+  position: relative;
+  background: var(--navy-900);
+  color: var(--neutral-0);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.creds__inner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 0 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  min-height: 104px;
+}
+.creds__label {
+  flex-shrink: 0;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c9a7f0; /* lilac, as in the reference */
+}
+
+.creds__marquee {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  /* fade the bodies in and out at the edges */
+  -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.creds__track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.cred {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 36px 22px 0;
+  margin-right: 36px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  transition: opacity 0.35s var(--ease-out);
+}
+.cred__badge { width: 22px; height: 22px; flex-shrink: 0; color: #b98bd9; transition: color 0.35s var(--ease-out); }
+.cred__copy { display: flex; flex-direction: column; gap: 2px; }
+.cred__abbr {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.9);
+  transition: color 0.35s var(--ease-out);
+}
+.cred__name {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  transition: color 0.35s var(--ease-out);
+}
+/* hover: the item under the cursor brightens, the rest step back */
+.creds__marquee:hover .cred { opacity: 0.45; }
+.creds__marquee:hover .cred:hover { opacity: 1; }
+.cred:hover .cred__abbr, .cred:hover .cred__name { color: #fff; }
+.cred:hover .cred__badge { color: #d8b9f3; }
+
+/* no JS / reduced motion: let it scroll sideways instead of looping */
+.creds__marquee.is-static { overflow-x: auto; -webkit-mask: none; mask: none; }
+
+@media (max-width: 900px) {
+  .creds__inner { flex-direction: column; align-items: flex-start; gap: 4px; padding: 22px 0 6px; }
+  .creds__label { padding-left: var(--gutter); }
+  .creds__marquee { width: 100%; }
+  .cred { padding: 14px 28px 14px 0; margin-right: 28px; }
+  .cred__abbr { font-size: 17px; }
+}

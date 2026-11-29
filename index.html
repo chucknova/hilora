@@ -148,187 +148,199 @@
         </button>
       </section>
 
-      <!-- ============ STATS ============ -->
-      <section class="stats" aria-label="Hilora in numbers" data-anim="stats">
-        <div class="stats__card">
-          <div class="stat">
-            <div class="stat__figure">
-              <p class="stat__value" data-count="42">42</p>
-              <span class="stat__underline" aria-hidden="true"></span>
-            </div>
-            <p class="stat__label">Disciplines</p>
-          </div>
-          <div class="stat">
-            <div class="stat__figure">
-              <p class="stat__value" data-count="565">565</p>
-              <span class="stat__underline" aria-hidden="true"></span>
-            </div>
-            <p class="stat__label">Recognized Roles</p>
-          </div>
-          <div class="stat">
-            <div class="stat__figure">
-              <p class="stat__value" data-count="275">275</p>
-              <span class="stat__underline" aria-hidden="true"></span>
-            </div>
-            <p class="stat__label">Verified Credentials checked</p>
+      <!-- ============ CREDENTIALS BAND ============ -->
+      <section class="creds" aria-label="Credentials checked with" data-anim="creds">
+        <div class="creds__inner">
+          <p class="creds__label">Credentials checked with</p>
+          <div class="creds__marquee">
+            <ul class="creds__track">
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">COREN</span><span class="cred__name">Council for the Regulation of Engineering in Nigeria</span></span>
+              </li>
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">ICAN</span><span class="cred__name">Institute of Chartered Accountants of Nigeria</span></span>
+              </li>
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">MDCN</span><span class="cred__name">Medical and Dental Council of Nigeria</span></span>
+              </li>
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">NMCN</span><span class="cred__name">Nursing and Midwifery Council of Nigeria</span></span>
+              </li>
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">NBA</span><span class="cred__name">Nigerian Bar Association</span></span>
+              </li>
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">CIPM</span><span class="cred__name">Chartered Institute of Personnel Management</span></span>
+              </li>
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">PCN</span><span class="cred__name">Pharmacists Council of Nigeria</span></span>
+              </li>
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">CITN</span><span class="cred__name">Chartered Institute of Taxation of Nigeria</span></span>
+              </li>
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">QSRBN</span><span class="cred__name">Quantity Surveyors Registration Board of Nigeria</span></span>
+              </li>
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">ARCON</span><span class="cred__name">Architects Registration Council of Nigeria</span></span>
+              </li>
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">ANAN</span><span class="cred__name">Association of National Accountants of Nigeria</span></span>
+              </li>
+              <li class="cred">
+                <svg class="cred__badge" aria-hidden="true"><use href="#i-verified" /></svg>
+                <span class="cred__copy"><span class="cred__abbr">MLSCN</span><span class="cred__name">Medical Laboratory Science Council of Nigeria</span></span>
+              </li>
+            </ul>
           </div>
         </div>
       </section>
 
       <!-- ============ HOW VERIFICATION WORKS ============ -->
       <section class="verify" id="how-it-works" data-anim="verify">
-        <header class="section-head">
-          <p class="section-head__eyebrow">How verification works</p>
-          <h2 class="section-head__title">How we verify every professional on Hilora</h2>
-          <p class="section-head__lead">
-            Before a professional’s profile appears in search, it must pass four checks. Employers only see
-            profiles that have passed all four.
-          </p>
-        </header>
+        <div class="verify__inner">
+          <!-- pinned while the steps scroll past -->
+          <div class="verify__intro">
+            <p class="section-head__eyebrow">How verification works</p>
+            <h2 class="section-head__title">How we verify every professional on Hilora</h2>
+            <p class="section-head__lead">
+              Before a professional’s profile appears in search, it must pass four checks. Employers only see
+              profiles that have passed all four.
+            </p>
+            <a href="#get-started" class="verify__cta">Get verified</a>
+          </div>
 
-        <ol class="steps">
-          <!-- Step 1 -->
-          <li class="step">
-            <div class="step__panel" style="--panel: var(--blue-400)">
-              <span class="step__texture" aria-hidden="true"></span>
-              <div class="step__ui ui-stack">
-                <div class="ui-card ui-check">
-                  <span class="ui-check__icon">
-                    <svg class="ui-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="ui-ring__track" cx="12" cy="12" r="9.9" /><circle class="ui-ring__fill" cx="12" cy="12" r="9.9" pathLength="1" /></svg>
-                    <img src="/assets/verify/check-1.svg" width="24" height="24" alt="" />
-                  </span>
-                  <span class="ui-check__label">Work history added</span>
-                  <span class="ui-check__bar" aria-hidden="true"></span>
-                </div>
-                <div class="ui-card ui-check">
-                  <span class="ui-check__icon">
-                    <svg class="ui-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="ui-ring__track" cx="12" cy="12" r="9.9" /><circle class="ui-ring__fill" cx="12" cy="12" r="9.9" pathLength="1" /></svg>
-                    <img src="/assets/verify/check-2.svg" width="24" height="24" alt="" />
-                  </span>
-                  <span class="ui-check__label">Certificates uploaded</span>
-                  <span class="ui-check__bar" aria-hidden="true"></span>
-                </div>
-                <div class="ui-card ui-check">
-                  <span class="ui-check__icon">
-                    <svg class="ui-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="ui-ring__track" cx="12" cy="12" r="9.9" /><circle class="ui-ring__fill" cx="12" cy="12" r="9.9" pathLength="1" /></svg>
-                    <img src="/assets/verify/check-3.svg" width="24" height="24" alt="" />
-                  </span>
-                  <span class="ui-check__label">Two referees named</span>
-                  <span class="ui-check__bar" aria-hidden="true"></span>
-                </div>
-              </div>
-            </div>
-            <div class="step__body">
-              <span class="step__tag">Step 1</span>
-              <h3 class="step__title">Apply</h3>
-              <p class="step__text">One standard form: credentials, work history and references.</p>
-            </div>
-          </li>
-
-          <!-- Step 2 -->
-          <li class="step">
-            <div class="step__panel" style="--panel: #d65872">
-              <span class="step__texture" aria-hidden="true"></span>
-              <div class="step__ui ui-stack">
-                <div class="ui-card ui-person">
-                  <span class="ui-scan" aria-hidden="true"></span>
-                  <div class="ui-person__photo"><img src="/assets/verify/tunde-bakare.jpg" alt="" /></div>
-                  <div class="ui-person__copy">
-                    <p class="ui-muted">Civil engineer</p>
-                    <p class="ui-person__name">Tunde Bakare</p>
-                    <p class="ui-muted">Ikeja, Lagos</p>
-                  </div>
-                </div>
-                <div class="ui-card ui-row">
-                  <p class="ui-row__label">COREN licence</p>
-                  <span class="pill-swap">
-                    <span class="pill pill--pending" aria-hidden="true"><span class="spinner"></span>Checking COREN</span>
-                    <span class="pill pill--green">Valid to Dec 2026</span>
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div class="step__body">
-              <span class="step__tag">Step 2</span>
-              <h3 class="step__title">Credentials checked</h3>
-              <p class="step__text">Confirmed with the right body for each field: COREN, MDCN, NMCN, NBA, ICAN, CIPM and more.</p>
-            </div>
-          </li>
-
-          <!-- Step 3 -->
-          <li class="step">
-            <div class="step__panel" style="--panel: var(--coral-500)">
-              <span class="step__texture" aria-hidden="true"></span>
-              <div class="step__ui ui-stack">
-                <div class="ui-card ui-referees">
-                  <div class="ui-referee">
-                    <div class="ui-referee__photo">
-                      <div class="ui-referee__cutout" style="left: 15.91px; top: -5.68px; width: 76.14px; height: 94.32px">
-                        <img src="/assets/verify/femi-o.png" alt="" style="left: -63.53%; width: 219.6%; height: 99.76%" />
-                      </div>
-                      <span class="ui-referee__badge" aria-hidden="true"><span class="spinner spinner--dark"></span><img src="/assets/verify/tick.svg" width="10" height="10" alt="" /></span>
+          <div class="verify__track">
+            <div class="verify__rail" aria-hidden="true"><span class="verify__rail-fill"></span></div>
+            <ol class="steps">
+              <!-- Step 1 -->
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">01</span>
+                <article class="step__card">
+                  <div class="step__panel">
+                    <div class="step__ui ui-stack">
+                      <div class="ui-card ui-check"><img src="/assets/verify/check-1.svg" width="24" height="24" alt="" /><span>Work history added</span></div>
+                      <div class="ui-card ui-check"><img src="/assets/verify/check-2.svg" width="24" height="24" alt="" /><span>Certificates uploaded</span></div>
+                      <div class="ui-card ui-check"><img src="/assets/verify/check-3.svg" width="24" height="24" alt="" /><span>Two referees named</span></div>
                     </div>
-                    <p class="ui-referee__name">Femi O.</p>
-                    <p class="ui-referee__role">Former manager</p>
                   </div>
-                  <div class="ui-referee">
-                    <div class="ui-referee__photo">
-                      <div class="ui-referee__cutout" style="left: 13.64px; top: -2.27px; width: 87.5px; height: 130.68px">
-                        <img src="/assets/verify/adaora-n.png" alt="" style="left: -125.99%; width: 225.99%; height: 100%" />
-                      </div>
-                      <span class="ui-referee__badge" aria-hidden="true"><span class="spinner spinner--dark"></span><img src="/assets/verify/tick.svg" width="10" height="10" alt="" /></span>
-                    </div>
-                    <p class="ui-referee__name">Adaora N.</p>
-                    <p class="ui-referee__role">Client</p>
+                  <div class="step__body">
+                    <h3 class="step__title"><span class="sr-only">Step 1: </span>Apply</h3>
+                    <p class="step__text">One standard form: credentials, work history and references.</p>
                   </div>
-                </div>
-                <div class="ui-card ui-row ui-row--refs">
-                  <div>
-                    <p class="ui-row__label ui-row__label--strong">References</p>
-                    <p class="ui-muted ui-swap">
-                      <span class="ui-swap__pending" aria-hidden="true">Calling…</span>
-                      <span class="ui-swap__done">Called 13 Nov</span>
-                    </p>
-                  </div>
-                  <span class="pill pill--green pill--dot"><span class="pill__dot"></span><span data-confirmed>2</span>&nbsp;of 2 confirmed</span>
-                </div>
-              </div>
-            </div>
-            <div class="step__body">
-              <span class="step__tag">Step 3</span>
-              <h3 class="step__title">References confirmed</h3>
-              <p class="step__text">Two referees answer a short, verified check by phone.</p>
-            </div>
-          </li>
+                </article>
+              </li>
 
-          <!-- Step 4 -->
-          <li class="step">
-            <div class="step__panel" style="--panel: var(--green-500)">
-              <span class="step__texture" aria-hidden="true"></span>
-              <span class="confetti" aria-hidden="true"></span>
-              <div class="step__ui ui-stack">
-                <div class="ui-card ui-live">
-                  <div class="ui-live__row">
-                    <p class="ui-live__label">Profile live</p>
-                    <span class="pill pill--live">Live</span>
+              <!-- Step 2 -->
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">02</span>
+                <article class="step__card">
+                  <div class="step__panel">
+                    <div class="step__ui ui-stack">
+                      <div class="ui-card ui-person">
+                        <div class="ui-person__photo"><img src="/assets/verify/tunde-bakare.jpg" alt="" /></div>
+                        <div class="ui-person__copy">
+                          <p class="ui-muted">Civil engineer</p>
+                          <p class="ui-person__name">Tunde Bakare</p>
+                          <p class="ui-muted">Ikeja, Lagos</p>
+                        </div>
+                      </div>
+                      <div class="ui-card ui-row">
+                        <p class="ui-row__label">COREN licence</p>
+                        <span class="pill pill--green">Valid to Dec 2026</span>
+                      </div>
+                    </div>
                   </div>
-                  <p class="ui-live__number" data-count="38">38</p>
-                  <p class="ui-live__caption">employers viewed it this week</p>
-                </div>
-                <div class="ui-card ui-pills">
-                  <span class="pill pill--green"><img src="/assets/verify/tick.svg" width="14" height="14" alt="" />Licence</span>
-                  <span class="pill pill--green"><img src="/assets/verify/tick.svg" width="14" height="14" alt="" />ID</span>
-                  <span class="pill pill--green">✓ 2 refs</span>
-                </div>
-              </div>
-            </div>
-            <div class="step__body">
-              <span class="step__tag">Step 4</span>
-              <h3 class="step__title">Profile goes live</h3>
-              <p class="step__text">The profile goes live with every check and its date already on it.</p>
-            </div>
-          </li>
-        </ol>
+                  <div class="step__body">
+                    <h3 class="step__title"><span class="sr-only">Step 2: </span>Credentials checked</h3>
+                    <p class="step__text">Confirmed with the right body for each field: COREN, MDCN, NMCN, NBA, ICAN, CIPM and more.</p>
+                  </div>
+                </article>
+              </li>
+
+              <!-- Step 3 -->
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">03</span>
+                <article class="step__card">
+                  <div class="step__panel">
+                    <div class="step__ui ui-stack">
+                      <div class="ui-card ui-referees">
+                        <div class="ui-referee">
+                          <div class="ui-referee__photo">
+                            <div class="ui-referee__cutout" style="left: 15.91px; top: -5.68px; width: 76.14px; height: 94.32px">
+                              <img src="/assets/verify/femi-o.png" alt="" style="left: -63.53%; width: 219.6%; height: 99.76%" />
+                            </div>
+                          </div>
+                          <p class="ui-referee__name">Femi O.</p>
+                          <p class="ui-referee__role">Former manager</p>
+                        </div>
+                        <div class="ui-referee">
+                          <div class="ui-referee__photo">
+                            <div class="ui-referee__cutout" style="left: 13.64px; top: -2.27px; width: 87.5px; height: 130.68px">
+                              <img src="/assets/verify/adaora-n.png" alt="" style="left: -125.99%; width: 225.99%; height: 100%" />
+                            </div>
+                          </div>
+                          <p class="ui-referee__name">Adaora N.</p>
+                          <p class="ui-referee__role">Client</p>
+                        </div>
+                      </div>
+                      <div class="ui-card ui-row ui-row--refs">
+                        <div>
+                          <p class="ui-row__label ui-row__label--strong">References</p>
+                          <p class="ui-muted">Called 13 Nov</p>
+                        </div>
+                        <span class="pill pill--green pill--dot"><span class="pill__dot"></span>2 of 2 confirmed</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="step__body">
+                    <h3 class="step__title"><span class="sr-only">Step 3: </span>References confirmed</h3>
+                    <p class="step__text">Two referees answer a short, verified check by phone.</p>
+                  </div>
+                </article>
+              </li>
+
+              <!-- Step 4 -->
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">04</span>
+                <article class="step__card">
+                  <div class="step__panel">
+                    <div class="step__ui ui-stack">
+                      <div class="ui-card ui-live">
+                        <div class="ui-live__row">
+                          <p class="ui-live__label">Profile live</p>
+                          <span class="pill pill--live">Live</span>
+                        </div>
+                        <p class="ui-live__number" data-count="38">38</p>
+                        <p class="ui-live__caption">employers viewed it this week</p>
+                      </div>
+                      <div class="ui-card ui-pills">
+                        <span class="pill pill--green"><img src="/assets/verify/tick.svg" width="14" height="14" alt="" />Licence</span>
+                        <span class="pill pill--green"><img src="/assets/verify/tick.svg" width="14" height="14" alt="" />ID</span>
+                        <span class="pill pill--green">✓ 2 refs</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="step__body">
+                    <h3 class="step__title"><span class="sr-only">Step 4: </span>Profile goes live</h3>
+                    <p class="step__text">The profile goes live with every check and its date already on it.</p>
+                  </div>
+                </article>
+              </li>
+            </ol>
+          </div>
+        </div>
       </section>
 
       <!-- ============ RECENTLY VERIFIED ============ -->

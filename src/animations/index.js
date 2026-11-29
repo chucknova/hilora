@@ -13,7 +13,7 @@ import { SplitText } from "gsap/SplitText";
 
 import { initHeaderAnimations } from "./header.js";
 import { initHeroAnimations, initHeroStatic } from "./hero.js";
-import { initStatsAnimations } from "./stats.js";
+import { initCredsAnimations, initCredsStatic } from "./creds.js";
 import { initVerifyAnimations } from "./verify.js";
 import { initRecentAnimations, initSaveButtons } from "./recent.js";
 import { initDifferent } from "./different.js";
@@ -48,13 +48,14 @@ export function initAnimations() {
         gsap.set("[data-anim]", { autoAlpha: 1 });
         initHeaderAnimations({ reduced: true });
         initHeroStatic();
+        initCredsStatic();
         initSaveButtons({ animate: false });
         return;
       }
 
       initHeaderAnimations({ reduced: false });
       initHeroAnimations();
-      initStatsAnimations();
+      initCredsAnimations();
       initVerifyAnimations();
       initRecentAnimations({ canHover });
       initSaveButtons({ animate: true });

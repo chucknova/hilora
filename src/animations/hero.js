@@ -42,7 +42,6 @@ export function initHeroAnimations() {
   unclipMasks(split); // keep descenders ("g" in Lagos) from being clipped
 
   gsap.set(hero, { autoAlpha: 1 });
-  gsap.set(".stats", { autoAlpha: 1 }); // stats handles its own entrance
 
   const tl = gsap.timeline({ delay: CONFIG.startDelay, defaults: { ease: CONFIG.ease } });
 

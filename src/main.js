@@ -2,6 +2,7 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/header.css";
 import "./styles/hero.css";
+import "./styles/creds.css";
 import "./styles/verify.css";
 import "./styles/recent.css";
 import "./styles/different.css";

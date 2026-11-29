@@ -64,19 +64,6 @@
 .hero__line { display: flex; align-items: center; gap: 0.12em; }
 .hero__word { display: inline-block; }
 
-/* lavender → pink "verified" highlight */
-.hero__pill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding: 0.02em 0.22em 0.08em;
-  border-radius: 0.2em;
-  background: linear-gradient(100deg, #b6aeff 0%, #d9c2ff 55%, #f3d2f6 100%);
-  color: #2a1c8f;
-  overflow: hidden;
-}
-.hero__pill-text { position: relative; z-index: 1; }
-
 .hero__subtitle { margin-top: 26px; font-size: 20px; line-height: 1.45; color: rgba(255, 255, 255, 0.92); }
 
 /* ---------- Search bar ---------- */
@@ -149,11 +136,14 @@
   --k: 1;
 }
 .hero-stage__inner { position: relative; width: 770px; height: 767px; zoom: var(--k); }
-.hero-stage__person { position: absolute; left: 14px; top: 73px; width: 590px; height: 694px; }
+/* layers: result cards in the list sit behind her (z 1–4); the search pill,
+   its glow and status sit in front (6–7); the focused card is on top (10) */
+.hero-stage__person { position: absolute; z-index: 5; left: 14px; top: 73px; width: 590px; height: 694px; }
 
 /* soft aurora glow under the pill */
 .ai-glow {
   position: absolute;
+  z-index: 6;
   left: 150px;
   top: 560px;
   width: 560px;
@@ -168,6 +158,7 @@
 /* frosted search pill over the laptop */
 .ai-search {
   position: absolute;
+  z-index: 7;
   left: 170px;
   top: 587px;
   width: 493px;
@@ -245,6 +236,7 @@
 
 /* status chip under the pill */
 .ai-status {
+  z-index: 7;
   position: absolute;
   left: 170px;
   top: 659px;

@@ -28,11 +28,6 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 if (import.meta.env?.DEV) Object.assign(window, { gsap, ScrollTrigger });
 
 export function initAnimations() {
-  // Stateful UI (the accordion) is set up once, outside matchMedia, so it isn't
-  // reset if the device's hover/motion conditions change while the page is open.
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  initDifferent({ animate: !reduceMotion });
-
   const mm = gsap.matchMedia();
 
   mm.add(
@@ -60,6 +55,7 @@ export function initAnimations() {
       initVerifyAnimations();
       initFeatured(); // clones its cards first, so Save binds to every copy
       initSaveButtons({ animate: true });
+      initDifferent({ hover: canHover });
       initFieldsAnimations();
       initCtaAnimations();
       initFooterAnimations();

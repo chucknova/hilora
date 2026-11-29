@@ -189,7 +189,8 @@ export function initHeroSearch(stage, { animate = true } = {}) {
       "--f": d === 0 ? 1 : 0,
       opacity: d <= 1 ? 1 : d === 2 ? 0.45 : 0,
       filter: d >= 2 ? "blur(3px)" : "blur(0px)",
-      zIndex: 10 - d,
+      // the focused card sits in front of the woman, the rest of the list behind her
+      zIndex: d === 0 ? 10 : Math.max(1, 5 - d),
     };
   }
   function place() {
@@ -219,9 +220,11 @@ export function initHeroSearch(stage, { animate = true } = {}) {
     });
     cards.forEach((c, i) => {
       const { zIndex, ...to } = stateFor(slotOf(i));
-      gsap.set(c, { zIndex });
       c.classList.toggle("is-focus", slotOf(i) === 0);
       tl.to(c, to, 0);
+      // swap layers halfway, while the cards are moving fastest, so the one
+      // leaving focus slips behind her and the new one comes forward
+      tl.set(c, { zIndex }, duration * 0.5);
     });
     tl.call(landFocus, null, duration * 0.62);
     return tl;
@@ -233,7 +236,10 @@ export function initHeroSearch(stage, { animate = true } = {}) {
       .map((c, i) => [c, slotOf(i)])
       .filter(([, s]) => Math.abs(s) <= 2)
       .sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
-    cards.forEach((c, i) => gsap.set(c, { ...stateFor(slotOf(i)), opacity: 0 }));
+    cards.forEach((c, i) => {
+      gsap.set(c, { ...stateFor(slotOf(i)), opacity: 0 });
+      c.classList.toggle("is-focus", slotOf(i) === 0);
+    });
     order.forEach(([c, s], k) => {
       const target = stateFor(s);
       gsap.fromTo(

@@ -15,7 +15,7 @@ src/animations/
   verify.js      "How we verify" heading, step cards, mini UI stories, panel loops
   featured.js    Featured profiles: photo-card carousel with a detail panel
   save.js        reusable Save ⇄ Saved toggle
-  different.js   "What makes us different" accordion, auto-advance timer, preview stories
+  different.js   "What makes us different" cards: scroll-in, hover corners and gestures
   fields.js      "Pick a field / industry" grid entrance and count-up
   cta.js         "Hiring or getting hired?" CTA (results mock) + footer entrance
   magnetic.js    reusable magnetic button         (add data-magnetic)
@@ -62,7 +62,6 @@ Intro timeline (starts 0.35s after load):
 | t (s) | Element | Motion |
 |---|---|---|
 | 0 | headline words | rise out of a mask, 0.08s stagger |
-| 0.15 | "verified" highlight (lavender → pink) | wipes open L→R, word pops, sheen |
 | 0.3 | woman | rises 60px + fades in, `expo.out` |
 | 0.45–0.7 | subtitle, search bar, Popular chips | fade up in turn |
 | 1.5 | search demo | starts |
@@ -75,7 +74,7 @@ Intro timeline (starts 0.35s after load):
 | 2. Search | The pill stretches (493 → 600px) and a gradient **Search** button slides in, holds, then is pressed: squeeze, ripple, low click. |
 | 3. Searching | A glowing progress line runs along the pill's bottom edge (1.5s) while a status chip steps through the query's `status` lines, e.g. "Searching 2,431 verified profiles… → Checking ICAN records… → 14 matches" (dot turns green), with a sheen across the pill. |
 | 4. Results | Pill, status and glow dissolve; the results **deal out of the pill** into the reel, centre card first. |
-| 5. Reel | Every 2.4s the list steps up (0.8s `power3.inOut`). The card in the middle becomes the **focus card**: grows, turns white, lavender-to-pink gradient ring + glow, Verified/Boosted badges, a **"% match"** chip, and a scan line sweeps across it. ±2 cards blur (3px) and fade to 45%. Each landing bumps the card and clicks (if sound is on). |
+| 5. Reel | Every 2.4s the list steps up (0.8s `power3.inOut`). The card in the middle becomes the **focus card**: grows, turns white, lavender-to-pink gradient ring + glow, Verified/Boosted badges, a **"% match"** chip, and a scan line sweeps across it. ±2 cards blur (3px) and fade to 45%. Each landing bumps the card and clicks (if sound is on). **Layers:** only the focus card sits in front of the woman (z-index 10); the rest of the list passes behind her (1–4), and cards swap layers halfway through each step. The search pill, its glow and status stay in front of her (6–7). |
 | 6. Next | After 4 steps the cards fold back into the pill, the text erases, and the next query runs. |
 
 **Interactive:**
@@ -210,69 +209,30 @@ featured card centred and the outer cards cropped.
 
 ## What makes us different (`different.js`)
 
-An accordion of six features drives the preview panel on the right. Behaviour and
-animation live in the same file because the accordion must work with reduced
-motion too (it switches instantly and has no timer then).
+Six feature cards in a 3×2 grid (2 columns on tablets, 1 on phones). The heading
+sits left; a short lead and a "How Hilora works" link sit right.
 
-**Auto-advance:** the coral bar under the open item (from the design) is a 7s
-timer (`CONFIG.interval`). When it fills, the next feature opens; it loops.
-It pauses while the mouse is over the list or preview, and while the section is
-off-screen. Clicking a feature opens it and restarts the timer.
+Each card is outlined (1px, 16px radius): an **illustration panel** on top
+(neutral grey with a still dot grid that fades out towards the edges), then the
+**title** and one line of copy.
 
-**Switching (≈1.5s):**
+| Trigger | Motion |
+|---|---|
+| section reaches 72% of the viewport (once) | eyebrow, title lines, lead and link reveal; then the cards rise in, in reading order (0.08s apart). In each, the illustration settles, then title and copy rise |
+| mouse enters a card | the outline darkens and the **coral corner brackets** (the same pieces as the Featured frame) snap in around the card, 10px out, with a slight overshoot. Both are pure CSS. The illustration makes one short, damped gesture (`data-gesture`): **slide** (bounty note slides out), **press** (escrow lock clicks shut), **toss** (cap lifts and settles), **tilt** (she adjusts the mask), **lift** (dossier held up), **pass** (ID card passes across). A gesture always finishes before it can replay. |
 
-| t (s) | Element | Motion |
-|---|---|---|
-| 0 | old panel / new panel | height collapses / expands together (0.5s, `power3.inOut`); new text fades up |
-| 0 | preview background | eases to the feature's colour (`data-color` on each `.pv`) |
-| 0 | old cards | drop 14px and fade (0.3s) |
-| 0.15 | new photo | wipes in from the right with transforms only (frame slides in, photo counter-slides; 0.8s `expo.inOut`), then settles from 1.12 zoom |
-| 0.75 | new cards | rise 22px, 0.12s apart, then the feature's story plays |
+Gestures use one move out (`power2.out`) and one precise return (`power3.inOut`),
+with no bounce or wobble, to keep the section calm and corporate. No shadows.
 
-**Card type:** all preview card text is Figtree. Card headers use tight tracking:
-`-0.02em` for medium headers (names, titles), `-0.04em` for big figures (amounts).
+**Illustrations:** `public/assets/different/ill-*.webp`, trimmed from the 1150px
+Figma exports and sized so they carry the same visual weight (by inked area, max
+176×120), saved at 2x. They're flat, so each gesture moves the whole picture. With
+layered SVG exports, the gestures can move single parts instead (the mask
+dropping over the eyes, the check popping): swap the `<img>` for the inline SVG
+and target its groups in `GESTURES`.
 
-**Stories:**
-
-- **01 Scout bounties:** the bounty counts up to ₦350,000; Chinedu's bars fill
-  Referred → Interviewing → **Hired** (Hired turns bold). Then both cards lift away
-  and a big **"Bounty paid"** confirmation rises in: green tick pops, ₦350,000 counts
-  up, "Chinedu O. got hired… your bounty is on its way", a small confetti burst, and
-  a pill: "Paid for scouting a BLACK role".
-- **02 Stealth mode:** the visibility toggle **loops on/off about every 2.75s**
-  (repeat: -1). When on: green track, "Employers can find your profile", pill
-  "Visible in search" (green). When off: grey, "Only you will see your profile",
-  "Hidden from search". The avatar is a crop of the man in the photo. The loop is
-  killed when another feature opens.
-- **03 Escrow:** ₦185,000 counts up and "PAYMENT HELD" stamps on; the timeline dots
-  pop in and the green rail grows to step 2. A **"Confirm work"** button appears
-  under "You confirm the work" while its dot pulses, then gets pressed (squeeze,
-  turns green, "Confirmed ✓"). Step 2 turns green, the rail fills down to
-  "Contractor is paid", whose dot lights up, and the receipt tag flips to
-  **RELEASED**. The rail is sized in JS from the first to the last dot.
-- **04 Trust dossier:** the four green-outlined chips (with the verified badge icon
-  from the design) rise in one by one; each badge spins in.
-- **05 Graduate pipeline:** degree chips pop in, the NYSC logo rotates in, then the
-  certificate chip and its badge land.
-- **06 Replacement guarantee:** "7 working days" counts up; "₦0" pops.
-
-**Scroll-in (once at 70% of the viewport):** eyebrow + title reveal, list rows slide
-in from the left (0.07s apart), preview rises 40px, the first photo settles from
-1.12 zoom, then story 01 plays and the timer starts.
-
-**Hover (CSS):** closed rows darken their title and the plus turns 90°.
-
-**Performance:** all preview photos and avatars are decoded on init, and inactive
-previews stay painted at `opacity: 0` with `will-change: transform` on the photo
-frame, so a switch never waits on image decoding or layer rasterising. Avoid
-animating `clip-path` or layout properties here.
-
-**Scaling:** the preview is built at the design size (692×580) and scaled to its
-container with `zoom: var(--z)`, which a `ResizeObserver` sets, so the cards keep
-their exact layout on tablet and mobile.
-
-**Photos:** each preview photo is exported from Figma already cropped to its frame
-(`public/assets/different/pv-0N-*.jpg`); frames 03–06 are 534px wide, 01–02 are 502px.
+Reduced motion / no JS: everything shows, no movement. Touch screens: scroll-in
+only; no corners or gestures.
 
 ## Pick a field / industry (`fields.js`)
 

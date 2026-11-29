@@ -13,7 +13,8 @@ src/animations/
   dot-grid.js    reusable canvas dot grid with ripples (hero + How it works)
   creds.js       "Credentials checked with" band: seamless marquee, hover slow-down
   verify.js      "How we verify" heading, step cards, mini UI stories, panel loops
-  recent.js      "Recently verified" heading, card entrance, badge sheen, Save toggle
+  featured.js    Featured profiles: photo-card carousel with a detail panel
+  save.js        reusable Save ⇄ Saved toggle
   different.js   "What makes us different" accordion, auto-advance timer, preview stories
   fields.js      "Pick a field / industry" grid entrance and count-up
   cta.js         "Hiring or getting hired?" CTA (results mock) + footer entrance
@@ -167,40 +168,45 @@ Hover: the "Get verified" arrow nudges right.
 Reduced motion / no JS: nothing is greyed out; all steps show in colour.
 Phones: the intro stops being sticky and sits above the steps; smaller dots.
 
-## Recently verified professionals (`recent.js`)
+## Featured profiles (`featured.js`)
 
-Scroll-in timeline, plays once when the section reaches 75% of the viewport:
+Client-requested style: photo cards on navy (hero pattern + a warm glow), with the
+coral corner brackets fixed in the middle like a viewfinder.
 
-| t (s) | Element | Motion |
-|---|---|---|
-| 0 | eyebrow | fade + rise 16px |
-| 0.1 | title | lines rise out of a mask |
-| 0.3 | lead | fade + rise 20px |
-| 0.35 | "See all professionals" button | fade + slide in from the right 24px |
-| 0.45 + 0.12×i | `.pro-card` | rise 50px + fade, `expo.out` |
-| +0.2 | avatar | settles up 12px |
-| +0.4 | chips | pop up one by one |
-| +0.45 | **"Verified" badge** | stamps on (scale 0.5 → 1, `back.out`) then a sheen sweeps across it, so each card reads as "just verified" |
+**Cards:** full-bleed portrait photo, navy fade, name (Fira Sans Extra Condensed),
+role, Verified/Boosted badges. The card in the frame is the **featured card**:
+bigger (236×289 → 351×300 photo, 351×458 with the panel), warm coral-brown fade,
+and a **white detail panel** below the photo with the full profile details:
+location · experience, a privacy note ("Name shared once they accept your
+request"), credential chips, **View profile** and **Save**.
 
-Hover:
+**Names are blurred** (`.fp__name-text`, `filter: blur(6–7px)`) behind a small
+lock icon, because names are only shared once the professional accepts. The
+blurred text is `aria-hidden`; screen readers hear "Name hidden until they accept
+your request" instead. Swap in real initials or drop the blur once a request is
+accepted.
 
-- Card lifts 4px with a slightly deeper shadow (CSS).
-- Pointer devices: a sheen sweeps across the "Verified" badge (once per hover).
-- "View profile" darkens; presses down slightly on click (CSS).
-- "See all professionals on Hilora": navy fill wipes up from the bottom, text turns white (CSS).
+The morph is one CSS variable per card, `--f` (0 = side card, 1 = featured):
+width, photo height, corner radius, shadow, fades, type size and the panel height
+(0 → 158px) all follow it. Only the featured card's panel is focusable (`inert` on
+the others).
 
-**Save button** (works on every device, even with reduced motion):
+| Trigger | Motion |
+|---|---|
+| section reaches 72% of the viewport (once) | heading reveals; the featured card rises in, the side cards **deal out** from behind it (rotated ±7°), the brackets snap in |
+| every 4.2s (`CONFIG.interval`) | the row slides one card left (1.15s `expo.inOut`). The incoming card grows and its panel opens; the outgoing card's panel folds away. Brackets let go (scale 1.06, 35%) and snap back (`back.out`). The new card's details fade up in turn. |
+| click a side card | it slides into the frame (two steps away = one longer slide) |
+| pointer over the row | autoplay pauses; it also pauses off-screen |
 
-- Click toggles `aria-pressed` and the label between **Save** and **Saved**.
-- Saving: the bookmark drops in and fills navy, six tiny dots pop outward around
-  it, and the label rolls up to "Saved". The button turns pale navy.
-- Unsaving: the bookmark gives a small squeeze and empties; the label rolls back.
-- The bookmark is inline SVG (same path as the Figma asset) so its fill can change.
-- In production, hook the click up to the real save endpoint in `initSaveButtons`.
+The five cards are cloned once so the loop can wrap off-screen. People: Bola A.
+(Medical Doctor), Olumide K. (Barrister), Ngozi O. (Structural Engineer), Kunle B.
+(Clinical Pharmacist), Daniel E. (Graduate Civil Engineer). Ngozi and Daniel also
+appear in the hero's search results with the same roles. Placeholder data.
 
-Content note: the four cards use placeholder profiles (accountant, physician,
-barrister, HSE officer) with avatar crops of the industry photos from the Figma
-file (`public/assets/profiles/avatar-*.jpg`). Swap in real data when it's wired up.
+Save (`save.js`): Save ⇄ Saved with the bookmark fill and a tiny burst; hook it up
+to the real save endpoint. Reduced motion / no JS: a static row with the middle
+card featured and its panel open. Phones: the row scales down (zoom) with the
+featured card centred and the outer cards cropped.
 
 ## What makes us different (`different.js`)
 

@@ -259,11 +259,14 @@
         </div>
       </section>
 
-      <!-- ============ RECENTLY VERIFIED ============ -->
-      <section class="recent" id="featured" data-anim="recent">
-        <div class="recent__inner">
-          <div class="recent__head">
-            <div class="recent__intro">
+      <!-- ============ FEATURED PROFILES ============ -->
+      <section class="featured" id="featured" data-anim="featured">
+        <div class="featured__bg" aria-hidden="true"><img src="/assets/hero/pattern-bg.jpg" alt="" /></div>
+        <span class="featured__glow" aria-hidden="true"></span>
+
+        <div class="featured__inner">
+          <div class="featured__head">
+            <div class="featured__intro">
               <p class="section-head__eyebrow">Featured Profiles</p>
               <h2 class="section-head__title">Recently verified professionals</h2>
               <p class="section-head__lead">
@@ -271,147 +274,162 @@
                 Names are shared once they accept your request
               </p>
             </div>
-            <a href="#" class="btn-outline-lg"><span>See all professionals on Hilora</span></a>
+            <a href="#" class="btn-outline-lg btn-outline-lg--light"><span>See all professionals on Hilora</span></a>
           </div>
 
-          <div class="pro-grid">
-            <article class="pro-card">
-              <div class="pro-card__banner">
-                <div class="pro-card__panel"><span class="pro-card__texture" aria-hidden="true"></span></div>
-                <div class="pro-card__banner-row">
-                  <img class="pro-card__avatar" src="/assets/profiles/avatar-finance.jpg" width="80" height="80" alt="" />
-                  <span class="pro-card__verified"><img src="/assets/profiles/icon-verified.svg" width="19" height="19" alt="" />Verified</span>
+          <!-- Static row without JS; animations/featured.js turns it into a looping
+               carousel where each card takes a turn in the frame with its full details -->
+          <div class="fp-row">
+            <div class="fp-frame" aria-hidden="true">
+              <img class="corner corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
+              <img class="corner corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
+              <img class="corner corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
+              <img class="corner corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
+            </div>
+            <article class="fp">
+              <div class="fp__photo">
+                <img src="/assets/featured/bola.jpg" alt="" style="object-position: 50% 20%" />
+                <span class="fp__warm" aria-hidden="true"></span>
+                <div class="fp__overlay">
+                  <h3 class="fp__name"><svg class="fp__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg><span class="sr-only">Name hidden until they accept your request</span><span class="fp__name-text" aria-hidden="true">Bola A.</span></h3>
+                  <p class="fp__role">Medical Doctor</p>
+                  <div class="fp__badges">
+                    <span class="fp-badge"><svg aria-hidden="true"><use href="#i-verified" /></svg>Verified</span>
+                    <span class="fp-badge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h5M1 9.5h4M9.5 2 6.5 8.5h4l-2.5 5.5 6-7.5h-4l2-4.5z" /></svg>Boosted</span>
+                  </div>
                 </div>
               </div>
-              <div class="pro-card__content">
-                <div class="pro-card__body">
-                  <div class="pro-card__copy">
-                    <div class="pro-card__name">
-                      <h3>A.</h3>
-                      <span class="pro-card__anon">Anonymous</span>
-                    </div>
-                    <p class="pro-card__title">Chartered Accountant</p>
-                    <p class="pro-card__meta">Victoria Island, Lagos · 8 yrs experience</p>
+              <div class="fp__details">
+                <div class="fp__details-inner">
+                  <p class="fp__meta">Ikeja, Lagos · 12 yrs experience</p>
+                  <p class="fp__private"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>Name shared once they accept your request</p>
+                  <ul class="fp__chips"><li>MDCN</li><li>MBBS</li><li>FWACP</li></ul>
+                  <div class="fp__actions">
+                    <a href="#" class="fp__view">View profile</a>
+                    <button type="button" class="save-btn" aria-pressed="false">
+                      <svg class="save-btn__icon" width="13" height="17.4" viewBox="0 0 11.58 15.5" aria-hidden="true">
+                        <path d="M0.75 0.75H10.83V14.75L5.79 10.55L0.75 14.75V0.75Z" stroke-width="1.5" stroke-linejoin="round" />
+                      </svg>
+                      <span class="save-btn__label">Save</span>
+                    </button>
                   </div>
-                  <ul class="pro-card__chips">
-                    <li>ICAN</li>
-                    <li>ACCA</li>
-                    <li>B.Sc. Accounting</li>
-                  </ul>
-                </div>
-                <div class="pro-card__actions">
-                  <a href="#" class="pro-card__view">View profile</a>
-                  <button type="button" class="save-btn" aria-pressed="false">
-                    <svg class="save-btn__icon" width="13" height="17.4" viewBox="0 0 11.58 15.5" aria-hidden="true">
-                      <path d="M0.75 0.75H10.83V14.75L5.79 10.55L0.75 14.75V0.75Z" stroke-width="1.5" stroke-linejoin="round" />
-                    </svg>
-                    <span class="save-btn__label">Save</span>
-                  </button>
                 </div>
               </div>
             </article>
-            <article class="pro-card">
-              <div class="pro-card__banner">
-                <div class="pro-card__panel"><span class="pro-card__texture" aria-hidden="true"></span></div>
-                <div class="pro-card__banner-row">
-                  <img class="pro-card__avatar" src="/assets/profiles/avatar-healthcare.jpg" width="80" height="80" alt="" />
-                  <span class="pro-card__verified"><img src="/assets/profiles/icon-verified.svg" width="19" height="19" alt="" />Verified</span>
+            <article class="fp">
+              <div class="fp__photo">
+                <img src="/assets/featured/olumide.jpg" alt="" style="object-position: 50% 15%" />
+                <span class="fp__warm" aria-hidden="true"></span>
+                <div class="fp__overlay">
+                  <h3 class="fp__name"><svg class="fp__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg><span class="sr-only">Name hidden until they accept your request</span><span class="fp__name-text" aria-hidden="true">Olumide K.</span></h3>
+                  <p class="fp__role">Barrister &amp; Solicitor</p>
+                  <div class="fp__badges">
+                    <span class="fp-badge"><svg aria-hidden="true"><use href="#i-verified" /></svg>Verified</span>
+                  </div>
                 </div>
               </div>
-              <div class="pro-card__content">
-                <div class="pro-card__body">
-                  <div class="pro-card__copy">
-                    <div class="pro-card__name">
-                      <h3>K.</h3>
-                      <span class="pro-card__anon">Anonymous</span>
-                    </div>
-                    <p class="pro-card__title">Family Physician</p>
-                    <p class="pro-card__meta">Ikeja, Lagos · 11 yrs experience</p>
+              <div class="fp__details">
+                <div class="fp__details-inner">
+                  <p class="fp__meta">Victoria Island, Lagos · 6 yrs experience</p>
+                  <p class="fp__private"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>Name shared once they accept your request</p>
+                  <ul class="fp__chips"><li>NBA</li><li>LL.B</li><li>B.L</li></ul>
+                  <div class="fp__actions">
+                    <a href="#" class="fp__view">View profile</a>
+                    <button type="button" class="save-btn" aria-pressed="false">
+                      <svg class="save-btn__icon" width="13" height="17.4" viewBox="0 0 11.58 15.5" aria-hidden="true">
+                        <path d="M0.75 0.75H10.83V14.75L5.79 10.55L0.75 14.75V0.75Z" stroke-width="1.5" stroke-linejoin="round" />
+                      </svg>
+                      <span class="save-btn__label">Save</span>
+                    </button>
                   </div>
-                  <ul class="pro-card__chips">
-                    <li>MDCN</li>
-                    <li>MBBS</li>
-                    <li>FWACP</li>
-                  </ul>
-                </div>
-                <div class="pro-card__actions">
-                  <a href="#" class="pro-card__view">View profile</a>
-                  <button type="button" class="save-btn" aria-pressed="false">
-                    <svg class="save-btn__icon" width="13" height="17.4" viewBox="0 0 11.58 15.5" aria-hidden="true">
-                      <path d="M0.75 0.75H10.83V14.75L5.79 10.55L0.75 14.75V0.75Z" stroke-width="1.5" stroke-linejoin="round" />
-                    </svg>
-                    <span class="save-btn__label">Save</span>
-                  </button>
                 </div>
               </div>
             </article>
-            <article class="pro-card">
-              <div class="pro-card__banner">
-                <div class="pro-card__panel"><span class="pro-card__texture" aria-hidden="true"></span></div>
-                <div class="pro-card__banner-row">
-                  <img class="pro-card__avatar" src="/assets/profiles/avatar-legal.jpg" width="80" height="80" alt="" />
-                  <span class="pro-card__verified"><img src="/assets/profiles/icon-verified.svg" width="19" height="19" alt="" />Verified</span>
+            <article class="fp is-featured">
+              <div class="fp__photo">
+                <img src="/assets/featured/ngozi.jpg" alt="" style="object-position: 50% 20%" />
+                <span class="fp__warm" aria-hidden="true"></span>
+                <div class="fp__overlay">
+                  <h3 class="fp__name"><svg class="fp__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg><span class="sr-only">Name hidden until they accept your request</span><span class="fp__name-text" aria-hidden="true">Ngozi O.</span></h3>
+                  <p class="fp__role">Structural Engineer</p>
+                  <div class="fp__badges">
+                    <span class="fp-badge"><svg aria-hidden="true"><use href="#i-verified" /></svg>Verified</span>
+                    <span class="fp-badge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h5M1 9.5h4M9.5 2 6.5 8.5h4l-2.5 5.5 6-7.5h-4l2-4.5z" /></svg>Boosted</span>
+                  </div>
                 </div>
               </div>
-              <div class="pro-card__content">
-                <div class="pro-card__body">
-                  <div class="pro-card__copy">
-                    <div class="pro-card__name">
-                      <h3>O.</h3>
-                      <span class="pro-card__anon">Anonymous</span>
-                    </div>
-                    <p class="pro-card__title">Barrister &amp; Solicitor</p>
-                    <p class="pro-card__meta">Abuja · 4 yrs experience</p>
+              <div class="fp__details">
+                <div class="fp__details-inner">
+                  <p class="fp__meta">Lekki, Lagos · 9 yrs experience</p>
+                  <p class="fp__private"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>Name shared once they accept your request</p>
+                  <ul class="fp__chips"><li>COREN</li><li>NSE</li><li>M.Sc.</li></ul>
+                  <div class="fp__actions">
+                    <a href="#" class="fp__view">View profile</a>
+                    <button type="button" class="save-btn" aria-pressed="false">
+                      <svg class="save-btn__icon" width="13" height="17.4" viewBox="0 0 11.58 15.5" aria-hidden="true">
+                        <path d="M0.75 0.75H10.83V14.75L5.79 10.55L0.75 14.75V0.75Z" stroke-width="1.5" stroke-linejoin="round" />
+                      </svg>
+                      <span class="save-btn__label">Save</span>
+                    </button>
                   </div>
-                  <ul class="pro-card__chips">
-                    <li>NBA</li>
-                    <li>LL.B</li>
-                    <li>B.L</li>
-                  </ul>
-                </div>
-                <div class="pro-card__actions">
-                  <a href="#" class="pro-card__view">View profile</a>
-                  <button type="button" class="save-btn" aria-pressed="false">
-                    <svg class="save-btn__icon" width="13" height="17.4" viewBox="0 0 11.58 15.5" aria-hidden="true">
-                      <path d="M0.75 0.75H10.83V14.75L5.79 10.55L0.75 14.75V0.75Z" stroke-width="1.5" stroke-linejoin="round" />
-                    </svg>
-                    <span class="save-btn__label">Save</span>
-                  </button>
                 </div>
               </div>
             </article>
-            <article class="pro-card">
-              <div class="pro-card__banner">
-                <div class="pro-card__panel"><span class="pro-card__texture" aria-hidden="true"></span></div>
-                <div class="pro-card__banner-row">
-                  <img class="pro-card__avatar" src="/assets/profiles/avatar-energy.jpg" width="80" height="80" alt="" />
-                  <span class="pro-card__verified"><img src="/assets/profiles/icon-verified.svg" width="19" height="19" alt="" />Verified</span>
+            <article class="fp">
+              <div class="fp__photo">
+                <img src="/assets/featured/kunle.jpg" alt="" style="object-position: 50% 15%" />
+                <span class="fp__warm" aria-hidden="true"></span>
+                <div class="fp__overlay">
+                  <h3 class="fp__name"><svg class="fp__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg><span class="sr-only">Name hidden until they accept your request</span><span class="fp__name-text" aria-hidden="true">Kunle B.</span></h3>
+                  <p class="fp__role">Clinical Pharmacist</p>
+                  <div class="fp__badges">
+                    <span class="fp-badge"><svg aria-hidden="true"><use href="#i-verified" /></svg>Verified</span>
+                  </div>
                 </div>
               </div>
-              <div class="pro-card__content">
-                <div class="pro-card__body">
-                  <div class="pro-card__copy">
-                    <div class="pro-card__name">
-                      <h3>N.</h3>
-                      <span class="pro-card__anon">Anonymous</span>
-                    </div>
-                    <p class="pro-card__title">HSE Officer, Oil &amp; Gas</p>
-                    <p class="pro-card__meta">Port Harcourt · 9 yrs experience</p>
+              <div class="fp__details">
+                <div class="fp__details-inner">
+                  <p class="fp__meta">Surulere, Lagos · 10 yrs experience</p>
+                  <p class="fp__private"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>Name shared once they accept your request</p>
+                  <ul class="fp__chips"><li>PCN</li><li>B.Pharm</li><li>MPH</li></ul>
+                  <div class="fp__actions">
+                    <a href="#" class="fp__view">View profile</a>
+                    <button type="button" class="save-btn" aria-pressed="false">
+                      <svg class="save-btn__icon" width="13" height="17.4" viewBox="0 0 11.58 15.5" aria-hidden="true">
+                        <path d="M0.75 0.75H10.83V14.75L5.79 10.55L0.75 14.75V0.75Z" stroke-width="1.5" stroke-linejoin="round" />
+                      </svg>
+                      <span class="save-btn__label">Save</span>
+                    </button>
                   </div>
-                  <ul class="pro-card__chips">
-                    <li>NEBOSH</li>
-                    <li>ISO 45001</li>
-                    <li>B.Eng.</li>
-                  </ul>
                 </div>
-                <div class="pro-card__actions">
-                  <a href="#" class="pro-card__view">View profile</a>
-                  <button type="button" class="save-btn" aria-pressed="false">
-                    <svg class="save-btn__icon" width="13" height="17.4" viewBox="0 0 11.58 15.5" aria-hidden="true">
-                      <path d="M0.75 0.75H10.83V14.75L5.79 10.55L0.75 14.75V0.75Z" stroke-width="1.5" stroke-linejoin="round" />
-                    </svg>
-                    <span class="save-btn__label">Save</span>
-                  </button>
+              </div>
+            </article>
+            <article class="fp">
+              <div class="fp__photo">
+                <img src="/assets/featured/daniel.jpg" alt="" style="object-position: 50% 10%" />
+                <span class="fp__warm" aria-hidden="true"></span>
+                <div class="fp__overlay">
+                  <h3 class="fp__name"><svg class="fp__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg><span class="sr-only">Name hidden until they accept your request</span><span class="fp__name-text" aria-hidden="true">Daniel E.</span></h3>
+                  <p class="fp__role">Graduate Civil Engineer</p>
+                  <div class="fp__badges">
+                    <span class="fp-badge"><svg aria-hidden="true"><use href="#i-verified" /></svg>Verified</span>
+                  </div>
+                </div>
+              </div>
+              <div class="fp__details">
+                <div class="fp__details-inner">
+                  <p class="fp__meta">Yaba, Lagos · 1 yr experience</p>
+                  <p class="fp__private"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>Name shared once they accept your request</p>
+                  <ul class="fp__chips"><li>COREN (in view)</li><li>B.Sc. First Class</li><li>NYSC</li></ul>
+                  <div class="fp__actions">
+                    <a href="#" class="fp__view">View profile</a>
+                    <button type="button" class="save-btn" aria-pressed="false">
+                      <svg class="save-btn__icon" width="13" height="17.4" viewBox="0 0 11.58 15.5" aria-hidden="true">
+                        <path d="M0.75 0.75H10.83V14.75L5.79 10.55L0.75 14.75V0.75Z" stroke-width="1.5" stroke-linejoin="round" />
+                      </svg>
+                      <span class="save-btn__label">Save</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>

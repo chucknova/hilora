@@ -4,7 +4,7 @@ import "./styles/header.css";
 import "./styles/hero.css";
 import "./styles/creds.css";
 import "./styles/verify.css";
-import "./styles/recent.css";
+import "./styles/featured.css";
 import "./styles/different.css";
 import "./styles/fields.css";
 import "./styles/cta.css";

@@ -15,7 +15,8 @@ import { initHeaderAnimations } from "./header.js";
 import { initHeroAnimations, initHeroStatic } from "./hero.js";
 import { initCredsAnimations, initCredsStatic } from "./creds.js";
 import { initVerifyAnimations } from "./verify.js";
-import { initRecentAnimations, initSaveButtons } from "./recent.js";
+import { initFeatured } from "./featured.js";
+import { initSaveButtons } from "./save.js";
 import { initDifferent } from "./different.js";
 import { initFieldsAnimations } from "./fields.js";
 import { initCtaAnimations, initFooterAnimations } from "./cta.js";
@@ -57,7 +58,7 @@ export function initAnimations() {
       initHeroAnimations();
       initCredsAnimations();
       initVerifyAnimations();
-      initRecentAnimations({ canHover });
+      initFeatured(); // clones its cards first, so Save binds to every copy
       initSaveButtons({ animate: true });
       initFieldsAnimations();
       initCtaAnimations();

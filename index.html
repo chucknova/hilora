@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Figtree:wght@400;500;600;700;800&family=Fira+Sans+Extra+Condensed:wght@400;700&family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="preload" as="image" href="/assets/hero/adaeze-okafor.jpg" />
+    <link rel="preload" as="image" href="/assets/hero-v2/woman.webp" />
     <script>document.documentElement.classList.add("js")</script>
     <script type="module" src="/src/main.js"></script>
   </head>
@@ -81,105 +81,71 @@
         <div class="hero__bg" aria-hidden="true">
           <img src="/assets/hero/pattern-bg.jpg" alt="" />
         </div>
+        <!-- Texture layers (all decorative, behind the content):
+             light pools, a dot grid that ripples while the demo searches, fine grain -->
+        <div class="hero__glow hero__glow--warm" aria-hidden="true"></div>
+        <div class="hero__glow hero__glow--cool" aria-hidden="true"></div>
+        <canvas class="hero__grid" aria-hidden="true"></canvas>
+        <div class="hero__grain" aria-hidden="true"></div>
 
-        <div class="hero__content">
-          <h1 class="hero__title">
-            <span class="hero__line hero__line--first">
-              <span class="hero__word">Find</span>
-              <span class="hero__pill">
-                <span class="hero__pill-text">verified</span>
-                <span class="hero__pill-texture" aria-hidden="true"></span>
+        <div class="hero__inner">
+          <div class="hero__content">
+            <h1 class="hero__title">
+              <span class="hero__line hero__line--first">
+                <span class="hero__word">Find</span>
+                <span class="hero__pill"><span class="hero__pill-text">verified</span></span>
               </span>
-            </span>
-            <span class="hero__line"><span class="hero__word">professionals in Lagos</span></span>
-          </h1>
-          <p class="hero__subtitle">Credentials, experience and references — checked before you see them.</p>
+              <span class="hero__line"><span class="hero__word">professionals</span></span>
+              <span class="hero__line"><span class="hero__word">in Lagos</span></span>
+            </h1>
+            <p class="hero__subtitle">Credentials, experience and references,<br />checked before you see them.</p>
 
-          <form class="search" role="search" onsubmit="return false">
-            <div class="search__box">
+            <form class="search" role="search" onsubmit="return false">
               <label class="search__field search__field--keyword">
                 <span class="sr-only">Job title, skill or keyword</span>
-                <input type="text" name="q" placeholder="Search Job title, skill or keyword" autocomplete="off" />
+                <input type="text" name="q" placeholder="Job title, skill or keyword" autocomplete="off" />
               </label>
               <label class="search__field search__field--location">
                 <span class="sr-only">Location</span>
-                <input type="text" name="location" placeholder="Location" autocomplete="off" />
+                <input type="text" name="location" value="Lagos" autocomplete="off" />
               </label>
+              <button type="submit" class="search__submit" data-magnetic><span>SEARCH</span></button>
+            </form>
+
+            <div class="popular">
+              <span class="popular__label">Popular:</span>
+              <a href="#" class="popular__chip" data-demo-query="0">Accountants</a>
+              <a href="#" class="popular__chip" data-demo-query="1">Software Engineers</a>
+              <a href="#" class="popular__chip" data-demo-query="2">Civil Engineers</a>
             </div>
-            <button type="submit" class="search__submit" data-magnetic>
-              <span>Search Talent</span>
-            </button>
-          </form>
+          </div>
+
+          <!-- Animated demo: a search types itself, runs, and the results loop.
+               Results are rendered by animations/hero-search.js from its QUERIES list. -->
+          <div class="hero-stage" role="img" aria-label="A search for an ICAN qualified accountant on Hilora, with verified results">
+            <div class="hero-stage__inner">
+              <img class="hero-stage__person" src="/assets/hero-v2/woman.webp" width="590" height="694" alt="" />
+              <span class="ai-glow" aria-hidden="true"></span>
+              <div class="ai-search" aria-hidden="true">
+                <svg class="ai-search__icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+                <span class="ai-search__field"><span class="ai-search__text">ICAN qualified accountant with over 5 years experience</span><span class="ai-search__caret"></span></span>
+                <span class="ai-search__go"><span>Search</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+                <span class="ai-search__progress"><i></i></span>
+              </div>
+              <div class="ai-status" aria-hidden="true"><span class="ai-status__dot"></span><span class="ai-status__text"></span></div>
+              <div class="results" aria-hidden="true"></div>
+            </div>
+          </div>
         </div>
 
-        <!-- Profile strip. Works as a static row without JS; animations/profile-carousel.js
-             turns it into a looping carousel where each card takes a turn in the frame. -->
-        <div class="profiles">
-          <div class="profiles__frame" aria-hidden="true">
-            <img class="corner corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-            <img class="corner corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
-            <img class="corner corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-            <img class="corner corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
-          </div>
-          <article class="profile" data-tilt>
-            <img class="profile__img" src="/assets/hero/bola-adigun.jpg" alt="" style="object-position: 56.6% 0" />
-            <span class="profile__warm" aria-hidden="true"></span>
-            <div class="profile__body">
-              <h3 class="profile__name">Bola Adigun</h3>
-              <p class="profile__role">Medical Doctor</p>
-              <div class="profile__badges">
-                <span class="badge"><img src="/assets/hero/icon-verified.svg" width="16" height="16" alt="" />Verified</span>
-              </div>
-            </div>
-          </article>
-          <article class="profile" data-tilt>
-            <img class="profile__img" src="/assets/hero/abubakar-saheed.jpg" alt="" style="object-position: 61.8% 0" />
-            <span class="profile__warm" aria-hidden="true"></span>
-            <div class="profile__body">
-              <h3 class="profile__name">Abubakar Saheed</h3>
-              <p class="profile__role">Software Engineer</p>
-              <div class="profile__badges">
-                <span class="badge"><img src="/assets/hero/icon-verified.svg" width="16" height="16" alt="" />Verified</span>
-                <span class="badge"><img src="/assets/hero/icon-boost.svg" width="16" height="16" alt="" />Boosted</span>
-              </div>
-            </div>
-          </article>
-          <article class="profile is-featured" data-tilt>
-            <img class="profile__img" src="/assets/hero/adaeze-okafor.jpg" alt="" style="object-position: 50% 50%" />
-            <span class="profile__warm" aria-hidden="true"></span>
-            <div class="profile__body">
-              <h3 class="profile__name">Adaeze Okafor</h3>
-              <p class="profile__role">Chartered Accountant</p>
-              <div class="profile__badges">
-                <span class="badge"><img src="/assets/hero/icon-verified.svg" width="16" height="16" alt="" />Verified</span>
-                <span class="badge"><img src="/assets/hero/icon-boost.svg" width="16" height="16" alt="" />Boosted</span>
-              </div>
-            </div>
-          </article>
-          <article class="profile" data-tilt>
-            <img class="profile__img" src="/assets/hero/ibrahim-musa.jpg" alt="" style="object-position: 50% 0" />
-            <span class="profile__warm" aria-hidden="true"></span>
-            <div class="profile__body">
-              <h3 class="profile__name">Ibrahim Musa</h3>
-              <p class="profile__role">Welder, Oil &amp; Gas</p>
-              <div class="profile__badges">
-                <span class="badge"><img src="/assets/hero/icon-verified.svg" width="16" height="16" alt="" />Verified</span>
-                <span class="badge"><img src="/assets/hero/icon-boost.svg" width="16" height="16" alt="" />Boosted</span>
-              </div>
-            </div>
-          </article>
-          <article class="profile" data-tilt>
-            <img class="profile__img" src="/assets/hero/funke-afolabi.jpg" alt="" style="object-position: 50% 11%" />
-            <span class="profile__warm" aria-hidden="true"></span>
-            <div class="profile__body">
-              <h3 class="profile__name">Funke Afolabi</h3>
-              <p class="profile__role">Facility Manager</p>
-              <div class="profile__badges">
-                <span class="badge"><img src="/assets/hero/icon-verified.svg" width="16" height="16" alt="" />Verified</span>
-              </div>
-            </div>
-          </article>
-        </div>
+        <button type="button" class="sound-toggle" aria-pressed="false" aria-label="Turn on interface sounds">
+          <svg class="sound-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+            <path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+            <path class="mute" d="M16 9.5l5 5M21 9.5l-5 5" />
+          </svg>
+          <span class="sound-toggle__label">Sound off</span>
+        </button>
       </section>
 
       <!-- ============ STATS ============ -->

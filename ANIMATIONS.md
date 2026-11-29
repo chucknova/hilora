@@ -8,16 +8,18 @@ src/animations/
   index.js       entry: registers plugins, handles reduced motion + touch devices
   header.js      header / promo bar entrance, mobile menu
   hero.js        hero entrance timeline + scroll parallax
-  profile-carousel.js  looping "focus" carousel for the hero profile cards
+  hero-search.js hero search demo: typing, search press, results reel (QUERIES data)
+  hero-backdrop.js hero dot grid that ripples when the demo searches
   stats.js       stats strip entrance + number count-up
   verify.js      "How we verify" heading, step cards, mini UI stories, panel loops
   recent.js      "Recently verified" heading, card entrance, badge sheen, Save toggle
   different.js   "What makes us different" accordion, auto-advance timer, preview stories
   fields.js      "Pick a field / industry" grid entrance and count-up
   cta.js         "Hiring or getting hired?" CTA (results mock) + footer entrance
-  card-tilt.js   reusable 3D cursor tilt + glare  (add data-tilt)
   magnetic.js    reusable magnetic button         (add data-magnetic)
-  utils.js       shared helpers (sheen sweep, count-up)
+  utils.js       shared helpers (sheen sweep, count-up, confetti burst)
+
+src/sound.js     interface click sound + haptics, off by default (sound toggle)
 ```
 
 Each file has a `CONFIG` object at the top for durations, easing and distances.
@@ -48,59 +50,77 @@ Change values there rather than inside the code.
 | `More` chevron | hover | rotates 180° (CSS) |
 | header shadow | scroll > 8px | `.is-scrolled` adds a soft shadow (`src/header.js`) |
 
-## Hero (`hero.js`)
+## Hero (`hero.js` + `hero-search.js`)
 
-Load timeline (starts 0.35s after load):
+> Built from the shared screenshot of the new design (Figma API limit). The woman
+> is the transparent export from Figma (`public/assets/hero-v2/woman.webp`).
+
+Intro timeline (starts 0.35s after load):
 
 | t (s) | Element | Motion |
 |---|---|---|
-| 0 | headline words | rise 110% out of a mask (SplitText `mask: "words"`), 1.1s, 0.08s stagger |
-| 0.15 | `.hero__pill` | clip-path wipe L→R + rotate -4°→0, 0.9s `expo.inOut` |
-| ~0.7 | "verified" text | pops up, `back.out(1.8)` |
-| ~1.0 | pill | white sheen sweeps across once |
-| 0.45 | `.hero__subtitle` | fade + rise 24px |
-| 0.55 | `.search` | fade + rise 30px |
-| 0.6 | featured card | rise 120px + scale 0.85→1, 1.3s `expo.out` |
-| 0.75 | side cards | **deal out**: start stacked behind the centre card (rotated ±8°, scale 0.8) and fan out to place; inner cards first |
-| ~1.5 | corner brackets | fly in from 30px outside, `back.out(2)` |
-| then | corner brackets | pulse outward 6px and back forever, 1.4s `sine.inOut` |
-| then | profile carousel | autoplay starts (below) |
+| 0 | headline words | rise out of a mask, 0.08s stagger |
+| 0.15 | "verified" highlight (lavender → pink) | wipes open L→R, word pops, sheen |
+| 0.3 | woman | rises 60px + fades in, `expo.out` |
+| 0.45–0.7 | subtitle, search bar, Popular chips | fade up in turn |
+| 1.5 | search demo | starts |
 
-### Profile carousel (`profile-carousel.js`)
+**Search demo** (`hero-search.js`), one run per query, looping through `QUERIES`:
 
-The coral brackets (`.profiles__frame`) stay fixed in the centre like a viewfinder;
-the cards slide through it in a loop.
+| Step | What happens |
+|---|---|
+| 1. Type | Grey frosted pill (thin light border) fades in with a soft aurora glow under it, and types the query (30–65ms per character) with a glowing caret. Long queries scroll, with the left edge fading. |
+| 2. Search | The pill stretches (493 → 600px) and a gradient **Search** button slides in, holds, then is pressed: squeeze, ripple, low click. |
+| 3. Searching | A glowing progress line runs along the pill's bottom edge (1.5s) while a status chip steps through the query's `status` lines, e.g. "Searching 2,431 verified profiles… → Checking ICAN records… → 14 matches" (dot turns green), with a sheen across the pill. |
+| 4. Results | Pill, status and glow dissolve; the results **deal out of the pill** into the reel, centre card first. |
+| 5. Reel | Every 2.4s the list steps up (0.8s `power3.inOut`). The card in the middle becomes the **focus card**: grows, turns white, lavender-to-pink gradient ring + glow, Verified/Boosted badges, a **"% match"** chip, and a scan line sweeps across it. ±2 cards blur (3px) and fade to 45%. Each landing bumps the card and clicks (if sound is on). |
+| 6. Next | After 4 steps the cards fold back into the pill, the text erases, and the next query runs. |
 
-- Every **3.2s** the row slides one card left (1.15s, `expo.inOut`). The card that
-  lands in the frame becomes featured.
-- **Morph:** each card's size, type, corner radius, shadow and tint come from one
-  CSS variable, `--f` (0 = regular card, 1 = featured), in `hero.css`. The carousel
-  just tweens `--f` from 0 to 1, so any card grows into exactly the Figma featured
-  size (236×289 → 351×381) and its tint fades from navy to warm.
-- **Lock-on:** while the row travels the brackets let go (scale 1.1, fade to 35%),
-  then snap back onto the new card (`back.out(3)`). A sheen sweeps across the card
-  and its badges pop in one after another.
-- **Looping:** the five cards are cloned once in JS (clones are `aria-hidden`), so a
-  card can leave on the left while its twin comes in from the right off-screen.
-- **Pauses** while the mouse is over the row and while the hero is off-screen.
-- **Click** any visible side card to bring it into the frame (two steps away = one
-  longer slide).
-- Without JS or with reduced motion, the row is the static Figma layout with
-  Adaeze featured (`.is-featured`).
+**Interactive:**
+- **Popular chips** (`data-demo-query="0|1|2"`) run that query immediately.
+- **The hero search bar**: type anything and press SEARCH; the pill types *your*
+  words and shows the closest result set (keyword match via each query's `keywords`).
+  In production, point these at real search instead.
+- **Click any card** in the reel to bring it into focus.
+- Hovering the demo pauses it; it also pauses off-screen.
 
-Scroll (scrubbed to the scrollbar, from hero top to hero bottom leaving the screen):
+The focus morph is one CSS variable, `--f` (0 = list card, 1 = focus card).
+Reduced motion: no typing; the first query's results show in place.
 
-- background pattern moves down 120px (slower than the page, giving depth)
-- the whole card row moves up 70px
-- headline/search block moves up 40px and fades to 0.2
+**Sound** (`src/sound.js`): **off by default**, toggle at the hero's bottom-right
+(icon-only on small screens). A small synthesised "tech UI" set (Web Audio, no files):
 
-Hover (CSS + `card-tilt.js` / `magnetic.js`):
+| Sound | When | How it's made |
+|---|---|---|
+| `key()` | each typed character | 12ms band-passed noise tick, randomised 3.8–5.6kHz, throttled |
+| `press()` | Search button pressed | noise transient + FM "thunk" (300 → 120Hz) + short resonant square blip |
+| `success()` | "N matches" | rising three-note triangle chime (E6 → A6 → D7) with a faint overtone |
+| `lock()` | a card locks into focus | high-pass transient + two-step resonant square chirp + soft sub drop |
 
-- **Profile cards:** 3D tilt up to 10° toward the cursor, scale 1.03, white glare
-  follows the cursor, photo zooms 1.06 inside the card.
-- **Search Talent button:** magnetic pull toward the cursor (25%), elastic snap
-  back; a white fill wipes up from the bottom and the text turns navy.
-- **Search box:** coral focus ring when either input is focused (CSS).
+Everything runs through a gentle compressor; overall level is `MASTER_VOLUME`.
+Nothing plays until the visitor has interacted with the page (browser rule).
+Haptics (`navigator.vibrate`) only fire on touch devices. Turning sound on plays the
+success chime as confirmation. The choice is remembered in localStorage.
+
+**Data:** `QUERIES` holds three placeholder searches (ICAN accountants, software
+engineers, COREN civil engineers), each with `text`, `keywords`, `status` and
+`results` (name, role, img, match, boosted). Replace with real data.
+
+**Background texture** (behind the content, all decorative):
+
+- **Light pools (static, CSS):** a soft lavender-pink glow behind the demo and a
+  faint cool-blue glow behind the headline (`.hero__glow--warm/--cool`).
+- **Grain (static, CSS):** an SVG fractal-noise tile at 24% opacity, `overlay`
+  blend (`.hero__grain`), to take the flatness off the navy.
+- **Dot grid (`hero-backdrop.js`):** a 26px grid of tiny dots on a canvas, drawn
+  once, fading to nothing at the edges and slightly stronger around the demo. It
+  only animates when the demo fires `hero:search`: on **press** a lavender ripple
+  expands from the search pill (760px/s), and on **found** a softer second ripple
+  follows. The canvas goes idle again when the ripple has passed. Skipped while the
+  tab is hidden; static with reduced motion.
+
+Scroll: the background pattern moves down 120px and the text block fades to 0.25
+as the hero scrolls away.
 
 ## Stats (`stats.js`)
 

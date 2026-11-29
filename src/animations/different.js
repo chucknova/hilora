@@ -27,7 +27,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { confettiBurst } from "./utils.js";
+import { confettiBurst, unclipMasks } from "./utils.js";
 
 const CONFIG = {
   start: "top 70%",
@@ -210,6 +210,7 @@ export function initDifferent({ animate }) {
   gsap.set(bars[0], { scaleX: 0 });
   gsap.set(previews[0].querySelectorAll(".pv-card"), { autoAlpha: 0 });
   const split = SplitText.create(section.querySelector(".section-head__title"), { type: "lines", mask: "lines" });
+  unclipMasks(split);
 
   gsap
     .timeline({
@@ -217,7 +218,7 @@ export function initDifferent({ animate }) {
       defaults: { ease: "power3.out" },
     })
     .from(section.querySelector(".section-head__eyebrow"), { y: 16, autoAlpha: 0, duration: 0.7 })
-    .from(split.lines, { yPercent: 105, duration: 1, ease: "power4.out" }, 0.1)
+    .from(split.lines, { yPercent: 125, duration: 1, ease: "power4.out" }, 0.1)
     .from(items, { x: -24, autoAlpha: 0, duration: 0.7, stagger: 0.07 }, 0.3)
     .from(section.querySelector(".preview"), { y: 40, autoAlpha: 0, duration: 1, ease: "expo.out" }, 0.4)
     .fromTo(

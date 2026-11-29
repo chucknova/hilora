@@ -12,14 +12,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 
 import { initHeaderAnimations } from "./header.js";
-import { initHeroAnimations } from "./hero.js";
+import { initHeroAnimations, initHeroStatic } from "./hero.js";
 import { initStatsAnimations } from "./stats.js";
 import { initVerifyAnimations } from "./verify.js";
 import { initRecentAnimations, initSaveButtons } from "./recent.js";
 import { initDifferent } from "./different.js";
 import { initFieldsAnimations } from "./fields.js";
 import { initCtaAnimations, initFooterAnimations } from "./cta.js";
-import { initCardTilt } from "./card-tilt.js";
 import { initMagnetic } from "./magnetic.js";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -48,6 +47,7 @@ export function initAnimations() {
         // Show everything immediately, no movement.
         gsap.set("[data-anim]", { autoAlpha: 1 });
         initHeaderAnimations({ reduced: true });
+        initHeroStatic();
         initSaveButtons({ animate: false });
         return;
       }
@@ -64,7 +64,6 @@ export function initAnimations() {
 
       // Pointer-only effects (skipped on touch screens)
       if (canHover) {
-        initCardTilt("[data-tilt]");
         initMagnetic("[data-magnetic]");
       }
     }

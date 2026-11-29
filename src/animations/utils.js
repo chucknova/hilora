@@ -89,3 +89,16 @@ export function confettiBurst(layer, origin, { count = 26, colors = ["#FF6B4A", 
       .to(piece, { opacity: 0, duration: 0.4 }, duration - 0.4);
   }
 }
+
+/**
+ * SplitText masks clip at the line box, which can cut descenders (g, y, p) at
+ * tight line-heights. Extend each mask below the baseline without moving layout.
+ */
+export function unclipMasks(split, amount = "0.18em") {
+  [...(split.lines || []), ...(split.words || [])].forEach((el) => {
+    const mask = el.parentElement;
+    if (mask && mask.getAttribute("aria-hidden") === "true" && mask.style.overflow) {
+      Object.assign(mask.style, { paddingBottom: amount, marginBottom: `-${amount}` });
+    }
+  });
+}

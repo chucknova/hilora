@@ -19,7 +19,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { countUp } from "./utils.js";
+import { countUp, unclipMasks } from "./utils.js";
 
 const CONFIG = {
   start: "top 75%",
@@ -38,6 +38,7 @@ export function initCtaAnimations() {
   const rows = [...track.children].filter((r) => !r.hasAttribute("aria-hidden"));
   const count = mock.querySelector("[data-count]");
   const split = SplitText.create(section.querySelector(".section-head__title"), { type: "lines", mask: "lines" });
+  unclipMasks(split);
 
   // duplicate the rows once so the list can loop seamlessly (guarded: init can re-run)
   if (!track.dataset.looped) {
@@ -58,7 +59,7 @@ export function initCtaAnimations() {
       defaults: { ease: "power3.out" },
     })
     .from(section.querySelector(".section-head__eyebrow"), { y: 16, autoAlpha: 0, duration: 0.7 })
-    .from(split.lines, { yPercent: 105, duration: 1, ease: "power4.out" }, 0.1)
+    .from(split.lines, { yPercent: 125, duration: 1, ease: "power4.out" }, 0.1)
     .from(cards, { y: 50, autoAlpha: 0, duration: 0.9, stagger: 0.12, ease: "expo.out", clearProps: "transform" }, 0.3)
     .from(mock, { x: 60, y: 50, autoAlpha: 0, duration: 1, ease: "expo.out" }, 0.75)
     .from(rows, { y: 14, autoAlpha: 0, duration: 0.5, stagger: 0.12 }, 1.1)

@@ -14,7 +14,7 @@
  */
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
-import { countUp } from "./utils.js";
+import { countUp, unclipMasks } from "./utils.js";
 
 const CONFIG = {
   start: "top 75%",
@@ -29,6 +29,7 @@ export function initFieldsAnimations() {
   const tiles = section.querySelectorAll(".field");
   const counts = section.querySelectorAll("[data-count]");
   const split = SplitText.create(section.querySelector(".fields__title"), { type: "lines", mask: "lines" });
+  unclipMasks(split);
   counts.forEach((el) => (el.textContent = "0"));
 
   gsap
@@ -37,7 +38,7 @@ export function initFieldsAnimations() {
       defaults: { ease: "power3.out" },
     })
     .from(section.querySelector(".section-head__eyebrow"), { y: 16, autoAlpha: 0, duration: 0.7 })
-    .from(split.lines, { yPercent: 105, duration: 1, stagger: 0.1, ease: "power4.out" }, 0.1)
+    .from(split.lines, { yPercent: 125, duration: 1, stagger: 0.1, ease: "power4.out" }, 0.1)
     .from(
       tiles,
       { y: 40, scale: 0.96, autoAlpha: 0, duration: 0.9, ease: "expo.out", stagger: { each: CONFIG.stagger, grid: "auto", from: "start" } },

@@ -9,9 +9,11 @@ import "./styles/fields.css";
 import "./styles/cta.css";
 
 import { initHeader } from "./header.js";
+import { initSoundToggle } from "./sound.js";
 import { initAnimations } from "./animations/index.js";
 
 initHeader();
+initSoundToggle(document.querySelector(".sound-toggle"));
 
 // Wait for web fonts so SplitText measures the real glyphs (prevents line jumps)
 document.fonts.ready.then(initAnimations);

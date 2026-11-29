@@ -28,7 +28,7 @@
  */
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
-import { countUp, confettiBurst } from "./utils.js";
+import { countUp, confettiBurst, unclipMasks } from "./utils.js";
 
 
 const CONFIG = {
@@ -49,6 +49,7 @@ export function initVerifyAnimations() {
   const steps = [...section.querySelectorAll(".step")];
   const title = section.querySelector(".section-head__title");
   const split = SplitText.create(title, { type: "lines", mask: "lines" });
+  unclipMasks(split);
 
   // one story per card, put in its "in progress" state right away
   const makers = [storyApply, storyCredentials, storyReferences, storyLive];
@@ -61,7 +62,7 @@ export function initVerifyAnimations() {
 
   // 1. Heading
   tl.from(section.querySelector(".section-head__eyebrow"), { y: 16, autoAlpha: 0, duration: 0.7 })
-    .from(split.lines, { yPercent: 105, duration: 1, stagger: 0.1, ease: "power4.out" }, 0.1)
+    .from(split.lines, { yPercent: 125, duration: 1, stagger: 0.1, ease: "power4.out" }, 0.1)
     .from(section.querySelector(".section-head__lead"), { y: 20, autoAlpha: 0, duration: 0.8 }, 0.35);
 
   // 2. Cards

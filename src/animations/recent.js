@@ -18,7 +18,7 @@
  */
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
-import { sheen } from "./utils.js";
+import { sheen, unclipMasks } from "./utils.js";
 
 const CONFIG = {
   start: "top 75%",
@@ -36,6 +36,7 @@ export function initRecentAnimations({ canHover }) {
     type: "lines",
     mask: "lines",
   });
+  unclipMasks(split);
 
   const tl = gsap.timeline({
     scrollTrigger: { trigger: section, start: CONFIG.start, once: true },
@@ -44,7 +45,7 @@ export function initRecentAnimations({ canHover }) {
 
   // 1. Heading
   tl.from(section.querySelector(".section-head__eyebrow"), { y: 16, autoAlpha: 0, duration: 0.7 })
-    .from(split.lines, { yPercent: 105, duration: 1, stagger: 0.1, ease: "power4.out" }, 0.1)
+    .from(split.lines, { yPercent: 125, duration: 1, stagger: 0.1, ease: "power4.out" }, 0.1)
     .from(section.querySelector(".section-head__lead"), { y: 20, autoAlpha: 0, duration: 0.8 }, 0.3)
     .from(section.querySelector(".btn-outline-lg"), { x: 24, autoAlpha: 0, duration: 0.8 }, 0.35);
 

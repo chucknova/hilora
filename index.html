@@ -209,6 +209,12 @@
 
       <!-- ============ HOW VERIFICATION WORKS ============ -->
       <section class="verify" id="how-it-works" data-anim="verify">
+        <!-- Background texture (decorative): lilac circle + light pool, a dot grid that
+             ripples from the step coming into focus, and fine grain -->
+        <span class="verify__blob" aria-hidden="true"></span>
+        <span class="verify__glow" aria-hidden="true"></span>
+        <canvas class="verify__grid" aria-hidden="true"></canvas>
+        <span class="verify__grain" aria-hidden="true"></span>
         <div class="verify__inner">
           <!-- pinned while the steps scroll past -->
           <div class="verify__intro">
@@ -218,125 +224,35 @@
               Before a professional’s profile appears in search, it must pass four checks. Employers only see
               profiles that have passed all four.
             </p>
-            <a href="#get-started" class="verify__cta">Get verified</a>
+            <a href="#get-started" class="verify__cta">Get verified <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
           </div>
 
           <div class="verify__track">
             <div class="verify__rail" aria-hidden="true"><span class="verify__rail-fill"></span></div>
             <ol class="steps">
-              <!-- Step 1 -->
               <li class="step">
                 <span class="step__dot" aria-hidden="true">01</span>
-                <article class="step__card">
-                  <div class="step__panel">
-                    <div class="step__ui ui-stack">
-                      <div class="ui-card ui-check"><img src="/assets/verify/check-1.svg" width="24" height="24" alt="" /><span>Work history added</span></div>
-                      <div class="ui-card ui-check"><img src="/assets/verify/check-2.svg" width="24" height="24" alt="" /><span>Certificates uploaded</span></div>
-                      <div class="ui-card ui-check"><img src="/assets/verify/check-3.svg" width="24" height="24" alt="" /><span>Two referees named</span></div>
-                    </div>
-                  </div>
-                  <div class="step__body">
-                    <h3 class="step__title"><span class="sr-only">Step 1: </span>Apply</h3>
-                    <p class="step__text">One standard form: credentials, work history and references.</p>
-                  </div>
-                </article>
+                <div class="step__art"><img src="/assets/how/apply.png" width="140" height="140" alt="" /></div>
+                <h3 class="step__title"><span class="sr-only">Step 1: </span>Apply</h3>
+                <p class="step__text">One standard form: credentials, work history and two referees.</p>
               </li>
-
-              <!-- Step 2 -->
               <li class="step">
                 <span class="step__dot" aria-hidden="true">02</span>
-                <article class="step__card">
-                  <div class="step__panel">
-                    <div class="step__ui ui-stack">
-                      <div class="ui-card ui-person">
-                        <div class="ui-person__photo"><img src="/assets/verify/tunde-bakare.jpg" alt="" /></div>
-                        <div class="ui-person__copy">
-                          <p class="ui-muted">Civil engineer</p>
-                          <p class="ui-person__name">Tunde Bakare</p>
-                          <p class="ui-muted">Ikeja, Lagos</p>
-                        </div>
-                      </div>
-                      <div class="ui-card ui-row">
-                        <p class="ui-row__label">COREN licence</p>
-                        <span class="pill pill--green">Valid to Dec 2026</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="step__body">
-                    <h3 class="step__title"><span class="sr-only">Step 2: </span>Credentials checked</h3>
-                    <p class="step__text">Confirmed with the right body for each field: COREN, MDCN, NMCN, NBA, ICAN, CIPM and more.</p>
-                  </div>
-                </article>
+                <div class="step__art"><img src="/assets/how/credentials.png" width="140" height="140" alt="" /></div>
+                <h3 class="step__title"><span class="sr-only">Step 2: </span>Credentials checked</h3>
+                <p class="step__text">Confirmed with the right body for each field: COREN, MDCN, NMCN, NBA, ICAN, CIPM and more.</p>
               </li>
-
-              <!-- Step 3 -->
               <li class="step">
                 <span class="step__dot" aria-hidden="true">03</span>
-                <article class="step__card">
-                  <div class="step__panel">
-                    <div class="step__ui ui-stack">
-                      <div class="ui-card ui-referees">
-                        <div class="ui-referee">
-                          <div class="ui-referee__photo">
-                            <div class="ui-referee__cutout" style="left: 15.91px; top: -5.68px; width: 76.14px; height: 94.32px">
-                              <img src="/assets/verify/femi-o.png" alt="" style="left: -63.53%; width: 219.6%; height: 99.76%" />
-                            </div>
-                          </div>
-                          <p class="ui-referee__name">Femi O.</p>
-                          <p class="ui-referee__role">Former manager</p>
-                        </div>
-                        <div class="ui-referee">
-                          <div class="ui-referee__photo">
-                            <div class="ui-referee__cutout" style="left: 13.64px; top: -2.27px; width: 87.5px; height: 130.68px">
-                              <img src="/assets/verify/adaora-n.png" alt="" style="left: -125.99%; width: 225.99%; height: 100%" />
-                            </div>
-                          </div>
-                          <p class="ui-referee__name">Adaora N.</p>
-                          <p class="ui-referee__role">Client</p>
-                        </div>
-                      </div>
-                      <div class="ui-card ui-row ui-row--refs">
-                        <div>
-                          <p class="ui-row__label ui-row__label--strong">References</p>
-                          <p class="ui-muted">Called 13 Nov</p>
-                        </div>
-                        <span class="pill pill--green pill--dot"><span class="pill__dot"></span>2 of 2 confirmed</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="step__body">
-                    <h3 class="step__title"><span class="sr-only">Step 3: </span>References confirmed</h3>
-                    <p class="step__text">Two referees answer a short, verified check by phone.</p>
-                  </div>
-                </article>
+                <div class="step__art"><img src="/assets/how/references.png" width="140" height="140" alt="" /></div>
+                <h3 class="step__title"><span class="sr-only">Step 3: </span>References confirmed</h3>
+                <p class="step__text">Two referees answer a short, verified check by phone.</p>
               </li>
-
-              <!-- Step 4 -->
               <li class="step">
                 <span class="step__dot" aria-hidden="true">04</span>
-                <article class="step__card">
-                  <div class="step__panel">
-                    <div class="step__ui ui-stack">
-                      <div class="ui-card ui-live">
-                        <div class="ui-live__row">
-                          <p class="ui-live__label">Profile live</p>
-                          <span class="pill pill--live">Live</span>
-                        </div>
-                        <p class="ui-live__number" data-count="38">38</p>
-                        <p class="ui-live__caption">employers viewed it this week</p>
-                      </div>
-                      <div class="ui-card ui-pills">
-                        <span class="pill pill--green"><img src="/assets/verify/tick.svg" width="14" height="14" alt="" />Licence</span>
-                        <span class="pill pill--green"><img src="/assets/verify/tick.svg" width="14" height="14" alt="" />ID</span>
-                        <span class="pill pill--green">✓ 2 refs</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="step__body">
-                    <h3 class="step__title"><span class="sr-only">Step 4: </span>Profile goes live</h3>
-                    <p class="step__text">The profile goes live with every check and its date already on it.</p>
-                  </div>
-                </article>
+                <div class="step__art"><img src="/assets/how/live.png" width="140" height="140" alt="" /></div>
+                <h3 class="step__title"><span class="sr-only">Step 4: </span>Profile goes live</h3>
+                <p class="step__text">The profile goes live with every check and its date on it.</p>
               </li>
             </ol>
           </div>

@@ -10,6 +10,7 @@ src/animations/
   hero.js        hero entrance timeline + scroll parallax
   hero-search.js hero search demo: typing, search press, results reel (QUERIES data)
   hero-backdrop.js hero dot grid that ripples when the demo searches
+  dot-grid.js    reusable canvas dot grid with ripples (hero + How it works)
   creds.js       "Credentials checked with" band: seamless marquee, hover slow-down
   verify.js      "How we verify" heading, step cards, mini UI stories, panel loops
   recent.js      "Recently verified" heading, card entrance, badge sheen, Save toggle
@@ -112,7 +113,7 @@ engineers, COREN civil engineers), each with `text`, `keywords`, `status` and
   faint cool-blue glow behind the headline (`.hero__glow--warm/--cool`).
 - **Grain (static, CSS):** an SVG fractal-noise tile at 24% opacity, `overlay`
   blend (`.hero__grain`), to take the flatness off the navy.
-- **Dot grid (`hero-backdrop.js`):** a 26px grid of tiny dots on a canvas, drawn
+- **Dot grid (`hero-backdrop.js`, built on `dot-grid.js`):** a 26px grid of tiny dots on a canvas, drawn
   once, fading to nothing at the edges and slightly stronger around the demo. It
   only animates when the demo fires `hero:search`: on **press** a lavender ripple
   expands from the search pill (760px/s), and on **found** a softer second ripple
@@ -140,26 +141,31 @@ with. Each item shows the verified badge, the **acronym** and the **full name**
 
 ## How verification works (`verify.js`)
 
-A sticky-scroll timeline (inspired by a reference, not copied). The intro (eyebrow,
-title, lead, "Get verified" button) is **pinned on the left** with
-`position: sticky; top: 160px`. A rail with numbered dots **01–04** runs beside four
-step cards on the right. **All cards share one lilac** (brand lilac `#EFE5FF`, panel gradient
-`#e5d4ff → #f6f0ff`); the rail, dots and halo use the same lilac family.
+Illustrated timeline. The four hand illustrations (`public/assets/how/`) are the
+Figma exports: 140×140 with a white circle, shown as white badges with a faint
+lilac edge. They're 1x exports; swap in 2x/3x versions (same names) for retina.
+
+Layout: intro pinned on the left (`position: sticky; top: 140px`) with a soft lilac
+circle behind it; four numbered steps (illustration, title, text) down a lilac rail
+on the right. The section uses `overflow: clip` (not `hidden`) so the sticky intro
+keeps working.
 
 | Trigger | Motion |
 |---|---|
-| section reaches 75% of the viewport (once) | eyebrow fades up, title lines rise out of a mask, lead and button fade up |
-| each card reaches 88% of the viewport (once) | card rises 50px + fades in |
-| scrolling through the steps | the rail fills top → bottom, scrubbed to the scrollbar (lilac → navy) |
-| a card crosses the middle of the screen | that step becomes **active**: its dot fills navy with a soft lilac halo, and the card's border deepens to `#c4a8f1` (CSS transitions, no shadow) |
-| first time a card becomes active (once) | its mini UI fades up piece by piece (0.1s apart), ticks and pills pop in, and the "38" counts up |
+| section reaches 75% of the viewport (once) | eyebrow, title lines (masked), lead and "Get verified →" reveal |
+| scrolling | the rail (sized in JS from the first dot's centre to the last) fills, scrubbed to the scrollbar |
+| a step's top crosses 55% of the viewport | that step comes **into focus**; the other three are **greyed out** (`.is-dim`: 32% opacity + grayscale, 0.5s CSS transition). Exactly one step is in focus at a time (step 1 until the next one crosses). |
+| a step comes into focus | its illustration **eases up into place**: from 14px lower and -4° to rest, 0.8s `back.out(1.6)` |
 
-The micro-stories from the previous version (uploads, scan and stamp, reference
-calls, confetti) are gone, per design feedback: each card now shows its finished
-state with one light reveal. Reduced motion / no JS: finished state, rail drawn.
+**Background** (decorative, behind the content), same recipe as the hero for a
+light section: the lilac circle top-left, a soft lilac-pink light pool lower right,
+fine grain (`multiply`, 6%), and a faint lilac dot grid (`dot-grid.js`). Each time a
+new step comes into focus, a soft lilac ripple runs through the grid from that
+step's dot (650px/s); otherwise the grid is still.
 
-Phones: the intro stops being sticky and sits above the steps; the rail and
-smaller dots run down the left of the cards.
+Hover: the "Get verified" arrow nudges right.
+Reduced motion / no JS: nothing is greyed out; all steps show in colour.
+Phones: the intro stops being sticky and sits above the steps; smaller dots.
 
 ## Recently verified professionals (`recent.js`)
 

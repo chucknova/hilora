@@ -3,10 +3,26 @@
   --diff-border: #e4e6ee; /* card outline */
   --diff-border-hover: #c9cde0;
   --diff-panel: #f7f8fb; /* illustration panel */
-  background: var(--neutral-0);
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  background: #f6f5fb; /* cool, faintly lilac off-white so the white cards lift off it */
   padding: 112px 0 104px;
 }
+/* ---------- Background: a still dot grid ---------- */
+/* dot grid, strongest top-right behind the lead, fading out towards the cards */
+.different__dots {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(107, 79, 216, 0.22) 1.1px, transparent 1.5px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 55% 45% at 78% 12%, #000 10%, transparent 100%);
+  mask-image: radial-gradient(ellipse 55% 45% at 78% 12%, #000 10%, transparent 100%);
+}
 .different__inner {
+  position: relative;
   width: min(1240px, 100% - 2 * var(--gutter));
   margin: 0 auto;
 }
@@ -67,7 +83,7 @@
 }
 .diff:hover { border-color: var(--diff-border-hover); }
 
-/* coral corner brackets (as on the Featured frame): hidden, they snap in
+/* lilac corner brackets (as on the Featured frame): hidden, they snap in
    around the card on hover */
 .diff__corner {
   position: absolute;

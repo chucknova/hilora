@@ -1,7 +1,7 @@
 /**
  * FEATURED PROFILES — photo-card carousel with a detail panel
  *
- * The coral corner brackets stay fixed in the middle like a viewfinder. Every
+ * The lilac corner brackets stay fixed in the middle like a viewfinder. Every
  * few seconds the row slides one card left. The card landing in the frame
  * grows into the featured card (bigger photo, warm fade) and its white detail
  * panel opens with the full profile details: location · experience, a privacy

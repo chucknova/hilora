@@ -16,7 +16,7 @@ src/animations/
   featured.js    Featured profiles: photo-card carousel with a detail panel
   save.js        reusable Save ⇄ Saved toggle
   different.js   "What makes us different" cards: scroll-in, hover corners and gestures
-  fields.js      "Pick a field / industry" grid entrance and count-up
+  fields.js      "Browse by field" expanding photo panels
   cta.js         "Hiring or getting hired?" CTA (results mock) + footer entrance
   magnetic.js    reusable magnetic button         (add data-magnetic)
   utils.js       shared helpers (sheen sweep, count-up, confetti burst)
@@ -48,7 +48,7 @@ Change values there rather than inside the code.
 | logo, nav links, buttons | page load | fade + drop 12px, 0.05s stagger |
 | `.promo-bar` | page load | clip-path reveal top→bottom, 0.7s |
 | `#mobile-menu` | menu toggle | height 0→auto, links slide in from left (0.04s stagger) |
-| nav link hover | hover | coral underline draws in L→R (CSS) |
+| nav link hover | hover | lilac underline draws in L→R (CSS) |
 | `More` chevron | hover | rotates 180° (CSS) |
 | header shadow | scroll > 8px | `.is-scrolled` adds a soft shadow (`src/header.js`) |
 
@@ -170,11 +170,11 @@ Phones: the intro stops being sticky and sits above the steps; smaller dots.
 ## Featured profiles (`featured.js`)
 
 Client-requested style: photo cards on navy (hero pattern + a warm glow), with the
-coral corner brackets fixed in the middle like a viewfinder.
+lilac corner brackets fixed in the middle like a viewfinder.
 
 **Cards:** full-bleed portrait photo, navy fade, name (Fira Sans Extra Condensed),
 role, Verified/Boosted badges. The card in the frame is the **featured card**:
-bigger (236×289 → 351×300 photo, 351×458 with the panel), warm coral-brown fade,
+bigger (236×289 → 351×300 photo, 351×458 with the panel), deep violet fade,
 and a **white detail panel** below the photo with the full profile details:
 location · experience, a privacy note ("Name shared once they accept your
 request"), credential chips, **View profile** and **Save**.
@@ -209,6 +209,10 @@ featured card centred and the outer cards cropped.
 
 ## What makes us different (`different.js`)
 
+Background: a cool off-white (`#f6f5fb`) with a lilac light pool top-left, a
+faint coral one bottom-right, a still lilac dot grid fading out from the top
+right, and fine grain. All CSS, nothing moves.
+
 Six feature cards in a 3×2 grid (2 columns on tablets, 1 on phones). The heading
 sits left; a short lead and a "How Hilora works" link sit right.
 
@@ -219,7 +223,7 @@ Each card is outlined (1px, 16px radius): an **illustration panel** on top
 | Trigger | Motion |
 |---|---|
 | section reaches 72% of the viewport (once) | eyebrow, title lines, lead and link reveal; then the cards rise in, in reading order (0.08s apart). In each, the illustration settles, then title and copy rise |
-| mouse enters a card | the outline darkens and the **coral corner brackets** (the same pieces as the Featured frame) snap in around the card, 10px out, with a slight overshoot. Both are pure CSS. The illustration makes one short, damped gesture (`data-gesture`): **slide** (bounty note slides out), **press** (escrow lock clicks shut), **toss** (cap lifts and settles), **tilt** (she adjusts the mask), **lift** (dossier held up), **pass** (ID card passes across). A gesture always finishes before it can replay. |
+| mouse enters a card | the outline darkens and the **lilac corner brackets** (the same pieces as the Featured frame) snap in around the card, 10px out, with a slight overshoot. Both are pure CSS. The illustration makes one short, damped gesture (`data-gesture`): **slide** (bounty note slides out), **press** (escrow lock clicks shut), **toss** (cap lifts and settles), **tilt** (she adjusts the mask), **lift** (dossier held up), **pass** (ID card passes across). A gesture always finishes before it can replay. |
 
 Gestures use one move out (`power2.out`) and one precise return (`power3.inOut`),
 with no bounce or wobble, to keep the section calm and corporate. No shadows.
@@ -234,24 +238,40 @@ and target its groups in `GESTURES`.
 Reduced motion / no JS: everything shows, no movement. Touch screens: scroll-in
 only; no corners or gestures.
 
-## Pick a field / industry (`fields.js`)
+## Browse by field (`fields.js`)
 
-Scroll-in timeline, plays once when the section reaches 75% of the viewport:
+Expanding photo panels (the pattern from skillex.webflow.io's hero): twelve tall
+panels in one row, 440px high. **One field is open**: wide, its photo settled,
+with the field name, "N verified sample profiles" as a subtext and a Browse
+pill. The others are strips (up to 76px wide) with the name running up a navy tab.
+The head is title left, lead + "See all fields" right.
 
-| t (s) | Element | Motion |
-|---|---|---|
-| 0 | eyebrow | fade + rise 16px |
-| 0.1 | title | lines rise out of a mask |
-| 0.25 | `.field` tiles | rise 40px + scale 0.96 → 1, as a wave across the grid (`stagger.grid: "auto"`, 0.07s) |
-| 0.25 | tile photos | settle from 1.15 zoom (1.4s), same wave |
-| 0.7 | "N verified profiles" | numbers count up from 0 (1s, 0.05s apart) |
+The width change is pure CSS: every panel is `flex: 1 1 0` and the open one gets
+`flex-grow: var(--open-grow)` with a 0.75s transition. JS sets `--open-grow` from
+the row width so closed strips stay ~56px (48px ≤1180px) at any width.
 
-Hover (CSS): photo zooms to 1.06, the bottom shade deepens, the arrow nudges up-right
-3px. On "See all", the navy wash lightens slightly.
+| Trigger | Motion |
+|---|---|
+| section reaches 75% of the viewport (once) | eyebrow, title lines, lead and link reveal; the panels rise in from the left (0.05s apart), then the open panel's details fade up |
+| mouse over a strip (90ms hover intent) | that panel opens, the previous one closes; the last one hovered stays open. As it opens: the photo settles from 1.1 zoom and full colour returns (CSS), the navy tab drops away, then name, subtext and Browse rise in |
+| keyboard focus on a panel | opens it (so every field can be reached by Tab) |
+| tap / click on a closed panel | opens it; the next tap follows its link |
 
-Layout: 4 columns on desktop (315×213 tiles, 12px gap), 2 columns below 900px.
+**Phones / tablets (≤900px):** the same panels stacked as 64px rows; the open one
+is 320px tall, the name reads horizontally.
+
+**Photos:** `public/assets/fields/*.jpg` (max 1100px). **FMCG & Food** and
+**Supply Chain & Logistics** don't have photos yet: they use a navy stand-in with
+the hero pattern (`.field__img--stand-in`, marked `TODO: photo needed` in the
+HTML). Swap in an `<img class="field__img">` when the photos arrive.
+
+Reduced motion: panels still open and close (instantly); no scroll-in or count.
 
 ## Get started CTA + footer (`cta.js`)
+
+Get started uses the footer's navy (`#09095a`) so the two read as one closing
+block; the footer's hero pattern fades in from its top edge (CSS mask), and the
+footer paints a 2px navy edge upwards so no hairline shows between them.
 
 > Built from the full-page screenshot because the Figma API limit was reached;
 > spacing and sizes are measured from it and may be a few px off the Figma file.
@@ -276,6 +296,6 @@ off-screen.
 Hover (CSS): buttons lighten; press scales to 0.98.
 
 **Footer** (once at 90% of the viewport): brand block, the three link columns and
-the copyright fade up 24px, 0.1s apart. Link hover: a coral underline draws in
+the copyright fade up 24px, 0.1s apart. Link hover: a lilac underline draws in
 left to right (same as the header nav). The logo is the header SVG rendered white
 with a CSS filter.

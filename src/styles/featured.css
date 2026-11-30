@@ -13,7 +13,7 @@
 }
 .featured__bg { position: absolute; inset: 0; pointer-events: none; background: #0b0b5c; }
 .featured__bg img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; opacity: 0.85; }
-/* warm pool behind the featured card, echoing the coral brackets */
+/* soft lilac pool behind the featured card, echoing the brackets */
 .featured__glow {
   position: absolute;
   left: 50%;
@@ -22,7 +22,7 @@
   height: 640px;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 107, 74, 0.14), rgba(182, 174, 255, 0.08) 60%, transparent);
+  background: radial-gradient(closest-side, rgba(169, 139, 255, 0.18), rgba(182, 174, 255, 0.08) 60%, transparent);
   pointer-events: none;
 }
 
@@ -97,7 +97,7 @@
 }
 .fp-row.is-carousel .fp.is-featured { cursor: default; }
 
-/* coral corner brackets, fixed in the middle (sized to the featured card) */
+/* lilac corner brackets, fixed in the middle (sized to the featured card) */
 .fp-frame {
   position: absolute;
   z-index: 20;
@@ -143,7 +143,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(to bottom, rgba(81, 15, 0, 0) 48%, rgba(81, 15, 0, 0.88) 92%);
+  background: linear-gradient(to bottom, rgba(38, 16, 98, 0) 48%, rgba(38, 16, 98, 0.88) 92%);
   opacity: var(--f);
 }
 .fp__overlay {

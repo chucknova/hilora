@@ -1,7 +1,8 @@
 /* ---------- Get started (CTA) ----------
    Built from the full-page screenshot (Figma API limit reached); spacing is
    measured from it, so it may be a few px off the Figma file. */
-.cta { background: var(--neutral-0); padding: 80px 0 90px; }
+/* same navy as the footer below, so the two read as one closing block */
+.cta { background: #09095a; padding: 104px 0 24px; }
 .cta__inner {
   width: min(1240px, 100% - 2 * var(--gutter));
   margin: 0 auto;
@@ -10,7 +11,8 @@
   gap: 48px;
 }
 .cta__head { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-.cta__head .section-head__title { color: var(--navy-800); }
+.cta__head .section-head__eyebrow { color: #c9a7f0; }
+.cta__head .section-head__title { color: var(--neutral-0); }
 
 .cta__grid {
   display: grid;
@@ -32,12 +34,13 @@
 .cta-card--employers {
   background: linear-gradient(120deg, var(--navy-800) 15%, #1f43ac 100%);
   color: var(--neutral-0);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); /* keeps its edge on the navy section */
 }
-.cta-card--pros { background: var(--coral-200); color: var(--navy-800); }
+.cta-card--pros { background: var(--lilac-200); color: var(--navy-800); }
 
 .cta-card__copy { display: flex; flex-direction: column; max-width: 290px; }
 .cta-card__eyebrow { font-family: var(--font-ui); font-weight: 600; font-size: 14px; line-height: 1.4; }
-.cta-card--employers .cta-card__eyebrow { color: #ff8b6f; }
+.cta-card--employers .cta-card__eyebrow { color: var(--lilac-300); }
 .cta-card--pros .cta-card__eyebrow { color: var(--blue-700); }
 .cta-card__title {
   margin-top: 12px;
@@ -65,8 +68,8 @@
   transition: background-color 0.25s var(--ease-out), transform 0.25s var(--ease-out);
 }
 .cta-btn:active { transform: scale(0.98); }
-.cta-btn--coral { background: var(--coral-500); color: var(--navy-900); }
-.cta-btn--coral:hover { background: #ff8467; }
+.cta-btn--lilac { background: var(--lilac-400); color: var(--navy-900); }
+.cta-btn--lilac:hover { background: #bba3ff; }
 .cta-btn--navy { background: var(--navy-800); color: var(--neutral-0); }
 .cta-btn--navy:hover { background: var(--navy-600); }
 
@@ -113,7 +116,7 @@
   .mock { left: 52%; }
 }
 @media (max-width: 640px) {
-  .cta { padding: 56px 0; }
+  .cta { padding: 64px 0 16px; }
   .cta__inner { gap: 32px; }
   .cta-card { min-height: 0; padding: 36px 24px 28px; }
   .cta-card__title { font-size: 32px; }
@@ -126,6 +129,9 @@
 .site-footer {
   position: relative;
   background: #09095a;
+  /* paints 2px of navy over Get started's bottom edge, so no hairline of page
+     white shows where the two navy blocks meet on a fractional pixel */
+  box-shadow: 0 -2px 0 #09095a;
   color: var(--neutral-0);
   font-family: "Inter", var(--font-sans);
   overflow: hidden;
@@ -140,6 +146,9 @@
   background: url("/assets/hero/pattern-bg.jpg") center / cover;
   mix-blend-mode: multiply;
   opacity: 0.9;
+  /* fade the pattern in from the top so the footer flows on from Get started */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 320px);
+  mask-image: linear-gradient(to bottom, transparent, #000 320px);
 }
 .site-footer__inner {
   width: min(1200px, 100% - 2 * var(--gutter));
@@ -183,7 +192,7 @@
   right: 0;
   bottom: -3px;
   height: 1.5px;
-  background: var(--coral-500);
+  background: var(--lilac-400);
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.4s var(--ease-out);

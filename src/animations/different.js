@@ -9,7 +9,7 @@
  * rise in in reading order (0.08s apart); in each, the illustration settles and
  * the text follows.
  *
- * Hover (mouse only): the card outline darkens and the coral corner brackets
+ * Hover (mouse only): the card outline darkens and the lilac corner brackets
  * (as on the Featured frame) snap in around the card — both pure CSS. The
  * illustration makes one short, restrained gesture that fits the feature
  * (data-gesture):

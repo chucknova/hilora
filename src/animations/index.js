@@ -46,6 +46,7 @@ export function initAnimations() {
         initHeroStatic();
         initCredsStatic();
         initSaveButtons({ animate: false });
+        initFieldsAnimations({ animate: false }); // panels still open and close
         return;
       }
 

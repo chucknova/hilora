@@ -45,7 +45,7 @@ export function sheen(el, { duration = 1.1, angle = 105 } = {}) {
  * Pieces are appended to `layer` (which should be position:relative/absolute
  * with overflow hidden) and remove themselves when done.
  */
-export function confettiBurst(layer, origin, { count = 26, colors = ["#FF6B4A", "#FDE9B0", "#98B8F1", "#FFFFFF", "#FFC2B2", "#A7EC31"], gravity = 420 } = {}) {
+export function confettiBurst(layer, origin, { count = 26, colors = ["#A98BFF", "#FDE9B0", "#98B8F1", "#FFFFFF", "#E7D1FF", "#A7EC31"], gravity = 420 } = {}) {
   const box = layer.getBoundingClientRect();
   const o = origin.getBoundingClientRect();
   // layer may be scaled with CSS zoom; convert screen px into the layer's own px

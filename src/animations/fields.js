@@ -1,36 +1,99 @@
 /**
- * PICK A FIELD / INDUSTRY
+ * BROWSE BY FIELD — expanding photo panels
  *
- * Scroll-in (once, when the section reaches 75% of the viewport):
- *   1. Eyebrow fades up, title lines rise out of a mask.
- *   2. Tiles rise in as a wave across the grid (row by row, left to right),
- *      each photo settling from a slight zoom.
- *   3. The "N verified profiles" numbers count up from 0.
+ * Twelve tall photo panels in a row. One field is open (wide: name, count of
+ * verified sample profiles, Browse); the rest are narrow strips with the name
+ * running up a navy tab. The width change is CSS (flex-grow transition, see
+ * fields.css); this file decides which panel is open.
  *
- * Hover is CSS (fields.css): photo zooms 1.06, shade deepens, arrow nudges
- * up-right; the "See all" wash lightens.
+ * Opening a panel:
+ *   - mouse: hover a strip (after a short 90ms intent delay, so sweeping the
+ *     pointer across the row doesn't flick every panel open). The last one
+ *     hovered stays open.
+ *   - keyboard: focusing a panel's link opens it.
+ *   - touch / click on a closed panel: the first tap opens it, the next one
+ *     follows the link.
+ * As a panel opens, its photo settles from a slight zoom (CSS), the name and
+ * Browse rise in.
  *
- * Targets: .fields, .fields__title, .field, .field__img, .field [data-count]
+ * Phones / tablets (≤900px): the same panels stacked vertically as rows.
+ *
+ * Scroll-in (once): eyebrow, title lines, lead and link reveal; the panels rise
+ * in from the left, one after another.
+ *
+ * Reduced motion: panels still open and close (instantly); no scroll-in or count.
  */
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
-import { countUp, unclipMasks } from "./utils.js";
+import { unclipMasks } from "./utils.js";
 
 const CONFIG = {
   start: "top 75%",
-  stagger: 0.07,
+  closedMax: 76, // px: closed strips are as wide as this allows…
+  closedMin: 48, // …but never narrower than this
+  openMin: 380, // px the open panel keeps at the very least
+  hoverIntent: 0.09, // s
+  stagger: 0.05,
 };
 
-export function initFieldsAnimations() {
+export function initFieldsAnimations({ animate = true } = {}) {
   const section = document.querySelector(".fields");
   if (!section) return;
   gsap.set(section, { autoAlpha: 1 });
 
-  const tiles = section.querySelectorAll(".field");
-  const counts = section.querySelectorAll("[data-count]");
+  const row = section.querySelector(".fields__row");
+  const panels = [...row.querySelectorAll(".field")];
+  const rowLayout = window.matchMedia("(min-width: 901px)");
+
+  /* ---- keep closed strips ~56px wide whatever the row width ---- */
+  const sizeRow = () => {
+    if (!rowLayout.matches) return;
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const avail = row.clientWidth - gap * (panels.length - 1);
+    const others = panels.length - 1;
+    const closed = Math.min(CONFIG.closedMax, Math.max(CONFIG.closedMin, (avail - CONFIG.openMin) / others));
+    row.style.setProperty("--open-grow", Math.max(3, avail / closed - (panels.length - 1)).toFixed(2));
+  };
+  sizeRow();
+  if (!row.dataset.sized) {
+    row.dataset.sized = "true";
+    new ResizeObserver(sizeRow).observe(row);
+  }
+
+  /* ---- which panel is open ---- */
+  let current = Math.max(0, panels.findIndex((p) => p.classList.contains("is-open")));
+  function open(i) {
+    if (i === current) return;
+    current = i;
+    panels.forEach((p, k) => p.classList.toggle("is-open", k === i));
+  }
+
+  if (!row.dataset.bound) {
+    row.dataset.bound = "true";
+    panels.forEach((panel, i) => {
+      const link = panel.querySelector(".field__link");
+      let intent = null;
+      panel.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
+        intent = gsap.delayedCall(CONFIG.hoverIntent, () => open(i));
+      });
+      panel.addEventListener("pointerleave", () => intent?.kill());
+      // keyboard focus only: a tap also focuses the link, and must not count as "already open"
+      link.addEventListener("focus", () => link.matches(":focus-visible") && open(i));
+      link.addEventListener("click", (e) => {
+        if (i !== current) {
+          e.preventDefault();
+          open(i);
+        }
+      });
+    });
+  }
+
+  if (!animate) return;
+
+  /* ---- scroll-in ---- */
   const split = SplitText.create(section.querySelector(".fields__title"), { type: "lines", mask: "lines" });
   unclipMasks(split);
-  counts.forEach((el) => (el.textContent = "0"));
 
   gsap
     .timeline({
@@ -39,16 +102,12 @@ export function initFieldsAnimations() {
     })
     .from(section.querySelector(".section-head__eyebrow"), { y: 16, autoAlpha: 0, duration: 0.7 })
     .from(split.lines, { yPercent: 125, duration: 1, stagger: 0.1, ease: "power4.out" }, 0.1)
-    .from(
-      tiles,
-      { y: 40, scale: 0.96, autoAlpha: 0, duration: 0.9, ease: "expo.out", stagger: { each: CONFIG.stagger, grid: "auto", from: "start" } },
-      0.25
-    )
-    .from(
-      section.querySelectorAll(".field__img"),
-      // clearProps hands transform back to CSS so the hover zoom works afterwards
-      { scale: 1.15, duration: 1.4, stagger: { each: CONFIG.stagger, grid: "auto", from: "start" }, clearProps: "transform" },
-      0.25
-    )
-    .add(() => counts.forEach((el, i) => countUp(el, Number(el.dataset.count), { duration: 1 }).delay(i * 0.05)), 0.7);
+    .from(section.querySelector(".fields__aside").children, { y: 18, autoAlpha: 0, duration: 0.8, stagger: 0.1 }, 0.35)
+    .from(panels, { y: 70, autoAlpha: 0, duration: 1.1, ease: "expo.out", stagger: CONFIG.stagger, clearProps: "transform" }, 0.3)
+    .fromTo(
+      panels[current].querySelector(".field__info"),
+      { autoAlpha: 0, y: 14 },
+      { autoAlpha: 1, y: 0, duration: 0.7, clearProps: "all" },
+      0.9
+    );
 }

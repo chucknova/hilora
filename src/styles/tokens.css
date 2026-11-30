@@ -25,8 +25,12 @@
   --blue-400: #6693e6;
   --blue-500: #3f74d8;
   --blue-700: #1b4ea3;
-  --coral-200: #ffc2b2;
-  --coral-500: #ff6b4a;
+  --lilac-100: #efe5ff;
+  --lilac-200: #e7d1ff; /* soft panels (e.g. the "Get verified" card) */
+  --lilac-300: #c9a7f0; /* eyebrows on navy */
+  --lilac-400: #a98bff; /* accent: corner brackets, buttons on navy, link underlines */
+  --lilac-500: #8f6cf5; /* accent hover on light backgrounds */
+  --lilac-600: #6b4fd8; /* eyebrows / text accents on white */
   --green-500: #1f8a5c;
   --green-600: #17704a;
   --amber-100: #fde9b0;

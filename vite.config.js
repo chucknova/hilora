@@ -30,6 +30,7 @@ export default defineConfig({
         "contractors/checkout": resolve(__dirname, "contractors/checkout.html"),
         "contractors/booking": resolve(__dirname, "contractors/booking.html"),
         "contractors/jobs": resolve(__dirname, "contractors/jobs.html"),
+        "contractors/messages": resolve(__dirname, "contractors/messages.html"),
       },
     },
   },

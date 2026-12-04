@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/market-head.html -->
+    <title>Messages · Hilora</title>
+    <meta name="description" content="Your conversations with contractors and Hilora support." />
+  </head>
+  <body data-page="messages">
+    <!-- @include partials/market-header-user.html -->
+
+    <main class="ms-page">
+      <!-- ============ J12-07 MESSAGES ============ -->
+      <div class="ms">
+        <aside class="ms__list" aria-label="Conversations">
+          <h1 class="ms__title">Messages</h1>
+          <label class="ms-search">
+            <span class="sr-only">Search messages</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
+            <input type="search" placeholder="Search messages" autocomplete="off" />
+          </label>
+          <ul class="ms-threads" role="list"></ul>
+          <p class="ms-threads__empty" hidden>No conversations match.</p>
+        </aside>
+
+        <section class="ms__chat" aria-labelledby="ms-chat-name">
+          <header class="ms-head">
+            <img class="ms-head__photo" src="" width="44" height="44" alt="" />
+            <div class="ms-head__copy">
+              <h2 class="ms-head__name" id="ms-chat-name"></h2>
+              <p class="ms-head__meta"></p>
+            </div>
+            <a href="#" class="ms-head__btn ms-head__view"></a>
+            <button type="button" class="ms-head__report">Report</button>
+          </header>
+          <p class="ms-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>Keep payments on Hilora. Money paid outside Hilora isn’t protected.</p>
+          <ol class="ms-log" aria-live="polite" aria-label="Conversation"></ol>
+
+          <div class="ms-blocked" role="alert" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 7.5v5.5M12 16.2v.3" /></svg>
+            <div><p class="ms-blocked__title"></p><p class="ms-blocked__text">Phone numbers, emails and links can’t be shared in messages. This keeps your payment protected. Edit your message and send again.</p></div>
+          </div>
+
+          <form class="ms-compose" novalidate>
+            <label class="ms-attach" aria-label="Add a photo"><input type="file" accept="image/*" class="sr-only" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 7.5l-7.6 7.6a2 2 0 0 0 2.8 2.8l7.9-7.9a3.8 3.8 0 0 0-5.4-5.4l-8 8a5.6 5.6 0 0 0 7.9 7.9l6.4-6.4" /></svg></label>
+            <label class="sr-only" for="ms-input">Write a message</label>
+            <textarea id="ms-input" rows="1" placeholder="Write a message" aria-describedby="ms-blocked-title"></textarea>
+            <button type="submit" class="ms-send" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-7-6 16-2.6-6.4z" /></svg></button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- @include partials/report-dialogs.html -->
+  </body>
+</html>

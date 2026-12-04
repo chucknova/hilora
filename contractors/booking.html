@@ -71,6 +71,19 @@
         </form>
       </dialog>
 
+      <!-- J12-16a–e · payment details (filled by job.js from job-states.js → payment()) -->
+      <dialog class="pd" aria-labelledby="pd-title">
+        <header class="rp__head"><h2 class="rp__title" id="pd-title">Payment</h2><button type="button" class="rp__close" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></header>
+        <div class="pd__body">
+          <p class="pd__label"></p>
+          <p class="pd__amount"><span class="pd__num"></span><span class="pd__badge"></span></p>
+          <ol class="pd-steps"></ol>
+          <dl class="pd-sum"></dl>
+          <p class="pd__card"><i class="co-ico co-ico--card" aria-hidden="true"></i>Visa ending 4417 · Paid Tue 17 Nov, 9:41am · Booking HB-2611-0418</p>
+        </div>
+        <footer class="rp__foot"><button type="button" class="rp-btn rp-btn--ghost" data-close>Close</button><button type="button" class="rp-btn rp-btn--primary pd__receipt">Download receipt</button></footer>
+      </dialog>
+
       <div class="jb-toast" role="status" hidden></div>
     </main>
     <!-- @include partials/report-dialogs.html -->

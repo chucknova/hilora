@@ -29,6 +29,7 @@ import { initQuotes, initCheckout } from "./booking.js";
 import { initJob } from "./job.js";
 import { initJobs } from "./jobs.js";
 import { initReport } from "./report.js";
+import { initMessages } from "./messages.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Handy for tweaking in the browser console during development only
@@ -46,6 +47,7 @@ if (page === "quotes") initQuotes();
 if (page === "checkout") initCheckout();
 if (page === "booking") initJob();
 if (page === "jobs") initJobs();
+if (page === "messages") initMessages();
 // prototype sign-out: forget the signed-in / phone-confirmed flags for this tab
 document.querySelectorAll("[data-sign-out]").forEach((a) =>
   a.addEventListener("click", () => {

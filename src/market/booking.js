@@ -51,7 +51,7 @@ export function initQuotes() {
     </div>
     <div class="qcard__actions">
       <a class="qcard__book" href="/contractors/checkout.html?q=${id}">Book and pay<span class="sr-only"> with ${q.name}</span></a>
-      <a class="qcard__msg" href="#">Message<span class="sr-only"> ${q.name}</span></a>
+      <a class="qcard__msg" href="/contractors/messages.html?thread=${id}">Message<span class="sr-only"> ${q.name}</span></a>
     </div>`;
 
   function paintHead() {

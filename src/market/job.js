@@ -27,7 +27,7 @@
  */
 import { gsap } from "gsap";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
-import { states } from "./job-states.js";
+import { states, payment } from "./job-states.js";
 import { initReport } from "./report.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,7 +65,7 @@ export function initJob() {
         <p class="jb-who__name">${hidden ? `Licensed electrician, ${c.area}` : c.business}</p>
         <p class="jb-who__meta"><span class="jb-star" aria-hidden="true">★</span> ${c.rating} · ${hidden ? st.whoNote || "Name and number shown once they confirm" : c.name}</p>
       </div>
-      ${st.calls ? `<a href="tel:+2348030000000" class="jb-round" aria-label="Call ${c.business}"><i class="jb-ico jb-ico--call" aria-hidden="true"></i></a><a href="#" class="jb-round jb-round--dark" aria-label="Message ${c.business}"><i class="jb-ico jb-ico--chat" aria-hidden="true"></i></a>` : ""}`;
+      ${st.calls ? `<a href="tel:+2348030000000" class="jb-round" aria-label="Call ${c.business}"><i class="jb-ico jb-ico--call" aria-hidden="true"></i></a><a href="/contractors/messages.html?thread=${c.id}" class="jb-round jb-round--dark" aria-label="Message ${c.business}"><i class="jb-ico jb-ico--chat" aria-hidden="true"></i></a>` : ""}`;
     who.classList.toggle("is-hidden", hidden);
   }
 
@@ -141,6 +141,43 @@ export function initJob() {
     }, 3800);
   }
 
+  let onHold = false; // set when a contractor report asks to hold the payment
+
+  // payment details (J12-16a–e): the Payment row opens a breakdown for this state
+  const pd = $(".pd");
+  $(".jb-pay").addEventListener("click", (e) => {
+    e.preventDefault();
+    const p = payment(current, c, m, { hold: onHold });
+    $(".pd__label", pd).textContent = p.label;
+    $(".pd__num", pd).textContent = p.amount;
+    const badge = $(".pd__badge", pd);
+    badge.textContent = p.badge.text;
+    badge.dataset.tone = p.badge.tone;
+    $(".pd-steps", pd).innerHTML = p.steps
+      .map((st) => `<li data-mode="${st.mode}"${st.mode === "now" || st.mode === "hold" ? ' aria-current="step"' : ""}><strong>${st.title}</strong><span>${st.sub}</span></li>`)
+      .join("");
+    $(".pd-sum", pd).innerHTML =
+      p.rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("") +
+      `<div class="pd-sum__total"><dt>${p.total[0]}</dt><dd>${p.total[1]}</dd></div>`;
+    pd.dataset.receipt = JSON.stringify(p);
+    pd.showModal();
+    if (!reduce) gsap.from($(".pd-steps", pd).children, { opacity: 0, x: -8, duration: 0.35, stagger: 0.08, delay: 0.1, ease: "power2.out", clearProps: "all" });
+  });
+  pd.addEventListener("click", (e) => {
+    if (e.target === pd || e.target.closest("[data-close]")) pd.close();
+  });
+  // a simple printable receipt (HTML file) for the prototype
+  $(".pd__receipt", pd).addEventListener("click", () => {
+    const p = JSON.parse(pd.dataset.receipt);
+    const rows = [...p.rows, p.total].map(([k, v]) => `<tr><td>${k}</td><td style="text-align:right">${v}</td></tr>`).join("");
+    const html = `<!doctype html><meta charset="utf-8"><title>Hilora receipt HB-2611-0418</title><body style="font:16px/1.5 system-ui;max-width:560px;margin:40px auto;color:#0d0d5e"><h1 style="font-size:22px">Hilora receipt</h1><p>Booking HB-2611-0418 · Full rewire of a 3-bedroom flat<br>${c.business}<br>Visa ending 4417 · Paid Tue 17 Nov, 9:41am</p><p><strong>${p.label}: ${p.amount}</strong> (${p.badge.text})</p><table style="width:100%;border-collapse:collapse">${rows}</table></body>`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    a.download = "hilora-receipt-HB-2611-0418.html";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
   // help and reports (J12-15, J12-10, J12-14): one dialog, see report.js
   const report = initReport({
     context: "booking",
@@ -148,7 +185,10 @@ export function initJob() {
     onJob: () => go("problem", "Problem reported. Hilora is reviewing it."),
     onContractor: ({ hold }) => {
       say("Report sent. We’ll email you within 2 working days.");
-      if (hold) $(".jb-pay .jb-link__sub").textContent = `${m.quote} on hold while Hilora reviews`;
+      if (hold) {
+        onHold = true;
+        $(".jb-pay .jb-link__sub").textContent = `${m.quote} on hold while Hilora reviews`;
+      }
     },
   });
 

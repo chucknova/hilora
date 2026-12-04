@@ -340,6 +340,7 @@ Snapshots of all 46 screens, the layer map and each screen's text are in
 | Book and pay | J12-05 | `contractors/checkout.html` (`?q=chinedu|emmanuel|tunde`) |
 | Booking (12 states) | J12-06a–k, H4, I2 | `contractors/booking.html` (`?state=<name>`) |
 | My job bookings | J12-13 | `contractors/jobs.html` (`?tab=past`) |
+| Messages | J12-07, J12-07b | `contractors/messages.html` (`?thread=chinedu|emmanuel|tunde|support`) |
 
 **Shared parts:** `partials/market-head.html`, `market-header.html` and
 `market-footer.html` are dropped into each page by a small include step in
@@ -501,5 +502,31 @@ a booking "Also hold my payment while Hilora reviews").
 sit in the navy banner as the subheader under the job title
 ("14 Akinola Street, Yaba, Lagos • Thu 19 to Sat 21 Nov, from 8am").
 
-**Still to build:**
-job states (J12-06), reviews, reports, messages and payment details.
+**Messages (J12-07, J12-07b)** — `src/market/messages.js`, page `contractors/messages.html`.
+Conversations on the left (searchable), the open one on the right. Every
+"Message" link (booking page, quotes, account menu) opens `?thread=<id>`.
+- Same business-name rule: unbooked contractors show as "Licensed electrician,
+  <area>" with "View quote"; the booked one shows Bright Spark Electrical with
+  "View booking". Hilora support has no Report button.
+- Sending: your bubble rises in (12px, 0.35s); on the booked thread three
+  typing dots pulse, then a reply rises in about 2s later. Times read "5:09pm".
+- Contact details are blocked (J12-07b): a phone number, email address or link
+  isn't sent. A red error ("Message not sent: it includes a phone number")
+  rises in above the box, the box turns red, and both clear as soon as the
+  details are edited out.
+- The paperclip sends a photo as an image bubble. Report opens the
+  report-the-contractor dialog (profile version).
+
+**Payment details (J12-16a–e)** — the Payment row on the booking page opens a
+dialog (`.pd` in `booking.html`); wording comes from `payment()` in
+`src/market/job-states.js`.
+- Header: what the money is doing and the amount, with a badge: Held by Hilora,
+  On hold (problem reported, or a contractor report with "hold"), Released,
+  Partly refunded (resolved: ₦25,000 back), Refunded (cancelled or never
+  confirmed: the full ₦186,500).
+- A three-step timeline: done = navy tick, now = orange (as the tracker),
+  on hold = red. Below it, the breakdown (quote, ₦1,500 fee, total).
+- "Download receipt" saves an HTML receipt (`hilora-receipt-HB-2611-0418.html`).
+  Close, Esc or a click outside closes it; focus returns to the Payment row.
+
+**Still to build:** nothing on the customer page; next comes the PRD.

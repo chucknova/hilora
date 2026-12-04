@@ -23,10 +23,12 @@
             <span class="dir-search__label">Service</span>
             <input name="service" type="text" placeholder="Electrician, plumber, AC repair…" autocomplete="off" list="trades" />
           </label>
-          <label class="dir-search__field dir-search__field--area">
-            <span class="dir-search__label">Area</span>
-            <input name="area" type="text" value="Yaba, Lagos" autocomplete="off" />
-          </label>
+          <div class="dir-search__field dir-search__field--area" data-area>
+            <label class="dir-search__label" for="dir-area">Area</label>
+            <input id="dir-area" name="area" type="text" placeholder="e.g. Yaba, Lagos" autocomplete="address-level2" aria-describedby="dir-area-note" />
+            <button type="button" class="qr-area__locate dir-search__locate" aria-label="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /><circle cx="12" cy="12" r="7" /></svg></button>
+            <span class="qr-area__note dir-search__note" id="dir-area-note" aria-live="polite"></span>
+          </div>
           <label class="dir-search__field dir-search__field--when">
             <span class="dir-search__label">When</span>
             <select name="when">

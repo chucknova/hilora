@@ -8,7 +8,7 @@
  * Per page (body[data-page]):
  *   - results: the quote tray — "Request a quote" adds a contractor (max 3),
  *     the tray lists them with a progress bar, × removes one, and the send
- *     button counts them. The tray survives reloads in this tab
+ *     button counts them and opens the request dialog (quote-request.js). The tray survives reloads in this tab
  *     (sessionStorage) and `?add=<id>` adds someone on arrival (used by the
  *     profile page's "Request a Quote").
  *   - all pages: content eases in once on load.
@@ -23,14 +23,19 @@ import "../styles/header.css";
 import "../styles/market.css";
 import { gsap } from "gsap";
 import { initHeader } from "../header.js";
+import { initQuoteRequest } from "./quote-request.js";
+import { initLocate } from "./locate.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Handy for tweaking in the browser console during development only
+if (import.meta.env?.DEV) window.gsap = gsap;
 const page = document.body.dataset.page;
 
 initHeader();
 initMobileMenu();
 initMenus();
 initSaves();
+if (page === "directory") initDirectory();
 if (page === "results") initQuoteTray();
 if (page === "profile") initProfile();
 if (!reduce) enter();
@@ -174,7 +179,6 @@ function initQuoteTray() {
     hint.textContent = n === 0 ? "Add up to 3" : n < MAX ? `You can still add ${MAX - n === 1 ? "one" : "two"} more` : "That’s the maximum of 3";
     send.textContent = n ? `Send quote request to ${n === 1 ? "1 electrician" : `all ${n}`}` : "Send quote request";
     send.setAttribute("aria-disabled", String(n === 0));
-    send.href = n ? "#describe-your-job" : "#";
     cards.forEach((card, id) => {
       const on = picked.includes(id);
       const btn = card.querySelector(".pro__quote");
@@ -214,8 +218,28 @@ function initQuoteTray() {
   }
 
   cards.forEach((card, id) => card.querySelector(".pro__quote").addEventListener("click", () => toggle(id)));
-  send.addEventListener("click", (e) => { if (send.getAttribute("aria-disabled") === "true") e.preventDefault(); });
+
+  // the send button opens the request dialog; once sent, the tray empties
+  const request = initQuoteRequest({
+    getPicked: () => picked.map((id) => ({ id, ...cards.get(id).dataset })),
+    onSent: () => {
+      picked = [];
+      list.innerHTML = "";
+      render();
+    },
+  });
+  send.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (send.getAttribute("aria-disabled") !== "true") request.open();
+  });
   render();
+}
+
+/* ---------- directory: area via location (never prefilled) ---------- */
+function initDirectory() {
+  const form = document.querySelector(".dir-search");
+  if (!form) return;
+  initLocate(form.querySelector("[data-area]")).prefillIfAllowed();
 }
 
 /* ---------- profile ---------- */

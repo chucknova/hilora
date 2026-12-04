@@ -98,7 +98,7 @@
         <section class="m-results__list" aria-labelledby="results-count">
           <p class="m-results__count" id="results-count">22 electricians match your filters</p>
 
-          <article class="pro" data-id="chinedu" data-name="Chinedu Okafor" data-role="Licensed Electrical Installer" data-from="₦8,000" data-photo="/assets/market/contractor-1.webp">
+          <article class="pro" data-id="chinedu" data-replies="about 3 hours" data-name="Chinedu Okafor" data-role="Licensed Electrical Installer" data-from="₦8,000" data-photo="/assets/market/contractor-1.webp">
             <img class="pro__photo" src="/assets/market/contractor-1.webp" width="120" height="120" alt="" style="object-position: 50% 15%" />
             <div class="pro__info">
               <div class="pro__who">
@@ -133,7 +133,7 @@
             </div>
           </article>
 
-          <article class="pro" data-id="emmanuel" data-name="Emmanuel Irinen" data-role="Licensed Electrical Installer" data-from="₦10,000" data-photo="/assets/market/contractor-2.webp">
+          <article class="pro" data-id="emmanuel" data-replies="about 1 hour" data-name="Emmanuel Irinen" data-role="Licensed Electrical Installer" data-from="₦10,000" data-photo="/assets/market/contractor-2.webp">
             <img class="pro__photo" src="/assets/market/contractor-2.webp" width="120" height="120" alt="" style="object-position: 50% 20%" />
             <div class="pro__info">
               <div class="pro__who">
@@ -168,7 +168,7 @@
             </div>
           </article>
 
-          <article class="pro" data-id="tunde" data-name="Tunde Bakare" data-role="Electrical Engineer" data-from="₦12,000" data-photo="/assets/market/contractor-3.webp">
+          <article class="pro" data-id="tunde" data-replies="about 2 hours" data-name="Tunde Bakare" data-role="Electrical Engineer" data-from="₦12,000" data-photo="/assets/market/contractor-3.webp">
             <img class="pro__photo" src="/assets/market/contractor-3.webp" width="120" height="120" alt="" style="object-position: 50% 20%" />
             <div class="pro__info">
               <div class="pro__who">
@@ -217,11 +217,125 @@
               <div class="tray__track"><span class="tray__fill"></span></div>
               <p class="tray__hint"></p>
             </div>
-            <a href="#" class="m-btn m-btn--primary tray__send">Send quote request</a>
+            <button type="button" class="m-btn m-btn--primary tray__send">Send quote request</button>
           </div>
           <p class="m-note">Quotes are free to request. Keep all bookings, messages and payments on Hilora. Jobs arranged off the platform lose escrow and dispute protection, and Hilora can't be held responsible for them.</p>
         </aside>
       </div>
+
+      <!-- ============ J12-03 REQUEST A QUOTE (one dialog, four steps) ============ -->
+      <dialog class="qr" aria-labelledby="qr-title-describe">
+        <div class="qr__box">
+          <button type="button" class="qr__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+
+          <!-- 1 · Describe your job -->
+          <form class="qr__step qr__step--describe" data-step="describe" novalidate>
+            <h2 class="qr__title" id="qr-title-describe">Send request for a quote for this job</h2>
+            <div class="qr__fields">
+              <label class="qr-field">
+                <span class="qr-field__label">Short job title</span>
+                <input name="title" type="text" required maxlength="80" placeholder="e.g. Fix sockets that keep tripping" data-examples="Fix sockets that keep tripping|Install a new distribution board|Full rewire of a 3-bedroom flat|Set up a 5kVA inverter and batteries|Add outdoor security lights" aria-describedby="qr-title-err" />
+                <span class="qr-field__err" id="qr-title-err">Give the job a short title.</span>
+              </label>
+              <label class="qr-field">
+                <span class="qr-field__label">What needs doing?</span>
+                <textarea name="job" rows="4" required placeholder="Describe the job you want to be done" aria-describedby="qr-job-err"></textarea>
+                <span class="qr-field__err" id="qr-job-err">Tell the electricians a little about the job.</span>
+              </label>
+              <fieldset class="qr-when">
+                <legend class="qr-field__label">When do you need it done?</legend>
+                <div class="qr-when__opts">
+                  <label class="qr-opt"><input type="radio" name="when" value="asap" checked /><span class="qr-opt__dot" aria-hidden="true"></span><span><strong>As soon as possible</strong><span>Within 2 days</span></span></label>
+                  <label class="qr-opt"><input type="radio" name="when" value="dates" /><span class="qr-opt__dot" aria-hidden="true"></span><span><strong>Pick dates</strong><span>Set the date yourself</span></span></label>
+                </div>
+                <div class="qr-when__dates" hidden>
+                  <label class="qr-field"><span class="qr-field__label">From</span><input type="date" name="from" /></label>
+                  <label class="qr-field"><span class="qr-field__label">To</span><input type="date" name="to" /></label>
+                </div>
+              </fieldset>
+              <div class="qr-row">
+                <div class="qr-field" data-area>
+                  <label class="qr-field__label" for="qr-area">Area</label>
+                  <div class="qr-area">
+                    <input id="qr-area" name="area" type="text" placeholder="e.g. Yaba, Lagos" required autocomplete="address-level2" aria-describedby="qr-area-note qr-area-err" />
+                    <button type="button" class="qr-area__locate" aria-label="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /><circle cx="12" cy="12" r="7" /></svg></button>
+                  </div>
+                  <span class="qr-area__note" id="qr-area-note" aria-live="polite"></span>
+                  <span class="qr-field__err" id="qr-area-err">Add the area so nearby electricians can quote.</span>
+                </div>
+                <label class="qr-field">
+                  <span class="qr-field__label">Street address</span>
+                  <input name="street" type="text" placeholder="Enter your street address" required autocomplete="street-address" aria-describedby="qr-street-err" />
+                  <span class="qr-field__err" id="qr-street-err">Add the street so they can price travel.</span>
+                </label>
+              </div>
+              <div class="qr-photos">
+                <span class="qr-field__label">Photos <span class="qr-field__opt">(optional, up to 6)</span></span>
+                <ul class="qr-photos__list">
+                  <li class="qr-photos__add-wrap"><label class="qr-photos__add"><input type="file" accept="image/*" multiple class="sr-only" /><img src="/assets/market/i-photo-add.svg" width="25" height="25" alt="" /><span>Add</span></label></li>
+                </ul>
+              </div>
+            </div>
+            <button type="submit" class="qr__cta"><span class="qr__cta-label">Send quote request</span><span class="qr__faces" aria-hidden="true"></span></button>
+          </form>
+
+          <!-- 2 · Sign in (only when signed out) -->
+          <form class="qr__step qr__step--signin" data-step="signin" novalidate hidden>
+            <div class="qr__faces qr__faces--lg" aria-hidden="true"></div>
+            <div class="qr__head">
+              <h2 class="qr__title">Sign in to send your request</h2>
+              <p class="qr__lead">Only one step left to send your quote request to <span data-count-text>3 electricians</span>.</p>
+            </div>
+            <div class="qr__fields qr__fields--tight">
+              <label class="qr-field"><span class="qr-field__label">Email address</span><input name="email" type="email" placeholder="you@example.com" autocomplete="email" required /></label>
+              <div class="qr-field">
+                <label class="qr-field__label" for="qr-pass">Password</label>
+                <div class="qr-pass">
+                  <input id="qr-pass" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+                  <button type="button" class="qr-pass__eye" aria-label="Show password" aria-pressed="false"><img src="/assets/market/i-eye-closed.svg" width="21" height="20" alt="" /></button>
+                </div>
+                <a href="#" class="qr-link qr-link--alert">Forgot password?</a>
+              </div>
+              <p class="qr-field__err qr-signin__err" role="alert">Enter your email and password.</p>
+            </div>
+            <button type="submit" class="qr__cta">Sign in</button>
+            <p class="qr__small">New to Hilora? <a href="#" class="qr-link">Create a free account</a></p>
+            <p class="qr__legal">By signing in you agree to Hilora’s <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>.</p>
+          </form>
+
+          <!-- 3 · Confirm your phone -->
+          <form class="qr__step qr__step--phone" data-step="phone" novalidate hidden>
+            <div class="qr__art"><img src="/assets/market/phone-otp.webp" width="134" height="134" alt="" /></div>
+            <div class="qr__head">
+              <h2 class="qr__title">Confirm your phone number</h2>
+              <p class="qr__lead">We sent a 6-digit code to <strong>0803 ••• 1290</strong>.<br />Enter it to send your request to the <span data-count-text>3 electricians</span>.</p>
+            </div>
+            <div class="qr-code">
+              <div class="qr-code__boxes" role="group" aria-label="6-digit code">
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 1" autocomplete="one-time-code" />
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+              </div>
+              <p class="qr-code__help"><span class="qr-code__resend" aria-live="polite">Didn’t get it? You can resend in <span class="qr-code__time">0:42</span>.</span> <a href="#" class="qr-link qr-link--alert">Use a different number</a></p>
+            </div>
+            <button type="submit" class="qr__cta" disabled>Confirm and send request</button>
+          </form>
+
+          <!-- 4 · Request sent -->
+          <div class="qr__step qr__step--sent" data-step="sent" hidden>
+            <div class="qr__tick" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11 20.5l6 6 12-13" /></svg></div>
+            <div class="qr__head">
+              <h2 class="qr__title" tabindex="-1">Your request is on its way</h2>
+              <p class="qr__lead">We’ll email and text you as each quote arrives. Most come within 24 hours.</p>
+            </div>
+            <ul class="qr-sent"></ul>
+            <a href="#my-jobs" class="qr__cta">Go to my jobs</a>
+          </div>
+        </div>
+      </dialog>
     </main>
 
     <!-- @include partials/market-footer.html -->

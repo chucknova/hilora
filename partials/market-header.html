@@ -10,10 +10,22 @@
           <a href="/contractors/" class="site-nav__link" aria-current="page">For contractors</a>
           <a href="#" class="site-nav__link">For Oil and Gas Companies</a>
           <a href="#" class="site-nav__link">Pricing</a>
-          <button type="button" class="site-nav__link site-nav__more" aria-expanded="false">
-            More
-            <img src="/assets/chevron-down.svg" width="20" height="20" alt="" />
-          </button>
+          <div class="site-nav__more-wrap">
+            <button type="button" class="site-nav__link site-nav__more" aria-expanded="false" aria-controls="more-menu">
+              More
+              <img src="/assets/chevron-down.svg" width="20" height="20" alt="" />
+            </button>
+            <div class="more-menu" id="more-menu" hidden>
+              <ul>
+                <li><a href="#"><strong>Graduates</strong><span>Checked First Class and 2:1 graduates</span></a></li>
+                <li><a href="#"><strong>HILORA BLACK</strong><span>We headhunt hard-to-fill roles</span></a></li>
+                <li><a href="#"><strong>HR Scouts</strong><span>Earn bounties for placed candidates</span></a></li>
+                <li><a href="#"><strong>How it works</strong><span>How we verify every profile</span></a></li>
+                <li><a href="#"><strong>About Hilora</strong><span>Who we are and why we check</span></a></li>
+                <li><a href="#"><strong>Help and contact</strong><span>Answers, support and our team</span></a></li>
+              </ul>
+            </div>
+          </div>
         </nav>
 
         <div class="site-header__actions">
@@ -31,7 +43,12 @@
         <a href="/contractors/">For contractors</a>
         <a href="#">For Oil and Gas Companies</a>
         <a href="#">Pricing</a>
-        <a href="#">More</a>
+        <a href="#">Graduates</a>
+        <a href="#">HILORA BLACK</a>
+        <a href="#">HR Scouts</a>
+        <a href="#">How it works</a>
+        <a href="#">About Hilora</a>
+        <a href="#">Help and contact</a>
         <div class="mobile-menu__actions">
           <a href="#" class="m-signin">Sign in</a>
           <a href="#" class="m-join">Join for free</a>

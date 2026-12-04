@@ -374,5 +374,49 @@ On the profile, a page people actually read, body text is 17px (about, services,
 reviews, facts, credential note) and secondary text is 15–16px (review dates,
 replies, rating breakdown, certificates).
 
-**Still to build:** request a quote (J12-03), compare quotes and pay (J12-04/05),
+**Request a quote (J12-03, 03a, 03b, 03c)** — `src/market/quote-request.js`.
+The tray's send button opens one native `<dialog>` that walks through four steps:
+describe the job → sign in (only if signed out) → confirm phone (only if not yet
+confirmed) → request sent.
+- **Describe:** short job title (Figma 368:49511), what needs doing (at least
+  10 characters), when (as soon as possible / pick dates, which reveals two date
+  fields), area, street (all required),
+  up to 6 photos with previews and remove buttons. Errors show under the field
+  and focus jumps to the first one. The button shows the faces of who it goes to.
+- **Sign in:** email + password, show/hide password, error message. Any email
+  and password work in this prototype.
+- **Confirm phone:** six boxes; typing moves to the next box, Backspace moves
+  back, pasting a code fills them all. The button enables at 6 digits. A live
+  resend countdown (0:42 → "Resend code"). "Use a different number" opens an
+  inline number field and restarts the code.
+- **Sent:** the tick draws itself, each contractor slides in with "Usually
+  replies in …" and "Waiting for quote". Closing it empties the tray.
+- Between steps the dialog resizes smoothly (it narrows to 480px for sign-in)
+  and the new step's content rises in. Fades use opacity only, so keyboard focus
+  can land on the first field straight away. Esc and the backdrop close it.
+- Prototype state lives in sessionStorage (`hilora:signed-in`, `hilora:phone-ok`),
+  so the second request in a tab skips straight to "sent".
+
+**Typing example placeholders** (`src/market/placeholders.js`): fields with
+`data-examples="a|b|c"` type an example answer into their placeholder, hold it,
+erase it and move to the next ("e.g. Fix sockets that keep tripping"). Used only
+for the short job title in the request form; every other placeholder is as
+designed. It keeps going while the field is empty (even when focused),
+stops as soon as something is typed, and runs only while the dialog is open.
+Reduced motion: a still first example.
+
+**Area: never prefilled** (`src/market/locate.js`). A locate button in the Area
+box asks the browser for location (the browser's own permission prompt) and
+fills in the nearest Lagos area from a built-in list of area centre points; the
+coordinates never leave the page. If the site already has permission, it fills
+in silently. Denied, unavailable or outside Lagos: a short note, type it instead.
+Used in the request form and the directory search.
+
+**More menu** (`src/header.js`, `header.css`, both headers): a disclosure button
+showing six links with one-line descriptions. Click / Enter / Space opens it,
+ArrowDown opens and focuses the first link, arrows move between links, Esc closes
+and returns focus, a click outside or tabbing away closes it. Fades in (0.2s);
+reduced motion: instant. On phones the same links are listed in the mobile menu.
+
+**Still to build:** compare quotes and pay (J12-04/05),
 job states (J12-06), reviews, reports, messages and payment details.

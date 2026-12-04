@@ -20,10 +20,10 @@ import { initHeroBackdrop } from "./hero-backdrop.js";
 import { unclipMasks } from "./utils.js";
 
 const CONFIG = {
-  startDelay: 0.35,
+  startDelay: 0.1, // the loader's fade covers the start
   ease: "power4.out",
   headline: { duration: 1.1, stagger: 0.08 },
-  demoStart: 1.5, // when the search demo begins, in the intro timeline
+  demoStart: 0.15, // when the search demo begins, in the intro timeline (typing starts ~0.25s later)
 };
 
 export function initHeroAnimations() {

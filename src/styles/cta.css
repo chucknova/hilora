@@ -143,7 +143,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url("/assets/hero/pattern-bg.jpg") center / cover;
+  background: url("/assets/hero/pattern-bg.webp") center / cover;
   mix-blend-mode: multiply;
   opacity: 0.9;
   /* fade the pattern in from the top so the footer flows on from Get started */

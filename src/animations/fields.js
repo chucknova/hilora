@@ -10,9 +10,8 @@
  *   - mouse: hover a strip (after a short 90ms intent delay, so sweeping the
  *     pointer across the row doesn't flick every panel open). The last one
  *     hovered stays open.
- *   - keyboard: focusing a panel's link opens it.
- *   - touch / click on a closed panel: the first tap opens it, the next one
- *     follows the link.
+ *   - click / tap / keyboard: the panel is a button; it opens the field and
+ *     never navigates. Only the Browse link inside the open panel does.
  * As a panel opens, its photo settles from a slight zoom (CSS), the name and
  * Browse rise in.
  *
@@ -66,26 +65,32 @@ export function initFieldsAnimations({ animate = true } = {}) {
     if (i === current) return;
     current = i;
     panels.forEach((p, k) => p.classList.toggle("is-open", k === i));
+    sync();
   }
+
+  // only the open panel's Browse link is reachable; closed panels' details are inert
+  const sync = () =>
+    panels.forEach((p, k) => {
+      const on = k === current;
+      p.querySelector(".field__toggle").setAttribute("aria-expanded", String(on));
+      p.querySelector(".field__info").inert = !on;
+    });
+  sync();
 
   if (!row.dataset.bound) {
     row.dataset.bound = "true";
     panels.forEach((panel, i) => {
-      const link = panel.querySelector(".field__link");
+      const toggle = panel.querySelector(".field__toggle");
       let intent = null;
       panel.addEventListener("pointerenter", (e) => {
         if (e.pointerType !== "mouse") return;
         intent = gsap.delayedCall(CONFIG.hoverIntent, () => open(i));
       });
       panel.addEventListener("pointerleave", () => intent?.kill());
-      // keyboard focus only: a tap also focuses the link, and must not count as "already open"
-      link.addEventListener("focus", () => link.matches(":focus-visible") && open(i));
-      link.addEventListener("click", (e) => {
-        if (i !== current) {
-          e.preventDefault();
-          open(i);
-        }
-      });
+      // click / tap / Enter / Space: open the field. It never navigates —
+      // only the Browse link inside the open panel does.
+      toggle.addEventListener("click", () => open(i));
+      toggle.addEventListener("focus", () => toggle.matches(":focus-visible") && open(i));
     });
   }
 

@@ -73,7 +73,7 @@ export const QUERIES = [
 ];
 
 const CONFIG = {
-  typeSpeed: [0.03, 0.065], // seconds per character (random in range)
+  typeSpeed: [0.014, 0.032], // seconds per character (random in range): quick, still reads as typing
   eraseSpeed: 0.011,
   stepEvery: 2.4, // seconds each profile stays in focus
   stepDuration: 0.8,
@@ -314,20 +314,24 @@ export function initHeroSearch(stage, { animate = true } = {}) {
     const tl = gsap.timeline({ paused: true, onComplete: () => startRun((index + 1) % QUERIES.length) });
 
     // 1. pill + glow in, type the query
-    tl.to(pill, { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" })
-      .to(glow, { autoAlpha: 0.9, duration: 0.8 }, "<")
-      .set(caret, { opacity: 1 })
-      .call(() => caretBlink.play())
-      .add(typeInto(query), "+=0.1")
+    // (typing starts as soon as the pill is in; the glow keeps fading in underneath)
+    tl.to(pill, { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" })
+      .addLabel("typing")
+      .to(glow, { autoAlpha: 0.9, duration: 0.8 }, 0)
+      .set(caret, { opacity: 1 }, "typing")
+      .call(() => caretBlink.play(), null, "typing")
+      // lets the page know typing has begun (the loader unlocks scrolling on it)
+      .call(() => stage.dispatchEvent(new CustomEvent("hero:typing", { bubbles: true })), null, "typing")
+      .add(typeInto(query), "typing")
 
       // 2. pill stretches, Search button slides in and gets pressed
-      .to(pill, { width: CONFIG.pillWidthOpen, duration: 0.45, ease: "power3.inOut" }, "+=0.2")
+      .to(pill, { width: CONFIG.pillWidthOpen, duration: 0.35, ease: "power3.inOut" }, "-=0.15") // starts as the last letters land
       .call(() => {
         caretBlink.pause();
         gsap.set(caret, { opacity: 0 });
       }, null, "<")
       .fromTo(go, { autoAlpha: 0, x: 16, scale: 0.8 }, { autoAlpha: 1, x: 0, scale: 1, duration: 0.4, ease: "back.out(2)" }, "-=0.2")
-      .to(go, { scale: 0.9, duration: 0.13, ease: "power2.in" }, "+=0.55")
+      .to(go, { scale: 0.9, duration: 0.12, ease: "power2.in" }, "+=0.12")
       .call(() => {
         ripple(go);
         sound.press();
@@ -336,27 +340,27 @@ export function initHeroSearch(stage, { animate = true } = {}) {
       .to(go, { scale: 1, duration: 0.35, ease: "back.out(3)" })
 
       // 3. searching: progress line + status steps
-      .fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: "power1.inOut" }, "<")
+      .fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power1.inOut" }, "<")
       .call(() => {
         status.classList.remove("is-done");
         statusText.textContent = s1 + "…";
       }, null, "<")
       .fromTo(status, { autoAlpha: 0, y: -6 }, { autoAlpha: 1, y: 0, duration: 0.35 }, "<")
-      .to(status.querySelector(".ai-status__dot"), { scale: 1.6, duration: 0.3, yoyo: true, repeat: 3, ease: "sine.inOut" }, "<")
-      .call(() => (statusText.textContent = s2 + "…"), null, "<0.6")
+      .to(status.querySelector(".ai-status__dot"), { scale: 1.6, duration: 0.2, yoyo: true, repeat: 3, ease: "sine.inOut" }, "<")
+      .call(() => (statusText.textContent = s2 + "…"), null, "<0.35")
       .call(() => {
         statusText.textContent = s3;
         status.classList.add("is-done");
         sound.success();
         stage.dispatchEvent(new CustomEvent("hero:search", { bubbles: true, detail: { phase: "found" } }));
-      }, null, "<0.6")
+      }, null, "<0.35")
       .add(() => sheen(pill, { duration: 0.7 }), "<")
 
       // 4. results deal out of the pill
       .call(() => {
         render(q.results);
         dealOut();
-      }, null, "+=0.5")
+      }, null, "+=0.25")
       .to([pill, status], { autoAlpha: 0, y: 10, scale: 0.97, filter: "blur(6px)", duration: 0.45, ease: "power2.in" }, "<")
       .to(glow, { autoAlpha: 0, duration: 0.5 }, "<")
       .set(progress, { scaleX: 0 });

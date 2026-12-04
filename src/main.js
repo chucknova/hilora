@@ -11,10 +11,19 @@ import "./styles/cta.css";
 
 import { initHeader } from "./header.js";
 import { initSoundToggle } from "./sound.js";
+import { createLoader } from "./loader.js";
 import { initAnimations } from "./animations/index.js";
 
+const loader = createLoader();
 initHeader();
 initSoundToggle(document.querySelector(".sound-toggle"));
 
-// Wait for web fonts so SplitText measures the real glyphs (prevents line jumps)
-document.fonts.ready.then(initAnimations);
+// The loader waits for the hero's fonts and images (so SplitText measures the
+// real glyphs), then the animations are set up and the loader lifts as the
+// intro starts underneath it.
+loader.ready.then(() => {
+  performance.mark("hilora:init-start");
+  initAnimations();
+  performance.mark("hilora:init-end");
+  loader.hide();
+});

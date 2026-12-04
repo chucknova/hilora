@@ -11,14 +11,41 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Figtree:wght@400;500;600;700;800&family=Fira+Sans+Extra+Condensed:wght@400;700&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bitter:wght@400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Figtree:wght@400;500;600;700&family=Fira+Sans+Extra+Condensed:wght@400;700&family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="preload" as="image" href="/assets/hero-v2/woman.webp" />
-    <script>document.documentElement.classList.add("js")</script>
+    <link rel="preload" as="image" href="/assets/hero-v2/woman.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/assets/hero/pattern-bg.webp" />
+    <script>document.documentElement.classList.add("js", "is-loading")</script>
+    <!-- Loader styles are inline so it paints before anything else (see src/loader.js) -->
+    <style>
+      html.is-loading { overflow: hidden; }
+      html { scrollbar-gutter: stable; }
+      .loader { display: none; }
+      .js .loader {
+        position: fixed; inset: 0; z-index: 1000;
+        display: grid; place-items: center;
+        background: #fff;
+        transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.35s;
+      }
+      .loader__inner { display: flex; flex-direction: column; align-items: center; gap: 22px; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s; }
+      .loader__logo { width: 130px; height: 42px; transform: scaleY(-1); }
+      .loader__bar { position: relative; width: 132px; height: 2px; border-radius: 2px; background: #ece6fb; overflow: hidden; }
+      .loader__bar i { position: absolute; inset: 0; border-radius: inherit; background: #a98bff; transform: scaleX(0.06); transform-origin: left; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+      .loader.is-done { opacity: 0; visibility: hidden; }
+      .loader.is-done .loader__inner { transform: translateY(-12px); opacity: 0; }
+      @media (prefers-reduced-motion: reduce) { .loader__inner, .loader__bar i { transition: none; } }
+    </style>
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
+    <!-- Loader: holds the page (and scrolling) until the hero's fonts and images are ready -->
+    <div class="loader" aria-hidden="true">
+      <div class="loader__inner">
+        <img class="loader__logo" src="/assets/hilora-logo.svg" width="130" height="42" alt="" />
+        <span class="loader__bar"><i></i></span>
+      </div>
+    </div>
     <!-- Icon sprite (verified badge from the Figma asset, recoloured via currentColor) -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
       <symbol id="i-verified" viewBox="0 0 16 16"><path d="M11.3362 2.06527L11.4122 2.21827L11.9892 3.75127C12.0342 3.87126 12.1292 3.96727 12.2502 4.01227L13.7302 4.56727C14.3802 4.81126 14.7292 5.50527 14.5562 6.16227L14.5142 6.29226L13.8262 7.81527C13.8 7.87341 13.7865 7.93648 13.7865 8.00027C13.7865 8.06405 13.8 8.12712 13.8262 8.18527L14.4792 9.62426C14.6165 9.92611 14.6369 10.2681 14.5366 10.5841C14.4363 10.9002 14.2224 11.1678 13.9362 11.3353L13.7832 11.4113L12.2502 11.9883C12.1908 12.0108 12.1367 12.0458 12.0918 12.0908C12.0468 12.1358 12.0118 12.1898 11.9892 12.2493L11.4342 13.7293C11.3178 14.04 11.0903 14.2965 10.7956 14.4491C10.501 14.6017 10.1602 14.6395 9.83924 14.5553L9.70924 14.5133L8.18624 13.8253C8.12809 13.799 8.06503 13.7855 8.00124 13.7855C7.93745 13.7855 7.87439 13.799 7.81624 13.8253L6.37724 14.4793C6.07528 14.6164 5.73321 14.6367 5.41716 14.5362C5.10112 14.4357 4.83356 14.2216 4.66624 13.9353L4.59024 13.7823L4.01324 12.2493C3.99066 12.1898 3.95572 12.1358 3.91073 12.0908C3.86574 12.0458 3.81172 12.0108 3.75224 11.9883L2.27224 11.4333C1.96151 11.3169 1.70503 11.0893 1.55244 10.7946C1.39985 10.5 1.36201 10.1592 1.44624 9.83827L1.48824 9.70827L2.17724 8.18527C2.20347 8.12712 2.21703 8.06405 2.21703 8.00027C2.21703 7.93648 2.20347 7.87341 2.17724 7.81527L1.52324 6.37627C1.38603 6.07442 1.3656 5.73243 1.4659 5.4164C1.56619 5.10037 1.78009 4.83275 2.06624 4.66527L2.21924 4.58927L3.75224 4.01227C3.81172 3.98968 3.86574 3.95475 3.91073 3.90976C3.95572 3.86477 3.99066 3.81075 4.01324 3.75127L4.56824 2.27127C4.68465 1.96054 4.91221 1.70405 5.20686 1.55146C5.50151 1.39887 5.84229 1.36103 6.16324 1.44527L6.29324 1.48727L7.81624 2.17627C7.87439 2.20249 7.93745 2.21605 8.00124 2.21605C8.06503 2.21605 8.12809 2.20249 8.18624 2.17627L9.62524 1.52227C9.92708 1.38506 10.2691 1.36462 10.5851 1.46492C10.9011 1.56521 11.1688 1.77911 11.3362 2.06527ZM10.1652 5.70527L6.97924 9.34826L5.81724 8.18427C5.77609 8.14125 5.72675 8.1069 5.67214 8.08321C5.61752 8.05952 5.55873 8.04698 5.4992 8.04633C5.43968 8.04567 5.38062 8.05691 5.3255 8.07939C5.27037 8.10187 5.22029 8.13513 5.1782 8.17722C5.13611 8.21932 5.10284 8.2694 5.08037 8.32452C5.05789 8.37964 5.04665 8.4387 5.0473 8.49823C5.04796 8.55775 5.0605 8.61655 5.08419 8.67116C5.10787 8.72578 5.14223 8.77511 5.18524 8.81627L6.68524 10.3163C6.72853 10.3595 6.78022 10.3933 6.83712 10.4157C6.89401 10.4381 6.9549 10.4486 7.01601 10.4466C7.07712 10.4445 7.13716 10.4299 7.19242 10.4037C7.24767 10.3775 7.29696 10.3403 7.33724 10.2943L10.8372 6.29427C10.9085 6.2043 10.9424 6.09037 10.932 5.97608C10.9216 5.86178 10.8676 5.75588 10.7812 5.6803C10.6948 5.60472 10.5827 5.56526 10.468 5.5701C10.3534 5.57493 10.2449 5.62269 10.1652 5.70527Z" fill="currentColor" /></symbol>
@@ -79,7 +106,7 @@
       <!-- ============ HERO ============ -->
       <section class="hero" data-anim="hero">
         <div class="hero__bg" aria-hidden="true">
-          <img src="/assets/hero/pattern-bg.jpg" alt="" />
+          <img src="/assets/hero/pattern-bg.webp" alt="" />
         </div>
         <!-- Texture layers (all decorative, behind the content):
              light pools, a dot grid that ripples while the demo searches, fine grain -->
@@ -231,25 +258,25 @@
             <ol class="steps">
               <li class="step">
                 <span class="step__dot" aria-hidden="true">01</span>
-                <div class="step__art"><img src="/assets/how/apply.png" width="140" height="140" alt="" /></div>
+                <div class="step__art"><img src="/assets/how/apply.png" width="140" height="140" alt="" loading="lazy" decoding="async" /></div>
                 <h3 class="step__title"><span class="sr-only">Step 1: </span>Apply</h3>
                 <p class="step__text">One standard form: credentials, work history and two referees.</p>
               </li>
               <li class="step">
                 <span class="step__dot" aria-hidden="true">02</span>
-                <div class="step__art"><img src="/assets/how/credentials.png" width="140" height="140" alt="" /></div>
+                <div class="step__art"><img src="/assets/how/credentials.png" width="140" height="140" alt="" loading="lazy" decoding="async" /></div>
                 <h3 class="step__title"><span class="sr-only">Step 2: </span>Credentials checked</h3>
                 <p class="step__text">Confirmed with the right body for each field: COREN, MDCN, NMCN, NBA, ICAN, CIPM and more.</p>
               </li>
               <li class="step">
                 <span class="step__dot" aria-hidden="true">03</span>
-                <div class="step__art"><img src="/assets/how/references.png" width="140" height="140" alt="" /></div>
+                <div class="step__art"><img src="/assets/how/references.png" width="140" height="140" alt="" loading="lazy" decoding="async" /></div>
                 <h3 class="step__title"><span class="sr-only">Step 3: </span>References confirmed</h3>
                 <p class="step__text">Two referees answer a short, verified check by phone.</p>
               </li>
               <li class="step">
                 <span class="step__dot" aria-hidden="true">04</span>
-                <div class="step__art"><img src="/assets/how/live.png" width="140" height="140" alt="" /></div>
+                <div class="step__art"><img src="/assets/how/live.png" width="140" height="140" alt="" loading="lazy" decoding="async" /></div>
                 <h3 class="step__title"><span class="sr-only">Step 4: </span>Profile goes live</h3>
                 <p class="step__text">The profile goes live with every check and its date on it.</p>
               </li>
@@ -260,7 +287,7 @@
 
       <!-- ============ FEATURED PROFILES ============ -->
       <section class="featured" id="featured" data-anim="featured">
-        <div class="featured__bg" aria-hidden="true"><img src="/assets/hero/pattern-bg.jpg" alt="" /></div>
+        <div class="featured__bg" aria-hidden="true"><img src="/assets/hero/pattern-bg.webp" alt="" loading="lazy" decoding="async" /></div>
         <span class="featured__glow" aria-hidden="true"></span>
 
         <div class="featured__inner">
@@ -280,14 +307,14 @@
                carousel where each card takes a turn in the frame with its full details -->
           <div class="fp-row">
             <div class="fp-frame" aria-hidden="true">
-              <img class="corner corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="corner corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
-              <img class="corner corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="corner corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
+              <img class="corner corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="corner corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="corner corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="corner corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
             </div>
             <article class="fp">
               <div class="fp__photo">
-                <img src="/assets/featured/bola.jpg" alt="" style="object-position: 50% 20%" />
+                <img src="/assets/featured/bola.webp" alt="" style="object-position: 50% 20%" loading="lazy" decoding="async" />
                 <span class="fp__warm" aria-hidden="true"></span>
                 <div class="fp__overlay">
                   <h3 class="fp__name"><svg class="fp__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg><span class="sr-only">Name hidden until they accept your request</span><span class="fp__name-text" aria-hidden="true">Bola A.</span></h3>
@@ -317,7 +344,7 @@
             </article>
             <article class="fp">
               <div class="fp__photo">
-                <img src="/assets/featured/olumide.jpg" alt="" style="object-position: 50% 15%" />
+                <img src="/assets/featured/olumide.webp" alt="" style="object-position: 50% 15%" loading="lazy" decoding="async" />
                 <span class="fp__warm" aria-hidden="true"></span>
                 <div class="fp__overlay">
                   <h3 class="fp__name"><svg class="fp__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg><span class="sr-only">Name hidden until they accept your request</span><span class="fp__name-text" aria-hidden="true">Olumide K.</span></h3>
@@ -346,7 +373,7 @@
             </article>
             <article class="fp is-featured">
               <div class="fp__photo">
-                <img src="/assets/featured/ngozi.jpg" alt="" style="object-position: 50% 20%" />
+                <img src="/assets/featured/ngozi.webp" alt="" style="object-position: 50% 20%" loading="lazy" decoding="async" />
                 <span class="fp__warm" aria-hidden="true"></span>
                 <div class="fp__overlay">
                   <h3 class="fp__name"><svg class="fp__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg><span class="sr-only">Name hidden until they accept your request</span><span class="fp__name-text" aria-hidden="true">Ngozi O.</span></h3>
@@ -376,7 +403,7 @@
             </article>
             <article class="fp">
               <div class="fp__photo">
-                <img src="/assets/featured/kunle.jpg" alt="" style="object-position: 50% 15%" />
+                <img src="/assets/featured/kunle.webp" alt="" style="object-position: 50% 15%" loading="lazy" decoding="async" />
                 <span class="fp__warm" aria-hidden="true"></span>
                 <div class="fp__overlay">
                   <h3 class="fp__name"><svg class="fp__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg><span class="sr-only">Name hidden until they accept your request</span><span class="fp__name-text" aria-hidden="true">Kunle B.</span></h3>
@@ -405,7 +432,7 @@
             </article>
             <article class="fp">
               <div class="fp__photo">
-                <img src="/assets/featured/daniel.jpg" alt="" style="object-position: 50% 10%" />
+                <img src="/assets/featured/daniel.webp" alt="" style="object-position: 50% 10%" loading="lazy" decoding="async" />
                 <span class="fp__warm" aria-hidden="true"></span>
                 <div class="fp__overlay">
                   <h3 class="fp__name"><svg class="fp__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg><span class="sr-only">Name hidden until they accept your request</span><span class="fp__name-text" aria-hidden="true">Daniel E.</span></h3>
@@ -453,12 +480,12 @@
 
           <ul class="diff-grid">
             <li class="diff" data-gesture="slide">
-              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
+              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
               <div class="diff__media">
-                <img class="diff__art" src="/assets/different/ill-bounty.webp" width="163" height="72" alt="" />
+                <img class="diff__art" src="/assets/different/ill-bounty.webp" width="163" height="72" alt="" loading="lazy" decoding="async" />
               </div>
               <div class="diff__body">
                 <h3 class="diff__title">Hilora Scout bounties</h3>
@@ -466,12 +493,12 @@
               </div>
             </li>
             <li class="diff" data-gesture="press">
-              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
+              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
               <div class="diff__media">
-                <img class="diff__art" src="/assets/different/ill-escrow.webp" width="138" height="113" alt="" />
+                <img class="diff__art" src="/assets/different/ill-escrow.webp" width="138" height="113" alt="" loading="lazy" decoding="async" />
               </div>
               <div class="diff__body">
                 <h3 class="diff__title">Escrow for contractors</h3>
@@ -479,12 +506,12 @@
               </div>
             </li>
             <li class="diff" data-gesture="toss">
-              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
+              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
               <div class="diff__media">
-                <img class="diff__art" src="/assets/different/ill-graduate.webp" width="85" height="120" alt="" />
+                <img class="diff__art" src="/assets/different/ill-graduate.webp" width="85" height="120" alt="" loading="lazy" decoding="async" />
               </div>
               <div class="diff__body">
                 <h3 class="diff__title">Verified graduate pipeline</h3>
@@ -492,12 +519,12 @@
               </div>
             </li>
             <li class="diff" data-gesture="tilt">
-              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
+              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
               <div class="diff__media">
-                <img class="diff__art" src="/assets/different/ill-stealth.webp" width="104" height="115" alt="" />
+                <img class="diff__art" src="/assets/different/ill-stealth.webp" width="104" height="115" alt="" loading="lazy" decoding="async" />
               </div>
               <div class="diff__body">
                 <h3 class="diff__title">Stealth mode</h3>
@@ -505,12 +532,12 @@
               </div>
             </li>
             <li class="diff" data-gesture="lift">
-              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
+              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
               <div class="diff__media">
-                <img class="diff__art" src="/assets/different/ill-dossier.webp" width="90" height="120" alt="" />
+                <img class="diff__art" src="/assets/different/ill-dossier.webp" width="90" height="120" alt="" loading="lazy" decoding="async" />
               </div>
               <div class="diff__body">
                 <h3 class="diff__title">Trust dossier</h3>
@@ -518,12 +545,12 @@
               </div>
             </li>
             <li class="diff" data-gesture="pass">
-              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" />
-              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" />
+              <img class="diff__corner diff__corner--tl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--tr" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--bl" src="/assets/hero/corner-a.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
+              <img class="diff__corner diff__corner--br" src="/assets/hero/corner-b.svg" width="23" height="24" alt="" loading="lazy" decoding="async" />
               <div class="diff__media">
-                <img class="diff__art" src="/assets/different/ill-replacement.webp" width="161" height="106" alt="" />
+                <img class="diff__art" src="/assets/different/ill-replacement.webp" width="161" height="106" alt="" loading="lazy" decoding="async" />
               </div>
               <div class="diff__body">
                 <h3 class="diff__title">Replacement guarantee</h3>
@@ -548,151 +575,139 @@
             </div>
           </div>
 
-          <!-- Expanding panels: one field open at a time (hover / focus / tap opens one) -->
+          <!-- Expanding panels: one field open at a time (hover / click / keyboard opens one; only Browse is a link) -->
           <ul class="fields__row">
             <li class="field is-open">
-              <a href="#" class="field__link">
-                <img class="field__img" src="/assets/fields/finance.jpg" alt="" style="object-position: 62% 50%" loading="lazy" />
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>Finance &amp; Accounting</span></span>
-                <span class="field__info">
-                  <span class="field__name">Finance &amp; Accounting</span>
-                  <span class="field__sub">6 verified sample profiles</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <img class="field__img" src="/assets/fields/finance.webp" alt="" style="object-position: 62% 50%" loading="lazy" decoding="async" />
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>Finance &amp; Accounting</span></span></button>
+              <div class="field__info">
+                <p class="field__name">Finance &amp; Accounting</p>
+                <p class="field__sub">6 verified sample profiles</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> Finance &amp; Accounting</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
             <li class="field">
-              <a href="#" class="field__link">
-                <img class="field__img" src="/assets/fields/technology.jpg" alt="" style="object-position: 84% 50%" loading="lazy" />
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>Technology &amp; Engineering</span></span>
-                <span class="field__info">
-                  <span class="field__name">Technology &amp; Engineering</span>
-                  <span class="field__sub">5 verified sample profiles</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <img class="field__img" src="/assets/fields/technology.webp" alt="" style="object-position: 84% 50%" loading="lazy" decoding="async" />
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>Technology &amp; Engineering</span></span></button>
+              <div class="field__info">
+                <p class="field__name">Technology &amp; Engineering</p>
+                <p class="field__sub">5 verified sample profiles</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> Technology &amp; Engineering</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
             <li class="field">
-              <a href="#" class="field__link">
-                <img class="field__img" src="/assets/fields/healthcare.jpg" alt="" style="object-position: 50% 30%" loading="lazy" />
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>Healthcare</span></span>
-                <span class="field__info">
-                  <span class="field__name">Healthcare</span>
-                  <span class="field__sub">4 verified sample profiles</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <img class="field__img" src="/assets/fields/healthcare.webp" alt="" style="object-position: 50% 30%" loading="lazy" decoding="async" />
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>Healthcare</span></span></button>
+              <div class="field__info">
+                <p class="field__name">Healthcare</p>
+                <p class="field__sub">4 verified sample profiles</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> Healthcare</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
             <li class="field">
-              <a href="#" class="field__link">
-                <img class="field__img" src="/assets/fields/legal.jpg" alt="" style="object-position: 50% 40%" loading="lazy" />
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>Legal</span></span>
-                <span class="field__info">
-                  <span class="field__name">Legal</span>
-                  <span class="field__sub">1 verified sample profile</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <img class="field__img" src="/assets/fields/legal.webp" alt="" style="object-position: 50% 40%" loading="lazy" decoding="async" />
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>Legal</span></span></button>
+              <div class="field__info">
+                <p class="field__name">Legal</p>
+                <p class="field__sub">1 verified sample profile</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> Legal</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
             <li class="field">
-              <a href="#" class="field__link">
-                <img class="field__img" src="/assets/fields/sales.jpg" alt="" style="object-position: 56% 40%" loading="lazy" />
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>Sales &amp; Marketing</span></span>
-                <span class="field__info">
-                  <span class="field__name">Sales &amp; Marketing</span>
-                  <span class="field__sub">2 verified sample profiles</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <img class="field__img" src="/assets/fields/sales.webp" alt="" style="object-position: 56% 40%" loading="lazy" decoding="async" />
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>Sales &amp; Marketing</span></span></button>
+              <div class="field__info">
+                <p class="field__name">Sales &amp; Marketing</p>
+                <p class="field__sub">2 verified sample profiles</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> Sales &amp; Marketing</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
             <li class="field">
-              <a href="#" class="field__link">
-                <img class="field__img" src="/assets/fields/hr.jpg" alt="" style="object-position: 30% 40%" loading="lazy" />
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>Human Resources</span></span>
-                <span class="field__info">
-                  <span class="field__name">Human Resources</span>
-                  <span class="field__sub">2 verified sample profiles</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <img class="field__img" src="/assets/fields/hr.webp" alt="" style="object-position: 30% 40%" loading="lazy" decoding="async" />
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>Human Resources</span></span></button>
+              <div class="field__info">
+                <p class="field__name">Human Resources</p>
+                <p class="field__sub">2 verified sample profiles</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> Human Resources</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
             <li class="field">
-              <a href="#" class="field__link">
-                <img class="field__img" src="/assets/fields/energy.jpg" alt="" style="object-position: 70% 40%" loading="lazy" />
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>Oil, Gas &amp; Energy</span></span>
-                <span class="field__info">
-                  <span class="field__name">Oil, Gas &amp; Energy</span>
-                  <span class="field__sub">6 verified sample profiles</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <img class="field__img" src="/assets/fields/energy.webp" alt="" style="object-position: 70% 40%" loading="lazy" decoding="async" />
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>Oil, Gas &amp; Energy</span></span></button>
+              <div class="field__info">
+                <p class="field__name">Oil, Gas &amp; Energy</p>
+                <p class="field__sub">6 verified sample profiles</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> Oil, Gas &amp; Energy</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
             <li class="field">
-              <a href="#" class="field__link">
-                <img class="field__img" src="/assets/fields/construction.jpg" alt="" style="object-position: 50% 30%" loading="lazy" />
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>Construction &amp; Trades</span></span>
-                <span class="field__info">
-                  <span class="field__name">Construction &amp; Trades</span>
-                  <span class="field__sub">3 verified sample profiles</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <img class="field__img" src="/assets/fields/construction.webp" alt="" style="object-position: 50% 30%" loading="lazy" decoding="async" />
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>Construction &amp; Trades</span></span></button>
+              <div class="field__info">
+                <p class="field__name">Construction &amp; Trades</p>
+                <p class="field__sub">3 verified sample profiles</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> Construction &amp; Trades</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
             <li class="field">
-              <a href="#" class="field__link">
-                <img class="field__img" src="/assets/fields/real-estate.jpg" alt="" style="object-position: 50% 30%" loading="lazy" />
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>Real Estate &amp; Facilities</span></span>
-                <span class="field__info">
-                  <span class="field__name">Real Estate &amp; Facilities</span>
-                  <span class="field__sub">3 verified sample profiles</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <img class="field__img" src="/assets/fields/real-estate.webp" alt="" style="object-position: 50% 30%" loading="lazy" decoding="async" />
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>Real Estate &amp; Facilities</span></span></button>
+              <div class="field__info">
+                <p class="field__name">Real Estate &amp; Facilities</p>
+                <p class="field__sub">3 verified sample profiles</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> Real Estate &amp; Facilities</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
             <li class="field">
-              <a href="#" class="field__link">
-                <span class="field__img field__img--stand-in"></span><!-- TODO: photo needed -->
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>FMCG &amp; Food</span></span>
-                <span class="field__info">
-                  <span class="field__name">FMCG &amp; Food</span>
-                  <span class="field__sub">5 verified sample profiles</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <span class="field__img field__img--stand-in"></span><!-- TODO: photo needed -->
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>FMCG &amp; Food</span></span></button>
+              <div class="field__info">
+                <p class="field__name">FMCG &amp; Food</p>
+                <p class="field__sub">5 verified sample profiles</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> FMCG &amp; Food</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
             <li class="field">
-              <a href="#" class="field__link">
-                <span class="field__img field__img--stand-in"></span><!-- TODO: photo needed -->
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>Supply Chain &amp; Logistics</span></span>
-                <span class="field__info">
-                  <span class="field__name">Supply Chain &amp; Logistics</span>
-                  <span class="field__sub">2 verified sample profiles</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <span class="field__img field__img--stand-in"></span><!-- TODO: photo needed -->
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>Supply Chain &amp; Logistics</span></span></button>
+              <div class="field__info">
+                <p class="field__name">Supply Chain &amp; Logistics</p>
+                <p class="field__sub">2 verified sample profiles</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> Supply Chain &amp; Logistics</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
             <li class="field">
-              <a href="#" class="field__link">
-                <img class="field__img" src="/assets/fields/admin.jpg" alt="" style="object-position: 50% 35%" loading="lazy" />
-                <span class="field__shade"></span>
-                <span class="field__tab" aria-hidden="true"><span>Administration &amp; Support</span></span>
-                <span class="field__info">
-                  <span class="field__name">Administration &amp; Support</span>
-                  <span class="field__sub">2 verified sample profiles</span>
-                  <span class="field__go" aria-hidden="true">Browse<img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" /></span>
-                </span>
-              </a>
+              <img class="field__img" src="/assets/fields/admin.webp" alt="" style="object-position: 50% 35%" loading="lazy" decoding="async" />
+              <span class="field__shade"></span>
+              <!-- the whole panel opens the field; only Browse navigates -->
+              <button type="button" class="field__toggle" aria-expanded="false"><span class="field__tab"><span>Administration &amp; Support</span></span></button>
+              <div class="field__info">
+                <p class="field__name">Administration &amp; Support</p>
+                <p class="field__sub">2 verified sample profiles</p>
+                <a href="#" class="field__go">Browse<span class="sr-only"> Administration &amp; Support</span><img src="/assets/fields/arrow-up-right.svg" width="18" height="18" alt="" loading="lazy" decoding="async" /></a>
+              </div>
             </li>
           </ul>
         </div>
@@ -723,19 +738,19 @@
                   <div class="mock__list">
                     <div class="mock__track">
                       <div class="mock__row">
-                        <img src="/assets/cta/avatar-chinedu.jpg" alt="" />
+                        <img src="/assets/cta/avatar-chinedu.jpg" alt="" loading="lazy" decoding="async" />
                         <div><p class="mock__name">Chinedu Okafor</p><p class="mock__role">Chartered Accountant · 9 yrs</p></div>
                       </div>
                       <div class="mock__row">
-                        <img src="/assets/profiles/avatar-finance.jpg" alt="" />
+                        <img src="/assets/profiles/avatar-finance.jpg" alt="" loading="lazy" decoding="async" />
                         <div><p class="mock__name">Aisha Bello</p><p class="mock__role">Financial Accountant · 6 yrs</p></div>
                       </div>
                       <div class="mock__row">
-                        <img src="/assets/cta/avatar-tolu.jpg" alt="" />
+                        <img src="/assets/cta/avatar-tolu.jpg" alt="" loading="lazy" decoding="async" />
                         <div><p class="mock__name">Tolu Adeyemi</p><p class="mock__role">Audit Associate · 4 yrs</p></div>
                       </div>
                       <div class="mock__row">
-                        <img src="/assets/cta/avatar-emeka.jpg" alt="" />
+                        <img src="/assets/cta/avatar-emeka.jpg" alt="" loading="lazy" decoding="async" />
                         <div><p class="mock__name">Emeka Nwosu</p><p class="mock__role">Tax Consultant · 11 yrs</p></div>
                       </div>
                     </div>
@@ -763,7 +778,7 @@
         <div class="site-footer__top">
           <div class="site-footer__brand">
             <a href="/" class="site-footer__logo" aria-label="Hilora home">
-              <img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" />
+              <img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" loading="lazy" decoding="async" />
             </a>
             <p class="site-footer__tagline">Verified professionals in Lagos,<br />discovered directly.</p>
             <address class="site-footer__contact">

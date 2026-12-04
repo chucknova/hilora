@@ -2,7 +2,8 @@
  * Header behaviour (not animation-library dependent):
  *  - adds a shadow once the page is scrolled
  *  - mobile menu toggle
- *  - "More" menu: a disclosure button that shows a list of links. Opens on
+ *  - "More" menu and the account menu ([data-pop]): a disclosure button that
+ *    shows a list of links. Opens on
  *    click / Enter / Space (or ArrowDown, which also focuses the first link);
  *    closes on Esc (focus returns to the button), a click outside, or when
  *    focus leaves it. Fades in with CSS; reduced motion shows it instantly.
@@ -27,12 +28,12 @@ export function initHeader() {
     });
   }
 
-  initMoreMenu(header);
+  // "More" and the signed-in account chip both open a panel of links
+  header.querySelectorAll("[data-pop]").forEach(initPopMenu);
 }
 
-function initMoreMenu(header) {
-  const btn = header.querySelector(".site-nav__more");
-  const panel = btn && document.getElementById(btn.getAttribute("aria-controls"));
+function initPopMenu(btn) {
+  const panel = document.getElementById(btn.getAttribute("aria-controls"));
   if (!panel) return;
   const wrap = btn.parentElement;
   let closeTimer = 0;

@@ -1,0 +1,9 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Notifications">
+<rect x="0.5" y="0.5" width="35" height="35" rx="17.5" stroke="#E6E7EE"/>
+<g id="Icon / bell">
+<path id="Vector" d="M16.3125 24.1875C16.65 25.0875 17.325 25.5375 18 25.5375C18.675 25.5375 19.35 25.0875 19.6875 24.1875M13.5 21.375V16.875C13.5 14.4 15.525 12.375 18 12.375C20.475 12.375 22.5 14.4 22.5 16.875V21.375L23.625 22.5H12.375L13.5 21.375Z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#1F2579"/>
+</g>
+<circle id="Ellipse" cx="27" cy="10" r="3" fill="#A98BFF" stroke-width="2" stroke="white"/>
+</g>
+</svg>

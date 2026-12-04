@@ -336,6 +336,8 @@ Snapshots of all 46 screens, the layer map and each screen's text are in
 | Contractors directory | J12-00 | `contractors/index.html` |
 | Find contractors / Results | J12-01 | `contractors/results.html` |
 | Contractor profile | J12-02 | `contractors/profile.html` |
+| Compare quotes | J12-04 | `contractors/quotes.html` (`?quotes=1|2|3` jumps to a state) |
+| Book and pay | J12-05 | `contractors/checkout.html` (`?q=chinedu|emmanuel|tunde`) |
 
 **Shared parts:** `partials/market-head.html`, `market-header.html` and
 `market-footer.html` are dropped into each page by a small include step in
@@ -418,5 +420,28 @@ ArrowDown opens and focuses the first link, arrows move between links, Esc close
 and returns focus, a click outside or tabbing away closes it. Fades in (0.2s);
 reduced motion: instant. On phones the same links are listed in the mobile menu.
 
-**Still to build:** compare quotes and pay (J12-04/05),
+**Signed-in header** (`partials/market-header-user.html`): bell and the account
+chip ("FA Funke"), whose menu (Contractor jobs / Account / Sign out) uses the same
+disclosure code as More (`[data-pop]` in `header.js`).
+
+**Compare quotes (J12-04)** — `src/market/booking.js`, data in `src/market/data.js`
+(one source for names, prices and dates on both pages).
+- Quotes arrive over time (`data-arrive` seconds on each card: 0, 5, 11): the
+  dashed "Waiting for a quote" card fades out, the quote rises in and the price
+  counts up. The heading and subline follow ("1 of 3 quotes in" → "Your quotes
+  are in"). The waiting dot pulses gently (CSS; still with reduced motion).
+- Tags are computed from the quotes that are in, once there are 2+ to compare:
+  Lowest price, Earliest start, Highest rated (a card can hold several); each
+  pops in.
+- "Learn how payment works" opens the three-step explainer in place.
+
+**Book and pay (J12-05)**
+- The booking summary fills from `?q=`; total = quote + ₦1,500 fee.
+- Card / Bank transfer / USSD is a radio group (click or arrow keys); the panel
+  below swaps icon and wording (icons are one file each, coloured with a CSS mask).
+- Continue to pay: spinner on the button (stands in for Paystack's window), then
+  "Payment received": tick draws, money held by Hilora, next step "Waiting for
+  <name> to confirm" pulses.
+
+**Still to build:** the booking page after payment (J12-06 job states),
 job states (J12-06), reviews, reports, messages and payment details.

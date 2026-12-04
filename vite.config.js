@@ -26,6 +26,8 @@ export default defineConfig({
         "contractors/index": resolve(__dirname, "contractors/index.html"),
         "contractors/results": resolve(__dirname, "contractors/results.html"),
         "contractors/profile": resolve(__dirname, "contractors/profile.html"),
+        "contractors/quotes": resolve(__dirname, "contractors/quotes.html"),
+        "contractors/checkout": resolve(__dirname, "contractors/checkout.html"),
       },
     },
   },

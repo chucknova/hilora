@@ -24,7 +24,8 @@ const SPEED = {
 export function typingPlaceholders(root) {
   const fields = [...root.querySelectorAll("[data-examples]")].map((el) => ({
     el,
-    examples: el.dataset.examples.split("|").map((t) => `e.g. ${t}`),
+    // read fresh each time, so a page can swap the examples (results: per trade)
+    get examples() { return el.dataset.examples.split("|").map((t) => `e.g. ${t}`); },
     speed: SPEED[el.tagName === "TEXTAREA" ? "textarea" : "input"],
     i: 0,
     timer: 0,
@@ -63,6 +64,7 @@ export function typingPlaceholders(root) {
   }
 
   function start() {
+    if (!running) fields.forEach((f) => (f.el.placeholder = f.examples[f.i])); // pick up swapped examples straight away
     if (reduce || running) return;
     running = true;
     // stagger so the fields don't all type in lockstep

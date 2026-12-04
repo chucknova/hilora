@@ -26,7 +26,7 @@ const store = {
   set: (k) => { try { sessionStorage.setItem(k, "1"); } catch {} },
 };
 
-export function initQuoteRequest({ getPicked, onSent }) {
+export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "electrician" : "electricians") }) {
   const dialog = document.querySelector(".qr");
   if (!dialog) return { open() {} };
   const box = dialog.querySelector(".qr__box");
@@ -35,7 +35,7 @@ export function initQuoteRequest({ getPicked, onSent }) {
   let sent = false;
 
   const people = () => getPicked();
-  const countText = (n) => `${n} electrician${n === 1 ? "" : "s"}`;
+  const countText = (n) => `${n} ${noun(n)}`;
   const faces = (list) => list.map((p) => `<img src="${p.photo}" alt="" />`).join("");
 
   /* ---------- open / close ---------- */

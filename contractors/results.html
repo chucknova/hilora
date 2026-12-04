@@ -13,22 +13,22 @@
       <section class="m-band">
         <nav class="m-band__crumb" aria-label="Breadcrumb"><a href="/contractors/">Contractors</a><span aria-hidden="true">/</span><span aria-current="page">Electricians</span></nav>
         <h1 class="m-band__title">Electricians in Yaba, Lagos</h1>
-        <p class="m-band__sub">48 licence-checked electricians cover your area.</p>
+        <p class="m-band__sub">Licence-checked electricians who cover your area.</p>
       </section>
 
       <!-- ============ FILTERS ============ -->
       <section class="m-filters" aria-label="Filters">
         <div class="m-filters__main">
-          <div class="m-field" data-menu>
+          <div class="m-field" data-menu data-filter="trade">
             <button type="button" class="m-field__btn" aria-haspopup="listbox" aria-expanded="false">
               <span class="m-field__label">I need</span><span class="m-field__value">Electrician</span>
               <img class="m-field__icon" src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" />
             </button>
             <ul class="m-menu" role="listbox" hidden>
-              <li role="option" aria-selected="true">Electrician</li><li role="option">Plumber</li><li role="option">AC repair</li><li role="option">Painter</li><li role="option">Carpenter</li><li role="option">Generator mechanic</li>
+              <li role="option" aria-selected="true">Electrician</li><li role="option">Plumber</li><li role="option">AC repair</li><li role="option">Painter</li><li role="option">Carpenter</li><li role="option">Generator mechanic</li><li role="option">Tiler</li>
             </ul>
           </div>
-          <div class="m-field is-set" data-menu>
+          <div class="m-field is-set" data-menu data-filter="fee">
             <button type="button" class="m-field__btn" aria-haspopup="listbox" aria-expanded="false">
               <span class="m-field__label">Call-out fee</span><span class="m-field__value" data-default="Any price">₦5,000 – ₦15,000</span>
             </button>
@@ -37,16 +37,16 @@
               <li role="option">Any price</li><li role="option">Under ₦5,000</li><li role="option" aria-selected="true">₦5,000 – ₦15,000</li><li role="option">₦15,000 – ₦30,000</li><li role="option">Over ₦30,000</li>
             </ul>
           </div>
-          <div class="m-field" data-menu>
+          <div class="m-field" data-menu data-filter="area">
             <button type="button" class="m-field__btn" aria-haspopup="listbox" aria-expanded="false">
               <span class="m-field__label">Area</span><span class="m-field__value">Yaba, Lagos</span>
               <img class="m-field__icon" src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" />
             </button>
             <ul class="m-menu" role="listbox" hidden>
-              <li role="option" aria-selected="true">Yaba, Lagos</li><li role="option">Surulere, Lagos</li><li role="option">Ikeja, Lagos</li><li role="option">Lekki, Lagos</li><li role="option">Victoria Island, Lagos</li>
+              <li role="option" aria-selected="true">Yaba, Lagos</li><li role="option">Surulere, Lagos</li><li role="option">Ebute Metta, Lagos</li><li role="option">Gbagada, Lagos</li><li role="option">Maryland, Lagos</li><li role="option">Ikeja, Lagos</li><li role="option">Ikoyi, Lagos</li><li role="option">Victoria Island, Lagos</li><li role="option">Lekki, Lagos</li>
             </ul>
           </div>
-          <div class="m-field" data-menu>
+          <div class="m-field" data-menu data-filter="when">
             <button type="button" class="m-field__btn" aria-haspopup="listbox" aria-expanded="false">
               <span class="m-field__label">Available</span><span class="m-field__value">Any time</span>
               <img class="m-field__icon" src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" />
@@ -59,32 +59,32 @@
 
         <div class="m-filters__chips">
           <div class="m-chips">
-            <div class="m-chip-wrap" data-menu data-multi>
+            <div class="m-chip-wrap" data-menu data-filter="work" data-multi>
               <button type="button" class="m-chip is-on" aria-expanded="false">Work type <span class="m-chip__count">2</span><img src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" /></button>
               <ul class="m-menu" role="listbox" aria-multiselectable="true" hidden>
                 <li role="option" aria-selected="true">Rewiring</li><li role="option" aria-selected="true">Repairs &amp; fault finding</li><li role="option">New installation</li><li role="option">Solar &amp; inverter</li>
               </ul>
             </div>
-            <div class="m-chip-wrap" data-menu data-multi>
+            <div class="m-chip-wrap" data-menu data-filter="badges" data-multi>
               <button type="button" class="m-chip" aria-expanded="false">Badges <img src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" /></button>
               <ul class="m-menu" role="listbox" aria-multiselectable="true" hidden>
                 <li role="option">Home Visits</li><li role="option">Urgent in 3 hrs</li><li role="option">24/7 Service</li><li role="option">In Demand</li><li role="option">Top rated</li>
               </ul>
             </div>
-            <div class="m-chip-wrap" data-menu data-multi>
+            <div class="m-chip-wrap" data-menu data-filter="verify" data-multi>
               <button type="button" class="m-chip is-on" aria-expanded="false">Verification <span class="m-chip__count">1</span><img src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" /></button>
               <ul class="m-menu" role="listbox" aria-multiselectable="true" hidden>
                 <li role="option" aria-selected="true">Licence checked</li><li role="option">Insured</li><li role="option">References checked</li>
               </ul>
             </div>
-            <div class="m-chip-wrap" data-menu>
+            <div class="m-chip-wrap" data-menu data-filter="rating">
               <button type="button" class="m-chip" aria-expanded="false">Rating <img src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" /></button>
               <ul class="m-menu" role="listbox" hidden>
                 <li role="option" aria-selected="true">Any rating</li><li role="option">4.5 ★ and up</li><li role="option">4 ★ and up</li>
               </ul>
             </div>
           </div>
-          <div class="m-chip-wrap m-chip-wrap--end" data-menu data-label="Sort by:">
+          <div class="m-chip-wrap m-chip-wrap--end" data-menu data-filter="sort" data-label="Sort by:">
             <button type="button" class="m-chip m-chip--sort" aria-expanded="false"><span class="m-chip__muted">Sort by:</span> <span class="m-chip__value">Best match</span><img src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" /></button>
             <ul class="m-menu m-menu--right" role="listbox" hidden>
               <li role="option" aria-selected="true">Best match</li><li role="option">Highest rated</li><li role="option">Lowest call-out fee</li><li role="option">Nearest</li>
@@ -96,123 +96,22 @@
       <!-- ============ RESULTS + QUOTE TRAY ============ -->
       <div class="m-results">
         <section class="m-results__list" aria-labelledby="results-count">
-          <p class="m-results__count" id="results-count">22 electricians match your filters</p>
+          <p class="m-results__count" id="results-count" aria-live="polite">Electricians matching your filters</p>
 
-          <article class="pro" data-id="chinedu" data-replies="about 3 hours" data-name="Chinedu Okafor" data-role="Licensed Electrical Installer" data-from="₦8,000" data-photo="/assets/market/contractor-1.webp">
-            <img class="pro__photo" src="/assets/market/contractor-1.webp" width="120" height="120" alt="" style="object-position: 50% 15%" />
-            <div class="pro__info">
-              <div class="pro__who">
-                <h2 class="pro__name"><a href="/contractors/profile.html">Chinedu Okafor</a></h2>
-                <p class="pro__role">Licensed Electrical Installer</p>
-              </div>
-              <ul class="badges">
-                <li class="badge badge--verified"><img src="/assets/market/i-verified.svg" alt="" />Verified</li>
-                <li class="badge badge--home"><img src="/assets/market/i-home.svg" alt="" />Home Visits</li>
-                <li class="badge badge--urgent"><img src="/assets/market/i-bolt.svg" alt="" />Urgent in 3 hrs</li>
-              </ul>
-              <div class="pro__lines">
-                <p><img src="/assets/market/i-location.svg" width="20" height="20" alt="" />Yaba, Lagos (2.4 km)</p>
-                <p><img src="/assets/market/i-group1-results.svg" width="20" height="20" alt="" />11 years (Experience)</p>
-              </div>
-              <p class="pro__services"><strong>Services include:</strong> Full house rewiring, solar &amp; inverter install and fault-finding call-outs</p>
-            </div>
-            <div class="pro__side">
-              <div class="pro__price">
-                <div><p class="pro__from">Call-out from</p><p class="pro__amount">₦8,000</p></div>
-                <button type="button" class="pro__save" aria-pressed="false" aria-label="Save Chinedu Okafor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.75h12a.75.75 0 0 1 .75.75v16.2l-6.75-4.5-6.75 4.5V4.5A.75.75 0 0 1 6 3.75z" /></svg></button>
-              </div>
-              <dl class="pro__stats">
-                <div><dt>4.9 <img src="/assets/market/i-star.svg" width="14" height="14" alt="stars" /></dt><dd>38 reviews</dd></div>
-                <div><dt>52</dt><dd>jobs</dd></div>
-                <div><dt>11</dt><dd>years</dd></div>
-              </dl>
-              <div class="pro__actions">
-                <button type="button" class="m-btn m-btn--outline pro__quote">Request a quote</button>
-                <a href="/contractors/profile.html" class="m-btn m-btn--ghost">View full profile</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="pro" data-id="emmanuel" data-replies="about 1 hour" data-name="Emmanuel Irinen" data-role="Licensed Electrical Installer" data-from="₦10,000" data-photo="/assets/market/contractor-2.webp">
-            <img class="pro__photo" src="/assets/market/contractor-2.webp" width="120" height="120" alt="" style="object-position: 50% 20%" />
-            <div class="pro__info">
-              <div class="pro__who">
-                <h2 class="pro__name"><a href="/contractors/profile.html">Emmanuel Irinen</a></h2>
-                <p class="pro__role">Licensed Electrical Installer</p>
-              </div>
-              <ul class="badges">
-                <li class="badge badge--verified"><img src="/assets/market/i-verified.svg" alt="" />Verified</li>
-                <li class="badge badge--home"><img src="/assets/market/i-home.svg" alt="" />Home Visits</li>
-                <li class="badge badge--demand"><img src="/assets/market/i-hot.svg" alt="" />In Demand</li>
-              </ul>
-              <div class="pro__lines">
-                <p><img src="/assets/market/i-location.svg" width="20" height="20" alt="" />Ebute Metta, Lagos (3.1 km)</p>
-                <p><img src="/assets/market/i-group1-results.svg" width="20" height="20" alt="" />8 years (Experience)</p>
-              </div>
-              <p class="pro__services"><strong>Services include:</strong> Distribution boards, earthing and generator changeover</p>
-            </div>
-            <div class="pro__side">
-              <div class="pro__price">
-                <div><p class="pro__from">Call-out from</p><p class="pro__amount">₦10,000</p></div>
-                <button type="button" class="pro__save" aria-pressed="false" aria-label="Save Emmanuel Irinen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.75h12a.75.75 0 0 1 .75.75v16.2l-6.75-4.5-6.75 4.5V4.5A.75.75 0 0 1 6 3.75z" /></svg></button>
-              </div>
-              <dl class="pro__stats">
-                <div><dt>4.8 <img src="/assets/market/i-star.svg" width="14" height="14" alt="stars" /></dt><dd>27 reviews</dd></div>
-                <div><dt>41</dt><dd>jobs</dd></div>
-                <div><dt>8</dt><dd>years</dd></div>
-              </dl>
-              <div class="pro__actions">
-                <button type="button" class="m-btn m-btn--outline pro__quote">Request a quote</button>
-                <a href="/contractors/profile.html" class="m-btn m-btn--ghost">View full profile</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="pro" data-id="tunde" data-replies="about 2 hours" data-name="Tunde Bakare" data-role="Electrical Engineer" data-from="₦12,000" data-photo="/assets/market/contractor-3.webp">
-            <img class="pro__photo" src="/assets/market/contractor-3.webp" width="120" height="120" alt="" style="object-position: 50% 20%" />
-            <div class="pro__info">
-              <div class="pro__who">
-                <h2 class="pro__name"><a href="/contractors/profile.html">Tunde Bakare</a></h2>
-                <p class="pro__role">Electrical Engineer</p>
-              </div>
-              <ul class="badges">
-                <li class="badge badge--verified"><img src="/assets/market/i-verified.svg" alt="" />Verified</li>
-                <li class="badge badge--home"><img src="/assets/market/i-home.svg" alt="" />Home Visits</li>
-                <li class="badge badge--allday"><img src="/assets/market/i-calendar-repeat.svg" alt="" />24/7 Service</li>
-              </ul>
-              <div class="pro__lines">
-                <p><img src="/assets/market/i-location.svg" width="20" height="20" alt="" />Surulere, Lagos (4.6 km)</p>
-                <p><img src="/assets/market/i-group1-results.svg" width="20" height="20" alt="" />14 years (Experience)</p>
-              </div>
-              <p class="pro__services"><strong>Services include:</strong> Commercial wiring, load calculation, testing and certification</p>
-            </div>
-            <div class="pro__side">
-              <div class="pro__price">
-                <div><p class="pro__from">Call-out from</p><p class="pro__amount">₦12,000</p></div>
-                <button type="button" class="pro__save" aria-pressed="false" aria-label="Save Tunde Bakare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.75h12a.75.75 0 0 1 .75.75v16.2l-6.75-4.5-6.75 4.5V4.5A.75.75 0 0 1 6 3.75z" /></svg></button>
-              </div>
-              <dl class="pro__stats">
-                <div><dt>4.7 <img src="/assets/market/i-star.svg" width="14" height="14" alt="stars" /></dt><dd>52 reviews</dd></div>
-                <div><dt>96</dt><dd>jobs</dd></div>
-                <div><dt>14</dt><dd>years</dd></div>
-              </dl>
-              <div class="pro__actions">
-                <button type="button" class="m-btn m-btn--outline pro__quote">Request a quote</button>
-                <a href="/contractors/profile.html" class="m-btn m-btn--ghost">View full profile</a>
-              </div>
-            </div>
-          </article>
-
-          <nav class="m-pager" aria-label="Pages">
-            <a href="#" aria-current="page">1</a><a href="#">2</a><a href="#">3</a><span>…</span><a href="#">10</a><a href="#">11</a><a href="#">12</a>
-          </nav>
+          <div class="pro-list"></div>
+          <div class="m-empty" hidden>
+            <p class="m-empty__title">No <span data-plural>electricians</span> match all your filters</p>
+            <p class="m-empty__text">Try a wider price range or fewer badges, or clear the filters to see everyone who covers your area.</p>
+            <button type="button" class="m-btn m-btn--outline m-empty__clear">Clear filters</button>
+          </div>
+          <nav class="m-pager" aria-label="Pages" hidden></nav>
         </section>
 
         <aside class="m-results__side">
           <div class="tray" aria-labelledby="tray-title">
             <h2 class="tray__title" id="tray-title">Request a quote from up to 3 at once</h2>
             <ul class="tray__list" aria-live="polite"></ul>
-            <p class="tray__empty">Tap <strong>Request a quote</strong> on up to 3 electricians to compare prices in one go.</p>
+            <p class="tray__empty">Tap <strong>Request a quote</strong> on up to 3 <span data-plural>electricians</span> to compare prices in one go.</p>
             <div class="tray__progress">
               <div class="tray__track"><span class="tray__fill"></span></div>
               <p class="tray__hint"></p>
@@ -240,7 +139,7 @@
               <label class="qr-field">
                 <span class="qr-field__label">What needs doing?</span>
                 <textarea name="job" rows="4" required placeholder="Describe the job you want to be done" aria-describedby="qr-job-err"></textarea>
-                <span class="qr-field__err" id="qr-job-err">Tell the electricians a little about the job.</span>
+                <span class="qr-field__err" id="qr-job-err">Tell the <span data-plural>electricians</span> a little about the job.</span>
               </label>
               <fieldset class="qr-when">
                 <legend class="qr-field__label">When do you need it done?</legend>
@@ -261,7 +160,7 @@
                     <button type="button" class="qr-area__locate" aria-label="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /><circle cx="12" cy="12" r="7" /></svg></button>
                   </div>
                   <span class="qr-area__note" id="qr-area-note" aria-live="polite"></span>
-                  <span class="qr-field__err" id="qr-area-err">Add the area so nearby electricians can quote.</span>
+                  <span class="qr-field__err" id="qr-area-err">Add the area so nearby <span data-plural>electricians</span> can quote.</span>
                 </div>
                 <label class="qr-field">
                   <span class="qr-field__label">Street address</span>

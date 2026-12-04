@@ -15,9 +15,9 @@
  * Markup: an input plus `.qr-area__locate` button and a `.qr-area__note`
  * element (aria-live) inside a `[data-area]` wrapper.
  */
-const AREAS = [
+export const AREAS = [
   ["Yaba", 6.5095, 3.3711], ["Surulere", 6.4969, 3.354], ["Ebute Metta", 6.481, 3.38], ["Lagos Island", 6.4541, 3.3947],
-  ["Ikoyi", 6.4474, 3.435], ["Victoria Island", 6.4281, 3.4219], ["Lekki", 6.4698, 3.5852], ["Ajah", 6.4689, 3.5717],
+  ["Ikoyi", 6.4474, 3.435], ["Victoria Island", 6.4281, 3.4219], ["Lekki", 6.4478, 3.4723], ["Ajah", 6.4689, 3.5717],
   ["Ikeja", 6.6018, 3.3515], ["Maryland", 6.571, 3.366], ["Gbagada", 6.555, 3.391], ["Magodo", 6.62, 3.387],
   ["Ogba", 6.628, 3.341], ["Agege", 6.615, 3.32], ["Oshodi", 6.555, 3.343], ["Mushin", 6.527, 3.35],
   ["Apapa", 6.4489, 3.359], ["Festac", 6.4667, 3.2833], ["Ikorodu", 6.6194, 3.5105], ["Ojota", 6.587, 3.38],

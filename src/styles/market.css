@@ -367,9 +367,23 @@ body[data-page] { font-family: var(--font-ui); color: var(--m-text); }
 .pro__quote.is-added:hover { background: var(--navy-600); }
 
 .m-pager { display: flex; justify-content: center; gap: 6px; padding: 16px 0 0; border-top: 1px solid #f0f2f5; font-size: 15px; }
-.m-pager a, .m-pager span { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 6px; border-radius: 8px; color: var(--m-text); } /* 36px: comfortable to tap */
-.m-pager a:hover { background: var(--navy-50); }
-.m-pager a[aria-current="page"] { background: var(--navy-800); color: var(--neutral-0); }
+.m-pager a, .m-pager span, .m-pager button { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 6px; border-radius: 8px; font: inherit; color: var(--m-text); } /* 40px: comfortable to tap */
+.m-pager a:hover, .m-pager button:hover:not(:disabled) { background: var(--navy-50); }
+.m-pager a[aria-current="page"], .m-pager button[aria-current="page"] { background: var(--navy-800); color: var(--neutral-0); }
+.m-pager button:disabled { opacity: 0.35; cursor: default; }
+.m-pager[hidden] { display: none; }
+
+/* the list, its availability line and the "nothing matches" state */
+.pro-list { display: flex; flex-direction: column; gap: inherit; }
+.pro__avail { font-weight: 500; }
+.pro__dot { width: 8px; height: 8px; margin: 0 6px; border-radius: 50%; background: #9aa1b5; }
+.pro__avail--today .pro__dot { background: #12a150; box-shadow: 0 0 0 3px #d9f5e5; }
+.pro__avail--week .pro__dot { background: #e6a700; }
+.m-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 32px 28px; border: 2px dashed var(--m-border); border-radius: 14px; }
+.m-empty[hidden] { display: none; }
+.m-empty__title { font-weight: 700; font-size: 20px; line-height: 1.3; }
+.m-empty__text { max-width: 52ch; font-size: 16px; line-height: 1.55; color: var(--m-body); }
+.m-empty__clear { margin-top: 8px; }
 
 /* quote tray */
 .tray { display: flex; flex-direction: column; gap: 20px; padding: 22px 20px; border: 2px solid var(--m-border); border-radius: 12px; background: var(--neutral-0); box-shadow: 0 4px 40px rgba(0, 0, 0, 0.1); }

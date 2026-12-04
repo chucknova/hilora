@@ -20,14 +20,27 @@
  */
 import { gsap } from "gsap";
 import { QUOTES, naira } from "./data.js";
+import { byId, plural } from "./contractors.js";
 import { initReport } from "./report.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// before a booking is confirmed: "Licensed plumber, Yaba", never the name
+const anon = (c) => {
+  const one = plural(c.trade, 1);
+  return `${c.verify.includes("licence") && c.trade !== "generator" ? `Licensed ${one}` : one[0].toUpperCase() + one.slice(1)}, ${c.area}`;
+};
+
+// sample "today" is Fri 20 Nov (the rewire is on day 2 of 3)
 const THREADS = (() => {
   const c = QUOTES.chinedu;
   const e = QUOTES.emmanuel;
   const t = QUOTES.tunde;
+  const kemi = byId("kemi");
+  const daniel = byId("daniel");
+  const ifeoma = byId("ifeoma");
+  const abubakar = byId("abubakar");
+  const zainab = byId("zainab");
   return [
     {
       id: "chinedu", booked: true, name: c.business, person: c.name.split(" ")[0], photo: c.photo, unread: 2, time: "4:40pm",
@@ -42,7 +55,51 @@ const THREADS = (() => {
       reply: "Noted, thanks Funke. I’ll send an update tomorrow.",
     },
     {
-      id: "emmanuel", booked: false, name: `Licensed electrician, ${e.area}`, photo: e.photo, time: "10:31am",
+      id: "kemi", booked: true, name: kemi.business, person: kemi.first, photo: kemi.photo, unread: 1, time: "2:15pm",
+      meta: "AC servicing, 2 split units · Check the work", view: { text: "View booking", href: "/contractors/booking.html?state=check" },
+      log: [
+        { day: "Sat 14 Nov · Booking confirmed" },
+        { from: "them", text: "Good afternoon Funke. We’ll come on Friday at 11am for the two split units. Please make sure there’s power for testing.", time: "Sat 1:20pm" },
+        { from: "me", text: "Okay. The gen will be on if NEPA takes light.", time: "Sat 1:42pm" },
+        { day: "Today" },
+        { from: "them", text: "Hi Funke, we’re on our way. About 20 minutes.", time: "10:40am" },
+        { from: "them", text: "All done. Both units washed, and we topped up the gas on the parlour unit. Please check they’re cooling and confirm on Hilora.", time: "2:15pm", photos: 2 },
+      ],
+      reply: "Thank you. If the parlour unit isn’t cold within an hour, tell me and we’ll come back.",
+    },
+    {
+      id: "daniel", booked: false, name: anon(daniel), photo: daniel.photo, time: "10:12am",
+      meta: "Generator servicing, 7.5kVA · Waiting for them to confirm", view: { text: "View booking", href: "/contractors/booking.html?state=waiting" },
+      log: [
+        { day: "Today · Paid, waiting for confirmation" },
+        { from: "me", text: "Hi, it’s a 7.5kVA petrol generator. It hasn’t been serviced in about 6 months and it smokes a little at start-up.", time: "10:12am" },
+      ],
+      reply: "Thanks for the details. Smoke at start-up is usually the air filter or old oil. I’ll confirm the booking within the hour.",
+    },
+    {
+      id: "ifeoma", booked: true, name: ifeoma.business, person: ifeoma.first, photo: ifeoma.photo, time: "Wed",
+      meta: "Retile bathroom floor · Under review", view: { text: "View booking", href: "/contractors/booking.html?state=problem" },
+      log: [
+        { day: "Mon 16 Nov · Booking confirmed" },
+        { from: "them", text: "We’ll start on Tuesday morning. Please clear the bathroom the night before.", time: "Mon 9:30am" },
+        { day: "Wed 18 Nov" },
+        { from: "them", text: "The floor is finished. Please don’t walk on it for 24 hours so the grout can set.", time: "Wed 4:05pm" },
+        { from: "me", text: "Some tiles near the shower sound hollow and two are already cracked. I’ve reported it on Hilora with photos.", time: "Wed 6:48pm" },
+        { from: "them", text: "Sorry about that. I’ve added my side to the report and I can come back to relay them once Hilora decides.", time: "Wed 7:30pm" },
+      ],
+    },
+    {
+      id: "support", booked: true, support: true, name: "Hilora support", photo: "", time: "Wed",
+      meta: "We usually reply within an hour, 8am to 8pm", view: null,
+      log: [
+        { day: "Tue 17 Nov" },
+        { from: "them", text: "Your booking is confirmed. Your ₦185,000 is held safely until you confirm the job is done.", time: "Tue 11:00am" },
+        { day: "Wed 18 Nov" },
+        { from: "them", text: "We’ve received your report about TileWorks Lagos (Retile bathroom floor). Your ₦120,000 stays held while we look at both sides. We’ll reply within 2 working days.", time: "Wed 7:02pm" },
+      ],
+    },
+    {
+      id: "emmanuel", booked: false, name: `Licensed electrician, ${e.area}`, photo: e.photo, time: "Tue",
       meta: `Full rewire of a 3-bedroom flat · Quote ${naira(e.price)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=3" },
       log: [
         { day: "Tue 17 November" },
@@ -62,11 +119,22 @@ const THREADS = (() => {
       ],
     },
     {
-      id: "support", booked: true, support: true, name: "Hilora support", photo: "", time: "Tue",
-      meta: "We usually reply within an hour, 8am to 8pm", view: null,
+      id: "abubakar", booked: false, name: anon(abubakar), photo: abubakar.photo, time: "Mon",
+      meta: `Fix leaking kitchen sink · Quote ${naira(18000)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=2" },
       log: [
-        { day: "Tue 17 Nov" },
-        { from: "them", text: "Your booking is confirmed. Your ₦185,000 is held safely until you confirm the job is done.", time: "Tue 11:00am" },
+        { day: "Mon 16 November" },
+        { from: "them", text: "Hi Funke, from your photo it looks like the joint under the sink, not the tap. I can fix it in about an hour.", time: "Mon 2:10pm" },
+        { from: "me", text: "Does the quote cover a new trap if the old one is cracked?", time: "Mon 2:31pm" },
+        { from: "them", text: "Yes, a new trap and seals are included. If the pipe in the wall is the problem, I’ll tell you before doing anything extra.", time: "Mon 2:40pm" },
+      ],
+      reply: "I can come tomorrow at 10am if you book today.",
+    },
+    {
+      id: "zainab", booked: false, name: anon(zainab), photo: zainab.photo, time: "Mon",
+      meta: `Fix leaking kitchen sink · Quote ${naira(22000)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=2" },
+      log: [
+        { day: "Mon 16 November" },
+        { from: "them", text: "I’ve sent my quote. It includes replacing the waste pipe, which looks old in your photo. I can come on Thursday morning.", time: "Mon 5:55pm" },
       ],
     },
   ];
@@ -193,7 +261,7 @@ export function initMessages() {
       t.reply = null; // one canned reply per visit
       const typing = document.createElement("li");
       typing.className = "ms-msg ms-msg--them ms-typing";
-      typing.innerHTML = `<p class="ms-bubble" aria-label="${t.person} is typing"><span></span><span></span><span></span></p>`;
+      typing.innerHTML = `<p class="ms-bubble" aria-label="${t.booked ? t.person : "The contractor"} is typing"><span></span><span></span><span></span></p>`;
       setTimeout(() => current === t && log.appendChild(typing), 600);
       setTimeout(() => {
         typing.remove();

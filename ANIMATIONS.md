@@ -334,8 +334,8 @@ Snapshots of all 46 screens, the layer map and each screen's text are in
 | Page | Figma | File |
 |---|---|---|
 | Contractors directory | J12-00 | `contractors/index.html` |
-| Find contractors / Results | J12-01 | `contractors/results.html` |
-| Contractor profile | J12-02 | `contractors/profile.html` |
+| Find contractors / Results | J12-01 | `contractors/results.html` (`?trade=&area=&page=`, `?add=<id>`) |
+| Contractor profile | J12-02 | `contractors/profile.html` (`?id=<contractor>`, Chinedu by default) |
 | Compare quotes | J12-04 | `contractors/quotes.html` (`?quotes=1|2|3` jumps to a state) |
 | Book and pay | J12-05 | `contractors/checkout.html` (`?q=chinedu|emmanuel|tunde`) |
 | Booking (12 states) | J12-06a–k, H4, I2 | `contractors/booking.html` (`?state=<name>`) |
@@ -347,19 +347,40 @@ Snapshots of all 46 screens, the layer map and each screen's text are in
 `vite.config.js` (`<!-- @include partials/… -->`). Styles: `src/styles/market.css`
 (on top of `tokens.css`, `base.css`, `header.css`). Script: `src/market/main.js`.
 
-**Behaviour** (`src/market/main.js`):
+**Sample data:** `src/market/contractors.js` holds 36 contractors across seven
+trades (electrician, plumber, AC repair, painter, carpenter, generator mechanic,
+tiler). Each has a point on a rough map of Lagos and a travel radius, so distances
+are real and "covers your area" works; plus call-out fee, rating, reviews, jobs,
+years, badges, checks, availability and reply time. Profiles are built from
+per-trade templates (services and prices scaled to the person's fee, skills,
+certificates, six reviews with neutral wording). People without a photo get a
+soft initials avatar. Names line up with the other sample data (the three quotes
+in `data.js`; AquaFix, CoolBreeze, PowerFix, TileWorks, VoltPro in My jobs).
+
+**Behaviour** (`src/market/main.js`, `results.js`, `profile.js`):
 - **Filters and sort:** each `[data-menu]` opens a small list (fades down 0.22s).
   Single-choice lists update the field's value; multi-choice chips (`data-multi`)
   show a count badge. Arrow keys / Enter / Esc work. The × on Call-out fee resets it.
+  Every change fires `menu:change`, and the results re-filter: trade (work types
+  change with it), call-out range, area (inside the contractor's radius),
+  availability, work type (any), badges and checks (all), rating, then sort.
+  6 per page; the title, breadcrumb, counts and "N verified … cover your area"
+  follow. Cards rise in 40ms apart. "Clear filters" on the empty state.
+- **Arriving:** with no query the design's preset filters show (₦5,000–₦15,000,
+  Rewiring + Repairs, Licence checked). A directory search (`?service=&area=&when=`,
+  e.g. "solar installer" → electricians, solar work) or a profile link starts clean.
 - **Quote tray (results):** "Request a quote" adds that contractor (max 3). The row
   slides into the tray, the lilac bar fills to the new count, and the button reads
   "Added to quote request ✓"; × folds the row away. At 3, the other buttons are
   disabled. The send button reads "Send quote request to all N". The tray is kept
   for the tab (sessionStorage); `results.html?add=<id>` adds someone on arrival,
-  which the profile's "Request a Quote" uses.
+  which the profile's "Request a Quote" uses. Mixed trades read "contractors";
+  otherwise the request dialog says "2 plumbers" and its job-title examples
+  switch to that trade.
 - **Save:** the bookmark fills in with a small pop; on the profile the label turns
-  to "Saved".
-- **Profile:** the rating bars grow in when they come into view.
+  to "Saved". Saved people are remembered for the tab.
+- **Profile:** fills from `?id=`; the rating bars (which add up to the review
+  count) grow in when they come into view; "Read all reviews" adds the next four.
 - **Load-in:** content eases up 14px once (0.6s, tiny stagger).
 - Reduced motion: same states, no movement.
 
@@ -503,6 +524,10 @@ sit in the navy banner as the subheader under the job title
 ("14 Akinola Street, Yaba, Lagos • Thu 19 to Sat 21 Nov, from 8am").
 
 **Messages (J12-07, J12-07b)** — `src/market/messages.js`, page `contractors/messages.html`.
+Nine sample conversations that match My jobs (sample "today" is Fri 20 Nov):
+Bright Spark and CoolBreeze (booked), PowerFix (paid, waiting to confirm),
+TileWorks (under review) plus Hilora support's note about it, and quotes from
+two electricians and two plumbers.
 Conversations on the left (searchable), the open one on the right. Every
 "Message" link (booking page, quotes, account menu) opens `?thread=<id>`.
 - Same business-name rule: unbooked contractors show as "Licensed electrician,

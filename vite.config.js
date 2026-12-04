@@ -28,6 +28,8 @@ export default defineConfig({
         "contractors/profile": resolve(__dirname, "contractors/profile.html"),
         "contractors/quotes": resolve(__dirname, "contractors/quotes.html"),
         "contractors/checkout": resolve(__dirname, "contractors/checkout.html"),
+        "contractors/booking": resolve(__dirname, "contractors/booking.html"),
+        "contractors/jobs": resolve(__dirname, "contractors/jobs.html"),
       },
     },
   },

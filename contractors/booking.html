@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/market-head.html -->
+    <title>Full rewire of a 3-bedroom flat · Booking · Hilora</title>
+    <meta name="description" content="Track your booking: confirmation, work in progress, checking the work and payment." />
+  </head>
+  <body data-page="booking">
+    <!-- @include partials/market-header-user.html -->
+
+    <main>
+      <section class="m-band m-band--short">
+        <nav class="m-band__crumb" aria-label="Breadcrumb"><a href="/contractors/jobs.html">My jobs</a><span aria-hidden="true">/</span><span aria-current="page">Full rewire of a 3-bedroom flat</span></nav>
+        <h1 class="m-band__title">Full rewire of a 3-bedroom flat</h1>
+      </section>
+
+      <!-- J12-06a–k: one page, twelve states. The content of each state lives in
+           src/market/job-states.js; src/market/job.js renders it. -->
+      <div class="jb" aria-live="polite">
+        <div class="jb__left">
+          <!-- status + 4-step tracker -->
+          <section class="jb-card jb-status" aria-labelledby="jb-title">
+            <div class="jb-status__who"><img class="jb-status__photo" src="" width="32" height="32" alt="" /><p class="jb-status__name"></p></div>
+            <div>
+              <h2 class="jb-status__title" id="jb-title" tabindex="-1"></h2>
+              <p class="jb-status__sub"></p>
+            </div>
+            <ol class="jb-track" aria-label="Booking progress">
+              <li data-step="booked"><span class="jb-track__dot"><i class="jb-ico"></i></span><span class="jb-track__label">Booked</span></li>
+              <li data-step="working"><span class="jb-track__dot"><i class="jb-ico"></i></span><span class="jb-track__label">Working</span></li>
+              <li data-step="check"><span class="jb-track__dot"><i class="jb-ico"></i></span><span class="jb-track__label">Check</span></li>
+              <li data-step="done"><span class="jb-track__dot"><i class="jb-ico"></i></span><span class="jb-track__label">Done</span></li>
+            </ol>
+            <p class="jb-status__pill"></p>
+          </section>
+
+          <section class="jb-card jb-job" aria-label="Job details">
+            <p class="jb-job__title">Full rewire of a 3-bedroom flat</p>
+            <p class="jb-row"><i class="jb-ico jb-ico--loc" aria-hidden="true"></i><span class="jb-row__k">Where</span> 14 Akinola Street, Yaba, Lagos</p>
+            <p class="jb-row"><i class="jb-ico jb-ico--cal" aria-hidden="true"></i><span class="jb-row__k">When</span> Thu 19 to Sat 21 Nov, from 8am</p>
+          </section>
+
+          <section class="jb-card jb-who" aria-label="Your contractor"></section>
+
+          <a href="#" class="jb-card jb-link jb-pay"><span><strong>Payment</strong><span class="jb-link__sub"></span></span><i class="jb-ico jb-ico--chev" aria-hidden="true"></i></a>
+          <a href="#" class="jb-card jb-link jb-help"><span><strong></strong><span class="jb-link__sub"></span></span><i class="jb-ico jb-ico--chev" aria-hidden="true"></i></a>
+        </div>
+
+        <div class="jb__right"></div>
+      </div>
+
+      <!-- H4 · cancel a booking (reason list) -->
+      <dialog class="jb-cancel" aria-labelledby="jb-cancel-title">
+        <form method="dialog" class="jb-cancel__form">
+          <button type="submit" value="keep" class="qr__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+          <h2 class="jb-cancel__title" id="jb-cancel-title">Cancel this booking?</h2>
+          <fieldset class="jb-cancel__reasons">
+            <legend>What’s the main reason you’re cancelling?</legend>
+            <label class="jb-reason"><input type="radio" name="reason" value="plans" /><span>My plans changed</span></label>
+            <label class="jb-reason"><input type="radio" name="reason" value="other-contractor" /><span>I found another contractor</span></label>
+            <label class="jb-reason"><input type="radio" name="reason" value="mistake" /><span>I booked by mistake</span></label>
+            <label class="jb-reason"><input type="radio" name="reason" value="price-timing" /><span>The price or timing no longer works</span></label>
+            <label class="jb-reason"><input type="radio" name="reason" value="other" /><span>Other</span></label>
+          </fieldset>
+          <label class="qr-field">
+            <span class="qr-field__label">Anything else we should know? <span class="qr-field__opt">(optional)</span></span>
+            <textarea name="more" rows="3"></textarea>
+          </label>
+          <p class="jb-cancel__note"><span data-bind="business">The contractor</span> only sees that the booking was cancelled, not your reason.</p>
+          <p class="jb-cancel__refund">You’ll get <strong data-bind="refund">₦186,500</strong> back to the card you paid with, usually in 3–5 working days.</p>
+          <div class="jb-cancel__actions">
+            <button type="submit" value="keep" class="jb-btn jb-btn--soft">Keep booking</button>
+            <button type="submit" value="cancel" class="jb-btn jb-btn--danger" disabled>Cancel booking</button>
+          </div>
+        </form>
+      </dialog>
+
+      <div class="jb-toast" role="status" hidden></div>
+    </main>
+
+    <!-- @include partials/market-footer.html -->
+  </body>
+</html>

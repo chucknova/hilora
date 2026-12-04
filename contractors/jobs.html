@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/market-head.html -->
+    <title>My job bookings · Hilora</title>
+    <meta name="description" content="Every job you've requested or booked, and what happens next." />
+  </head>
+  <body data-page="jobs">
+    <!-- @include partials/market-header-user.html -->
+
+    <main>
+      <!-- ============ J12-13 MY JOB BOOKINGS ============ -->
+      <section class="m-band m-band--short mj-band">
+        <h1 class="m-band__title">My Job Bookings</h1>
+        <a href="/contractors/" class="mj-new">Get quotes for a new job</a>
+      </section>
+
+      <div class="mj-tabs" role="tablist" aria-label="Jobs">
+        <button type="button" role="tab" id="tab-ongoing" aria-controls="panel-ongoing" aria-selected="true" class="mj-tab">Ongoing <span class="mj-tab__n" data-count="ongoing"></span></button>
+        <button type="button" role="tab" id="tab-past" aria-controls="panel-past" aria-selected="false" tabindex="-1" class="mj-tab">Past <span class="mj-tab__n" data-count="past"></span></button>
+      </div>
+
+      <div class="mj">
+        <section class="mj__panel" id="panel-ongoing" role="tabpanel" aria-labelledby="tab-ongoing">
+          <p class="mj__needs" aria-live="polite"></p>
+          <ul class="mj__list" data-list="ongoing"></ul>
+        </section>
+        <section class="mj__panel" id="panel-past" role="tabpanel" aria-labelledby="tab-past" hidden>
+          <ul class="mj__list" data-list="past"></ul>
+        </section>
+      </div>
+      <div class="jb-toast" role="status" hidden></div>
+    </main>
+
+    <!-- @include partials/market-footer.html -->
+  </body>
+</html>

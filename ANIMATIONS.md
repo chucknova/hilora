@@ -338,6 +338,8 @@ Snapshots of all 46 screens, the layer map and each screen's text are in
 | Contractor profile | J12-02 | `contractors/profile.html` |
 | Compare quotes | J12-04 | `contractors/quotes.html` (`?quotes=1|2|3` jumps to a state) |
 | Book and pay | J12-05 | `contractors/checkout.html` (`?q=chinedu|emmanuel|tunde`) |
+| Booking (12 states) | J12-06a–k, H4, I2 | `contractors/booking.html` (`?state=<name>`) |
+| My job bookings | J12-13 | `contractors/jobs.html` (`?tab=past`) |
 
 **Shared parts:** `partials/market-head.html`, `market-header.html` and
 `market-footer.html` are dropped into each page by a small include step in
@@ -443,5 +445,41 @@ disclosure code as More (`[data-pop]` in `header.js`).
   "Payment received": tick draws, money held by Hilora, next step "Waiting for
   <name> to confirm" pulses.
 
-**Still to build:** the booking page after payment (J12-06 job states),
+**Booking page (J12-06a–k)** — `src/market/job.js` renders one of twelve states;
+all their wording, tracker positions and right-hand cards live in
+`src/market/job-states.js` (one place to edit copy). State names: waiting,
+booked, working, working-empty, check, problem, done-review, done-reviewed,
+done-auto, resolved, cancelled, not-confirmed.
+- Left column: status card with the Booked → Working → Check → Done tracker
+  (done = navy tick; the current step is **orange** with a soft ring and keeps
+  its own icon (calendar, wrench, checklist, task); a step only becomes a tick
+  once it's completed; problem = red; cancelled = faded), job, contractor (call / message once confirmed), payment, and
+  "Cancel booking" or "Need help".
+- **Business name rule:** hidden while waiting (and if cancelled or never
+  confirmed): "Licensed electrician, Yaba". Once confirmed the business leads
+  (Bright Spark Electrical) with the person's name as the subline.
+- It moves on by itself where the product would: after paying you land on
+  "waiting"; ~8s later the contractor confirms → "booked" and the business name
+  sharpens in from a blur.
+- Actions: Confirm job is done → done-review; Report a problem → problem;
+  Cancel booking → the H4 reason dialog (Cancel stays disabled until a reason is
+  picked) → cancelled; the inline review (I2a/b): pick stars, the text box and
+  "Shown as Funke, Yaba" appear, Post review → done-reviewed.
+- On each change the tracker steps pop in turn, the status text and right
+  cards rise in, a toast confirms the action, and focus moves to the new heading.
+- "Preview state" picker (bottom right): jumps between all twelve; shows in
+  development, or with `?preview` in the URL.
+
+**My job bookings (J12-13)** — `src/market/jobs.js`, sample jobs in
+`src/market/jobs-data.js` (one per card state on the spec board, frame 342:39086).
+- Ongoing / Past tabs (ARIA tabs, arrow keys). Ongoing cards carry the 4-part
+  bar: Getting quotes · Booked · Check the work · Done (navy done, orange now,
+  red under review). "Needs you" pills, and a line above the list counts them.
+- The first card is the live booking: it reads the booking page's state, so the
+  two pages always agree (e.g. after "Confirm job is done" it moves to Past).
+- Confirm job is done and Cancel request finish in place: the bar fills, the
+  card folds out of Ongoing and lands at the top of Past; a toast confirms.
+- Sample jobs' "View booking" links open the booking page in the matching state.
+
+**Still to build:**
 job states (J12-06), reviews, reports, messages and payment details.

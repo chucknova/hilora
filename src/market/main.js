@@ -26,6 +26,8 @@ import { initHeader } from "../header.js";
 import { initQuoteRequest } from "./quote-request.js";
 import { initLocate } from "./locate.js";
 import { initQuotes, initCheckout } from "./booking.js";
+import { initJob } from "./job.js";
+import { initJobs } from "./jobs.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Handy for tweaking in the browser console during development only
@@ -41,6 +43,8 @@ if (page === "results") initQuoteTray();
 if (page === "profile") initProfile();
 if (page === "quotes") initQuotes();
 if (page === "checkout") initCheckout();
+if (page === "booking") initJob();
+if (page === "jobs") initJobs();
 // prototype sign-out: forget the signed-in / phone-confirmed flags for this tab
 document.querySelectorAll("[data-sign-out]").forEach((a) =>
   a.addEventListener("click", () => {
@@ -269,6 +273,6 @@ function initProfile() {
 
 /* ---------- gentle load-in ---------- */
 function enter() {
-  const targets = document.querySelectorAll(".dir-hero__copy, .dir-search, .cat, .m-band > *, .m-filters, .pro, .tray, .m-note, .prof-head, .prof-card, .prof-sec, .qt__head, .qcard, .qt__job, .co-card");
+  const targets = document.querySelectorAll(".dir-hero__copy, .dir-search, .cat, .m-band > *, .m-filters, .pro, .tray, .m-note, .prof-head, .prof-card, .prof-sec, .qt__head, .qcard, .qt__job, .co-card, .jb-card, .mj-card");
   gsap.from(targets, { y: 14, autoAlpha: 0, duration: 0.6, stagger: 0.035, ease: "power2.out", clearProps: "transform,opacity,visibility" });
 }

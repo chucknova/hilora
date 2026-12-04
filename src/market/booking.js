@@ -188,7 +188,10 @@ export function initCheckout() {
     cta.classList.add("is-busy");
     cta.setAttribute("aria-busy", "true");
     setTimeout(() => {
-      try { sessionStorage.setItem("hilora:booking", id || "chinedu"); } catch {}
+      try {
+        sessionStorage.setItem("hilora:booking", id || "chinedu");
+        sessionStorage.setItem("hilora:job-state", "waiting"); // the booking page starts here
+      } catch {}
       form.hidden = true;
       done.hidden = false;
       done.querySelector(".co-pay__title").focus();

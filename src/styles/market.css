@@ -967,7 +967,9 @@ body[data-page] { font-family: var(--font-ui); color: var(--m-text); }
 .jb-track li[data-mode="off"] { opacity: 0.45; }
 
 /* left cards */
-.jb-job { display: flex; flex-direction: column; gap: 10px; }
+/* where • when under the job title in the banner */
+.jb-where { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 2px; }
+.jb-where__dot { opacity: 0.6; }
 .jb-job__title { font-weight: 700; font-size: 17px; line-height: 1.3; }
 .jb-row { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 16px; line-height: 1.45; }
 .jb-row .jb-ico { color: #575e6d; }
@@ -1143,4 +1145,65 @@ body[data-page] { font-family: var(--font-ui); color: var(--m-text); }
 @media (max-width: 640px) {
   .mj-card__top { flex-direction: column; gap: 6px; }
   .mj-bar { gap: 4px; }
+}
+
+/* ===================== GET HELP / REPORTS (dialog) ===================== */
+.rp { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 20px; color: var(--m-text); }
+.rp::backdrop { background: rgba(12, 10, 70, 0.55); }
+.rp__step { display: flex; flex-direction: column; }
+.rp__step[hidden] { display: none; }
+.rp__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 28px; border-bottom: 1px solid #eef0f5; }
+.rp__title { font-weight: 700; font-size: 24px; line-height: 1.25; }
+.rp__close { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; color: var(--m-text); }
+.rp__close:hover { background: var(--navy-50); }
+.rp__close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.rp__body { display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 24px 28px; border: 0; min-width: 0; }
+.rp__label { padding: 0; font-weight: 600; font-size: 16px; line-height: 1.5; color: var(--m-text); }
+.rp__foot { display: flex; justify-content: flex-end; gap: 10px; padding: 18px 28px 24px; border-top: 1px solid #eef0f5; }
+.rp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 10px; font-family: var(--font-ui); font-weight: 700; font-size: 16px; transition: background-color 0.2s, border-color 0.2s; }
+.rp-btn--primary { background: var(--navy-800); color: var(--neutral-0); }
+.rp-btn--primary:hover { background: var(--navy-600); }
+.rp-btn--ghost { border: 1px solid var(--m-border); color: var(--m-text); }
+.rp-btn--ghost:hover { border-color: var(--navy-800); }
+
+.rp-choice { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 18px 48px 18px 18px; border: 1px solid var(--m-border); border-radius: 12px; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+.rp-choice:hover { border-color: var(--navy-600); }
+.rp-choice:has(input:checked) { border: 2px solid var(--navy-800); padding: 17px 47px 17px 17px; background: #f7f8fb; }
+.rp-choice input { position: absolute; top: 20px; right: 18px; width: 20px; height: 20px; margin: 0; accent-color: var(--navy-800); }
+.rp-choice__icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 8px; background: var(--neutral-0); box-shadow: inset 0 0 0 1px #eef0f5; color: var(--m-text); }
+.rp-choice__icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.rp-choice > span:last-child { display: flex; flex-direction: column; gap: 4px; }
+.rp-choice strong { font-weight: 700; font-size: 17px; line-height: 1.35; }
+.rp-choice > span:last-child > span { font-size: 15px; line-height: 1.5; color: var(--m-body); }
+.rp__else { align-self: flex-start; font-weight: 600; font-size: 16px; text-decoration: underline; text-underline-offset: 3px; }
+
+.rp-radios { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px; }
+.rp-radios legend { margin-bottom: 4px; }
+.rp-radios label { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 1.4; cursor: pointer; }
+.rp-radios input { width: 20px; height: 20px; margin: 0; accent-color: var(--navy-800); }
+.rp .qr-field textarea { min-height: 110px; }
+.rp__hint { font-size: 15px; line-height: 1.5; color: #575e6d; }
+.rp-file { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 11px; background: #eef0f5; font-weight: 700; font-size: 14px; color: var(--m-text); }
+
+.rp-who { display: flex; align-items: center; gap: 12px; }
+.rp-who img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; }
+.rp-who__name { font-weight: 700; font-size: 17px; }
+.rp-who__meta { font-size: 15px; color: #575e6d; }
+.rp__private { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.45; color: #575e6d; }
+.rp__private svg { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; }
+.rp-check { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 10px; background: #f7f8fb; cursor: pointer; }
+.rp-check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--navy-800); }
+.rp-check > span { display: flex; flex-direction: column; gap: 2px; }
+.rp-check strong { font-weight: 600; font-size: 16px; }
+.rp-check > span > span { font-size: 15px; color: var(--m-body); }
+[data-only][hidden] { display: none !important; }
+
+.rp-toast { position: fixed; z-index: 80; left: 50%; bottom: 28px; translate: -50% 0; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: var(--navy-800); box-shadow: 0 12px 30px -12px rgba(8, 8, 63, 0.5); font-weight: 600; font-size: 16px; color: var(--neutral-0); }
+.rp-toast[hidden] { display: none; }
+.prof-report { align-self: center; font-weight: 600; font-size: 15px; color: #b42318; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .rp__head, .rp__body { padding-left: 20px; padding-right: 20px; }
+  .rp__foot { padding: 16px 20px 20px; }
+  .rp__foot .rp-btn { flex: 1; }
 }

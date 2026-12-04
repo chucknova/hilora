@@ -1,0 +1,79 @@
+    <!-- ============ GET HELP / REPORT (J12-15, J12-10, J12-14a, J1) ============
+         One dialog, three steps. Booking page: "Need help" opens the chooser;
+         "Report a problem" opens the job form. Profile: opens the contractor
+         form on its own. Behaviour: src/market/report.js -->
+    <dialog class="rp" aria-labelledby="rp-title-help">
+      <!-- 1 · How can we help? -->
+      <form class="rp__step" data-step="help" novalidate>
+        <header class="rp__head"><h2 class="rp__title" id="rp-title-help">How can we help?</h2><button type="button" class="rp__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></header>
+        <div class="rp__body" role="radiogroup" aria-labelledby="rp-about">
+          <p class="rp__label" id="rp-about">What’s this about?</p>
+          <label class="rp-choice">
+            <input type="radio" name="about" value="job" checked />
+            <span class="rp-choice__icon" aria-hidden="true"><i class="jb-ico jb-ico--working"></i></span>
+            <span><strong>Something’s wrong with the job</strong><span>The work isn’t right, something was damaged, or they didn’t turn up. We keep holding your payment while we look into it.</span></span>
+          </label>
+          <label class="rp-choice">
+            <input type="radio" name="about" value="contractor" />
+            <span class="rp-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></svg></span>
+            <span><strong>The contractor’s behaviour</strong><span>They asked to be paid outside Hilora, were rude or unsafe, or their listing isn’t genuine.</span></span>
+          </label>
+          <a href="#" class="rp__else">Something else? Contact Hilora</a>
+        </div>
+        <footer class="rp__foot"><button type="button" class="rp-btn rp-btn--ghost" data-close>Cancel</button><button type="submit" class="rp-btn rp-btn--primary">Continue</button></footer>
+      </form>
+
+      <!-- 2 · Report a problem with the job -->
+      <form class="rp__step" data-step="job" novalidate hidden>
+        <header class="rp__head"><h2 class="rp__title">Report a problem with the job</h2><button type="button" class="rp__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></header>
+        <div class="rp__body">
+          <fieldset class="rp-radios">
+            <legend class="rp__label">What went wrong?</legend>
+            <label><input type="radio" name="what" value="not-done" checked />The work isn’t done properly</label>
+            <label><input type="radio" name="what" value="damage" />Something was damaged</label>
+            <label><input type="radio" name="what" value="no-show" />They didn’t turn up</label>
+            <label><input type="radio" name="what" value="other" />Something else</label>
+          </fieldset>
+          <label class="qr-field">
+            <span class="rp__label">Tell us more</span>
+            <textarea name="more" rows="4" required placeholder="What’s wrong, and where? e.g. two sockets in bedroom 2 don’t work."></textarea>
+            <span class="qr-field__err">Tell us a little about what went wrong.</span>
+          </label>
+          <div class="qr-photos">
+            <span class="rp__label">Add photos or documents <span class="qr-field__opt">(optional)</span></span>
+            <ul class="qr-photos__list"><li class="qr-photos__add-wrap"><label class="qr-photos__add"><input type="file" accept="image/*,application/pdf" multiple class="sr-only" /><img src="/assets/market/i-photo-add.svg" width="25" height="25" alt="" /><span>Add</span></label></li></ul>
+            <p class="rp__hint">Photos or PDFs. <span data-bind="short">The contractor</span> can see what you add and reply with their side.</p>
+          </div>
+          <p class="jb-safe">Your <span data-bind="quote">payment</span> stays held until this is resolved</p>
+        </div>
+        <footer class="rp__foot"><button type="button" class="rp-btn rp-btn--ghost" data-back>Back</button><button type="submit" class="rp-btn rp-btn--primary">Send report</button></footer>
+      </form>
+
+      <!-- 3 · Report the contractor -->
+      <form class="rp__step" data-step="contractor" novalidate hidden>
+        <header class="rp__head"><h2 class="rp__title" data-title-booking="Report the contractor" data-title-profile="Report this contractor">Report the contractor</h2><button type="button" class="rp__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></header>
+        <div class="rp__body">
+          <div class="rp-who" data-only="booking">
+            <img src="/assets/market/contractor-1.webp" width="44" height="44" alt="" data-bind-src="photo" />
+            <div><p class="rp-who__name" data-bind="business">Bright Spark Electrical</p><p class="rp-who__meta">Full rewire of a 3-bedroom flat · Booking HB-2611-0418</p></div>
+          </div>
+          <p class="rp__private" data-only="booking"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>Hilora’s team reviews every report. The contractor won’t know it was you.</p>
+          <fieldset class="rp-radios">
+            <legend class="rp__label">What’s the problem?</legend>
+            <label><input type="radio" name="what" value="off-platform" checked />Asked me to pay outside Hilora</label>
+            <label><input type="radio" name="what" value="conduct" />Rude, threatening or unsafe behaviour</label>
+            <label><input type="radio" name="what" value="fake" />Fake or misleading listing</label>
+            <label><input type="radio" name="what" value="other" />Something else</label>
+          </fieldset>
+          <label class="qr-field">
+            <span class="rp__label">What happened?</span>
+            <textarea name="more" rows="4" required placeholder="What did they say or do, and when?"></textarea>
+            <span class="qr-field__err">Tell us what happened.</span>
+          </label>
+          <label class="rp-check" data-only="booking"><input type="checkbox" name="hold" /><span><strong>Also hold my payment while Hilora reviews</strong><span><span data-bind="short">The contractor</span> won’t be paid until we’ve looked into it.</span></span></label>
+          <p class="rp__hint" data-only="profile">We’ll attach your messages with this contractor automatically.</p>
+        </div>
+        <footer class="rp__foot"><button type="button" class="rp-btn rp-btn--ghost" data-back>Back</button><button type="submit" class="rp-btn rp-btn--primary">Send report</button></footer>
+      </form>
+    </dialog>
+    <div class="rp-toast" role="status" hidden></div>

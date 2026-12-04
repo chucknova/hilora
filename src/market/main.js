@@ -28,6 +28,7 @@ import { initLocate } from "./locate.js";
 import { initQuotes, initCheckout } from "./booking.js";
 import { initJob } from "./job.js";
 import { initJobs } from "./jobs.js";
+import { initReport } from "./report.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Handy for tweaking in the browser console during development only
@@ -260,6 +261,9 @@ function initProfile() {
   // "Request a Quote" puts this contractor in the results page's tray
   const cta = document.querySelector(".prof-card__actions .m-btn--primary");
   if (cta) cta.href = "/contractors/results.html?add=chinedu";
+  // "Report this contractor" (J1 → J3 toast)
+  const report = initReport({ context: "profile", data: { short: "Chinedu" } });
+  document.querySelector(".prof-report")?.addEventListener("click", () => report.openContractor());
   // rating bars grow in once they're on screen
   const bars = document.querySelectorAll(".rv-bars__track i");
   if (reduce || !bars.length) return;

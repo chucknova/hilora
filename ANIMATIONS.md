@@ -481,5 +481,25 @@ done-auto, resolved, cancelled, not-confirmed.
   card folds out of Ongoing and lands at the top of Past; a toast confirms.
 - Sample jobs' "View booking" links open the booking page in the matching state.
 
+**Get help and reports (J12-15, J12-10, J12-14a/b, J1, J3)** — `src/market/report.js`,
+markup in `partials/report-dialogs.html` (included on the booking page and profile).
+One dialog, three steps: "How can we help?" (job problem / the contractor's
+behaviour, or contact Hilora) → Report a problem with the job (what went wrong,
+details, photos or PDFs) or Report the contractor (problem, what happened, and on
+a booking "Also hold my payment while Hilora reviews").
+- Booking page: "Need help" opens the chooser (Back returns to it); "Report a
+  problem" buttons open the job form directly (Back becomes Cancel). Sending a
+  job report moves the booking to "Problem reported"; a contractor report shows
+  a toast, and with "hold" ticked the Payment row reads "on hold while Hilora
+  reviews".
+- Profile: "Report this contractor" (under the escrow note) opens the profile
+  version: no booking details or hold option, a note that messages are attached;
+  sending shows "Report sent".
+- The details box needs a sentence (10+ characters); the error shows under it.
+
+**Booking page layout change:** the job-details card is gone; Where and When now
+sit in the navy banner as the subheader under the job title
+("14 Akinola Street, Yaba, Lagos • Thu 19 to Sat 21 Nov, from 8am").
+
 **Still to build:**
 job states (J12-06), reviews, reports, messages and payment details.

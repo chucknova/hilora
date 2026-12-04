@@ -11,7 +11,9 @@
  *                name is revealed (the blurred name sharpens in), call and
  *                message appear.
  * and by the person's actions:
- *   - Confirm job is done → done-review · Report a problem → problem
+ *   - Confirm job is done → done-review
+ *   - Report a problem → the report form (report.js) → problem
+ *   - Need help → "How can we help?" (job problem or the contractor's behaviour)
  *   - Cancel booking → reason dialog (H4) → cancelled
  *   - Posting a review → done-reviewed
  *
@@ -26,6 +28,7 @@
 import { gsap } from "gsap";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { states } from "./job-states.js";
+import { initReport } from "./report.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEY = "hilora:job-state";
@@ -138,8 +141,24 @@ export function initJob() {
     }, 3800);
   }
 
+  // help and reports (J12-15, J12-10, J12-14): one dialog, see report.js
+  const report = initReport({
+    context: "booking",
+    data: { short, business: c.business, quote: m.quote, photo: c.photo },
+    onJob: () => go("problem", "Problem reported. Hilora is reviewing it."),
+    onContractor: ({ hold }) => {
+      say("Report sent. We’ll email you within 2 working days.");
+      if (hold) $(".jb-pay .jb-link__sub").textContent = `${m.quote} on hold while Hilora reviews`;
+    },
+  });
+
   // actions inside the right column
   right.addEventListener("click", (e) => {
+    const rep = e.target.closest("[data-report]");
+    if (rep) {
+      e.preventDefault();
+      return report.openJob();
+    }
     const btn = e.target.closest("[data-go]");
     if (!btn) return;
     e.preventDefault();
@@ -177,8 +196,8 @@ export function initJob() {
   cancel.querySelectorAll('[data-bind="business"]').forEach((el) => (el.textContent = short));
   cancel.querySelectorAll('[data-bind="refund"]').forEach((el) => (el.textContent = m.total));
   $(".jb-help").addEventListener("click", (e) => {
-    if (!$(".jb-help").classList.contains("jb-help--cancel")) return;
     e.preventDefault();
+    if (!$(".jb-help").classList.contains("jb-help--cancel")) return report.openHelp();
     cancelForm.reset();
     cancelBtn.disabled = true;
     cancel.showModal();

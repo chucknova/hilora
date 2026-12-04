@@ -124,7 +124,7 @@ export function states(c, m) {
       right:
         card(
           "Is the job done properly?",
-          `<p class="jb-text">Confirm to pay ${short}. If you don’t respond within 48 hours, we’ll pay them automatically.</p><div class="jb-actions"><button type="button" class="jb-btn jb-btn--primary" data-go="done-review" data-toast="Thanks. ${short} has been paid.">Confirm job is done</button><button type="button" class="jb-btn jb-btn--soft" data-go="problem" data-toast="Problem reported. Hilora is reviewing it.">Report a problem</button></div>`,
+          `<p class="jb-text">Confirm to pay ${short}. If you don’t respond within 48 hours, we’ll pay them automatically.</p><div class="jb-actions"><button type="button" class="jb-btn jb-btn--primary" data-go="done-review" data-toast="Thanks. ${short} has been paid.">Confirm job is done</button><button type="button" class="jb-btn jb-btn--soft" data-report="job">Report a problem</button></div>`,
           { meta: `<p class="jb-countdown">47 hours left</p>` }
         ) +
         card(`Final update from ${short}`, `<p class="jb-text jb-text--ink">All sockets and switches fitted and tested. The test certificate is in the photos.</p>${photos(3, "Work photo")}`, {
@@ -185,7 +185,7 @@ export function states(c, m) {
       calls: true,
       right:
         reviewCard(short) +
-        card("Something not right?", `<p class="jb-text">You can still report a problem within 7 days of the job.</p><div class="jb-actions"><button type="button" class="jb-btn jb-btn--soft" data-go="problem" data-toast="Problem reported. Hilora is reviewing it.">Report a problem</button></div>`),
+        card("Something not right?", `<p class="jb-text">You can still report a problem within 7 days of the job.</p><div class="jb-actions"><button type="button" class="jb-btn jb-btn--soft" data-report="job">Report a problem</button></div>`),
     },
     resolved: {
       label: "Resolved after a report",

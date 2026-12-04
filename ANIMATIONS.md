@@ -27,6 +27,28 @@ src/sound.js     interface click sound + haptics, off by default (sound toggle)
 Each file has a `CONFIG` object at the top for durations, easing and distances.
 Change values there rather than inside the code.
 
+## Page loader (`src/loader.js`)
+
+A white screen with the logo and a thin lilac line holds the page, with
+scrolling locked (`html.is-loading`), until what the hero needs is ready: the
+hero/header fonts (Bitter 400, Figtree 400/600, DM Sans 400) and the woman photo
+and background pattern. The line fills as each finishes. Then the
+animations are set up, the loader fades and lifts (0.35s) and the hero intro plays
+underneath. Scrolling stays locked until the search demo starts typing (the
+`hero:typing` event from `hero-search.js`, ~0.5s later; 1.5s at most), so nobody
+scrolls past the hero before it comes alive.
+
+- Shows for at least 0.25s (no flash) and at most 2.5s (a slow asset never traps
+  anyone).
+- The markup and its styles are inline in `index.html` so it paints before the
+  main CSS/JS. Without JS it never shows.
+- On load the page starts at the top (`history.scrollRestoration = "manual"`),
+  unless the URL has a `#section`.
+
+**Loading budget:** images below the hero are `loading="lazy" decoding="async"`;
+photos and the background pattern are WebP (the pattern went 123KB → 20KB);
+Google Fonts only requests weights in use.
+
 ## Global rules
 
 - **Reduced motion:** if the OS setting "Reduce motion" is on, everything shows
@@ -57,22 +79,22 @@ Change values there rather than inside the code.
 > Built from the shared screenshot of the new design (Figma API limit). The woman
 > is the transparent export from Figma (`public/assets/hero-v2/woman.webp`).
 
-Intro timeline (starts 0.35s after load):
+Intro timeline (starts 0.1s after the loader lifts):
 
 | t (s) | Element | Motion |
 |---|---|---|
 | 0 | headline words | rise out of a mask, 0.08s stagger |
 | 0.3 | woman | rises 60px + fades in, `expo.out` |
 | 0.45–0.7 | subtitle, search bar, Popular chips | fade up in turn |
-| 1.5 | search demo | starts |
+| 0.15 | search demo | starts: the pill fades in (0.25s) and typing begins straight away, so the first letter shows ~0.5s after the loader lifts and results arrive at ~3.75s |
 
 **Search demo** (`hero-search.js`), one run per query, looping through `QUERIES`:
 
 | Step | What happens |
 |---|---|
-| 1. Type | Grey frosted pill (thin light border) fades in with a soft aurora glow under it, and types the query (30–65ms per character) with a glowing caret. Long queries scroll, with the left edge fading. |
+| 1. Type | Grey frosted pill (thin light border) fades in with a soft aurora glow under it, and types the query (14–32ms per character) with a glowing caret. Long queries scroll, with the left edge fading. |
 | 2. Search | The pill stretches (493 → 600px) and a gradient **Search** button slides in, holds, then is pressed: squeeze, ripple, low click. |
-| 3. Searching | A glowing progress line runs along the pill's bottom edge (1.5s) while a status chip steps through the query's `status` lines, e.g. "Searching 2,431 verified profiles… → Checking ICAN records… → 14 matches" (dot turns green), with a sheen across the pill. |
+| 3. Searching | A glowing progress line runs along the pill's bottom edge (0.9s) while a status chip steps through the query's `status` lines, e.g. "Searching 2,431 verified profiles… → Checking ICAN records… → 14 matches" (dot turns green), with a sheen across the pill. |
 | 4. Results | Pill, status and glow dissolve; the results **deal out of the pill** into the reel, centre card first. |
 | 5. Reel | Every 2.4s the list steps up (0.8s `power3.inOut`). The card in the middle becomes the **focus card**: grows, turns white, lavender-to-pink gradient ring + glow, Verified/Boosted badges, a **"% match"** chip, and a scan line sweeps across it. ±2 cards blur (3px) and fade to 45%. Each landing bumps the card and clicks (if sound is on). **Layers:** only the focus card sits in front of the woman (z-index 10); the rest of the list passes behind her (1–4), and cards swap layers halfway through each step. The search pill, its glow and status stay in front of her (6–7). |
 | 6. Next | After 4 steps the cards fold back into the pill, the text erases, and the next query runs. |
@@ -254,13 +276,12 @@ the row width so closed strips stay ~56px (48px ≤1180px) at any width.
 |---|---|
 | section reaches 75% of the viewport (once) | eyebrow, title lines, lead and link reveal; the panels rise in from the left (0.05s apart), then the open panel's details fade up |
 | mouse over a strip (90ms hover intent) | that panel opens, the previous one closes; the last one hovered stays open. As it opens: the photo settles from 1.1 zoom and full colour returns (CSS), the navy tab drops away, then name, subtext and Browse rise in |
-| keyboard focus on a panel | opens it (so every field can be reached by Tab) |
-| tap / click on a closed panel | opens it; the next tap follows its link |
+| click / tap / Enter on a panel | opens it. The panel is a `<button>` and **never navigates**: only the **Browse** link inside the open panel does. Closed panels' details are `inert`, so Tab reaches each panel's button and then the open panel's Browse. |
 
 **Phones / tablets (≤900px):** the same panels stacked as 64px rows; the open one
 is 320px tall, the name reads horizontally.
 
-**Photos:** `public/assets/fields/*.jpg` (max 1100px). **FMCG & Food** and
+**Photos:** `public/assets/fields/*.webp` (max 1100px, lazy-loaded). **FMCG & Food** and
 **Supply Chain & Logistics** don't have photos yet: they use a navy stand-in with
 the hero pattern (`.field__img--stand-in`, marked `TODO: photo needed` in the
 HTML). Swap in an `<img class="field__img">` when the photos arrive.
@@ -299,3 +320,59 @@ Hover (CSS): buttons lighten; press scales to 0.98.
 the copyright fade up 24px, 0.1s apart. Link hover: a lilac underline draws in
 left to right (same as the header nav). The logo is the header SVG rendered white
 with a CSS filter.
+
+---
+
+# Marketplace: customer side (`contractors/`)
+
+Built from the Figma page "Customer" (file GXTYqmOtOTaSpffO9wdeVC, node 307:530).
+Snapshots of all 46 screens, the layer map and each screen's text are in
+`figma-exports/customer/` (not committed).
+
+**Pages** (Vite multi-page, see `vite.config.js`):
+
+| Page | Figma | File |
+|---|---|---|
+| Contractors directory | J12-00 | `contractors/index.html` |
+| Find contractors / Results | J12-01 | `contractors/results.html` |
+| Contractor profile | J12-02 | `contractors/profile.html` |
+
+**Shared parts:** `partials/market-head.html`, `market-header.html` and
+`market-footer.html` are dropped into each page by a small include step in
+`vite.config.js` (`<!-- @include partials/… -->`). Styles: `src/styles/market.css`
+(on top of `tokens.css`, `base.css`, `header.css`). Script: `src/market/main.js`.
+
+**Behaviour** (`src/market/main.js`):
+- **Filters and sort:** each `[data-menu]` opens a small list (fades down 0.22s).
+  Single-choice lists update the field's value; multi-choice chips (`data-multi`)
+  show a count badge. Arrow keys / Enter / Esc work. The × on Call-out fee resets it.
+- **Quote tray (results):** "Request a quote" adds that contractor (max 3). The row
+  slides into the tray, the lilac bar fills to the new count, and the button reads
+  "Added to quote request ✓"; × folds the row away. At 3, the other buttons are
+  disabled. The send button reads "Send quote request to all N". The tray is kept
+  for the tab (sessionStorage); `results.html?add=<id>` adds someone on arrival,
+  which the profile's "Request a Quote" uses.
+- **Save:** the bookmark fills in with a small pop; on the profile the label turns
+  to "Saved".
+- **Profile:** the rating bars grow in when they come into view.
+- **Load-in:** content eases up 14px once (0.6s, tiny stagger).
+- Reduced motion: same states, no movement.
+
+**Content rules from the product owner:**
+- The contractor's **business name** (e.g. Bright Spark Electrical) stays hidden
+  until a booking; before that the profile shows the person, with the business
+  name blurred behind a lock.
+- Ratings, review counts and job counts are dummy data, kept consistent per person.
+- Accent colour is lilac (the designs' coral Search button and quote bar are lilac).
+
+**Readability (a11y), deliberately bigger than the Figma file:** labels and meta
+text are at least 13px and anything that reads as a sentence at least 14px (the
+designs had 11–13px badges, review dates, stat labels and escrow notes). Faint
+text is darkened to at least 4.5:1 contrast (e.g. the search placeholder), and
+page numbers are 36px tap targets instead of 24px. Worth carrying back into Figma.
+On the profile, a page people actually read, body text is 17px (about, services,
+reviews, facts, credential note) and secondary text is 15–16px (review dates,
+replies, rating breakdown, certificates).
+
+**Still to build:** request a quote (J12-03), compare quotes and pay (J12-04/05),
+job states (J12-06), reviews, reports, messages and payment details.

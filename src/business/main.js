@@ -8,7 +8,8 @@
  *   requests   J13-06 quote requests, J13-07 your quote, J13-07b sent toast (requests.js)
  *   messages   J13-19 messages (messages.js)
  *   bookings   J13-08 your bookings (bookings.js)
- *   booking    J13-09 booking detail, J13-10 mark as done, J13-10b waiting (booking.js)
+ *   booking    J13-09 booking detail, J13-10 mark as done, J13-10b waiting,
+ *              J14-04a–d problem reported and your response, J14-05a–e outcome (booking.js)
  *   checkout   J13-12 subscription checkout (checkout.js); J13-11/12b live in bookings.js
  *   subscription  J13-13a/13/13b plan active, payment failed, lapsed (subscription.js)
  *   payouts    J13-14 first time, J13-14b add payout account, J13-15 payouts (payouts.js)

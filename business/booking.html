@@ -5,7 +5,7 @@
     <title>Booking · Hilora</title>
     <meta name="description" content="Booking details." />
   </head>
-  <!-- Figma GXTYqmOtOTaSpffO9wdeVC: J13-09 (385:2391), J13-10 modal (385:2568), J13-10b (385:2792) -->
+  <!-- Figma GXTYqmOtOTaSpffO9wdeVC: J13-09 (385:2391), J13-10 modal (385:2568), J13-10b (385:2792), J14-04a–d (495:546, 494:3043, 497:578, 497:802), J14-05a–e (497:1026, 497:1201, 497:1376, 494:3288, 497:1551) -->
   <body data-page="booking" data-nav="bookings" data-requests="3" data-free-used="2">
     <a href="#main" class="bz-skip">Skip to main content</a>
     <div class="bz-app">
@@ -137,6 +137,128 @@
                 <h2 class="bz-card__title bz-card__title--lg" id="finish-title">Finished the work?</h2>
                 <p class="bz-side-card__text">Mark the job as done and <span data-b="first"></span> will check it. You’re paid when <span data-b="she"></span> confirms, or automatically after 48 hours.</p>
                 <div><button type="button" class="bz-pillbtn bz-pillbtn--primary" data-open-done><img src="/assets/business/f3/i-done.svg" width="18" height="18" alt="" />Mark job as done</button></div>
+              </section>
+
+              <!-- J14-04a to 04d what the customer reported -->
+              <section class="bz-card bz-rep" data-b-card="report" hidden aria-labelledby="rep-name">
+                <div class="bz-rep__head">
+                  <span class="bz-avatar bz-avatar--36" data-b="initial"></span>
+                  <div>
+                    <h2 class="bz-rep__name" id="rep-name"><span data-b="name"></span><span class="sr-only"> reported a problem</span></h2>
+                    <p class="bz-rep__when" data-b="reportedAt"></p>
+                  </div>
+                </div>
+                <p class="bz-rep__pill"><img src="/assets/business/f9/i-err.svg" width="15" height="15" alt="" /><span data-b="reportReason"></span></p>
+                <blockquote class="bz-rep__quote" data-b="reportText"></blockquote>
+                <ul class="bz-rep__photos" role="list" data-report-photos></ul>
+              </section>
+
+              <!-- J14-04a to 04d your response -->
+              <section class="bz-card bz-resp" data-b-card="respond" hidden aria-labelledby="resp-title">
+                <h2 class="bz-resp__title" id="resp-title">Your response</h2>
+                <form class="bz-resp__form" data-resp-form novalidate>
+                  <fieldset class="bz-resp__options">
+                    <legend class="sr-only">How do you want to respond?</legend>
+                    <label class="bz-resp__opt"><input type="radio" name="resp" value="fix" class="sr-only" /><span class="bz-resp__radio" aria-hidden="true"></span>Come back and fix it</label>
+                    <label class="bz-resp__opt"><input type="radio" name="resp" value="refund" class="sr-only" /><span class="bz-resp__radio" aria-hidden="true"></span>Offer a partial refund</label>
+                    <label class="bz-resp__opt"><input type="radio" name="resp" value="disagree" class="sr-only" /><span class="bz-resp__radio" aria-hidden="true"></span>Disagree with the report</label>
+                  </fieldset>
+
+                  <!-- 04b come back and fix it -->
+                  <div class="bz-resp__row" data-for="fix" hidden>
+                    <div class="bz-resp__field">
+                      <label class="bz-resp__label" for="resp-date">Return date</label>
+                      <div class="bz-resp__box bz-resp__box--select">
+                        <select id="resp-date" required aria-describedby="resp-date-err" data-resp-date>
+                          <option value="" selected disabled>Choose a day</option>
+                        </select>
+                        <img src="/assets/business/f9/i-cal.svg" width="20" height="20" alt="" />
+                      </div>
+                      <p class="bz-resp__err" id="resp-date-err" hidden>Choose a day to come back.</p>
+                    </div>
+                    <div class="bz-resp__field">
+                      <label class="bz-resp__label" for="resp-time">Time</label>
+                      <div class="bz-resp__box bz-resp__box--select">
+                        <select id="resp-time" required aria-describedby="resp-time-err" data-resp-time>
+                          <option value="" selected disabled>Choose a time</option>
+                          <option>From 8am</option><option>From 9am</option><option>From 10am</option><option>From 12pm</option><option>From 2pm</option><option>From 4pm</option>
+                        </select>
+                        <img src="/assets/business/f9/i-clock.svg" width="20" height="20" alt="" />
+                      </div>
+                      <p class="bz-resp__err" id="resp-time-err" hidden>Choose a time.</p>
+                    </div>
+                  </div>
+
+                  <!-- 04c offer a partial refund -->
+                  <div class="bz-resp__row" data-for="refund" hidden>
+                    <div class="bz-resp__field">
+                      <label class="bz-resp__label" for="resp-amount">Refund amount</label>
+                      <div class="bz-resp__box bz-resp__box--money">
+                        <span aria-hidden="true">₦</span>
+                        <input id="resp-amount" type="text" inputmode="numeric" autocomplete="off" aria-describedby="resp-amount-err" data-resp-amount />
+                      </div>
+                      <p class="bz-resp__err" id="resp-amount-err" hidden></p>
+                    </div>
+                    <div class="bz-resp__field">
+                      <p class="bz-resp__label" id="resp-get-label">You get</p>
+                      <p class="bz-resp__box bz-resp__box--total" aria-labelledby="resp-get-label" aria-live="polite" data-resp-get></p>
+                    </div>
+                  </div>
+
+                  <div class="bz-resp__field" data-for="fix refund disagree" hidden>
+                    <label class="bz-resp__label" for="resp-msg">Message</label>
+                    <textarea id="resp-msg" class="bz-resp__msg" maxlength="500" aria-describedby="resp-msg-hint resp-msg-err" data-resp-msg></textarea>
+                    <p class="sr-only" id="resp-msg-hint">Funke and Hilora both see this.</p>
+                    <p class="bz-resp__err" id="resp-msg-err" hidden>Write a short message to <span data-b="first"></span>.</p>
+                  </div>
+
+                  <div class="bz-resp__field" data-for="fix disagree" hidden>
+                    <p class="bz-resp__label" id="resp-photos-label"><span data-photos-label>Photos (optional)</span></p>
+                    <ul class="bz-thumbs bz-thumbs--72" role="list" aria-labelledby="resp-photos-label" aria-describedby="resp-photos-err" data-resp-photos>
+                      <li class="bz-thumbs__add"><label><img src="/assets/business/f9/i-add.svg" width="24" height="24" alt="" /><span class="sr-only">Add photos</span><input type="file" accept="image/*" multiple class="sr-only" data-resp-files /></label></li>
+                    </ul>
+                    <p class="bz-resp__err" id="resp-photos-err" hidden>Add at least one photo of the finished work.</p>
+                  </div>
+
+                  <div class="bz-resp__actions">
+                    <a href="/business/messages.html" class="bz-pillbtn bz-pillbtn--sm"><img src="/assets/business/f9/i-chat.svg" width="18" height="18" alt="" /><span>Message <span data-b="first"></span></span></a>
+                    <button type="submit" class="bz-pillbtn bz-pillbtn--sm bz-pillbtn--primary" disabled data-resp-send><img src="/assets/business/f9/i-send.svg" width="18" height="18" alt="" /><span data-send-label>Send response</span></button>
+                  </div>
+                </form>
+              </section>
+
+              <!-- response sent, waiting on the customer or Hilora (no frame; filled in) -->
+              <section class="bz-card bz-resp bz-resp--sent" data-b-card="sent" hidden aria-labelledby="sent-title">
+                <div class="bz-out__head">
+                  <h2 class="bz-resp__title" id="sent-title">Your response</h2>
+                  <p class="bz-out__pill bz-out__pill--grey"><i aria-hidden="true"></i><span data-b="sentPill"></span></p>
+                </div>
+                <p class="bz-out__text" data-b="sentText"></p>
+                <div class="bz-rep__quote" data-b="sentMsg"></div>
+                <ul class="bz-rep__photos bz-rep__photos--72" role="list" data-sent-photos></ul>
+                <p class="bz-held"><img src="/assets/business/f3/i-shield.svg" width="16" height="16" alt="" /><span data-b="sentHeld"></span></p>
+                <div class="bz-resp__actions">
+                  <a href="/business/messages.html" class="bz-pillbtn bz-pillbtn--sm"><img src="/assets/business/f9/i-chat.svg" width="18" height="18" alt="" /><span>Message <span data-b="first"></span></span></a>
+                </div>
+              </section>
+
+              <!-- J14-05a to 05e outcome / our decision -->
+              <section class="bz-card bz-out" data-b-card="outcome" hidden aria-labelledby="out-title">
+                <div class="bz-out__head">
+                  <h2 class="bz-resp__title" id="out-title" data-b="outTitle"></h2>
+                  <p class="bz-out__pill" data-out-pill><i aria-hidden="true"></i><span data-b="outPill"></span></p>
+                </div>
+                <p class="bz-out__text" data-b="outText"></p>
+                <dl class="bz-out__sum">
+                  <div><dt>Job amount</dt><dd data-b="outJob"></dd></div>
+                  <div data-out-refund><dt>Refunded to <span data-b="first"></span></dt><dd data-b="outRefund"></dd></div>
+                  <div class="bz-out__total"><dt>Paid to you</dt><dd data-b="outPaid"></dd></div>
+                </dl>
+                <p class="bz-out__note" data-out-note><img width="18" height="18" alt="" data-out-shield /><span data-b="outNote"></span></p>
+                <div class="bz-out__actions">
+                  <a href="/business/payouts.html" class="bz-pillbtn bz-pillbtn--sm bz-pillbtn--primary bz-pillbtn--plain" data-out-payout>View payout</a>
+                  <button type="button" class="bz-pillbtn bz-pillbtn--sm bz-pillbtn--plain" data-out-dispute>View dispute details</button>
+                </div>
               </section>
             </div>
           </div>

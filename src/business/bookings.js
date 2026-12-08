@@ -25,7 +25,7 @@ const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").match
 const PAGE = 10;
 const STEPS = ["Confirm", "Do the work", "Customer checks", "Paid"];
 /* how far along each state is: index of the current step (-1 = none) */
-const NOW = { needs: 0, confirmed: 1, working: 1, check: 2, paid: 4, cancelled: -1 };
+const NOW = { needs: 0, confirmed: 1, working: 1, check: 2, paid: 4, cancelled: -1, problem: 2, resolved: 4 };
 const EMPTY = {
   active: "No upcoming bookings. New bookings show here once a customer books you.",
   completed: "No completed bookings yet.",
@@ -58,6 +58,13 @@ export function initBookings() {
         return `You marked the job as done. ${S} ${b.she === "they" ? "have" : "has"} until ${b.autoPay} to check it, then you’re paid automatically.`;
       case "paid":
         return `Paid to your bank on ${b.paidOn}. ${b.first} rated you ${b.rating} stars.`;
+      case "problem":
+        if (!b.response) return `${b.first} reported a problem: ${b.report.reason.charAt(0).toLowerCase()}${b.report.reason.slice(1)}. Reply by ${b.report.replyBy}.`;
+        return b.response.kind === "fix" ? `You’re going back on ${b.response.date}. ${b.first} confirms once it’s fixed.`
+          : b.response.kind === "refund" ? `You offered a ${naira(b.response.amount)} refund. Waiting for ${b.first} to accept.`
+          : "You disagreed with the report. Hilora decides by Fri 27 Nov.";
+      case "resolved":
+        return { fixed: `You fixed the problem and ${b.first} confirmed it.`, agreed: `${b.first} accepted your refund offer.`, kept: "Hilora decided the work was done as agreed.", partial: `Hilora decided on a partial refund to ${b.first}.`, refunded: `Hilora refunded ${b.first} in full.` }[b.outcome];
       default:
         return b.reason;
     }
@@ -65,9 +72,12 @@ export function initBookings() {
   function cardHTML(b) {
     const now = NOW[b.state];
     const steps = STEPS.map((label, i) => `<li class="${i < now ? "is-done" : i === now ? "is-now" : ""}"><span></span>${label}</li>`).join("");
-    const amount = b.state === "paid" ? `${naira(b.amount)} paid` : b.state === "cancelled" ? `${naira(b.amount)} refunded` : `${naira(b.amount)} held`;
-    const pill = b.state === "needs" ? '<span class="bz-bk__pill"><img src="/assets/business/f3/i-dot.svg" width="7" height="7" alt="" />Needs you</span>'
-      : b.state === "cancelled" ? '<span class="bz-bk__pill bz-bk__pill--grey">Cancelled</span>' : "";
+    const refund = { kept: 0, fixed: 0, partial: 25000, refunded: b.amount, agreed: b.response?.amount ?? 20000 }[b.outcome] || 0;
+    const amount = b.state === "paid" ? `${naira(b.amount)} paid`
+      : b.state === "resolved" ? (refund >= b.amount ? `${naira(b.amount)} refunded` : `${naira(b.amount - refund)} paid`)
+      : b.state === "cancelled" ? `${naira(b.amount)} refunded` : b.state === "problem" ? `${naira(b.amount)} on hold` : `${naira(b.amount)} held`;
+    const pill = b.state === "needs" || (b.state === "problem" && !b.response) ? `<span class="bz-bk__pill"><img src="/assets/business/f3/i-dot.svg" width="7" height="7" alt="" />${b.state === "needs" ? "Needs you" : "Problem reported"}</span>`
+      : b.state === "cancelled" || (b.state === "resolved" && refund >= b.amount) ? `<span class="bz-bk__pill bz-bk__pill--grey">${b.state === "cancelled" ? "Cancelled" : "Refunded"}</span>` : "";
     const actions = b.state === "needs"
       ? `<button type="button" class="bz-bk__decline" data-decline="${b.id}">Decline</button><button type="button" class="bz-btn bz-btn--primary bz-bk__btn" data-confirm="${b.id}">Confirm booking</button>`
       : `<a href="/business/booking.html?b=${b.id}" class="bz-btn bz-bk__btn bz-bk__btn--ghost">View booking<span class="sr-only">: ${esc(b.title)}</span></a>`;

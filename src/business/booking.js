@@ -1,10 +1,13 @@
 /**
  * BOOKING DETAIL — Figma J13-09 (in progress), J13-10 (mark the job as done),
- * J13-10b (waiting for the customer to confirm).
+ * J13-10b (waiting for the customer to confirm), J14-04a–d (the customer
+ * reported a problem: choose a response) and J14-05a–e (outcome).
  *
  * /business/booking.html?b=<id>. Funke's booking (the default) is the design's
  * own; the confirmed, needs-you, paid and cancelled states have no frames and
- * are filled in from the same cards.
+ * are filled in from the same cards, as is "response sent" (between J14-04 and
+ * J14-05). On Funke's booking a "Preview state" picker (dev server or ?preview)
+ * or ?state=<key> switches between the frames.
  */
 import { gsap } from "gsap";
 import { loadBookings, saveBooking, naira, stamp, clock } from "./bookings-data.js";
@@ -22,10 +25,26 @@ const VIEW = {
   check: { done: 2, now: "check", cards: ["waiting", "last"] },
   paid: { done: 4, now: null, cards: ["paid", "last"] },
   cancelled: { done: 0, now: null, cards: ["cancelled"] },
+  problem: { done: 2, now: "check", cards: ["report", "respond"] },
+  resolved: { done: 4, now: null, cards: ["outcome"] },
 };
+const CARDS = ["confirm", "update", "waiting", "paid", "cancelled", "last", "finish", "report", "respond", "sent", "outcome"];
+const LABELS = ["Booked", "Working", "Check", "Done"];
+/* J14-05a to 05e. refund: what went back to the customer (null = what you offered) */
+const OUTCOMES = {
+  fixed: { hilora: false, refund: 0, pay: "Fri 27 Nov" },
+  agreed: { hilora: false, refund: null, pay: "Fri 27 Nov" },
+  kept: { hilora: true, refund: 0, pay: "Tue 1 Dec" },
+  partial: { hilora: true, refund: 25000, pay: "Tue 1 Dec" },
+  refunded: { hilora: true, refund: 185000, pay: null },
+};
+const DECIDE_BY = "Fri 27 Nov";
+const RETURN_DAYS = ["Tue 24 Nov", "Wed 25 Nov", "Thu 26 Nov", "Fri 27 Nov", "Sat 28 Nov"];
+const MINUS = "\u2212";
 const CHECK_ICON = "/assets/business/f3/i-check.svg";
 
 export function initBooking() {
+  applyStateParam();
   const id = new URLSearchParams(location.search).get("b") || "funke";
   const all = loadBookings();
   const b = all.find((x) => x.id === id) || all.find((x) => x.id === "funke");
@@ -35,6 +54,7 @@ export function initBooking() {
   const card = (k) => $(`[data-b-card="${k}"]`);
   let photos = []; // object URLs chosen for the next update (this page only)
   let lastPhotoUrls = null;
+  let sentPhotoUrls = null;
 
   function patch(p) {
     Object.assign(b, p);
@@ -61,7 +81,12 @@ export function initBooking() {
     const [title, sub] = status();
     set("status", title);
     set("statusSub", sub);
+    const labels = [...LABELS];
+    if (b.state === "problem") labels[2] = "Problem";
+    if (b.state === "resolved" && b.outcome === "refunded") labels[3] = "Closed";
+    $(".bz-status__sub").classList.toggle("is-strong", b.state === "problem" && !b.response);
     $("[data-track]").querySelectorAll("li").forEach((li, i) => {
+      li.querySelector(".bz-track__label").textContent = labels[i];
       const step = ORDER[i];
       const isDone = i < v.done;
       const isNow = step === v.now;
@@ -77,7 +102,8 @@ export function initBooking() {
     set("payTitle", payTitle);
     set("payText", payText);
 
-    ["confirm", "update", "waiting", "paid", "cancelled", "last", "finish"].forEach((k) => (card(k).hidden = !v.cards.includes(k)));
+    const cards = b.state === "problem" && b.response ? ["report", "sent"] : v.cards;
+    CARDS.forEach((k) => (card(k).hidden = !cards.includes(k)));
     if (b.state === "needs") set("confirmText", `${b.first} booked and paid. Confirm by ${b.confirmBy} or the booking is cancelled and ${b.she} gets a full refund.`);
     if (b.state === "check") set("held", `${naira(b.amount)} is paid to you when ${b.first} confirms, or automatically on ${b.autoPay}`);
     if (b.state === "paid") {
@@ -85,6 +111,9 @@ export function initBooking() {
       set("paidPill", `${naira(b.amount)} paid to your bank on ${b.paidOn}`);
     }
     if (b.state === "cancelled") set("reason", b.reason);
+    if (b.state === "problem") renderReport();
+    if (b.state === "problem" && b.response) renderSent();
+    if (b.state === "resolved") renderOutcome();
     renderLast();
   }
 
@@ -95,10 +124,29 @@ export function initBooking() {
       case "working": return ["Work in progress", `Day ${b.day} of ${b.days}. Finishes ${b.ends}.`];
       case "check": return [`Waiting for ${b.first} to confirm`, `You marked the job as done on ${b.markedAt}. ${hoursLeft()} hours left.`];
       case "paid": return ["Paid", `${naira(b.amount)} paid to your bank on ${b.paidOn}.`];
+      case "problem": {
+        const r = b.response;
+        if (!r) return [`${b.first} reported a problem`, `Reply by ${b.report.replyBy}`];
+        if (r.kind === "fix") return ["Return visit booked", `${r.date}, ${r.time.toLowerCase()}. ${b.first} confirms once it’s fixed.`];
+        if (r.kind === "refund") return [`Waiting for ${b.first}`, `You offered a ${naira(r.amount)} refund.`];
+        return ["With Hilora", `Hilora decides by ${DECIDE_BY}.`];
+      }
+      case "resolved": switch (b.outcome) {
+        case "fixed": return ["Fixed and confirmed", `${b.first} confirmed the fix on Tue 24 Nov`];
+        case "agreed": return ["Refund agreed", `${b.first} accepted your offer on Tue 24 Nov`];
+        case "refunded": return [`Refunded to ${b.first}`, `Decided ${DECIDE_BY}`];
+        default: return ["Problem resolved", `Decided ${DECIDE_BY}`];
+      }
       default: return ["Cancelled", b.reason];
     }
   }
   function payment() {
+    if (b.state === "problem") return [`${naira(b.amount)} on hold`, "Until this is resolved"];
+    if (b.state === "resolved") {
+      const o = OUTCOMES[b.outcome];
+      if (!o.pay) return ["No payout for this booking", `${naira(b.amount)} went back to ${b.first}`];
+      return [`${naira(b.amount - refundOf())} on its way to you`, `Arrives by ${o.pay} · GTBank •••• 6789`];
+    }
     if (b.state === "paid") return [`${naira(b.amount)} paid to you`, `Sent to your bank on ${b.paidOn}`];
     if (b.state === "cancelled") return [`${naira(b.amount)} refunded to ${b.first}`, "Cancelled bookings aren’t paid"];
     if (b.state === "check") return [`${naira(b.amount)} held for you`, `Paid when ${b.first} confirms, or automatically after 48 hours`];
@@ -107,6 +155,67 @@ export function initBooking() {
   function hoursLeft() {
     if (!b.markedTs) return 47;
     return Math.max(1, 48 - Math.floor((Date.now() - b.markedTs) / 3.6e6));
+  }
+
+  /* ---------- J14-04 what the customer reported ---------- */
+  function renderReport() {
+    set("reportedAt", `Reported ${b.report.at}`);
+    set("reportReason", b.report.reason);
+    set("reportText", `“${b.report.text}”`);
+    $("[data-report-photos]").innerHTML = Array.from({ length: b.report.photos }, (_, i) =>
+      `<li><img src="/assets/business/f9/i-image.svg" width="22" height="22" alt="Photo ${i + 1} from ${b.first}" /></li>`).join("");
+  }
+
+  /* ---------- response sent (filled in) ---------- */
+  function renderSent() {
+    const r = b.response;
+    const PILL = { fix: "Return visit booked", refund: "Offer sent", disagree: "Sent to Hilora" };
+    set("sentPill", PILL[r.kind]);
+    set("sentText", r.kind === "fix"
+      ? `You’re coming back on ${r.date}, ${r.time.toLowerCase()}. ${b.first} confirms once it’s fixed, then you’re paid.`
+      : r.kind === "refund"
+        ? `You offered ${b.first} a ${naira(r.amount)} refund. If ${b.she} accepts, you get ${naira(b.amount - r.amount)}.`
+        : `Hilora will look at both sides, including your photos, and decide by ${DECIDE_BY}.`);
+    set("sentMsg", r.msg);
+    set("sentHeld", `${naira(b.amount)} stays on hold until this is resolved`);
+    const ul = $("[data-sent-photos]");
+    const n = sentPhotoUrls ? sentPhotoUrls.length : r.photos || 0;
+    ul.hidden = n === 0;
+    ul.innerHTML = Array.from({ length: n }, (_, i) => sentPhotoUrls
+      ? `<li><img src="${sentPhotoUrls[i]}" alt="Your photo ${i + 1}" class="is-real" /></li>`
+      : `<li><img src="/assets/business/f9/i-image.svg" width="22" height="22" alt="Your photo ${i + 1}" /></li>`).join("");
+  }
+
+  /* ---------- J14-05 outcome ---------- */
+  function refundOf() {
+    const o = OUTCOMES[b.outcome];
+    return o.refund ?? b.response?.amount ?? 20000;
+  }
+  function renderOutcome() {
+    const o = OUTCOMES[b.outcome];
+    const refund = refundOf();
+    const tone = refund === 0 ? "green" : refund >= b.amount ? "red" : "grey";
+    set("outTitle", o.hilora ? "Our decision" : "Outcome");
+    set("outPill", tone === "green" ? "Paid in full" : tone === "red" ? "Fully refunded" : "Partly refunded");
+    $("[data-out-pill]").className = `bz-out__pill bz-out__pill--${tone}`;
+    const TEXT = {
+      fixed: `You came back and fixed it. ${b.first} confirmed it’s working.`,
+      agreed: `${b.first} accepted your ${naira(refund)} refund.`,
+      kept: "Your photos show the work was done as agreed.",
+      partial: `Two sockets still needed rework, so ${naira(refund)} went back to ${b.first}.`,
+      refunded: `The work wasn’t done as agreed, so ${b.first} got ${b.her} money back.`,
+    };
+    set("outText", TEXT[b.outcome]);
+    set("outJob", naira(b.amount));
+    $("[data-out-refund]").hidden = refund === 0;
+    set("outRefund", MINUS + naira(refund));
+    set("outPaid", naira(b.amount - refund));
+    const counts = tone !== "red";
+    $("[data-out-note]").classList.toggle("is-bad", !counts);
+    $("[data-out-shield]").src = `/assets/business/f9/i-shield-${counts ? "green" : "red"}.svg`;
+    set("outNote", counts ? "Counts as a completed booking." : "Doesn’t count as a completed booking.");
+    $("[data-out-payout]").hidden = !o.pay;
+    $("[data-out-dispute]").hidden = !o.hilora;
   }
 
   function renderLast() {
@@ -237,6 +346,111 @@ export function initBooking() {
     toast({ title: "Booking declined", text: `${b.first} has been refunded.`, undo: () => { patch(before); render(); swapIn(); } });
   });
 
+  /* ---------- J14-04a to 04d your response ---------- */
+  const resp = $("[data-resp-form]");
+  const send = $("[data-resp-send]");
+  const dateSel = $("[data-resp-date]");
+  const timeSel = $("[data-resp-time]");
+  const amountIn = $("[data-resp-amount]");
+  const msgIn = $("[data-resp-msg]");
+  const respList = $("[data-resp-photos]");
+  let respPhotos = [];
+  let kind = null;
+  dateSel.insertAdjacentHTML("beforeend", RETURN_DAYS.map((d) => `<option>${d}</option>`).join(""));
+
+  const fieldErr = (input, errEl, text) => {
+    const err = typeof errEl === "string" ? $(errEl) : errEl;
+    if (text) err.textContent = text;
+    err.hidden = false;
+    input.setAttribute("aria-invalid", "true");
+    input.closest(".bz-resp__box, .bz-resp__field")?.classList.add("is-invalid");
+  };
+  const clearField = (input, errSel) => {
+    $(errSel).hidden = true;
+    input.removeAttribute("aria-invalid");
+    input.closest(".bz-resp__box, .bz-resp__field")?.classList.remove("is-invalid");
+  };
+  const toNumber = (v) => Number(String(v).replace(/\D/g, "")) || 0;
+  function drawGet() {
+    $("[data-resp-get]").textContent = naira(Math.max(0, b.amount - toNumber(amountIn.value)));
+  }
+
+  resp.querySelectorAll('input[name="resp"]').forEach((r) => r.addEventListener("change", () => {
+    kind = r.value;
+    send.disabled = false;
+    $("[data-send-label]").textContent = kind === "disagree" ? "Send to Hilora" : "Send response";
+    $("[data-photos-label]").textContent = kind === "disagree" ? "Photos" : "Photos (optional)";
+    const shown = [];
+    resp.querySelectorAll("[data-for]").forEach((el) => {
+      const on = el.dataset.for.split(" ").includes(kind);
+      if (on && el.hidden) shown.push(el);
+      el.hidden = !on;
+    });
+    resp.querySelectorAll(".bz-resp__err").forEach((e) => (e.hidden = true));
+    resp.querySelectorAll("[aria-invalid]").forEach((e) => e.removeAttribute("aria-invalid"));
+    resp.querySelectorAll(".is-invalid").forEach((e) => e.classList.remove("is-invalid"));
+    drawGet();
+    if (!reduce() && shown.length) gsap.from(shown, { opacity: 0, y: 8, duration: 0.35, stagger: 0.05, ease: "power2.out", clearProps: "all" });
+  }));
+  dateSel.addEventListener("change", () => clearField(dateSel, "#resp-date-err"));
+  timeSel.addEventListener("change", () => clearField(timeSel, "#resp-time-err"));
+  msgIn.addEventListener("input", () => clearField(msgIn, "#resp-msg-err"));
+  amountIn.addEventListener("input", () => {
+    const n = toNumber(amountIn.value);
+    amountIn.value = n ? n.toLocaleString("en-NG") : "";
+    clearField(amountIn, "#resp-amount-err");
+    drawGet();
+  });
+  $("[data-resp-files]").addEventListener("change", (e) => {
+    addPhotos(respPhotos, e.target.files, respList);
+    if (respPhotos.length) clearField(respList.querySelector("input"), "#resp-photos-err");
+    e.target.value = "";
+  });
+  respList.addEventListener("click", (e) => removePhoto(e, respPhotos, respList));
+
+  resp.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!kind || send.classList.contains("is-busy")) return;
+    const bad = [];
+    const msg = msgIn.value.trim();
+    if (kind === "fix") {
+      if (!dateSel.value) { fieldErr(dateSel, "#resp-date-err"); bad.push(dateSel); }
+      if (!timeSel.value) { fieldErr(timeSel, "#resp-time-err"); bad.push(timeSel); }
+    }
+    if (kind === "refund") {
+      const n = toNumber(amountIn.value);
+      if (!n) { fieldErr(amountIn, "#resp-amount-err", "Enter an amount to refund."); bad.push(amountIn); }
+      else if (n >= b.amount) { fieldErr(amountIn, "#resp-amount-err", `Enter less than ${naira(b.amount)}. For a full refund, contact Hilora.`); bad.push(amountIn); }
+    }
+    if (!msg) { fieldErr(msgIn, "#resp-msg-err"); bad.push(msgIn); }
+    if (kind === "disagree" && !respPhotos.length) { fieldErr(respList.querySelector("input"), "#resp-photos-err"); bad.push(respList.querySelector("input")); }
+    if (bad.length) {
+      bad[0].focus();
+      const box = bad[0].closest(".bz-resp__box, .bz-resp__field");
+      if (!reduce() && box) gsap.fromTo(box, { x: 0 }, { keyframes: { x: [-5, 5, -3, 3, 0] }, duration: 0.35, ease: "none", clearProps: "transform" });
+      return;
+    }
+    send.classList.add("is-busy");
+    setTimeout(() => {
+      send.classList.remove("is-busy");
+      const response = { kind, msg, at: stamp(), photos: kind === "refund" ? 0 : respPhotos.length };
+      if (kind === "fix") Object.assign(response, { date: dateSel.value, time: timeSel.value });
+      if (kind === "refund") response.amount = toNumber(amountIn.value);
+      sentPhotoUrls = response.photos ? [...respPhotos] : null;
+      patch({ response });
+      render();
+      swapIn();
+      $("#sent-title").setAttribute("tabindex", "-1");
+      $("#sent-title").focus({ preventScroll: true });
+      const TOAST = {
+        fix: ["Response sent", `${b.first} knows you’re coming back on ${response.date}.`],
+        refund: ["Offer sent", `${b.first} can accept it or ask Hilora to decide.`],
+        disagree: ["Sent to Hilora", `We’ll decide by ${DECIDE_BY} and let you both know.`],
+      }[kind];
+      toast({ title: TOAST[0], text: TOAST[1] });
+    }, reduce() ? 0 : 700);
+  });
+
   function swapIn() {
     if (reduce()) return;
     gsap.fromTo([".bz-status", ".bz-bd__side > :not([hidden])"], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power3.out", clearProps: "all" });
@@ -244,6 +458,45 @@ export function initBooking() {
   }
 
   render();
+  if (b.id === "funke" && (import.meta.env?.DEV || new URLSearchParams(location.search).has("preview"))) addPicker(b);
+}
+
+/* ---------- preview picker for Funke's booking (one entry per frame) ---------- */
+const SAMPLE_FIX = { kind: "fix", date: "Tue 24 Nov", time: "From 9am", msg: "Sorry about this. I’ll come back on Tuesday to fix the sockets and the board cover.", photos: 1, at: "Mon 23 Nov, 2:10pm" };
+const FRAMES = [
+  ["working", "J13-09 · Work in progress", { state: "working" }],
+  ["check", "J13-10b · Funke checking", { state: "check", markedAt: "Sat 21 Nov, 5:30pm", autoPay: "Mon 23 Nov, 5:30pm", markedTs: null }],
+  ["problem", "J14-04a · Problem reported", { state: "problem", response: null }],
+  ["fix-sent", "Filled in · Return visit booked", { state: "problem", response: SAMPLE_FIX }],
+  ["refund-sent", "Filled in · Refund offered", { state: "problem", response: { kind: "refund", amount: 20000, msg: "Sorry the sockets weren’t right. I’d like to refund ₦20,000.", photos: 0, at: "Mon 23 Nov, 2:10pm" } }],
+  ["disagree-sent", "Filled in · With Hilora", { state: "problem", response: { kind: "disagree", msg: "Both sockets worked when I left on Sat 21 Nov. Photos attached.", photos: 1, at: "Mon 23 Nov, 2:10pm" } }],
+  ["fixed", "J14-05a · Fixed and confirmed", { state: "resolved", outcome: "fixed" }],
+  ["agreed", "J14-05b · Refund agreed", { state: "resolved", outcome: "agreed", response: { kind: "refund", amount: 20000 } }],
+  ["kept", "J14-05c · Hilora: paid in full", { state: "resolved", outcome: "kept" }],
+  ["partial", "J14-05d · Hilora: partly refunded", { state: "resolved", outcome: "partial" }],
+  ["refunded", "J14-05e · Hilora: refunded", { state: "resolved", outcome: "refunded" }],
+];
+/* ?state=<key> applies a frame once, then the URL is tidied */
+export function applyStateParam() {
+  const params = new URLSearchParams(location.search);
+  const f = FRAMES.find(([key]) => key === params.get("state"));
+  if (!f || (params.get("b") || "funke") !== "funke") return;
+  saveBooking("funke", f[2]);
+  params.delete("state");
+  history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}`);
+}
+function addPicker(b) {
+  const current = FRAMES.findIndex(([, , p]) => p.state === b.state
+    && (p.state !== "problem" || (p.response?.kind ?? null) === (b.response?.kind ?? null))
+    && (p.state !== "resolved" || p.outcome === b.outcome));
+  const box = document.createElement("label");
+  box.className = "bz-picker";
+  box.innerHTML = `Preview state<select>${FRAMES.map(([, name], i) => `<option value="${i}"${i === current ? " selected" : ""}>${name}</option>`).join("")}</select>`;
+  box.querySelector("select").addEventListener("change", (e) => {
+    saveBooking("funke", FRAMES[e.target.value][2]);
+    location.reload();
+  });
+  document.body.append(box);
 }
 
 /* ---------- photo thumbnails (update form and the dialog) ---------- */

@@ -7,7 +7,9 @@
  * user asked for gaps to be filled, 2026-12-08).
  *
  * state: needs (waiting for you to confirm) · confirmed · working ·
- *        check (customer checking) · paid · cancelled
+ *        check (customer checking) · paid · cancelled ·
+ *        problem (customer reported a problem; b.response once you reply) ·
+ *        resolved (b.outcome: fixed · agreed · kept · partial · refunded)
  * Changes you make (confirm, decline, updates, mark as done) are kept in
  * sessionStorage so the list and the detail page agree.
  */
@@ -23,6 +25,11 @@ const ACTIVE = [
     she: "she", her: "her", area: "Yaba", address: "14 Akinola Street, Yaba, Lagos", phone: "0803 441 2290",
     when: "Thu 19 to Sat 21 Nov", dates: "Thu 19 to Sat 21 Nov, from 8am", day: 2, days: 3, ends: "Sat 21 Nov", amount: 185000, ref: "HB-2611-0418", at: 19,
     updates: [{ text: "First fix done in all three bedrooms and the kitchen. New board is mounted. Sockets and lights tomorrow.", when: "Today, 4:40pm", photos: 3 }],
+    /* J14-04 / J14-05: what Funke reports once the job is marked as done */
+    report: {
+      at: "Mon 23 Nov, 10:05am", replyBy: "Wed 25 Nov, 5pm", reason: "The work isn’t done properly",
+      text: "Two sockets in bedroom 2 don’t work and the board cover is loose.", photos: 2,
+    },
   },
   {
     id: "segun", state: "confirmed", title: "Distribution board upgrade", first: "Segun", name: "Segun Ogunleye", short: "Segun O.", initials: "SO",
@@ -103,4 +110,8 @@ export function clock(d = new Date()) {
 }
 
 /* which tab a booking belongs to */
-export const tabOf = (b) => (b.state === "paid" ? "completed" : b.state === "cancelled" ? "cancelled" : "active");
+export const tabOf = (b) => {
+  if (b.state === "resolved") return b.outcome === "refunded" ? "cancelled" : "completed";
+  return b.state === "paid" ? "completed" : b.state === "cancelled" ? "cancelled" : "active";
+};
+

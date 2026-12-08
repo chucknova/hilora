@@ -23,6 +23,7 @@ import { gsap } from "gsap";
 import { store } from "./store.js";
 import { softClose } from "./dialogs.js";
 import { loadProfile } from "./profile-data.js";
+import { confetti } from "./confetti.js";
 
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -80,14 +81,21 @@ function entrance() {
   gsap.from(".bz-setup__bar i", { scaleX: 0, duration: 0.9, delay: 0.4, ease: "power2.out" });
 }
 
-/* dialogs rise in; the picture settles with a small spring */
+/* dialogs rise in; the picture settles with a small spring. On "You're live"
+   one confetti burst comes out of the photo as it lands, then clears away. */
 function openDialog(dialog) {
   softClose(dialog);
   dialog.showModal();
   if (reduce()) return;
+  const art = dialog.querySelector(".bz-modal__art, .bz-modal__alert-icon");
   gsap.timeline({ delay: 0.15 })
     .fromTo(dialog, { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out", clearProps: "transform" })
-    .fromTo(dialog.querySelector(".bz-modal__art, .bz-modal__alert-icon"), { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(1.9)" }, "-=0.25");
+    .fromTo(art, { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(1.9)" }, "-=0.25")
+    .call(() => {
+      if (!dialog.classList.contains("bz-modal--live") || !dialog.open) return;
+      const r = art.getBoundingClientRect();
+      confetti({ x: r.left + r.width / 2, y: r.top + r.height * 0.45, count: 120, spread: 75 });
+    }, null, "-=0.35");
 }
 
 /* J13-16 "How customers see you": the saved display title and the rating */

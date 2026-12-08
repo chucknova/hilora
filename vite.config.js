@@ -41,6 +41,8 @@ export default defineConfig({
         "business/checkout": resolve(__dirname, "business/checkout.html"),
         "business/subscription": resolve(__dirname, "business/subscription.html"),
         "business/payouts": resolve(__dirname, "business/payouts.html"),
+        "business/profile": resolve(__dirname, "business/profile.html"),
+        "business/reviews": resolve(__dirname, "business/reviews.html"),
       },
     },
   },

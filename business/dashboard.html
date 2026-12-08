@@ -14,13 +14,13 @@
         <!-- ============ TOP BAR ============ -->
         <header class="bz-top">
           <div>
-            <h1 class="bz-top__title">Welcome, Adekunle</h1>
+            <h1 class="bz-top__title"><span data-show="review live declined">Welcome, Adekunle</span><span data-show="active" hidden>Good afternoon, Adekunle</span></h1>
             <p class="bz-top__sub" data-show="review">Your profile isn’t live yet. We’re checking your application.</p>
             <p class="bz-top__sub" data-show="live" hidden>Your profile is live in Yaba, Surulere, Ebute-Metta and Lagos Island.</p>
             <p class="bz-top__sub" data-show="declined" hidden>Your profile isn’t live yet. One thing needs fixing.</p>
           </div>
           <div class="bz-top__actions">
-            <a href="#" class="bz-btn bz-btn--ghost">Edit profile</a>
+            <a href="/business/profile.html" class="bz-btn bz-btn--ghost">Edit profile</a>
             <button type="button" class="bz-iconbtn" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></svg></button>
             <button type="button" class="bz-iconbtn" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
           </div>
@@ -60,28 +60,31 @@
           <ul class="bz-stats" role="list">
             <li class="bz-stat">
               <p class="bz-stat__label"><span class="bz-stat__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 13.5h4.5l1 2.5h5l1-2.5H20" /></svg></span>New quote requests</p>
-              <p class="bz-stat__num">0</p>
+              <p class="bz-stat__num"><span data-show="review live declined">0</span><span data-show="active" hidden>3</span></p>
               <p class="bz-stat__sub" data-show="review declined">Requests start when you’re live</p>
               <p class="bz-stat__sub" data-show="live" hidden>Customers can now send you requests</p>
+              <p class="bz-stat__sub" data-show="active" hidden>2 to reply to today</p>
             </li>
             <li class="bz-stat">
               <p class="bz-stat__label"><span class="bz-stat__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9.5 15l2 2 3.5-3.5" /></svg></span>Upcoming bookings</p>
-              <p class="bz-stat__num">0</p>
-              <p class="bz-stat__sub">No bookings yet</p>
+              <p class="bz-stat__num"><span data-show="review live declined">0</span><span data-show="active" hidden>2</span></p>
+              <p class="bz-stat__sub" data-show="review live declined">No bookings yet</p>
+              <p class="bz-stat__sub" data-show="active" hidden>Next: Kemi, Tue 24 Nov</p>
             </li>
             <li class="bz-stat">
               <p class="bz-stat__label"><span class="bz-stat__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v5.5c0 4.4-3 7.8-7 9-4-1.2-7-4.6-7-9V6z" /><path d="M9 12l2 2 4-4" /></svg></span>Held for you</p>
-              <p class="bz-stat__num">₦0</p>
+              <p class="bz-stat__num"><span data-show="review live declined">₦0</span><span data-show="active" hidden>₦185,000</span></p>
               <p class="bz-stat__sub">Paid as customers confirm</p>
             </li>
             <li class="bz-stat">
               <p class="bz-stat__label"><span class="bz-stat__icon" aria-hidden="true"><svg class="is-filled" viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8z" /></svg></span>Rating</p>
-              <p class="bz-stat__num">–</p>
-              <p class="bz-stat__sub">No reviews yet</p>
+              <p class="bz-stat__num"><span data-show="review live declined">–</span><span data-show="active" hidden>4.9</span></p>
+              <p class="bz-stat__sub" data-show="review live declined">No reviews yet</p>
+              <p class="bz-stat__sub" data-show="active" hidden>From 38 reviews</p>
             </li>
           </ul>
 
-          <div class="bz-grid">
+          <div class="bz-grid" data-show="review live declined">
             <!-- ============ QUOTE REQUESTS ============ -->
             <section class="bz-card" aria-labelledby="h-quotes">
               <h2 class="bz-card__head" id="h-quotes">Quote requests</h2>
@@ -132,6 +135,70 @@
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
                 </a></li>
               </ul>
+            </section>
+          </div>
+
+          <!-- ============ J13-16 (385:4047) WORKING DASHBOARD ============ -->
+          <div class="bz-grid bz-grid--home" data-show="active" hidden>
+            <section class="bz-card bz-tasks" aria-labelledby="h-tasks">
+              <h2 class="bz-tasks__title" id="h-tasks">Needs your attention</h2>
+              <ul class="bz-tasks__list" role="list">
+                <li class="bz-task">
+                  <span class="bz-task__icon" aria-hidden="true"><img src="/assets/business/f7/i-reply.svg" width="20" height="20" alt="" /></span>
+                  <div class="bz-task__copy">
+                    <h3 class="bz-task__title">Reply to a quote request</h3>
+                    <p class="bz-task__sub is-urgent">Socket sparking, Surulere · 2 hours left</p>
+                  </div>
+                  <a href="/business/requests.html" class="bz-task__btn" aria-label="View the quote request: socket sparking, Surulere">View</a>
+                </li>
+                <li class="bz-task">
+                  <span class="bz-task__icon" aria-hidden="true"><img src="/assets/business/f7/i-user-check.svg" width="20" height="20" alt="" /></span>
+                  <div class="bz-task__copy">
+                    <h3 class="bz-task__title">Confirm Kemi’s booking</h3>
+                    <p class="bz-task__sub">Fault finding, Tue 24 Nov</p>
+                  </div>
+                  <a href="/business/booking.html?b=kemi" class="bz-task__btn" aria-label="View Kemi’s booking">View</a>
+                </li>
+                <li class="bz-task">
+                  <span class="bz-task__icon" aria-hidden="true"><img src="/assets/business/f7/i-done.svg" width="20" height="20" alt="" /></span>
+                  <div class="bz-task__copy">
+                    <h3 class="bz-task__title">Mark the Yaba rewire as done</h3>
+                    <p class="bz-task__sub">Full rewire, finishing today</p>
+                  </div>
+                  <a href="/business/booking.html?b=funke" class="bz-task__btn" aria-label="View the Yaba rewire">View</a>
+                </li>
+              </ul>
+            </section>
+
+            <section class="bz-card bz-seen" aria-labelledby="h-seen">
+              <h2 class="bz-seen__title" id="h-seen">How customers see you</h2>
+              <div class="bz-seen__head">
+                <div class="bz-seen__photo">
+                  <img src="/assets/business/f7/photo-contractor.webp" width="88" height="88" alt="" />
+                  <img class="bz-seen__tick" src="/assets/market/i-verified-2.svg" width="31" height="31" alt="Verified" />
+                </div>
+                <div>
+                  <p class="bz-seen__name" data-profile-title>Licensed electrician, Yaba</p>
+                  <p class="bz-seen__role">Licensed Electrical Installer</p>
+                </div>
+                <p class="bz-seen__rating"><span class="bz-seen__stars" role="img" aria-label="Rated 4.9 out of 5" data-seen-stars></span><strong>4.9</strong><span>(38 reviews)</span></p>
+                <div class="bz-seen__biz">
+                  <img src="/assets/business/f7/i-lock.svg" width="14" height="14" alt="" />
+                  <div><span class="bz-seen__blur" aria-hidden="true"></span><p>Business details shown after booking</p></div>
+                </div>
+              </div>
+              <div class="bz-seen__body">
+                <ul class="bz-seen__badges" role="list">
+                  <li class="badge badge--verified"><img src="/assets/market/i-verified.svg" alt="" />Verified</li>
+                  <li class="badge badge--home"><img src="/assets/market/i-home.svg" alt="" />Home Visits</li>
+                  <li class="badge badge--demand"><img src="/assets/market/i-hot.svg" alt="" />In Demand</li>
+                </ul>
+                <dl class="bz-seen__facts">
+                  <div><dt><img src="/assets/market/i-location.svg" width="24" height="24" alt="" />Area:</dt><dd>Lagos · covers Lagos &amp; Ogun</dd></div>
+                  <div><dt><img src="/assets/market/i-group2-profile.svg" width="24" height="24" alt="" />Availability:</dt><dd>This week</dd></div>
+                  <div><dt><img src="/assets/market/i-group3-profile.svg" width="24" height="24" alt="" />Replies:</dt><dd>Within 4 hours</dd></div>
+                </dl>
+              </div>
             </section>
           </div>
         </div>

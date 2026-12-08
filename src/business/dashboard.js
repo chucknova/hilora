@@ -6,9 +6,15 @@
  *   16d  live + dialog    Dashboard · approved, first visit modal
  *   16c  declined         Dashboard · not approved
  *   16e  declined + dialog  Dashboard · not approved, first visit modal
+ *   16   active        J13-16 Dashboard (GXTYq 385:4047): a working contractor with
+ *                      "Needs your attention" tasks and the "How customers see you" card
  *
  * Which state: ?state=review|live|declined → else the status the application
- * saved (localStorage "hilora:biz") → else review. The live / declined dialog
+ * saved (localStorage "hilora:biz") → else active (someone already using the
+ * dashboard; the F1 flow saves "review" when the application is sent).
+ * The active state's stats are filled-in sample data that agree with the
+ * other pages (3 requests, Kemi and Segun booked, Funke's ₦185,000 held, 4.9
+ * from 38 reviews); the frame itself still shows the empty zeros. The live / declined dialog
  * shows on the first visit in that state ("hilora:biz-seen"); ?state=…&first
  * forces it. Every element tagged data-show="<states>" is shown only in those
  * states. A "Preview state" picker (dev server or ?preview) switches frames.
@@ -16,10 +22,12 @@
 import { gsap } from "gsap";
 import { store } from "./store.js";
 import { softClose } from "./dialogs.js";
+import { loadProfile } from "./profile-data.js";
 
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const FRAMES = [
+  ["active", false, "J13-16 Dashboard"],
   ["review", false, "J13-16a Dashboard · review (empty)"],
   ["live", false, "J13-16b Dashboard · approved (empty)"],
   ["live", true, "J13-16d Dashboard · approved, first visit modal"],
@@ -34,11 +42,14 @@ export function initDashboard() {
   const params = new URLSearchParams(location.search);
   const asked = params.get("state");
   const saved = store.getJSON("hilora:biz")?.status;
-  const known = (s) => s === "review" || s in DIALOG;
-  const state = known(asked) ? asked : known(saved) ? saved : "review";
+  const known = (s) => s === "review" || s === "active" || s in DIALOG;
+  const state = known(asked) ? asked : known(saved) ? saved : "active";
+  /* the sidebar (set up after this) shows the same counts as the other pages */
+  if (state === "active") Object.assign(document.body.dataset, { requests: "3", freeUsed: "2" });
   const first = asked ? params.has("first") : !!DIALOG[state] && store.get("hilora:biz-seen") !== state;
 
   render(state);
+  if (state === "active") fillPreview();
   const liveBanner = document.querySelector(".bz-banner--live");
   if (state === "live" && !asked && store.get("hilora:biz-banner-closed")) liveBanner.hidden = true;
   entrance();
@@ -64,7 +75,7 @@ export function initDashboard() {
 /* cards rise in one after another; the profile bar fills to its value */
 function entrance() {
   if (reduce()) return;
-  const blocks = [...document.querySelectorAll(".bz-main__body > .bz-banner:not([hidden]), .bz-stat, .bz-grid > .bz-card")];
+  const blocks = [...document.querySelectorAll(".bz-main__body > .bz-banner:not([hidden]), .bz-stat, .bz-grid:not([hidden]) > .bz-card")];
   gsap.from(blocks, { autoAlpha: 0, y: 10, duration: 0.45, stagger: 0.05, ease: "power2.out", clearProps: "all" });
   gsap.from(".bz-setup__bar i", { scaleX: 0, duration: 0.9, delay: 0.4, ease: "power2.out" });
 }
@@ -77,6 +88,15 @@ function openDialog(dialog) {
   gsap.timeline({ delay: 0.15 })
     .fromTo(dialog, { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out", clearProps: "transform" })
     .fromTo(dialog.querySelector(".bz-modal__art, .bz-modal__alert-icon"), { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(1.9)" }, "-=0.25");
+}
+
+/* J13-16 "How customers see you": the saved display title and the rating */
+function fillPreview() {
+  document.querySelector("[data-profile-title]").textContent = loadProfile().title;
+  document.querySelector("[data-seen-stars]").innerHTML = Array.from({ length: 5 }, () =>
+    '<img src="/assets/business/f7/i-star-white.svg" width="16" height="16" alt="" />').join("");
+  if (reduce()) return;
+  gsap.from(".bz-task", { autoAlpha: 0, x: -8, duration: 0.4, delay: 0.35, stagger: 0.07, ease: "power2.out", clearProps: "all" });
 }
 
 function render(state) {

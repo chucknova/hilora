@@ -12,6 +12,8 @@
  *   checkout   J13-12 subscription checkout (checkout.js); J13-11/12b live in bookings.js
  *   subscription  J13-13a/13/13b plan active, payment failed, lapsed (subscription.js)
  *   payouts    J13-14 first time, J13-14b add payout account, J13-15 payouts (payouts.js)
+ *   profile    J13-17 edit your profile (profile.js); J13-16 working dashboard is in dashboard.js
+ *   reviews    J13-18 to J13-18d ratings and reviews, reply, report (reviews.js)
  * The newer frames (J13-06 onwards) are in file GXTYqmOtOTaSpffO9wdeVC.
  */
 import "../styles/tokens.css";
@@ -27,11 +29,14 @@ import { initBooking } from "./booking.js";
 import { initCheckout } from "./checkout.js";
 import { initSubscription } from "./subscription.js";
 import { initPayouts } from "./payouts.js";
+import { initProfile } from "./profile.js";
+import { initReviews } from "./reviews.js";
 
 const page = document.body.dataset.page;
+/* the dashboard picks its state first, which sets the sidebar's counts */
+if (page === "dashboard") initDashboard();
 if (document.querySelector(".bz-side")) initSidebar();
 if (page === "apply") initApply();
-if (page === "dashboard") initDashboard();
 if (page === "requests") initRequests();
 if (page === "messages") initMessages();
 if (page === "bookings") initBookings();
@@ -39,3 +44,5 @@ if (page === "booking") initBooking();
 if (page === "checkout") initCheckout();
 if (page === "subscription") initSubscription();
 if (page === "payouts") initPayouts();
+if (page === "profile") initProfile();
+if (page === "reviews") initReviews();

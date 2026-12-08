@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/biz-head.html -->
+    <title>Contractor application · Hilora</title>
+    <meta name="description" content="List your trade business on Hilora and get quote requests from customers near you." />
+  </head>
+  <body data-page="apply" class="bz-apply-page">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <div class="bz-apply">
+      <!-- ============ APPLICATION PANEL (left) ============ -->
+      <aside class="bz-panel" aria-label="Your application">
+        <a href="/" class="bz-panel__logo" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
+        <p class="bz-panel__eyebrow">Contractor application</p>
+        <p class="bz-panel__title">Get quote requests from customers near you</p>
+        <ol class="bz-steps">
+          <li class="bz-step is-now" data-step-nav="1">
+            <span class="bz-step__dot" aria-hidden="true"><span>1</span><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>
+            <span class="bz-step__text"><strong>Business and trade</strong><span>Name, trade and services</span></span>
+          </li>
+          <li class="bz-step" data-step-nav="2">
+            <span class="bz-step__dot" aria-hidden="true"><span>2</span><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>
+            <span class="bz-step__text"><strong>Service area and badges</strong><span>Areas, badges and hours</span></span>
+          </li>
+          <li class="bz-step" data-step-nav="3">
+            <span class="bz-step__dot" aria-hidden="true"><span>3</span><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>
+            <span class="bz-step__text"><strong>Licence</strong><span>Regulated trades only</span></span>
+          </li>
+        </ol>
+        <div class="bz-panel__foot">
+          <p>Signed in as adekunle@brightspark.ng</p>
+          <p class="bz-panel__links"><a href="/" class="bz-panel__save">Save and finish later</a><a href="/business/join.html">Sign out</a></p>
+        </div>
+      </aside>
+
+      <!-- ============ FORM (right) ============ -->
+      <main class="bz-form-wrap" id="main" tabindex="-1">
+        <form class="bz-form" id="apply-form" novalidate>
+          <div class="bz-progress">
+            <p class="bz-progress__label" aria-live="polite">Step <span data-step-num>1</span> of 3</p>
+            <div class="bz-progress__bar" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
+          </div>
+
+          <!-- ---------- J13-02 business and trade ---------- -->
+          <section class="bz-pane" data-pane="1" aria-labelledby="h-1">
+            <h1 class="bz-pane__title" id="h-1" tabindex="-1">Tell us about your business</h1>
+            <p class="bz-pane__sub">Customers see your display title, not your business name, until they book.</p>
+
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">What’s your business called?</legend>
+              <div class="bz-stack">
+                <label class="bz-input">
+                  <span class="bz-input__label">Business name</span>
+                  <input name="bizName" autocomplete="organization" required />
+                </label>
+                <label class="bz-input">
+                  <span class="bz-input__label">CAC number (optional)</span>
+                  <input name="cac" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">What’s your main trade?</legend>
+              <label class="bz-input bz-input--select">
+                <span class="bz-input__label">Main trade</span>
+                <select name="trade" required><option value="" selected></option><option>Electrician</option></select>
+                <svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+              </label>
+            </fieldset>
+
+            <fieldset class="bz-group" data-required="services">
+              <legend class="bz-group__title">Which services do you offer? (Pick all that apply)</legend>
+              <div class="bz-chips">
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="services"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Rewiring</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="services"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Fault finding</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="services"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Distribution boards</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="services"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Sockets and lighting</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="services"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Inverter installation</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="services"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>CCTV</button>
+                <button type="button" class="bz-chip" data-add="services">Other (I’ll write it myself)</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">What should customers see?</legend>
+              <label class="bz-input">
+                <span class="bz-input__label">Display title</span>
+                <input name="title" maxlength="48" required />
+              </label>
+              <p class="bz-hint">No names, phone numbers or links. We check it before your profile goes live.</p>
+              <div class="bz-photo">
+                <label class="bz-photo__circle">
+                  <input type="file" accept="image/jpeg,image/png" class="sr-only" data-photo />
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5h6l1.5 2H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1h3.5z" /><circle cx="12" cy="12.5" r="3.4" fill="#fff" /></svg>
+                  <img alt="" hidden data-photo-preview />
+                </label>
+                <div>
+                  <p class="bz-photo__title">A clear photo of you, or your logo (optional)</p>
+                  <p class="bz-photo__hint">JPG or PNG, up to 5 MB.</p>
+                  <label class="bz-btn bz-btn--ghost bz-btn--sm"><input type="file" accept="image/jpeg,image/png" class="sr-only" data-photo />Upload photo</label>
+                </div>
+              </div>
+            </fieldset>
+
+            <label class="bz-check">
+              <input type="checkbox" name="terms" required />
+              <span class="bz-check__box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg></span>
+              <span>I accept the <a href="#" class="bz-link">Hilora marketplace terms</a> and confirm I’m authorised to list this business.</span>
+            </label>
+          </section>
+
+          <!-- ---------- J13-03  service area and badges ---------- -->
+          <section class="bz-pane" data-pane="2" aria-labelledby="h-2" hidden>
+            <h1 class="bz-pane__title" id="h-2" tabindex="-1">Where and how do you work?</h1>
+            <p class="bz-pane__sub">This decides which quote requests reach you.</p>
+
+            <fieldset class="bz-group" data-required="areas">
+              <legend class="bz-group__title">Which areas in Lagos do you cover?</legend>
+              <div class="bz-chips">
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="areas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Yaba</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="areas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Surulere</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="areas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Ebute-Metta</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="areas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Lagos Island</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="areas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Ikoyi</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="areas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Victoria Island</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="areas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Lekki</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="areas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Ikeja</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="areas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Maryland</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="areas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Gbagada</button>
+                <button type="button" class="bz-chip" data-add="areas">Add other places</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">How much will you charge to visit and assess a job ?</legend>
+              <label class="bz-input">
+                <span class="bz-input__label">Call-out fee</span>
+                <input name="fee" inputmode="numeric" required data-money />
+              </label>
+            </fieldset>
+
+            <fieldset class="bz-group" data-required="days">
+              <legend class="bz-group__title">When do you work?</legend>
+              <div class="bz-chips">
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="days"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Mon</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="days"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Tue</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="days"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Wed</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="days"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Thu</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="days"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Fri</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="days"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Sat</button>
+                <button type="button" class="bz-chip" aria-pressed="false" data-chip="days"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Sun</button>
+              </div>
+              <div class="bz-hours" data-hours hidden>
+              <div class="bz-row">
+                <label class="bz-input bz-input--select"><span class="bz-input__label">I open by</span><select name="opens" required data-times></select><svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg></label>
+                <label class="bz-input bz-input--select"><span class="bz-input__label">I close by</span><select name="closes" required data-times></select><svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg></label>
+              </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">Which service badges can you always deliver?</legend>
+              <div class="bz-options">
+                <label class="bz-option">
+                  <input type="checkbox" name="badges" value="home" />
+                  <span class="bz-check__box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg></span>
+                  <span class="bz-option__text"><strong>Home visits</strong><span>You go to the customer’s address</span></span>
+                  <span class="badge badge--home"><img src="/assets/market/i-home.svg" alt="" />Home Visits</span>
+                </label>
+                <label class="bz-option">
+                  <input type="checkbox" name="badges" value="urgent" />
+                  <span class="bz-check__box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg></span>
+                  <span class="bz-option__text"><strong>Urgent in 3 hours</strong><span>You can reach urgent jobs within 3 hours, 7am to 9pm</span></span>
+                  <span class="badge badge--urgent"><img src="/assets/market/i-bolt.svg" alt="" />Urgent in 3 hrs</span>
+                </label>
+                <label class="bz-option">
+                  <input type="checkbox" name="badges" value="allday" />
+                  <span class="bz-check__box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg></span>
+                  <span class="bz-option__text"><strong>24/7 service</strong><span>You take call-outs at night and on weekends</span></span>
+                  <span class="badge badge--allday"><img src="/assets/market/i-calendar-repeat.svg" alt="" />24/7 Service</span>
+                </label>
+              </div>
+            </fieldset>
+          </section>
+
+          <!-- ---------- J13-04  licence ---------- -->
+          <section class="bz-pane" data-pane="3" aria-labelledby="h-3" hidden>
+            <h1 class="bz-pane__title" id="h-3" tabindex="-1">Upload your COREN licence</h1>
+            <p class="bz-pane__sub">Electrical work is a regulated trade, so we check your licence before your profile goes live.</p>
+
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">Licence details</legend>
+              <div class="bz-row">
+                <label class="bz-input"><span class="bz-input__label">Licence number</span><input name="licNo" required /></label>
+                <label class="bz-input bz-input--select"><span class="bz-input__label">Valid until</span><select name="licDate" required data-months></select><svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">Licence document</legend>
+              <div class="bz-file is-empty" data-required-file>
+                <span class="bz-file__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3.5" width="13" height="13" rx="1.5" /><path d="M4 7v12a1.5 1.5 0 0 0 1.5 1.5H17" /><path d="M10 12V8h1.6a1.3 1.3 0 0 1 0 2.6H10M14.5 12V8h2.5M14.5 10h2" /></svg></span>
+                <span class="bz-file__text" aria-live="polite">
+                  <strong data-file-name></strong>
+                  <span class="bz-file__meta"><span data-file-size></span><span class="bz-file__ok is-drawn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Uploaded</span></span>
+                </span>
+                <span class="bz-file__actions">
+                  <a href="#" class="bz-btn bz-btn--ghost bz-btn--sm" data-file-view>View</a>
+                  <label class="bz-btn bz-btn--ghost bz-btn--sm"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr-only" data-file /><span data-file-label>Upload file</span></label>
+                </span>
+                <span class="bz-file__bar" aria-hidden="true"><i></i></span>
+              </div>
+            </fieldset>
+          </section>
+
+          <!-- ---------- footer bar ---------- -->
+          <div class="bz-bar">
+            <div class="bz-bar__inner">
+              <button type="button" class="bz-btn bz-btn--ghost" data-back>Back</button>
+              <p class="bz-bar__saved">Progress saved</p>
+              <button type="submit" class="bz-btn bz-btn--primary" data-next>Continue</button>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <!-- ============ J13-05  APPLICATION IN REVIEW ============ -->
+    <dialog class="bz-modal bz-modal--sent" id="sent-dialog" aria-labelledby="sent-title">
+      <form method="dialog"><button class="bz-modal__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></form>
+      <img class="bz-modal__art" src="/assets/business/review-phone.png" width="134" height="134" alt="" />
+      <h2 class="bz-modal__title" id="sent-title" tabindex="-1" autofocus data-autofocus>Thanks! Your application is in review</h2>
+      <p class="bz-modal__text">We’ll email you at <strong>adekunle90210@gmail.com</strong> when it’s done, usually within 2 working days.</p>
+      <ol class="bz-timeline">
+        <li><span class="bz-timeline__dot is-done" aria-hidden="true"></span><strong>Application sent</strong><span class="is-green">Mon 23 Nov</span></li>
+        <li><span class="bz-timeline__dot is-done" aria-hidden="true"></span><strong>Application under review</strong><span class="is-green">due Wed 25 Nov</span></li>
+        <li><span class="bz-timeline__dot" aria-hidden="true"></span><strong>Profile live</strong><span>Pending</span></li>
+      </ol>
+      <a href="/business/dashboard.html" class="bz-btn bz-btn--primary bz-btn--block">Go to your dashboard</a>
+      <p class="bz-modal__help">Questions? <a href="#" class="bz-link">Contact Hilora</a></p>
+    </dialog>
+  </body>
+</html>

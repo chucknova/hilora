@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/biz-head.html -->
+    <title>Booking · Hilora</title>
+    <meta name="description" content="Booking details." />
+  </head>
+  <!-- Figma GXTYqmOtOTaSpffO9wdeVC: J13-09 (385:2391), J13-10 modal (385:2568), J13-10b (385:2792) -->
+  <body data-page="booking" data-nav="bookings" data-requests="3" data-free-used="2">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <div class="bz-app">
+      <!-- @include partials/biz-sidebar.html -->
+
+      <main class="bz-main" id="main" tabindex="-1">
+        <header class="bz-top">
+          <div class="bz-top__left">
+            <a href="/business/bookings.html" class="bz-back" aria-label="Back to bookings"><img src="/assets/business/f3/i-back.svg" width="20" height="20" alt="" /></a>
+            <div>
+              <h1 class="bz-top__title" data-b="title"></h1>
+              <p class="bz-top__sub" data-b="sub"></p>
+            </div>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></svg></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="bz-main__body">
+          <div class="bz-bd" data-detail>
+            <!-- left column -->
+            <div class="bz-bd__main">
+              <section class="bz-card bz-status" aria-labelledby="status-title">
+                <p class="bz-status__who"><span class="bz-avatar bz-avatar--32" data-b="initial"></span><span data-b="name"></span></p>
+                <h2 class="bz-status__title" id="status-title" data-b="status"></h2>
+                <p class="bz-status__sub" data-b="statusSub"></p>
+                <ol class="bz-track" role="list" aria-label="Booking progress" data-track>
+                  <li data-step="booked"><span class="bz-track__dot"><i style="--icon: url(/assets/business/f3/i-check.svg)"></i></span><span class="bz-track__label">Booked</span></li>
+                  <li data-step="working"><span class="bz-track__dot"><i style="--icon: url(/assets/business/f3/i-tool.svg)"></i></span><span class="bz-track__label">Working</span></li>
+                  <li data-step="check"><span class="bz-track__dot"><i style="--icon: url(/assets/business/f3/i-fact.svg)"></i></span><span class="bz-track__label">Check</span></li>
+                  <li data-step="done"><span class="bz-track__dot"><i style="--icon: url(/assets/business/f3/i-step-done.svg)"></i></span><span class="bz-track__label">Done</span></li>
+                </ol>
+              </section>
+
+              <section class="bz-card bz-cust" aria-labelledby="cust-title" data-b-card="customer">
+                <h2 class="bz-card__title" id="cust-title">Customer details</h2>
+                <ul class="bz-meta" role="list">
+                  <li><img src="/assets/business/f3/i-person.svg" width="17" height="17" alt="" /><span class="sr-only">Name: </span><span data-b="name"></span></li>
+                  <li><img src="/assets/business/f3/i-loc.svg" width="17" height="17" alt="" /><span class="sr-only">Address: </span><span data-b="address"></span></li>
+                  <li><img src="/assets/business/f3/i-call.svg" width="17" height="17" alt="" /><span class="sr-only">Phone: </span><a data-b="phone"></a></li>
+                  <li><img src="/assets/business/f3/i-cal.svg" width="17" height="17" alt="" /><span class="sr-only">When: </span><span data-b="dates"></span></li>
+                </ul>
+                <p class="bz-private"><img src="/assets/business/f3/i-lock.svg" width="16" height="16" alt="" /><span>Shared because <span data-b="first"></span> booked and paid. Keep these details private.</span></p>
+              </section>
+
+              <div class="bz-card bz-linkcard">
+                <div>
+                  <p class="bz-linkcard__title" data-b="payTitle"></p>
+                  <p class="bz-linkcard__text" data-b="payText"></p>
+                </div>
+                <img src="/assets/business/f3/i-chev.svg" width="22" height="22" alt="" />
+              </div>
+              <div class="bz-card bz-linkcard">
+                <div>
+                  <p class="bz-linkcard__title">Need help with something?</p>
+                  <p class="bz-linkcard__text">Cancel the booking or contact Hilora</p>
+                </div>
+                <img src="/assets/business/f3/i-chev.svg" width="22" height="22" alt="" />
+              </div>
+            </div>
+
+            <!-- right column -->
+            <div class="bz-bd__side">
+              <!-- needs confirmation (no frame; filled in) -->
+              <section class="bz-card bz-side-card" data-b-card="confirm" hidden aria-labelledby="confirm-title">
+                <h2 class="bz-card__title bz-card__title--lg" id="confirm-title">Confirm this booking</h2>
+                <p class="bz-side-card__text" data-b="confirmText"></p>
+                <div class="bz-side-card__actions">
+                  <button type="button" class="bz-btn bz-btn--danger" data-decline>Decline</button>
+                  <button type="button" class="bz-btn bz-btn--primary" data-confirm>Confirm booking</button>
+                </div>
+              </section>
+
+              <!-- J13-09 send an update -->
+              <section class="bz-card bz-side-card" data-b-card="update" hidden aria-labelledby="update-title">
+                <div class="bz-side-card__head">
+                  <h2 class="bz-card__title bz-card__title--lg" id="update-title">Send <span data-b="first"></span> an update</h2>
+                  <p class="bz-side-card__aside" id="update-where">Shows in <span data-b="her"></span> booking and messages</p>
+                </div>
+                <form class="bz-update" data-update novalidate>
+                  <label class="sr-only" for="update-text">Your update</label>
+                  <textarea id="update-text" class="bz-update__text" placeholder="What did you get done today?" aria-describedby="update-where update-err"></textarea>
+                  <p class="bz-update__err" id="update-err" role="alert" hidden>Write a short note or add a photo first.</p>
+                  <ul class="bz-thumbs" role="list" data-update-photos hidden></ul>
+                  <div class="bz-update__foot">
+                    <label class="bz-pillbtn">
+                      <img src="/assets/business/f3/i-image.svg" width="18" height="18" alt="" />Add photos
+                      <input type="file" accept="image/*" multiple class="sr-only" data-update-files />
+                    </label>
+                    <button type="submit" class="bz-pillbtn bz-pillbtn--primary"><img src="/assets/business/f3/i-send.svg" width="18" height="18" alt="" />Send update</button>
+                  </div>
+                </form>
+              </section>
+
+              <!-- J13-10b waiting for the customer -->
+              <section class="bz-card bz-side-card" data-b-card="waiting" hidden aria-labelledby="waiting-title">
+                <h2 class="bz-card__title bz-card__title--lg" id="waiting-title"><span data-b="first"></span> is checking the work</h2>
+                <p class="bz-side-card__text">They can confirm the job is done or report a problem. You’ll get a notification either way.</p>
+                <p class="bz-held"><img src="/assets/business/f3/i-shield.svg" width="16" height="16" alt="" /><span data-b="held"></span></p>
+              </section>
+
+              <!-- paid (no frame; filled in) -->
+              <section class="bz-card bz-side-card" data-b-card="paid" hidden aria-labelledby="paid-title">
+                <h2 class="bz-card__title bz-card__title--lg" id="paid-title">Job done and paid</h2>
+                <p class="bz-side-card__text" data-b="paidText"></p>
+                <p class="bz-held"><img src="/assets/business/f3/i-shield.svg" width="16" height="16" alt="" /><span data-b="paidPill"></span></p>
+              </section>
+
+              <!-- cancelled (no frame; filled in) -->
+              <section class="bz-card bz-side-card" data-b-card="cancelled" hidden aria-labelledby="cancelled-title">
+                <h2 class="bz-card__title bz-card__title--lg" id="cancelled-title">This booking was cancelled</h2>
+                <p class="bz-side-card__text" data-b="reason"></p>
+              </section>
+
+              <!-- J13-09 your last update / J13-10b your final update -->
+              <section class="bz-card bz-side-card" data-b-card="last" hidden aria-labelledby="last-title">
+                <div class="bz-side-card__head">
+                  <h2 class="bz-card__title bz-card__title--lg" id="last-title" data-b="lastTitle">Your last update</h2>
+                  <p class="bz-side-card__aside" data-b="lastWhen"></p>
+                </div>
+                <p class="bz-side-card__text" data-b="lastText"></p>
+                <ul class="bz-photos-lg" role="list" data-last-photos></ul>
+              </section>
+
+              <!-- J13-09 finished the work? -->
+              <section class="bz-card bz-side-card" data-b-card="finish" hidden aria-labelledby="finish-title">
+                <h2 class="bz-card__title bz-card__title--lg" id="finish-title">Finished the work?</h2>
+                <p class="bz-side-card__text">Mark the job as done and <span data-b="first"></span> will check it. You’re paid when <span data-b="she"></span> confirms, or automatically after 48 hours.</p>
+                <div><button type="button" class="bz-pillbtn bz-pillbtn--primary" data-open-done><img src="/assets/business/f3/i-done.svg" width="18" height="18" alt="" />Mark job as done</button></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ J13-10 MARK THE JOB AS DONE ============ -->
+    <dialog class="bz-quote bz-done" id="done-dialog" aria-labelledby="done-title">
+      <form class="bz-quote__form" data-done-form novalidate>
+        <header class="bz-quote__head">
+          <h2 id="done-title" tabindex="-1" data-autofocus>Mark the job as done</h2>
+          <button type="button" class="bz-quote__close" aria-label="Close" data-close><img src="/assets/business/f3/i-cancel.svg" width="24" height="24" alt="" /></button>
+        </header>
+        <div class="bz-quote__body">
+          <p class="bz-qfield__label" id="done-photos-label">Upload photos related to the job (optional)</p>
+          <ul class="bz-thumbs bz-thumbs--72" role="list" aria-labelledby="done-photos-label" data-done-photos>
+            <li class="bz-thumbs__add"><label><img src="/assets/business/f3/i-add.svg" width="24" height="24" alt="" /><span class="sr-only">Add photos</span><input type="file" accept="image/*" multiple class="sr-only" data-done-files /></label></li>
+          </ul>
+        </div>
+        <footer class="bz-quote__foot">
+          <button type="button" class="bz-btn bz-btn--ghost bz-btn--notyet" data-close>Not yet</button>
+          <button type="submit" class="bz-btn bz-btn--primary bz-btn--done">Mark as done</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <div class="bz-toast" role="status" aria-live="polite" hidden>
+      <img src="/assets/business/f2/i-done.svg" width="24" height="24" alt="" />
+      <div>
+        <p class="bz-toast__title" data-toast-title></p>
+        <p class="bz-toast__text" data-toast-text></p>
+      </div>
+      <button type="button" class="bz-toast__undo" data-toast-undo hidden>Undo</button>
+      <button type="button" class="bz-toast__close" aria-label="Dismiss"><img src="/assets/business/f2/i-close.svg" width="18" height="18" alt="" /></button>
+    </div>
+  </body>
+</html>

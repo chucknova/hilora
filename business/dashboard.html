@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/biz-head.html -->
+    <title>Dashboard · Hilora</title>
+    <meta name="description" content="Your Hilora contractor dashboard." />
+  </head>
+  <body data-page="dashboard" data-state="review">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <div class="bz-app">
+      <!-- @include partials/biz-sidebar.html -->
+
+      <main class="bz-main" id="main" tabindex="-1">
+        <!-- ============ TOP BAR ============ -->
+        <header class="bz-top">
+          <div>
+            <h1 class="bz-top__title">Welcome, Adekunle</h1>
+            <p class="bz-top__sub" data-show="review">Your profile isn’t live yet. We’re checking your application.</p>
+            <p class="bz-top__sub" data-show="live" hidden>Your profile is live in Yaba, Surulere, Ebute-Metta and Lagos Island.</p>
+            <p class="bz-top__sub" data-show="declined" hidden>Your profile isn’t live yet. One thing needs fixing.</p>
+          </div>
+          <div class="bz-top__actions">
+            <a href="#" class="bz-btn bz-btn--ghost">Edit profile</a>
+            <button type="button" class="bz-iconbtn" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></svg></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="bz-main__body">
+          <!-- ============ BANNERS ============ -->
+          <!-- J13-16a in review -->
+          <section class="bz-banner bz-banner--review" data-show="review">
+            <span class="bz-banner__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7.5V12l3 2" /></svg></span>
+            <div>
+              <h2>Your application is in review. We’ll email you by Wed 25 Nov.</h2>
+              <p>We’re checking your COREN licence and display title, usually within 2 working days.</p>
+            </div>
+            <a href="/business/apply.html" class="bz-link">View application</a>
+          </section>
+          <!-- J13-16b approved -->
+          <section class="bz-banner bz-banner--live" data-show="live" hidden>
+            <span class="bz-banner__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.5 3.5 7.5-8" /></svg></span>
+            <div>
+              <h2>You’re live. Customers in Yaba, Surulere, Ebute-Metta and 5+ areas can now find you.</h2>
+              <p>Customers in your areas can now send you quote requests. New requests show up here.</p>
+            </div>
+            <button type="button" class="bz-banner__close" aria-label="Close" data-banner-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+          </section>
+          <!-- J13-16c not approved -->
+          <section class="bz-banner bz-banner--declined" data-show="declined" hidden>
+            <span class="bz-banner__icon" aria-hidden="true">!</span>
+            <div>
+              <h2>Your COREN licence number doesn’t match your document.</h2>
+              <p>Check the number on your licence and upload a clear copy of the full document.</p>
+            </div>
+            <a href="/business/apply.html?step=3" class="bz-btn bz-btn--primary bz-btn--pill">Fix and resubmit</a>
+          </section>
+
+          <!-- ============ STATS ============ -->
+          <ul class="bz-stats" role="list">
+            <li class="bz-stat">
+              <p class="bz-stat__label"><span class="bz-stat__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 13.5h4.5l1 2.5h5l1-2.5H20" /></svg></span>New quote requests</p>
+              <p class="bz-stat__num">0</p>
+              <p class="bz-stat__sub" data-show="review declined">Requests start when you’re live</p>
+              <p class="bz-stat__sub" data-show="live" hidden>Customers can now send you requests</p>
+            </li>
+            <li class="bz-stat">
+              <p class="bz-stat__label"><span class="bz-stat__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9.5 15l2 2 3.5-3.5" /></svg></span>Upcoming bookings</p>
+              <p class="bz-stat__num">0</p>
+              <p class="bz-stat__sub">No bookings yet</p>
+            </li>
+            <li class="bz-stat">
+              <p class="bz-stat__label"><span class="bz-stat__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v5.5c0 4.4-3 7.8-7 9-4-1.2-7-4.6-7-9V6z" /><path d="M9 12l2 2 4-4" /></svg></span>Held for you</p>
+              <p class="bz-stat__num">₦0</p>
+              <p class="bz-stat__sub">Paid as customers confirm</p>
+            </li>
+            <li class="bz-stat">
+              <p class="bz-stat__label"><span class="bz-stat__icon" aria-hidden="true"><svg class="is-filled" viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8z" /></svg></span>Rating</p>
+              <p class="bz-stat__num">–</p>
+              <p class="bz-stat__sub">No reviews yet</p>
+            </li>
+          </ul>
+
+          <div class="bz-grid">
+            <!-- ============ QUOTE REQUESTS ============ -->
+            <section class="bz-card" aria-labelledby="h-quotes">
+              <h2 class="bz-card__head" id="h-quotes">Quote requests</h2>
+              <div class="bz-empty">
+                <span class="bz-empty__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 13.5h4.5l1 2.5h5l1-2.5H20" /></svg></span>
+                <h3 data-show="review live">No quote requests yet</h3>
+                <h3 data-show="declined" hidden>Requests start when you’re live</h3>
+                <p data-show="review">Once your profile is live, customers in your areas can send you quote requests. They’ll show up here.</p>
+                <p data-show="live" hidden>You’re live in 4 areas. New quote requests will show up here as soon as customers send them.</p>
+                <p data-show="declined" hidden>Fix your application to go live. Customers can’t see your profile until it’s approved.</p>
+              </div>
+            </section>
+
+            <!-- ============ GET YOUR PROFILE READY ============ -->
+            <section class="bz-card bz-setup" aria-labelledby="h-setup">
+              <div class="bz-setup__head">
+                <h2 id="h-setup">Get your profile ready</h2>
+                <p>Finish these so customers can book you with confidence.</p>
+                <p class="bz-setup__progress"><span class="bz-setup__bar" aria-hidden="true"><i></i></span>20%</p>
+              </div>
+              <ul class="bz-setup__list" role="list">
+                <li class="bz-setup__item is-done">
+                  <span class="bz-setup__dot" aria-hidden="true"></span>
+                  <span class="bz-setup__text"><strong>Application submitted</strong><span>Done</span></span>
+                </li>
+                <li><a href="#" class="bz-setup__item is-next">
+                  <span class="bz-setup__dot" aria-hidden="true"></span>
+                  <span class="bz-setup__text"><strong>Add a profile photo or logo</strong><span>Helps customers recognise you</span></span>
+                  <span class="bz-setup__time">1 min</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
+                </a></li>
+                <li><a href="#" class="bz-setup__item">
+                  <span class="bz-setup__dot" aria-hidden="true"></span>
+                  <span class="bz-setup__text"><strong>Add photos of your past work</strong><span>Show the quality of your work</span></span>
+                  <span class="bz-setup__time">3 min</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
+                </a></li>
+                <li><a href="#" class="bz-setup__item">
+                  <span class="bz-setup__dot" aria-hidden="true"></span>
+                  <span class="bz-setup__text"><strong>Set guide prices</strong><span>A starting price per service</span></span>
+                  <span class="bz-setup__time">2 min</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
+                </a></li>
+                <li><a href="#" class="bz-setup__item">
+                  <span class="bz-setup__dot" aria-hidden="true"></span>
+                  <span class="bz-setup__text"><strong>Add your payout bank account</strong><span>So we can pay you when a job is done</span></span>
+                  <span class="bz-setup__time">2 min</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
+                </a></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ J13-16d (4579:1993) YOU'RE LIVE, first visit ============ -->
+    <dialog class="bz-modal bz-modal--live" id="live-dialog" aria-labelledby="live-title">
+      <form method="dialog"><button class="bz-modal__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></form>
+      <img class="bz-modal__art" src="/assets/business/live-modal.png" width="296" height="155" alt="" />
+      <h2 class="bz-modal__title" id="live-title" tabindex="-1" autofocus data-autofocus>You’re live on Hilora!</h2>
+      <p class="bz-modal__text">Your application has been approved. Customers in Yaba, Surulere, Ebute-Metta and <a href="#" class="bz-link">5+ more areas</a> can now find you and send you quote requests.</p>
+      <div class="bz-modal__actions">
+        <a href="#" class="bz-btn bz-btn--primary bz-btn--block">View your profile</a>
+        <form method="dialog"><button class="bz-btn bz-btn--ghost bz-btn--block">Go to my dashboard</button></form>
+      </div>
+    </dialog>
+
+    <!-- ============ J13-16e (4579:7870) NOT APPROVED, first visit ============ -->
+    <dialog class="bz-modal bz-modal--declined" id="declined-dialog" aria-labelledby="declined-title">
+      <form method="dialog"><button class="bz-modal__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></form>
+      <span class="bz-modal__alert-icon" aria-hidden="true"><span>!</span></span>
+      <h2 class="bz-modal__title" id="declined-title" tabindex="-1" autofocus data-autofocus>We can’t approve your application yet.</h2>
+      <p class="bz-modal__text">Fix the item below and resubmit, and we’ll check it again within 2 working days.</p>
+      <p class="bz-reason">The COREN licence number doesn’t match your document. Check the number on your licence and upload a clear copy of the full document.</p>
+      <div class="bz-modal__actions">
+        <a href="/business/apply.html?step=3" class="bz-btn bz-btn--primary bz-btn--block">Fix and resubmit</a>
+        <form method="dialog"><button class="bz-btn bz-btn--ghost bz-btn--block">I’ll do it later</button></form>
+      </div>
+    </dialog>
+  </body>
+</html>

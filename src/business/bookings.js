@@ -1,0 +1,329 @@
+/**
+ * YOUR BOOKINGS — Figma J13-08, J13-11 paywall, J13-12b subscribed.
+ *
+ * Three tabs. "Upcoming and active" holds the design's three bookings;
+ * Completed and Cancelled are sample data (bookings-data.js). Confirm booking
+ * moves a booking on to "Do the work"; Decline cancels it, with Undo.
+ *
+ * Once the 3 free bookings are used (plan.js), Confirm opens the J13-11
+ * paywall instead. It can't be dismissed: subscribe (checkout.html) or decline.
+ * Checkout comes back with ?subscribed=<id> for the J13-12b receipt.
+ * A lapsed plan (J13-13b) also needs the paywall; its wording then asks to
+ * renew (filled in) and checkout comes back with ?renewed=<id> and a toast.
+ * Links: ?free=3 uses up the free bookings, ?paywall=<id> opens the paywall.
+ * A "Preview state" picker (dev server or ?preview) switches between frames.
+ */
+import { gsap } from "gsap";
+import { loadBookings, saveBooking, naira, tabOf } from "./bookings-data.js";
+import { initToast } from "./toast.js";
+import { fadeClose, riseOpen } from "./dialogs.js";
+import { loadPlan, savePlan, resetPlan, needsPlan, planStatus, settlePlan, METHODS, FREE } from "./plan.js";
+import { renderPlan } from "./sidebar.js";
+import { confetti } from "./confetti.js";
+
+const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PAGE = 10;
+const STEPS = ["Confirm", "Do the work", "Customer checks", "Paid"];
+/* how far along each state is: index of the current step (-1 = none) */
+const NOW = { needs: 0, confirmed: 1, working: 1, check: 2, paid: 4, cancelled: -1 };
+const EMPTY = {
+  active: "No upcoming bookings. New bookings show here once a customer books you.",
+  completed: "No completed bookings yet.",
+  cancelled: "No cancelled bookings.",
+};
+
+export function initBookings() {
+  let all = loadBookings();
+  let tab = "active";
+  let sortBy = null; // design order until a sort is picked
+  let shown = PAGE;
+  const toast = initToast();
+
+  const listEl = document.querySelector("[data-list]");
+  const moreBtn = document.querySelector("[data-more]");
+  const tabs = [...document.querySelectorAll("[data-tab]")];
+  const inTab = (t) => all.filter((b) => tabOf(b) === t);
+
+  /* ---------- one card ---------- */
+  function next(b) {
+    const S = b.she.charAt(0).toUpperCase() + b.she.slice(1);
+    switch (b.state) {
+      case "needs":
+        return `${b.first} booked and paid. Confirm by ${b.confirmBy} or the booking is cancelled and ${b.she} gets a full refund.`;
+      case "confirmed":
+        return `Confirmed. You’re expected at ${b.first}’s${b.place ? ` ${b.place}` : ""} on ${b.startDay} at ${b.startTime}. ${cap(b.her)} address and phone are in the booking.`;
+      case "working":
+        return `Day ${b.day} of ${b.days}. Send ${b.first} an update, then mark the job as done when you finish.`;
+      case "check":
+        return `You marked the job as done. ${S} ${b.she === "they" ? "have" : "has"} until ${b.autoPay} to check it, then you’re paid automatically.`;
+      case "paid":
+        return `Paid to your bank on ${b.paidOn}. ${b.first} rated you ${b.rating} stars.`;
+      default:
+        return b.reason;
+    }
+  }
+  function cardHTML(b) {
+    const now = NOW[b.state];
+    const steps = STEPS.map((label, i) => `<li class="${i < now ? "is-done" : i === now ? "is-now" : ""}"><span></span>${label}</li>`).join("");
+    const amount = b.state === "paid" ? `${naira(b.amount)} paid` : b.state === "cancelled" ? `${naira(b.amount)} refunded` : `${naira(b.amount)} held`;
+    const pill = b.state === "needs" ? '<span class="bz-bk__pill"><img src="/assets/business/f3/i-dot.svg" width="7" height="7" alt="" />Needs you</span>'
+      : b.state === "cancelled" ? '<span class="bz-bk__pill bz-bk__pill--grey">Cancelled</span>' : "";
+    const actions = b.state === "needs"
+      ? `<button type="button" class="bz-bk__decline" data-decline="${b.id}">Decline</button><button type="button" class="bz-btn bz-btn--primary bz-bk__btn" data-confirm="${b.id}">Confirm booking</button>`
+      : `<a href="/business/booking.html?b=${b.id}" class="bz-btn bz-bk__btn bz-bk__btn--ghost">View booking<span class="sr-only">: ${esc(b.title)}</span></a>`;
+    return `<li class="bz-bk${b.state === "cancelled" ? " is-cancelled" : ""}" data-id="${b.id}">
+      <div class="bz-bk__top">
+        <div class="bz-bk__copy">
+          <div class="bz-bk__row"><h2 class="bz-bk__title">${esc(b.title)}</h2>${pill}</div>
+          <p class="bz-bk__meta">${esc(b.short)} · ${esc(b.when)} · ${esc(b.area)}</p>
+        </div>
+        <p class="bz-bk__amount">${amount}</p>
+      </div>
+      <ol class="bz-bk__steps" role="list" aria-label="Progress">${steps}</ol>
+      <div class="bz-bk__next">
+        <span class="bz-avatar bz-avatar--44" aria-hidden="true">${esc(b.initials)}</span>
+        <p class="bz-bk__text">${esc(next(b))}</p>
+        <div class="bz-bk__actions">${actions}</div>
+      </div>
+    </li>`;
+  }
+
+  /* ---------- the list ---------- */
+  function sorted(list) {
+    if (!sortBy) return list;
+    const key = sortBy === "amount" ? (b) => -b.amount : tab === "active" ? (b) => b.at : (b) => -b.at;
+    return [...list].sort((a, b) => key(a) - key(b));
+  }
+  function render(animate) {
+    const list = sorted(inTab(tab));
+    const visible = tab === "completed" ? list.slice(0, shown) : list;
+    listEl.innerHTML = visible.length ? visible.map(cardHTML).join("") : `<li class="bz-bk-empty">${EMPTY[tab]}</li>`;
+    listEl.setAttribute("aria-labelledby", `tab-${tab}`);
+    moreBtn.hidden = visible.length >= list.length;
+    tabs.forEach((t) => (t.querySelector("[data-count]").textContent = inTab(t.dataset.tab).length));
+    if (animate && !reduce()) gsap.fromTo(listEl.children, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.03, ease: "power2.out", clearProps: "all" });
+  }
+
+  function setTab(t, focus) {
+    if (t === tab) return;
+    tab = t;
+    shown = PAGE;
+    tabs.forEach((x) => {
+      const on = x.dataset.tab === t;
+      x.setAttribute("aria-selected", on);
+      x.tabIndex = on ? 0 : -1;
+      if (on && focus) x.focus();
+    });
+    render(true);
+  }
+  tabs.forEach((t) => t.addEventListener("click", () => setTab(t.dataset.tab)));
+  tabs[0].parentNode.addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    const i = tabs.findIndex((t) => t.dataset.tab === tab);
+    setTab(tabs[(i + step + tabs.length) % tabs.length].dataset.tab, true);
+  });
+
+  moreBtn.addEventListener("click", () => {
+    const from = shown;
+    shown += PAGE;
+    render(false);
+    const added = [...listEl.children].slice(from);
+    added[0]?.querySelector("a, button")?.focus();
+    if (!reduce()) gsap.fromTo(added, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.03, ease: "power2.out", clearProps: "all" });
+  });
+
+  /* ---------- sort ---------- */
+  const sortBtn = document.querySelector("[data-sort-btn]");
+  const sortMenu = document.querySelector("[data-sort-menu]");
+  const sortItems = [...sortMenu.querySelectorAll("[data-sort]")];
+  function toggleMenu(open) {
+    sortMenu.hidden = !open;
+    sortBtn.setAttribute("aria-expanded", open);
+    if (open) {
+      sortItems.find((b) => b.getAttribute("aria-checked") === "true").focus();
+      if (!reduce()) gsap.fromTo(sortMenu, { autoAlpha: 0, y: -4 }, { autoAlpha: 1, y: 0, duration: 0.18, ease: "power2.out", clearProps: "all" });
+    }
+  }
+  sortBtn.addEventListener("click", () => toggleMenu(sortMenu.hidden));
+  sortItems.forEach((b) => b.addEventListener("click", () => {
+    sortBy = b.dataset.sort;
+    sortItems.forEach((x) => x.setAttribute("aria-checked", x === b));
+    document.querySelector("[data-sort-label]").textContent = b.textContent;
+    toggleMenu(false);
+    sortBtn.focus();
+    render(true);
+  }));
+  sortMenu.addEventListener("keydown", (e) => {
+    const i = sortItems.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sortItems[(i + (e.key === "ArrowDown" ? 1 : -1) + sortItems.length) % sortItems.length].focus(); }
+    if (e.key === "Escape") { toggleMenu(false); sortBtn.focus(); }
+  });
+  document.addEventListener("click", (e) => { if (!sortMenu.hidden && !e.target.closest(".bz-sortwrap")) toggleMenu(false); });
+
+  /* ---------- confirm / decline ---------- */
+  const find = (id) => all.find((b) => b.id === id);
+  function update(id, patch) {
+    Object.assign(find(id), patch);
+    saveBooking(id, patch);
+  }
+  listEl.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-confirm]");
+    const d = e.target.closest("[data-decline]");
+    if (c) confirm(c.dataset.confirm, c);
+    if (d) decline(d.dataset.decline);
+  });
+
+  function confirm(id, btn) {
+    if (needsPlan()) return openPaywall(id);
+    btn.classList.add("is-busy");
+    setTimeout(() => {
+      update(id, { state: "confirmed" });
+      render(false);
+      const card = listEl.querySelector(`[data-id="${id}"]`);
+      card?.querySelector("a")?.focus();
+      if (card && !reduce()) gsap.fromTo(card, { boxShadow: "0 0 0 3px rgba(36, 95, 63, 0.45)" }, { boxShadow: "0 0 0 0px rgba(36, 95, 63, 0)", duration: 1.2, ease: "power2.out", clearProps: "boxShadow" });
+      const b = find(id);
+      toast({ title: "Booking confirmed", text: `${b.first} can see you’re coming on ${b.startDay} at ${b.startTime}.` });
+    }, reduce() ? 0 : 600);
+  }
+
+  function decline(id) {
+    const b = find(id);
+    const before = { state: b.state, reason: b.reason };
+    const card = listEl.querySelector(`[data-id="${id}"]`);
+    update(id, { state: "cancelled", reason: `You declined, so ${b.first} was refunded in full.` });
+    const done = () => render(false);
+    if (card && !reduce()) gsap.to(card, { height: 0, autoAlpha: 0, marginTop: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", duration: 0.3, ease: "power2.in", onComplete: done });
+    else done();
+    toast({
+      title: "Booking declined",
+      text: `${b.first} has been refunded. You’ll find it under Cancelled.`,
+      undo: () => {
+        update(id, before);
+        render(false);
+      },
+    });
+  }
+
+  /* ---------- J13-11 paywall ---------- */
+  const paywall = document.getElementById("paywall");
+  const pwForm = paywall.querySelector("[data-pw-form]");
+  let pwFor = null;
+  const pwCopy = {
+    used: paywall.querySelector(".bz-pw__used").textContent,
+    title: paywall.querySelector("#pw-title").innerHTML,
+    text: paywall.querySelector("#pw-text").textContent,
+    go: paywall.querySelector(".bz-pw__go").textContent,
+  };
+  function openPaywall(id) {
+    pwFor = id;
+    const lapsed = planStatus() === "lapsed";
+    paywall.querySelector(".bz-pw__used").textContent = lapsed ? "Plan lapsed" : pwCopy.used;
+    paywall.querySelector("#pw-title").innerHTML = lapsed ? "Renew to confirm <span data-pw-first></span>’s booking" : pwCopy.title;
+    paywall.querySelector("#pw-text").textContent = lapsed ? "Your plan lapsed on 29 Dec, so new bookings are paused. Renew to accept them again." : pwCopy.text;
+    paywall.querySelector(".bz-pw__go").textContent = lapsed ? "Renew ₦10,000 & confirm booking" : pwCopy.go;
+    paywall.dataset.renew = lapsed ? "1" : "";
+    paywall.querySelectorAll("[data-pw-first]").forEach((el) => (el.textContent = find(id).first));
+    riseOpen(paywall);
+    paywall.querySelector("#pw-title").focus();
+  }
+  /* no Esc and no backdrop close: the design says it can't be dismissed */
+  paywall.addEventListener("cancel", (e) => e.preventDefault());
+  pwForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const go = pwForm.querySelector(".bz-pw__go");
+    go.classList.add("is-busy");
+    setTimeout(() => {
+      location.href = `/business/checkout.html?for=${pwFor}&method=${pwForm.pay.value}${paywall.dataset.renew ? "&renew=1" : ""}`;
+    }, reduce() ? 0 : 450);
+  });
+  paywall.querySelector("[data-pw-decline]").addEventListener("click", () => {
+    const id = pwFor;
+    fadeClose(paywall, () => decline(id));
+  });
+
+  /* ---------- J13-12b subscribed ---------- */
+  const receipt = document.getElementById("receipt");
+  function openReceipt(id) {
+    const b = find(id) || find("kemi");
+    const { sub } = loadPlan();
+    if (!sub) return;
+    const m = METHODS[sub.method] || METHODS.card;
+    const set = (k, v) => receipt.querySelectorAll(`[data-rc="${k}"]`).forEach((el) => (el.textContent = v));
+    set("first", b.first);
+    set("Her", cap(b.her));
+    set("job", `${b.title} · ${b.when}`);
+    set("paid", `${naira(sub.amount)} paid today.`);
+    set("renewline", sub.method === "card" ? `Renews on ${sub.renews} for ${naira(sub.amount)} a month.` : `Next payment due ${sub.renews}, ${naira(sub.amount)} a month.`);
+    set("amount", naira(sub.amount));
+    set("renews", sub.renews);
+    set("receipt", sub.receipt);
+    set("paying", m.paying);
+    set("auto", m.renews);
+    receipt.querySelector("[data-rc-view]").href = `/business/booking.html?b=${b.id}`;
+    riseOpen(receipt);
+    receipt.querySelector("#rc-title").focus();
+    if (!reduce()) {
+      gsap.fromTo(".bz-rc__check", { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, delay: 0.2, ease: "back.out(2)", clearProps: "all" });
+      /* confetti bursts from the check mark as it lands (timer, not a GSAP callback, so it still fires if GSAP is throttled) */
+      setTimeout(() => {
+        const r = receipt.querySelector(".bz-rc__check").getBoundingClientRect();
+        const box = receipt.getBoundingClientRect();
+        confetti({ x: r.left + r.width / 2, y: r.top + r.height / 2, aim: -62, spread: 48, shower: { left: box.left, width: box.width, top: box.top } });
+      }, 520);
+      gsap.fromTo(".bz-rc__items li", { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.3, delay: 0.45, stagger: 0.08, ease: "power2.out", clearProps: "all" });
+    }
+  }
+  /* once the receipt is put away, the sidebar settles on J13-13a's "Monthly plan · Active" */
+  const settle = () => { settlePlan(); renderPlan(); };
+  receipt.querySelector("[data-rc-close]").addEventListener("click", () => fadeClose(receipt, () => { settle(); listEl.querySelector("a, button")?.focus(); }));
+  receipt.addEventListener("cancel", (e) => { e.preventDefault(); fadeClose(receipt, settle); });
+  receipt.querySelector("[data-rc-view]").addEventListener("click", settlePlan);
+
+  /* ---------- entry links and the preview picker ---------- */
+  const params = new URLSearchParams(location.search);
+  if (params.get("free") === "3") savePlan({ freeUsed: FREE });
+  render(false);
+  renderPlan();
+  if (params.has("subscribed")) {
+    openReceipt(params.get("subscribed") || "kemi");
+    history.replaceState(null, "", location.pathname);
+  } else if (params.has("renewed")) {
+    const b = find(params.get("renewed"));
+    history.replaceState(null, "", location.pathname);
+    if (b) toast({ title: "Plan renewed", text: `${b.first}’s booking is confirmed. Your plan renews on ${loadPlan().sub?.renews || "22 Jan"}.` });
+  } else if (params.get("paywall") && needsPlan() && find(params.get("paywall"))?.state === "needs") {
+    openPaywall(params.get("paywall"));
+  }
+  if (import.meta.env?.DEV || params.has("preview")) addPicker();
+}
+
+const FRAMES = [
+  ["J13-08 · 2 of 3 free used", ""],
+  ["J13-11 · Paywall", "?free=3&paywall=kemi"],
+  ["J13-12b · Subscribed", "?subscribed=kemi"],
+];
+function addPicker() {
+  const { sub, freeUsed } = loadPlan();
+  const current = sub ? 2 : freeUsed >= FREE ? 1 : 0;
+  const box = document.createElement("label");
+  box.className = "bz-picker";
+  box.innerHTML = `Preview state<select>${FRAMES.map(([name], i) => `<option value="${i}"${i === current ? " selected" : ""}>${name}</option>`).join("")}</select>`;
+  box.querySelector("select").addEventListener("change", (e) => {
+    const i = Number(e.target.value);
+    resetPlan();
+    sessionStorage.removeItem("hilora:bookings");
+    if (i === 2) {
+      savePlan({ freeUsed: FREE, sub: { method: "card", status: "new", paidOn: "22 Nov", renews: "22 Dec", renewsFull: "22 Dec 2026", receipt: "HL-SUB-2611-0921", amount: 10000, payments: 1, failedPayments: 0, last: "22 Nov" } });
+      saveBooking("kemi", { state: "confirmed" });
+    }
+    location.href = `${location.pathname}${FRAMES[i][1]}${FRAMES[i][1] ? "&" : "?"}preview`;
+  });
+  document.body.append(box);
+}
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function esc(s = "") {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}

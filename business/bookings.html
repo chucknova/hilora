@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/biz-head.html -->
+    <title>Your bookings · Hilora</title>
+    <meta name="description" content="Your Hilora bookings." />
+  </head>
+  <!-- Figma GXTYqmOtOTaSpffO9wdeVC: J13-08 Bookings (385:2228), J13-11 paywall (450:647), J13-12b subscribed (455:3335) -->
+  <body data-page="bookings" data-nav="bookings" data-requests="3" data-free-used="2">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <div class="bz-app">
+      <!-- @include partials/biz-sidebar.html -->
+
+      <main class="bz-main" id="main" tabindex="-1">
+        <header class="bz-top">
+          <div>
+            <h1 class="bz-top__title">Your bookings</h1>
+            <p class="bz-top__sub">Confirm new bookings quickly. Customers are refunded if you don’t confirm within 24 hours.</p>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></svg></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="bz-tabs">
+          <div class="bz-tabs__list" role="tablist" aria-label="Bookings">
+            <button type="button" class="bz-tab" role="tab" id="tab-active" aria-selected="true" aria-controls="bk-list" data-tab="active">Upcoming and active <span class="bz-tab__count" data-count="active">3</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-completed" aria-selected="false" aria-controls="bk-list" tabindex="-1" data-tab="completed">Completed <span class="bz-tab__count" data-count="completed">46</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-cancelled" aria-selected="false" aria-controls="bk-list" tabindex="-1" data-tab="cancelled">Cancelled <span class="bz-tab__count" data-count="cancelled">2</span></button>
+          </div>
+          <div class="bz-sortwrap">
+            <button type="button" class="bz-sort" aria-haspopup="true" aria-expanded="false" aria-controls="sort-menu" data-sort-btn><span>Sort: <span data-sort-label>Date</span></span> <img src="/assets/business/f2/i-sort-chev.svg" width="16" height="16" alt="" /></button>
+            <ul class="bz-sortmenu" id="sort-menu" role="menu" aria-label="Sort bookings" hidden data-sort-menu>
+              <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-sort="date">Date</button></li>
+              <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-sort="amount">Amount</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bz-main__body bz-bk-body">
+          <ul class="bz-bks" role="list" id="bk-list" aria-labelledby="tab-active" data-list></ul>
+          <button type="button" class="bz-btn bz-btn--ghost bz-bk-more" data-more hidden>Show more</button>
+          <p class="bz-bk-note" data-note><strong>Cancelling a confirmed booking:</strong> 3 cancellations in 90 days pauses your profile. If plans change, message the customer first.</p>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ J13-11 SUBSCRIPTION PAYWALL (can't be dismissed) ============ -->
+    <dialog class="bz-pw" id="paywall" aria-labelledby="pw-title" aria-describedby="pw-text">
+      <form class="bz-pw__choose" data-pw-form novalidate>
+        <div class="bz-pw__head">
+          <span class="bz-pw__used">3 of 3 free bookings used</span>
+          <h2 class="bz-pw__title" id="pw-title" tabindex="-1">Subscribe to confirm <span data-pw-first>Kemi</span>’s booking</h2>
+          <p class="bz-pw__text" id="pw-text">Your 3 free bookings are used. Subscribe to keep accepting new bookings.</p>
+        </div>
+        <fieldset class="bz-pw__pay">
+          <legend class="bz-pw__label">How do you want to pay?</legend>
+          <label class="bz-pw__opt"><input type="radio" name="pay" value="card" checked /><span class="bz-pw__radio" aria-hidden="true"></span>Card</label>
+          <label class="bz-pw__opt"><input type="radio" name="pay" value="transfer" /><span class="bz-pw__radio" aria-hidden="true"></span>Bank transfer or USSD</label>
+        </fieldset>
+        <div class="bz-pw__actions">
+          <button type="submit" class="bz-btn bz-btn--primary bz-pw__go">Subscribe ₦10,000 &amp; confirm booking</button>
+          <p class="bz-pw__note">Cancel any time. Paid securely with Paystack.</p>
+          <button type="button" class="bz-pw__decline" data-pw-decline>Decline <span data-pw-first>Kemi</span>’s booking</button>
+        </div>
+      </form>
+      <aside class="bz-pw__plan" aria-label="Monthly plan">
+        <div class="bz-pw__card">
+          <p class="bz-pw__name">Monthly plan</p>
+          <p class="bz-pw__price"><strong>₦10,000</strong> a month</p>
+          <ul class="bz-pw__benefits" role="list">
+            <li><img src="/assets/business/f4/i-benefit.svg" width="18" height="18" alt="" />Unlimited quote requests and bookings</li>
+            <li><img src="/assets/business/f4/i-benefit.svg" width="18" height="18" alt="" />Your profile, badges and reviews stay live</li>
+            <li><img src="/assets/business/f4/i-benefit.svg" width="18" height="18" alt="" />Cancel any time. Access lasts to the end of the month</li>
+          </ul>
+        </div>
+      </aside>
+    </dialog>
+
+    <!-- ============ J13-12b SUBSCRIBED, BOOKING CONFIRMED ============ -->
+    <dialog class="bz-pw bz-rc" id="receipt" aria-labelledby="rc-title">
+      <div class="bz-rc__main">
+        <div class="bz-rc__head">
+          <span class="bz-rc__check"><img src="/assets/business/f4/i-check-white.svg" width="22" height="22" alt="" /></span>
+          <h2 class="bz-rc__title" id="rc-title" tabindex="-1">You’re subscribed to the Monthly plan</h2>
+          <p class="bz-rc__text"><span data-rc="paid">₦10,000 paid today.</span><br /><span data-rc="renewline">Renews on 22 Dec for ₦10,000 a month.</span></p>
+        </div>
+        <section class="bz-rc__next" aria-labelledby="rc-next" data-rc-next>
+          <p class="bz-rc__eyebrow">Next up</p>
+          <h3 class="bz-rc__next-title" id="rc-next"><span data-rc="first">Kemi</span>’s booking is confirmed</h3>
+          <ul class="bz-rc__items" role="list">
+            <li><img src="/assets/business/f4/i-check-navy.svg" width="18" height="18" alt="" /><span data-rc="job">Fault finding, office · Tue 24 Nov, 10am</span></li>
+            <li><img src="/assets/business/f4/i-check-navy.svg" width="18" height="18" alt="" /><span><span data-rc="Her">Her</span> address and phone are now in the booking</span></li>
+            <li><img src="/assets/business/f4/i-check-navy.svg" width="18" height="18" alt="" /><span><span data-rc="first">Kemi</span> has been told you’re coming</span></li>
+          </ul>
+          <div class="bz-rc__actions">
+            <a class="bz-btn bz-btn--primary bz-rc__btn" href="/business/booking.html?b=kemi" data-rc-view><span>View <span data-rc="first">Kemi</span>’s booking</span></a>
+            <button type="button" class="bz-btn bz-rc__btn bz-rc__btn--ghost" data-rc-close>Back to bookings</button>
+          </div>
+        </section>
+      </div>
+      <aside class="bz-rc__summary" aria-labelledby="rc-sum">
+        <h3 class="bz-rc__sum-title" id="rc-sum">Order summary</h3>
+        <p class="bz-rc__sent">We’ve emailed a receipt to <strong>adekunle@brightspark.ng.</strong></p>
+        <p class="bz-rc__ref">Receipt <span data-rc="receipt">HL-SUB-2611-0921</span></p>
+        <div class="bz-rc__box">
+          <div class="bz-rc__plan"><p>Monthly plan</p><p>Unlimited quotes and bookings</p></div>
+          <dl class="bz-rc__rows">
+            <div><dt>Paid today</dt><dd class="is-bold" data-rc="amount">₦10,000</dd></div>
+            <div><dt>Next payment</dt><dd data-rc="renews">22 Dec</dd></div>
+            <div><dt>Paying with</dt><dd data-rc="paying">Card ending 0921</dd></div>
+            <div><dt>Renews</dt><dd data-rc="auto">Automatically, monthly</dd></div>
+          </dl>
+        </div>
+        <button type="button" class="bz-rc__download">Download receipt</button>
+        <p class="bz-rc__foot">Cancel any time in Subscription. You keep access to the end of the month.</p>
+      </aside>
+    </dialog>
+
+    <div class="bz-toast" role="status" aria-live="polite" hidden>
+      <img src="/assets/business/f2/i-done.svg" width="24" height="24" alt="" />
+      <div>
+        <p class="bz-toast__title" data-toast-title></p>
+        <p class="bz-toast__text" data-toast-text></p>
+      </div>
+      <button type="button" class="bz-toast__undo" data-toast-undo hidden>Undo</button>
+      <button type="button" class="bz-toast__close" aria-label="Dismiss"><img src="/assets/business/f2/i-close.svg" width="18" height="18" alt="" /></button>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,106 @@
+/**
+ * Bookings for J13-08 (list) and J13-09 / J13-10 / J13-10b (detail).
+ *
+ * The three "Upcoming and active" bookings and Funke's detail are the design's
+ * own. The Completed (46) and Cancelled (2) tabs, and the details of the other
+ * bookings, have no frames, so they are sample data in the same style (the
+ * user asked for gaps to be filled, 2026-12-08).
+ *
+ * state: needs (waiting for you to confirm) · confirmed · working ·
+ *        check (customer checking) · paid · cancelled
+ * Changes you make (confirm, decline, updates, mark as done) are kept in
+ * sessionStorage so the list and the detail page agree.
+ */
+const ACTIVE = [
+  {
+    id: "kemi", state: "needs", title: "Fault finding, office", first: "Kemi", name: "Kemi Bello", short: "Kemi B.", initials: "KB",
+    she: "she", her: "her", area: "Lagos Island", address: "22 Broad Street, Lagos Island, Lagos", phone: "0812 604 3318",
+    when: "Tue 24 Nov, 10am", dates: "Tue 24 Nov, from 10am", startDay: "Tue 24 Nov", place: "office", startTime: "10am", amount: 10000, ref: "HB-2611-0422",
+    confirmBy: "Sun 22 Nov, 4:10pm", at: 24,
+  },
+  {
+    id: "funke", state: "working", title: "Full rewire of a 3-bedroom flat", first: "Funke", name: "Funke Adebayo", short: "Funke A.", initials: "FA",
+    she: "she", her: "her", area: "Yaba", address: "14 Akinola Street, Yaba, Lagos", phone: "0803 441 2290",
+    when: "Thu 19 to Sat 21 Nov", dates: "Thu 19 to Sat 21 Nov, from 8am", day: 2, days: 3, ends: "Sat 21 Nov", amount: 185000, ref: "HB-2611-0418", at: 19,
+    updates: [{ text: "First fix done in all three bedrooms and the kitchen. New board is mounted. Sockets and lights tomorrow.", when: "Today, 4:40pm", photos: 3 }],
+  },
+  {
+    id: "segun", state: "confirmed", title: "Distribution board upgrade", first: "Segun", name: "Segun Ogunleye", short: "Segun O.", initials: "SO",
+    she: "he", her: "his", area: "Surulere", address: "7 Bode Thomas Street, Surulere, Lagos", phone: "0809 218 7745",
+    when: "Starts Mon 23 Nov, 9am", dates: "Mon 23 Nov, from 9am", startDay: "Monday", startTime: "9am", amount: 48000, ref: "HB-2611-0409", at: 23,
+  },
+];
+
+/* 46 completed jobs: a mix of the trade's usual work across the four areas */
+const PEOPLE = [
+  ["Chidi", "Eze", "he", "his"], ["Bisi", "Adeyemi", "she", "her"], ["Tunde", "Ojo", "he", "his"], ["Aisha", "Bello", "she", "her"],
+  ["Emeka", "Nwosu", "he", "his"], ["Ifeoma", "Okafor", "she", "her"], ["Yemi", "Alabi", "they", "their"], ["Halima", "Musa", "she", "her"],
+  ["Femi", "Bankole", "he", "his"], ["Ngozi", "Eze", "she", "her"], ["Rotimi", "Ade", "he", "his"], ["Lola", "Akin", "she", "her"],
+];
+const JOBS = [
+  ["Install ceiling fans in 3 rooms", 45000], ["Replace 12 ceiling lights with LED", 38000], ["Fix tripping breaker", 25000],
+  ["Install inverter and changeover", 95000], ["Earthing check and report", 30000], ["Move sockets for kitchen remodel", 60000],
+  ["Install security lights and sensor", 52000], ["Rewire a shop", 140000], ["Install 4 wall sockets", 22000],
+  ["Fault finding, no power in 2 rooms", 18000], ["Generator changeover switch", 35000],
+];
+const AREAS = ["Yaba", "Surulere", "Ebute-Metta", "Lagos Island"];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function completed() {
+  const out = [];
+  /* walk back from Mon 16 Nov 2026, one job every two or three days */
+  const d = new Date(2026, 10, 16);
+  for (let i = 0; i < 46; i++) {
+    const [first, last, she, her] = PEOPLE[(i * 5) % PEOPLE.length];
+    const [title, amount] = JOBS[(i * 7) % JOBS.length];
+    const area = AREAS[(i * 3) % AREAS.length];
+    const date = `${WEEK[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+    out.push({
+      id: `c${i + 1}`, state: "paid", title, first, name: `${first} ${last}`, short: `${first} ${last[0]}.`, initials: first[0] + last[0],
+      she, her, area, when: date, dates: date, paidOn: date, amount, ref: `HB-${String(2600 - i * 7).padStart(4, "0")}-${String(400 - i * 3).padStart(4, "0")}`,
+      rating: i % 6 === 3 ? 4 : 5, at: -i, updates: [{ text: "All done and tested. Thank you for booking.", when: date, photos: 0 }],
+    });
+    d.setDate(d.getDate() - (i % 2 ? 3 : 2));
+  }
+  return out;
+}
+
+const CANCELLED = [
+  { id: "x1", state: "cancelled", title: "Install outdoor socket", first: "Musa", name: "Musa Ibrahim", short: "Musa I.", initials: "MI", she: "he", her: "his", area: "Ebute-Metta", when: "Fri 13 Nov", dates: "Fri 13 Nov", amount: 15000, ref: "HB-2611-0377", reason: "Musa cancelled before the job started. He was refunded in full.", at: -3 },
+  { id: "x2", state: "cancelled", title: "Doorbell and intercom wiring", first: "Ada", name: "Ada Nwachukwu", short: "Ada N.", initials: "AN", she: "she", her: "her", area: "Yaba", when: "Mon 2 Nov", dates: "Mon 2 Nov", amount: 28000, ref: "HB-2611-0301", reason: "Not confirmed within 24 hours, so Ada was refunded in full.", at: -9 },
+];
+
+export const naira = (n) => "₦" + Number(n).toLocaleString("en-NG");
+
+const KEY = "hilora:bookings";
+/* every booking, with this session's changes applied */
+export function loadBookings() {
+  const all = [...ACTIVE, ...completed(), ...CANCELLED].map((b) => ({ ...b, updates: [...(b.updates || [])] }));
+  let changes = {};
+  try {
+    changes = JSON.parse(sessionStorage.getItem(KEY)) || {};
+  } catch {}
+  return all.map((b) => ({ ...b, ...(changes[b.id] || {}) }));
+}
+export function saveBooking(id, patch) {
+  let changes = {};
+  try {
+    changes = JSON.parse(sessionStorage.getItem(KEY)) || {};
+  } catch {}
+  changes[id] = { ...(changes[id] || {}), ...patch };
+  sessionStorage.setItem(KEY, JSON.stringify(changes));
+}
+
+/* "Tue 8 Dec, 12:40pm" */
+export function stamp(d = new Date()) {
+  const h = d.getHours() % 12 || 12;
+  return `${WEEK[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, ${h}:${String(d.getMinutes()).padStart(2, "0")}${d.getHours() < 12 ? "am" : "pm"}`;
+}
+export function clock(d = new Date()) {
+  const h = d.getHours() % 12 || 12;
+  return `${h}:${String(d.getMinutes()).padStart(2, "0")}${d.getHours() < 12 ? "am" : "pm"}`;
+}
+
+/* which tab a booking belongs to */
+export const tabOf = (b) => (b.state === "paid" ? "completed" : b.state === "cancelled" ? "cancelled" : "active");

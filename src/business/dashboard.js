@@ -1,0 +1,104 @@
+/**
+ * CONTRACTOR DASHBOARD — Figma J13-16a–e.
+ *
+ *   16a  review           Dashboard · review (empty)
+ *   16b  live             Dashboard · approved (empty)
+ *   16d  live + dialog    Dashboard · approved, first visit modal
+ *   16c  declined         Dashboard · not approved
+ *   16e  declined + dialog  Dashboard · not approved, first visit modal
+ *
+ * Which state: ?state=review|live|declined → else the status the application
+ * saved (localStorage "hilora:biz") → else review. The live / declined dialog
+ * shows on the first visit in that state ("hilora:biz-seen"); ?state=…&first
+ * forces it. Every element tagged data-show="<states>" is shown only in those
+ * states. A "Preview state" picker (dev server or ?preview) switches frames.
+ */
+import { gsap } from "gsap";
+import { store } from "./store.js";
+import { softClose } from "./dialogs.js";
+
+const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const FRAMES = [
+  ["review", false, "J13-16a Dashboard · review (empty)"],
+  ["live", false, "J13-16b Dashboard · approved (empty)"],
+  ["live", true, "J13-16d Dashboard · approved, first visit modal"],
+  ["declined", false, "J13-16c Dashboard · not approved"],
+  ["declined", true, "J13-16e Dashboard · not approved, first visit modal"],
+];
+const DIALOG = { live: "live-dialog", declined: "declined-dialog" };
+
+export function initDashboard() {
+  document.querySelector('[data-nav="dashboard"]')?.setAttribute("aria-current", "page");
+
+  const params = new URLSearchParams(location.search);
+  const asked = params.get("state");
+  const saved = store.getJSON("hilora:biz")?.status;
+  const known = (s) => s === "review" || s in DIALOG;
+  const state = known(asked) ? asked : known(saved) ? saved : "review";
+  const first = asked ? params.has("first") : !!DIALOG[state] && store.get("hilora:biz-seen") !== state;
+
+  render(state);
+  const liveBanner = document.querySelector(".bz-banner--live");
+  if (state === "live" && !asked && store.get("hilora:biz-banner-closed")) liveBanner.hidden = true;
+  entrance();
+  if (first && DIALOG[state]) {
+    store.set("hilora:biz-seen", state);
+    openDialog(document.getElementById(DIALOG[state]));
+  }
+
+  /* closing the "You're live" banner folds it away and keeps it closed */
+  document.querySelector("[data-banner-close]")?.addEventListener("click", () => {
+    store.set("hilora:biz-banner-closed", "1");
+    if (reduce()) return (liveBanner.hidden = true);
+    gsap.to(liveBanner, {
+      height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, marginBottom: -20, borderWidth: 0,
+      duration: 0.4, ease: "power2.inOut",
+      onComplete: () => { liveBanner.hidden = true; gsap.set(liveBanner, { clearProps: "all" }); },
+    });
+  });
+
+  if (import.meta.env?.DEV || params.has("preview")) addPicker(state, first && !!DIALOG[state]);
+}
+
+/* cards rise in one after another; the profile bar fills to its value */
+function entrance() {
+  if (reduce()) return;
+  const blocks = [...document.querySelectorAll(".bz-main__body > .bz-banner:not([hidden]), .bz-stat, .bz-grid > .bz-card")];
+  gsap.from(blocks, { autoAlpha: 0, y: 10, duration: 0.45, stagger: 0.05, ease: "power2.out", clearProps: "all" });
+  gsap.from(".bz-setup__bar i", { scaleX: 0, duration: 0.9, delay: 0.4, ease: "power2.out" });
+}
+
+/* dialogs rise in; the picture settles with a small spring */
+function openDialog(dialog) {
+  softClose(dialog);
+  dialog.showModal();
+  if (reduce()) return;
+  gsap.timeline({ delay: 0.15 })
+    .fromTo(dialog, { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out", clearProps: "transform" })
+    .fromTo(dialog.querySelector(".bz-modal__art, .bz-modal__alert-icon"), { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(1.9)" }, "-=0.25");
+}
+
+function render(state) {
+  document.body.dataset.state = state;
+  document.querySelectorAll("[data-show]").forEach((el) => {
+    el.hidden = !el.dataset.show.split(" ").includes(state);
+  });
+}
+
+function addPicker(state, first) {
+  const box = document.createElement("label");
+  box.className = "bz-picker";
+  box.innerHTML = `Preview state<select>${FRAMES.map(
+    ([s, f, name], i) => `<option value="${i}"${s === state && f === first ? " selected" : ""}>${name}</option>`
+  ).join("")}</select>`;
+  box.querySelector("select").addEventListener("change", (e) => {
+    const [s, f] = FRAMES[e.target.value];
+    const url = new URL(location.href);
+    url.searchParams.set("state", s);
+    url.searchParams.delete("first");
+    if (f) url.searchParams.set("first", "");
+    location.href = url;
+  });
+  document.body.append(box);
+}

@@ -1,0 +1,41 @@
+/**
+ * CONTRACTOR SIDE — entry point (Figma page "Contractor", file xLDISIMwjbu46c6tqWy1nW)
+ *
+ * Per page (body[data-page]):
+ *   join       J13-01 choose account type (static, no script needed)
+ *   apply      J13-02 to J13-05 the three-step application (apply.js)
+ *   dashboard  J13-16a–e dashboard states (dashboard.js)
+ *   requests   J13-06 quote requests, J13-07 your quote, J13-07b sent toast (requests.js)
+ *   messages   J13-19 messages (messages.js)
+ *   bookings   J13-08 your bookings (bookings.js)
+ *   booking    J13-09 booking detail, J13-10 mark as done, J13-10b waiting (booking.js)
+ *   checkout   J13-12 subscription checkout (checkout.js); J13-11/12b live in bookings.js
+ *   subscription  J13-13a/13/13b plan active, payment failed, lapsed (subscription.js)
+ *   payouts    J13-14 first time, J13-14b add payout account, J13-15 payouts (payouts.js)
+ * The newer frames (J13-06 onwards) are in file GXTYqmOtOTaSpffO9wdeVC.
+ */
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/business.css";
+import { initApply } from "./apply.js";
+import { initDashboard } from "./dashboard.js";
+import { initSidebar } from "./sidebar.js";
+import { initRequests } from "./requests.js";
+import { initMessages } from "./messages.js";
+import { initBookings } from "./bookings.js";
+import { initBooking } from "./booking.js";
+import { initCheckout } from "./checkout.js";
+import { initSubscription } from "./subscription.js";
+import { initPayouts } from "./payouts.js";
+
+const page = document.body.dataset.page;
+if (document.querySelector(".bz-side")) initSidebar();
+if (page === "apply") initApply();
+if (page === "dashboard") initDashboard();
+if (page === "requests") initRequests();
+if (page === "messages") initMessages();
+if (page === "bookings") initBookings();
+if (page === "booking") initBooking();
+if (page === "checkout") initCheckout();
+if (page === "subscription") initSubscription();
+if (page === "payouts") initPayouts();

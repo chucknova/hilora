@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/biz-head.html -->
+    <title>Messages · Hilora</title>
+    <meta name="description" content="Messages with your customers." />
+  </head>
+  <!-- Figma GXTYqmOtOTaSpffO9wdeVC: J13-19 (385:2030) -->
+  <body data-page="messages" data-nav="messages" data-requests="3" data-free-used="2">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <div class="bz-app">
+      <!-- @include partials/biz-sidebar.html -->
+
+      <main class="bz-main bz-main--fill" id="main" tabindex="-1">
+        <header class="bz-top">
+          <h1 class="bz-top__title">Messages</h1>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></svg></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="bz-main__body bz-inbox-wrap">
+          <div class="bz-chat">
+            <!-- conversations -->
+            <section class="bz-convos" aria-labelledby="convos-title">
+              <div class="bz-convos__head">
+                <h2 id="convos-title">Messages</h2>
+                <label class="bz-search">
+                  <img src="/assets/business/f2/i-search.svg" width="18" height="18" alt="" />
+                  <span class="sr-only">Search messages</span>
+                  <input type="search" placeholder="Search messages" autocomplete="off" data-search />
+                </label>
+              </div>
+              <ul class="bz-convo-list" role="list">
+                <li>
+                  <button type="button" class="bz-convo is-unread" data-convo="funke" aria-current="true">
+                    <span class="bz-avatar bz-avatar--lg">F</span>
+                    <span class="bz-convo__copy">
+                      <span class="bz-convo__line"><strong>Funke A., Yaba</strong><span class="bz-convo__time" data-time>4:40pm</span></span>
+                      <span class="bz-convo__last" data-last>Great, thank you. See you on Thursday.</span>
+                    </span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="bz-convo" data-convo="tobi">
+                    <span class="bz-avatar bz-avatar--lg">T</span>
+                    <span class="bz-convo__copy">
+                      <span class="bz-convo__line"><strong>Tobi, Surulere</strong><span class="bz-convo__time" data-time>Tue</span></span>
+                      <span class="bz-convo__last" data-last>How soon can you come today?</span>
+                    </span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="bz-convo" data-convo="support">
+                    <span class="bz-avatar bz-avatar--lg bz-avatar--navy">H</span>
+                    <span class="bz-convo__copy">
+                      <span class="bz-convo__line"><strong>Hilora support</strong><span class="bz-convo__time" data-time>Tue</span></span>
+                      <span class="bz-convo__last" data-last>Your booking is confirmed.</span>
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            </section>
+
+            <!-- thread -->
+            <section class="bz-thread" aria-labelledby="thread-name">
+              <header class="bz-thread__head">
+                <span class="bz-avatar bz-avatar--lg" data-thread-avatar>F</span>
+                <div class="bz-thread__who">
+                  <h2 id="thread-name" data-thread-name>Funke A., Yaba</h2>
+                  <p data-thread-sub>Full rewire of a 3-bedroom flat · In progress · <span class="bz-nowrap">Booking HB-2611-0418</span></p>
+                </div>
+                <div class="bz-thread__actions" data-thread-actions>
+                  <a href="#" class="bz-pill bz-pill--soft">View booking</a>
+                  <a href="#" class="bz-pill">Report</a>
+                </div>
+              </header>
+              <p class="bz-safe"><img src="/assets/business/f2/i-lock.svg" width="14" height="14" alt="" />Keep payments on Hilora. Jobs paid outside Hilora aren’t protected, and we can’t pay you for them.</p>
+
+              <div class="bz-msgs-scroll" data-scroll>
+                <ol class="bz-msgs" role="list" aria-label="Conversation with Funke A., Yaba" data-thread="funke">
+                  <li class="bz-sys">Tue 17 November</li>
+                  <li class="bz-msg bz-msg--mine">
+                    <p class="bz-bubble">Hi Funke, thanks for booking. We’ll start on Thursday at 8am. Let us know if anything changes.</p>
+                    <p class="bz-msg__meta">You · Tue 11:02am</p>
+                  </li>
+                  <li class="bz-msg">
+                    <p class="bz-bubble">Great, thank you. See you on Thursday.</p>
+                    <p class="bz-msg__meta">Funke · Tue 11:15am</p>
+                  </li>
+                  <li class="bz-sys">Today</li>
+                  <li class="bz-msg bz-msg--mine">
+                    <div class="bz-bubble">
+                      <p>First fix done in all three bedrooms and the kitchen. New board is mounted. Sockets and lights tomorrow.</p>
+                      <ul class="bz-bubble__photos" role="list">
+                        <li><img src="/assets/business/f2/i-image.svg" width="20" height="20" alt="Photo" /></li>
+                        <li><img src="/assets/business/f2/i-image.svg" width="20" height="20" alt="Photo" /></li>
+                        <li><img src="/assets/business/f2/i-image.svg" width="20" height="20" alt="Photo" /></li>
+                      </ul>
+                    </div>
+                    <p class="bz-msg__meta">You · 4:40pm</p>
+                  </li>
+                </ol>
+              </div>
+
+              <form class="bz-composer" data-composer>
+                <label class="bz-composer__attach" aria-label="Attach photos">
+                  <img src="/assets/business/f2/i-attach.svg" width="20" height="20" alt="" />
+                  <input type="file" accept="image/*" multiple class="sr-only" data-attach />
+                </label>
+                <label class="sr-only" for="composer-input">Write a message</label>
+                <input id="composer-input" class="bz-composer__input" placeholder="Write a message" autocomplete="off" data-input />
+                <button type="submit" class="bz-composer__send" aria-label="Send"><img src="/assets/business/f2/i-send-round.svg" width="20" height="20" alt="" /></button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

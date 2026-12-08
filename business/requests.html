@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/biz-head.html -->
+    <title>Quote requests · Hilora</title>
+    <meta name="description" content="Quote requests from customers in your areas." />
+  </head>
+  <!-- Figma GXTYqmOtOTaSpffO9wdeVC: J13-06 (430:1541), J13-07 (429:6862), J13-07b (429:7116) -->
+  <body data-page="requests" data-nav="requests" data-requests="3" data-free-used="2">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <div class="bz-app">
+      <!-- @include partials/biz-sidebar.html -->
+
+      <main class="bz-main bz-main--fill" id="main" tabindex="-1">
+        <header class="bz-top">
+          <div>
+            <h1 class="bz-top__title">Quote requests</h1>
+            <p class="bz-top__sub">Reply quickly. Customers often book one of the first quotes.</p>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></svg></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <!-- Tabs bar -->
+        <div class="bz-tabs">
+          <div class="bz-tabs__list" role="tablist" aria-label="Quote requests">
+            <button type="button" class="bz-tab" role="tab" id="tab-new" aria-selected="true" aria-controls="req-list" data-tab="new">New <span class="bz-tab__count" data-count="new">3</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-quoted" aria-selected="false" aria-controls="req-list" tabindex="-1" data-tab="quoted">Quoted <span class="bz-tab__count" data-count="quoted">9</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-expired" aria-selected="false" aria-controls="req-list" tabindex="-1" data-tab="expired">Expired <span class="bz-tab__count" data-count="expired">9</span></button>
+          </div>
+          <div class="bz-sortwrap">
+            <button type="button" class="bz-sort" aria-haspopup="true" aria-expanded="false" aria-controls="sort-menu" data-sort-btn><span>Sort: <span data-sort-label>Reply time</span></span> <img src="/assets/business/f2/i-sort-chev.svg" width="16" height="16" alt="" /></button>
+            <ul class="bz-sortmenu" id="sort-menu" role="menu" aria-label="Sort requests" hidden data-sort-menu>
+              <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-sort="due">Reply time</button></li>
+              <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-sort="at">Newest</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bz-main__body bz-inbox-wrap">
+          <div class="bz-inbox">
+            <!-- request list -->
+            <ul class="bz-reqs" role="list" id="req-list" aria-labelledby="tab-new" data-list>
+              <li>
+                <button type="button" class="bz-req" data-req="funke">
+                  <span class="bz-avatar">FO</span>
+                  <span class="bz-req__copy">
+                    <span class="bz-req__line"><strong>Funke from Yaba</strong><span class="bz-req__time">Yesterday</span></span>
+                    <span class="bz-req__title">Full rewire of a 3-bedroom flat</span>
+                    <span class="bz-req__due is-soon"><img src="/assets/business/f2/i-unread.svg" width="8" height="8" alt="" />Reply within 21h</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="bz-req" data-req="tobi" aria-current="true">
+                  <span class="bz-avatar">TA</span>
+                  <span class="bz-req__copy">
+                    <span class="bz-req__line"><strong>Tobi from Surulere</strong><span class="bz-req__time">9:42am</span></span>
+                    <span class="bz-req__title">Socket sparking in kitchen</span>
+                    <span class="bz-req__due is-soon"><img src="/assets/business/f2/i-unread.svg" width="8" height="8" alt="" />Reply within 2h</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="bz-req is-read" data-req="ngozi">
+                  <span class="bz-avatar">NE</span>
+                  <span class="bz-req__copy">
+                    <span class="bz-req__line"><strong>Ngozi from Ebute-Metta</strong><span class="bz-req__time">Thu</span></span>
+                    <span class="bz-req__title">Install 6 outdoor lights</span>
+                    <span class="bz-req__due">Reply within 3 days</span>
+                  </span>
+                </button>
+              </li>
+            </ul>
+
+            <!-- request detail -->
+            <section class="bz-detail" aria-labelledby="req-title">
+              <div class="bz-detail__body" data-detail>
+                <h2 class="bz-detail__title" id="req-title" data-field="title">Socket sparking in kitchen</h2>
+                <p class="bz-detail__text" data-field="text">Whenever I plug in the kettle, one of the sockets emits sparks and I notice a burning smell. To ensure safety, I have turned off the circuit at the breaker box for the time being until a professional can inspect and fix the issue.</p>
+                <p class="bz-urgent" data-field="urgent"><img src="/assets/business/f2/i-urgent.svg" width="20" height="20" alt="" />Urgent · reply within 2 hours</p>
+                <ul class="bz-photos" role="list" data-field="photos">
+                  <li><img src="/assets/business/f2/photo-1.jpg" width="170" height="150" alt="Burnt wall socket, photo 1" /></li>
+                  <li><img src="/assets/business/f2/photo-2.jpg" width="170" height="150" alt="Burnt wall socket, photo 2" /></li>
+                  <li><img src="/assets/business/f2/photo-3.jpg" width="170" height="150" alt="Burnt wall socket, photo 3" /></li>
+                </ul>
+                <div class="bz-myquote" data-field="quote" hidden>
+                  <p class="bz-myquote__title">Your quote</p>
+                  <dl class="bz-myquote__grid">
+                    <div><dt>Price</dt><dd data-q="price"></dd></div>
+                    <div><dt>Can start</dt><dd data-q="start"></dd></div>
+                    <div><dt>Takes</dt><dd data-q="takes"></dd></div>
+                  </dl>
+                  <p class="bz-myquote__note" data-q="note"></p>
+                </div>
+                <p class="bz-state" data-field="state" hidden></p>
+              </div>
+              <p class="bz-empty" data-empty hidden></p>
+              <div class="bz-detail__foot" data-field="foot">
+                <button type="button" class="bz-btn bz-btn--primary bz-btn--quote" data-open-quote>Send a Quote <img src="/assets/business/f2/i-send.svg" width="18" height="18" alt="" /></button>
+                <button type="button" class="bz-btn bz-btn--danger" data-decline>Decline Request</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ J13-07 YOUR QUOTE ============ -->
+    <dialog class="bz-quote" id="quote-dialog" aria-labelledby="quote-title">
+      <form class="bz-quote__form" novalidate>
+        <header class="bz-quote__head">
+          <h2 id="quote-title" tabindex="-1" data-autofocus>Your Quote</h2>
+          <button type="button" class="bz-quote__close" aria-label="Close" data-close><img src="/assets/business/f2/i-cancel.svg" width="24" height="24" alt="" /></button>
+        </header>
+        <div class="bz-quote__body">
+          <div class="bz-qfield">
+            <label class="bz-qfield__label" for="q-price">Your price</label>
+            <div class="bz-qinput bz-qinput--money">
+              <span aria-hidden="true">₦</span>
+              <input id="q-price" name="price" inputmode="numeric" autocomplete="off" required aria-describedby="q-price-hint" />
+            </div>
+            <p class="bz-qfield__hint" id="q-price-hint">Include labour and any materials you supply.</p>
+          </div>
+          <div class="bz-qrow">
+            <div class="bz-qfield">
+              <label class="bz-qfield__label" for="q-start">Can start</label>
+              <div class="bz-qinput bz-qinput--select">
+                <select id="q-start" name="start" required data-days></select>
+                <img src="/assets/business/f2/i-calendar.svg" width="20" height="20" alt="" />
+              </div>
+            </div>
+            <div class="bz-qfield">
+              <label class="bz-qfield__label" for="q-takes">Takes</label>
+              <div class="bz-qinput"><input id="q-takes" name="takes" autocomplete="off" required /></div>
+            </div>
+          </div>
+          <div class="bz-qfield">
+            <label class="bz-qfield__label" for="q-note">Note to the customer <span>(optional)</span></label>
+            <div class="bz-qinput bz-qinput--note">
+              <div class="bz-qnote__mirror" aria-hidden="true" data-mirror></div>
+              <textarea id="q-note" name="note" rows="3" aria-describedby="q-blocked"></textarea>
+            </div>
+          </div>
+          <p class="bz-blocked" id="q-blocked" role="alert" hidden><img src="/assets/business/f2/i-error.svg" width="18" height="18" alt="" />Remove the phone number to send. Contact details are shared automatically once the customer books.</p>
+          <div class="bz-receive" data-receive hidden>
+            <img src="/assets/business/f2/i-pay.svg" width="20" height="20" alt="" />
+            <div>
+              <p class="bz-receive__title">You’ll receive ₦<span data-amount></span></p>
+              <p class="bz-receive__text"><span data-customer></span> pays Hilora when <span data-pronoun></span>. We pay you when the job is done. Hilora takes no fee from you.</p>
+            </div>
+          </div>
+        </div>
+        <footer class="bz-quote__foot">
+          <button type="button" class="bz-btn bz-btn--danger" data-decline>Decline Request</button>
+          <button type="submit" class="bz-btn bz-btn--primary bz-btn--quote">Send a Quote <img src="/assets/business/f2/i-send.svg" width="18" height="18" alt="" /></button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- ============ J13-07b QUOTE SENT ============ -->
+    <div class="bz-toast" role="status" aria-live="polite" hidden>
+      <img src="/assets/business/f2/i-done.svg" width="24" height="24" alt="" />
+      <div>
+        <p class="bz-toast__title" data-toast-title></p>
+        <p class="bz-toast__text" data-toast-text></p>
+      </div>
+      <button type="button" class="bz-toast__undo" data-toast-undo hidden>Undo</button>
+      <button type="button" class="bz-toast__close" aria-label="Dismiss"><img src="/assets/business/f2/i-close.svg" width="18" height="18" alt="" /></button>
+    </div>
+  </body>
+</html>

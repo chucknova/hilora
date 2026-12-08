@@ -200,7 +200,7 @@
 .fp__details { height: calc(158px * var(--f)); overflow: hidden; color: var(--navy-800); }
 .fp__details-inner { width: 351px; padding: 14px 18px 14px; display: flex; flex-direction: column; gap: 6px; }
 .fp__meta { font-family: var(--font-ui); font-weight: 600; font-size: 15px; line-height: 1.35; letter-spacing: -0.01em; }
-.fp__private { display: flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-size: 12.5px; line-height: 1.3; color: var(--text-muted); }
+.fp__private { display: flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-size: 14px; line-height: 1.3; color: var(--text-muted); }
 .fp__private svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; flex-shrink: 0; }
 .fp__chips { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .fp__chips li {
@@ -209,7 +209,7 @@
   background: var(--navy-100);
   font-family: var(--font-ui);
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
   color: var(--navy-800);
 }
@@ -279,3 +279,6 @@
   .fp-row { margin-top: 24px; }
   .featured__head .btn-outline-lg { width: 100%; }
 }
+
+/* previous / pause / next under the row */
+.fp-controls { display: flex; justify-content: center; gap: 10px; margin-top: 28px; }

@@ -19,6 +19,7 @@
 import { gsap } from "gsap";
 import { fadeClose, riseOpen } from "./dialogs.js";
 import { initToast } from "./toast.js";
+import { loadBookings } from "./bookings-data.js";
 import { renderPlan } from "./sidebar.js";
 import { savePlan, resetPlan } from "./plan.js";
 
@@ -38,22 +39,32 @@ const SHORT = {
 };
 const GTBANK = { bank: "Guaranty Trust Bank", short: "GTBank", last4: "6789", name: "OJO ADEKUNLE MICHAEL" };
 
-/* J13-15 sample data. Bar weights follow the frame's segment widths. */
-const FILLED = {
-  total: 850500,
-  split: [
-    { key: "paid", label: "Paid", count: 7, amount: 412500, weight: 333 },
-    { key: "way", label: "On its way", count: 1, amount: 185000, weight: 149 },
-    { key: "held", label: "Held for active jobs", count: 3, amount: 243000, weight: 140 },
-    { key: "failed", label: "Failed, retrying", count: 1, amount: 10000, weight: 178 },
-  ],
-  recent: [
-    { initials: "KA", job: "Full rewire, Yaba", when: "Mon 23 Nov", who: "Kemi A.", amount: 185000, status: "way" },
-    { initials: "FO", job: "Distribution board, Surulere", when: "Fri 20 Nov", who: "Funke O.", amount: 48000, status: "paid" },
-    { initials: "SB", job: "Outdoor lights, Ebute-Metta", when: "Tue 17 Nov", who: "Segun B.", amount: 32500, status: "paid" },
-    { initials: "TE", job: "Fault finding, Lagos Island", when: "Thu 12 Nov", who: "Tobi E.", amount: 10000, status: "failed" },
-  ],
-};
+/* J13-15, from the bookings (bookings-data.js) so both pages agree: the last
+   30 days' completed jobs (paid, on its way, failed) plus the money held for
+   active jobs. The frame's amounts were placeholder text. */
+const FILLED = (() => {
+  const all = loadBookings();
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const day = (s) => new Date(2026, MON.indexOf(s.split(" ")[2]), Number(s.split(" ")[1]));
+  const since = new Date(2026, 9, 21); // 30 days before Fri 20 Nov 2026
+  const done = all.filter((b) => b.state === "paid" && day(b.paidOn) >= since).sort((a, b) => b.at - a.at);
+  const held = all.filter((b) => ["needs", "confirmed", "working", "check", "problem"].includes(b.state));
+  const group = (list) => ({ count: list.length, amount: list.reduce((n, b) => n + b.amount, 0) });
+  const split = [
+    { key: "paid", label: "Paid", ...group(done.filter((b) => b.payout === "paid")) },
+    { key: "way", label: "On its way", ...group(done.filter((b) => b.payout === "way")) },
+    { key: "held", label: "Held for active jobs", ...group(held) },
+    { key: "failed", label: "Failed, retrying", ...group(done.filter((b) => b.payout === "failed")) },
+  ];
+  const total = split.reduce((n, s) => n + s.amount, 0);
+  /* every part keeps enough width to be seen */
+  split.forEach((s) => (s.weight = s.amount ? Math.max(s.amount, total * 0.1) : 0));
+  const recent = done.slice(0, 4).map((b) => ({
+    initials: b.initials, job: `${b.title}, ${b.area}`, when: b.paidOn, who: b.short, amount: b.amount, status: b.payout,
+  }));
+  const failed = done.find((b) => b.payout === "failed");
+  return { total, split, recent, failed };
+})();
 const EMPTY_SPLIT = [
   { key: "paid", label: "Paid" },
   { key: "way", label: "On its way" },
@@ -80,6 +91,11 @@ function save(data) {
   return data;
 }
 const FIRST = () => ({ state: "first", account: null, retrying: false });
+
+/** The payout account saved on the Payouts page this session (null if none). */
+export function payoutAccount() {
+  return load().account;
+}
 
 export function initPayouts() {
   const params = new URLSearchParams(location.search);
@@ -111,7 +127,8 @@ export function initPayouts() {
   function render() {
     const filled = data.state === "filled";
     const failedRow = filled && !data.retrying;
-    $("alert").hidden = !failedRow;
+    $("alert").hidden = !failedRow || !FILLED.failed;
+    if (FILLED.failed) $("alert-title").textContent = `A ${naira(FILLED.failed.amount)} payout on ${FILLED.failed.paidOn} didn’t go through.`;
     renderAccount();
 
     $("total").textContent = naira(filled ? FILLED.total : 0);
@@ -227,7 +244,7 @@ export function initPayouts() {
     const current = modal.querySelector("[data-po-current]");
     current.hidden = !a;
     if (a) current.innerHTML = mode === "check"
-      ? `The ₦10,000 payout to <strong>${a.short} •••• ${a.last4}</strong> was returned by the bank. Enter the account you want paid into and we’ll try again.`
+      ? `The ${naira(FILLED.failed?.amount || 0)} payout to <strong>${a.short} •••• ${a.last4}</strong> was returned by the bank. Enter the account you want paid into and we’ll try again.`
       : `Payouts go to <strong>${a.short} •••• ${a.last4}</strong> now.`;
     riseOpen(modal);
     modal.querySelector("#po-modal-title").focus();
@@ -264,7 +281,7 @@ export function initPayouts() {
         toast({
           title: "Payout account saved",
           text: hadFailed
-            ? `We’ll try the ₦10,000 payout again to ${account.short} •••• ${account.last4} within 2 working days.`
+            ? `We’ll try the ${naira(FILLED.failed?.amount || 0)} payout again to ${account.short} •••• ${account.last4} within 2 working days.`
             : `Payouts for your jobs will go to ${account.short} •••• ${account.last4}.`,
         });
       });

@@ -102,3 +102,27 @@ export function unclipMasks(split, amount = "0.18em") {
     }
   });
 }
+
+/**
+ * A round Pause / Play button for content that moves on its own (WCAG 2.2.2).
+ * onToggle(paused) is called on each press; the button's label and icon follow.
+ */
+export function motionToggle({ name, onToggle, className = "" }) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `motion-btn ${className}`.trim();
+  let paused = false;
+  const draw = () => {
+    btn.setAttribute("aria-label", `${paused ? "Play" : "Pause"} ${name}`);
+    btn.innerHTML = paused
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z" /></svg>';
+  };
+  draw();
+  btn.addEventListener("click", () => {
+    paused = !paused;
+    draw();
+    onToggle(paused);
+  });
+  return btn;
+}

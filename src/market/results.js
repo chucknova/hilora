@@ -41,12 +41,14 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const FEE_RANGES = { "Under ₦5,000": [0, 4999], "₦5,000 – ₦15,000": [5000, 15000], "₦15,000 – ₦30,000": [15001, 30000], "Over ₦30,000": [30001, Infinity] };
 const AVAIL = { today: "Available today", week: "Available this week", later: "Booked up until next week" };
 
-// what a directory search like "solar installer" or "AC" means
+// what a directory search like "solar installer" or "AC" means (null: no trade
+// we list). Words are matched from their start, so "Facilities" isn't "AC".
 function tradeFromText(text = "") {
-  const t = text.toLowerCase();
+  const t = text.toLowerCase().trim();
   if (TRADES[t]) return t;
-  const hits = [["plumb", "plumber"], ["paint", "painter"], ["carpent", "carpenter"], ["wood", "carpenter"], ["gen", "generator"], ["til", "tiler"], ["air", "ac"], ["ac", "ac"], ["solar", "electrician"], ["invert", "electrician"], ["electric", "electrician"]];
-  return (hits.find(([k]) => t.includes(k)) || [null, "electrician"])[1];
+  const hits = [[/\bplumb/, "plumber"], [/\bpaint/, "painter"], [/\bcarpent|\bwood|\bjoiner/, "carpenter"], [/\bgen(erator|set)?\b/, "generator"],
+    [/\btil(e|er|es|ing)\b/, "tiler"], [/\bair[\s-]?con|\ba\.?c\b/, "ac"], [/\bsolar|\binvert|\belectric|\bwiring|\brewir/, "electrician"]];
+  return hits.find(([re]) => re.test(t))?.[1] || null;
 }
 
 export function initResults() {
@@ -106,7 +108,11 @@ export function initResults() {
   /* ---------- arriving: URL first, else the design's presets ---------- */
   const q = new URLSearchParams(location.search);
   const fromLink = ["trade", "service", "area", "when", "add"].some((k) => q.has(k));
-  const startTrade = q.has("trade") || q.has("service") ? tradeFromText(q.get("trade") || q.get("service")) : "electrician";
+  const asked = (q.get("trade") || q.get("service") || "").trim();
+  const found = asked ? tradeFromText(asked) : "electrician";
+  const startTrade = found || "electrician";
+  const notes = [];
+  if (asked && !found) notes.push(`We don’t list “${asked}” yet. Hilora covers home trades like electricians, plumbers and AC repair, so here are electricians.`);
   setSingle("trade", TRADES[startTrade].label);
   setWorkOptions(startTrade, fromLink ? [] : ["Rewiring", "Repairs & fault finding"]);
   if (fromLink) clearFilters();
@@ -120,7 +126,12 @@ export function initResults() {
         wrap("area").querySelector(".m-menu").insertAdjacentHTML("beforeend", `<li role="option" tabindex="-1">${label}</li>`);
       }
       setSingle("area", label);
-    }
+    } else notes.push(`We don’t cover “${q.get("area").trim()}” yet, so this shows ${single("area").replace(", Lagos", "")}. Pick another area from the list.`);
+  }
+  const notice = document.querySelector(".m-notice");
+  if (notes.length) {
+    notice.textContent = notes.join(" ");
+    notice.hidden = false;
   }
   if (q.get("when") && opts("when").some((o) => o.textContent === q.get("when"))) setSingle("when", q.get("when"));
   page = Math.max(1, parseInt(q.get("page"), 10) || 1);
@@ -160,11 +171,12 @@ export function initResults() {
   }
 
   /* ---------- one card ---------- */
+  let areaName = "Yaba"; // the area searched, passed on to profiles
   const card = (c) => `<article class="pro" data-id="${c.id}">
     <img class="pro__photo" src="${c.photo}" width="120" height="120" alt="" style="object-position: 50% ${c.photo.includes("contractor-1") ? 15 : 20}%" />
     <div class="pro__info">
       <div class="pro__who">
-        <h2 class="pro__name"><a href="/contractors/profile.html?id=${c.id}">${c.name}</a></h2>
+        <h2 class="pro__name"><a href="/contractors/profile.html?id=${c.id}&area=${encodeURIComponent(areaName)}">${c.name}</a></h2>
         <p class="pro__role">${c.role}</p>
       </div>
       <ul class="badges">
@@ -190,7 +202,7 @@ export function initResults() {
       </dl>
       <div class="pro__actions">
         <button type="button" class="m-btn m-btn--outline pro__quote">Request a quote</button>
-        <a href="/contractors/profile.html?id=${c.id}" class="m-btn m-btn--ghost">View full profile</a>
+        <a href="/contractors/profile.html?id=${c.id}&area=${encodeURIComponent(areaName)}" class="m-btn m-btn--ghost">View full profile</a>
       </div>
     </div>
   </article>`;
@@ -213,6 +225,7 @@ export function initResults() {
     document.querySelectorAll(".m-results [data-plural]").forEach((el) => (el.textContent = TRADES[trade].plural));
     wrap("rating").querySelector(".m-chip").classList.toggle("is-on", single("rating") !== "Any rating");
 
+    areaName = area.replace(", Lagos", "");
     listEl.innerHTML = shown.map(card).join("");
     empty.hidden = list.length > 0;
     pager.hidden = pages < 2;
@@ -247,6 +260,8 @@ export function initResults() {
   });
   empty.querySelector(".m-empty__clear").addEventListener("click", () => {
     clearFilters();
+    // nobody of this trade travels to the area: go back to the default area too
+    if (!results().covering.length) setSingle("area", wrap("area").querySelector(".m-field__value").dataset.default || "Yaba, Lagos");
     page = 1;
     render();
   });
@@ -265,7 +280,13 @@ export function initResults() {
   if (!Array.isArray(picked)) picked = ["chinedu", "emmanuel"]; // as designed
   picked = picked.filter((id) => byId(id));
   const add = q.get("add");
-  if (add && byId(add) && !picked.includes(add) && picked.length < MAX) picked.push(add);
+  if (add && byId(add) && !picked.includes(add)) {
+    if (picked.length < MAX) picked.push(add);
+    else {
+      notice.textContent = `Your quote request already has 3 contractors, so ${byId(add).name} wasn’t added. Remove one from the list to add ${byId(add).name.split(" ")[0]}.`;
+      notice.hidden = false;
+    }
+  }
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(picked)); } catch {} };
 
   // "electricians" when everyone picked does the same trade, else "contractors"

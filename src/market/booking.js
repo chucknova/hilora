@@ -185,6 +185,7 @@ export function initCheckout() {
   const form = document.querySelector(".co-pay__form");
   const done = document.querySelector(".co-done");
   cta.addEventListener("click", () => {
+    if (cta.classList.contains("is-busy")) return; // one payment only, however often it's pressed
     cta.classList.add("is-busy");
     cta.setAttribute("aria-busy", "true");
     setTimeout(() => {
@@ -194,6 +195,7 @@ export function initCheckout() {
       } catch {}
       form.hidden = true;
       done.hidden = false;
+      document.querySelector(".co-back").hidden = true;
       done.querySelector(".co-pay__title").focus();
       if (reduce) return;
       const path = done.querySelector(".co-done__tick path");

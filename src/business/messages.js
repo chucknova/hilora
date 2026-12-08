@@ -7,6 +7,7 @@
  * photos you attach, appear in the thread and update the list.
  */
 import { gsap } from "gsap";
+import { loadBookings } from "./bookings-data.js";
 
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -16,11 +17,11 @@ const CONVOS = {
     name: "Tobi, Surulere", first: "Tobi", initial: "T",
     sub: "Socket sparking in kitchen · Quote request",
     thread: [
-      { sys: "Tue 1 December" },
-      { text: "Hi, I sent you a request about the socket in my kitchen. It sparks every time I plug in the kettle.", meta: "Tobi · Tue 9:44am" },
-      { mine: true, text: "Hi Tobi, thanks. Please keep that circuit off at the breaker until I look at it. I’ll send you a quote shortly.", meta: "You · Tue 9:58am" },
-      { text: "Okay, it’s off now.", meta: "Tobi · Tue 10:02am" },
-      { text: "How soon can you come today?", meta: "Tobi · Tue 10:03am" },
+      { sys: "Today" },
+      { text: "Hi, I sent you a request about the socket in my kitchen. It sparks every time I plug in the kettle.", meta: "Tobi · 9:44am" },
+      { mine: true, text: "Hi Tobi, thanks. Please keep that circuit off at the breaker until I look at it. I’ll send you a quote shortly.", meta: "You · 9:58am" },
+      { text: "Okay, it’s off now.", meta: "Tobi · 10:02am" },
+      { text: "How soon can you come today?", meta: "Tobi · 10:03am" },
     ],
   },
   support: {
@@ -64,14 +65,30 @@ export function initMessages() {
     scroll.append(ol);
     threads[id] = ol;
   });
+  /* updates sent from Funke's booking this session also show in her thread,
+     as the booking page says they do (the first one is already in the design) */
+  const sent = (loadBookings().find((b) => b.id === "funke")?.updates || []).slice(1);
+  if (sent.length) {
+    const ol = threads.funke;
+    const days = ol.querySelectorAll(".bz-sys");
+    if (days[days.length - 1]?.textContent !== "Today") ol.append(Object.assign(document.createElement("li"), { className: "bz-sys", textContent: "Today" }));
+    sent.forEach((u) => {
+      const time = u.when.replace(/^Today, /, "");
+      const photos = u.photos ? ` · ${u.photos === 1 ? "1 photo" : `${u.photos} photos`}` : "";
+      ol.append(msg({ text: u.text || "Job update", meta: `You · ${time} · Booking update${photos}`, mine: true }));
+    });
+    const row = rows.find((r) => r.dataset.convo === "funke");
+    row.querySelector("[data-last]").textContent = sent.at(-1).text || "Job update";
+    row.querySelector("[data-time]").textContent = sent.at(-1).when.replace(/^Today, /, "");
+  }
   scroll.scrollTop = scroll.scrollHeight;
 
   function open(id) {
+    rows.find((r) => r.dataset.convo === id).classList.remove("is-unread"); // read once opened, even if it was already open
     if (id === current) return;
     current = id;
     const c = CONVOS[id];
     rows.forEach((r) => (r.dataset.convo === id ? r.setAttribute("aria-current", "true") : r.removeAttribute("aria-current")));
-    rows.find((r) => r.dataset.convo === id).classList.remove("is-unread");
     head.avatar.textContent = c.initial;
     head.avatar.classList.toggle("bz-avatar--navy", !!c.navy);
     head.name.textContent = c.name;
@@ -89,7 +106,11 @@ export function initMessages() {
   search.addEventListener("input", () => {
     const q = search.value.trim().toLowerCase();
     rows.forEach((r) => (r.closest("li").hidden = q !== "" && !r.textContent.toLowerCase().includes(q)));
+    const none = rows.every((r) => r.closest("li").hidden);
+    noMatch.hidden = !none;
+    noMatch.textContent = none ? `No conversations match “${search.value.trim()}”.` : "";
   });
+  const noMatch = document.querySelector("[data-search-none]");
 
   /* ---------- composer ---------- */
   const form = document.querySelector("[data-composer]");
@@ -99,10 +120,25 @@ export function initMessages() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const text = input.value.trim();
-    if (!text) return input.focus();
+    if (!text) return nudgeEmpty();
     post({ text });
     input.value = "";
   });
+  /* Send with nothing typed: say so, in the field and to screen readers */
+  const note = form.querySelector("[data-composer-note]");
+  const hint = input.placeholder;
+  let hintTimer;
+  function nudgeEmpty() {
+    input.focus();
+    input.placeholder = "Write a message first";
+    note.textContent = "Write a message first.";
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => { input.placeholder = hint; note.textContent = ""; }, 2500);
+    if (!reduce()) gsap.fromTo(input, { x: 0 }, { keyframes: { x: [-4, 4, -2, 2, 0] }, duration: 0.3, ease: "none", clearProps: "transform" });
+  }
+  input.addEventListener("input", () => { if (input.placeholder !== hint) { clearTimeout(hintTimer); input.placeholder = hint; note.textContent = ""; } });
+  input.addEventListener("focus", () => rows.find((r) => r.dataset.convo === current)?.classList.remove("is-unread"));
+
   attach.addEventListener("change", () => {
     const files = [...attach.files].filter((f) => f.type.startsWith("image/")).slice(0, 6);
     if (files.length) post({ photos: files.map((f) => URL.createObjectURL(f)) });

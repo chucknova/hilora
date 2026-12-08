@@ -96,6 +96,7 @@
       <!-- ============ RESULTS + QUOTE TRAY ============ -->
       <div class="m-results">
         <section class="m-results__list" aria-labelledby="results-count">
+          <p class="m-notice" role="status" hidden></p>
           <p class="m-results__count" id="results-count" aria-live="polite">Electricians matching your filters</p>
 
           <div class="pro-list"></div>
@@ -108,7 +109,7 @@
         </section>
 
         <aside class="m-results__side">
-          <div class="tray" aria-labelledby="tray-title">
+          <div class="tray" role="region" aria-labelledby="tray-title">
             <h2 class="tray__title" id="tray-title">Request a quote from up to 3 at once</h2>
             <ul class="tray__list" aria-live="polite"></ul>
             <p class="tray__empty">Tap <strong>Request a quote</strong> on up to 3 <span data-plural>electricians</span> to compare prices in one go.</p>
@@ -148,9 +149,10 @@
                   <label class="qr-opt"><input type="radio" name="when" value="dates" /><span class="qr-opt__dot" aria-hidden="true"></span><span><strong>Pick dates</strong><span>Set the date yourself</span></span></label>
                 </div>
                 <div class="qr-when__dates" hidden>
-                  <label class="qr-field"><span class="qr-field__label">From</span><input type="date" name="from" /></label>
-                  <label class="qr-field"><span class="qr-field__label">To</span><input type="date" name="to" /></label>
+                  <label class="qr-field"><span class="qr-field__label">From</span><input type="date" name="from" min="2026-11-20" aria-describedby="qr-dates-err" /></label>
+                  <label class="qr-field"><span class="qr-field__label">To</span><input type="date" name="to" min="2026-11-20" aria-describedby="qr-dates-err" /></label>
                 </div>
+                <p class="qr-dates__err" id="qr-dates-err" role="alert" hidden></p>
               </fieldset>
               <div class="qr-row">
                 <div class="qr-field" data-area>

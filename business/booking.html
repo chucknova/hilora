@@ -27,6 +27,11 @@
         </header>
 
         <div class="bz-main__body">
+          <section class="bz-card bz-notfound" data-notfound hidden aria-labelledby="notfound-title">
+            <h2 class="bz-card__title bz-card__title--lg" id="notfound-title">Booking not found</h2>
+            <p class="bz-side-card__text">We couldn’t find this booking. It may have been cancelled, or the link is incomplete.</p>
+            <div><a href="/business/bookings.html" class="bz-pillbtn bz-pillbtn--primary">Go to your bookings</a></div>
+          </section>
           <div class="bz-bd" data-detail>
             <!-- left column -->
             <div class="bz-bd__main">
@@ -46,8 +51,8 @@
                 <h2 class="bz-card__title" id="cust-title">Customer details</h2>
                 <ul class="bz-meta" role="list">
                   <li><img src="/assets/business/f3/i-person.svg" width="17" height="17" alt="" /><span class="sr-only">Name: </span><span data-b="name"></span></li>
-                  <li><img src="/assets/business/f3/i-loc.svg" width="17" height="17" alt="" /><span class="sr-only">Address: </span><span data-b="address"></span></li>
-                  <li><img src="/assets/business/f3/i-call.svg" width="17" height="17" alt="" /><span class="sr-only">Phone: </span><a data-b="phone"></a></li>
+                  <li data-b-row="address"><img src="/assets/business/f3/i-loc.svg" width="17" height="17" alt="" /><span class="sr-only">Address: </span><span data-b="address"></span></li>
+                  <li data-b-row="phone"><img src="/assets/business/f3/i-call.svg" width="17" height="17" alt="" /><span class="sr-only">Phone: </span><a data-b="phone"></a></li>
                   <li><img src="/assets/business/f3/i-cal.svg" width="17" height="17" alt="" /><span class="sr-only">When: </span><span data-b="dates"></span></li>
                 </ul>
                 <p class="bz-private"><img src="/assets/business/f3/i-lock.svg" width="16" height="16" alt="" /><span>Shared because <span data-b="first"></span> booked and paid. Keep these details private.</span></p>
@@ -133,6 +138,13 @@
               </section>
 
               <!-- J13-09 finished the work? -->
+              <!-- filled in: a confirmed booking moves to "working" once you start -->
+              <section class="bz-card bz-side-card" data-b-card="start" hidden aria-labelledby="start-title">
+                <h2 class="bz-card__title bz-card__title--lg" id="start-title">Ready to start?</h2>
+                <p class="bz-side-card__text">When you arrive and begin, start the job here so <span data-b="first"></span> can follow the work from <span data-b="her"></span> booking.</p>
+                <div><button type="button" class="bz-pillbtn bz-pillbtn--primary" data-start-job><img src="/assets/business/f3/i-done.svg" width="18" height="18" alt="" />Start the job</button></div>
+              </section>
+
               <section class="bz-card bz-side-card" data-b-card="finish" hidden aria-labelledby="finish-title">
                 <h2 class="bz-card__title bz-card__title--lg" id="finish-title">Finished the work?</h2>
                 <p class="bz-side-card__text">Mark the job as done and <span data-b="first"></span> will check it. You’re paid when <span data-b="she"></span> confirms, or automatically after 48 hours.</p>

@@ -102,7 +102,7 @@
   background: var(--navy-600);
   font-family: var(--font-ui);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.04em;
   color: var(--neutral-0);
   transition: background-color 0.25s var(--ease-out);
@@ -111,14 +111,14 @@
 
 /* ---------- Popular searches ---------- */
 .popular { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.popular__label { margin-right: 2px; font-family: var(--font-ui); font-size: 13.5px; color: rgba(255, 255, 255, 0.85); }
+.popular__label { margin-right: 2px; font-family: var(--font-ui); font-size: 14px; color: rgba(255, 255, 255, 0.85); }
 .popular__chip {
   padding: 8px 13px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
   font-family: var(--font-ui);
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.2;
   color: var(--neutral-0);
   transition: background-color 0.25s var(--ease-out);
@@ -252,7 +252,7 @@
   -webkit-backdrop-filter: blur(10px);
   font-family: var(--font-ui);
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.92);
   white-space: nowrap;
   opacity: 0;
@@ -315,7 +315,7 @@
   border-radius: 999px;
   background: linear-gradient(120deg, #ece8ff, #fbe9f8);
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 14px;
   color: #2a1c8f;
   opacity: var(--f);
   white-space: nowrap;
@@ -420,7 +420,7 @@
   backdrop-filter: blur(8px);
   font-family: var(--font-ui);
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.9);
   transition: background-color 0.25s;
 }

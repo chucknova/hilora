@@ -91,7 +91,7 @@
               <p class="bz-hint">No names, phone numbers or links. We check it before your profile goes live.</p>
               <div class="bz-photo">
                 <label class="bz-photo__circle">
-                  <input type="file" accept="image/jpeg,image/png" class="sr-only" data-photo />
+                  <input type="file" accept="image/jpeg,image/png" class="sr-only" tabindex="-1" aria-label="Upload a photo or logo" data-photo />
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5h6l1.5 2H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1h3.5z" /><circle cx="12" cy="12.5" r="3.4" fill="#fff" /></svg>
                   <img alt="" hidden data-photo-preview />
                 </label>
@@ -99,6 +99,7 @@
                   <p class="bz-photo__title">A clear photo of you, or your logo (optional)</p>
                   <p class="bz-photo__hint">JPG or PNG, up to 5 MB.</p>
                   <label class="bz-btn bz-btn--ghost bz-btn--sm"><input type="file" accept="image/jpeg,image/png" class="sr-only" data-photo />Upload photo</label>
+                  <p class="bz-apply__err" role="alert" data-photo-err hidden></p>
                 </div>
               </div>
             </fieldset>
@@ -211,6 +212,7 @@
                 </span>
                 <span class="bz-file__bar" aria-hidden="true"><i></i></span>
               </div>
+              <p class="bz-apply__err" role="alert" data-file-err hidden></p>
             </fieldset>
           </section>
 
@@ -231,7 +233,7 @@
       <form method="dialog"><button class="bz-modal__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></form>
       <img class="bz-modal__art" src="/assets/business/review-phone.png" width="134" height="134" alt="" />
       <h2 class="bz-modal__title" id="sent-title" tabindex="-1" autofocus data-autofocus>Thanks! Your application is in review</h2>
-      <p class="bz-modal__text">We’ll email you at <strong>adekunle90210@gmail.com</strong> when it’s done, usually within 2 working days.</p>
+      <p class="bz-modal__text">We’ll email you at <strong>adekunle@brightspark.ng</strong> when it’s done, usually within 2 working days.</p>
       <ol class="bz-timeline">
         <li><span class="bz-timeline__dot is-done" aria-hidden="true"></span><strong>Application sent</strong><span class="is-green">Mon 23 Nov</span></li>
         <li><span class="bz-timeline__dot is-done" aria-hidden="true"></span><strong>Application under review</strong><span class="is-green">due Wed 25 Nov</span></li>

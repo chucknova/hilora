@@ -51,3 +51,10 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 /* Hide content that animates in until JS takes over (prevents a flash).
    If JS is off, html never gets .js and everything shows normally. */
 .js [data-anim] { visibility: hidden; }
+
+/* Pause / Play (and previous / next) for content that moves on its own */
+.motion-btn { display: inline-grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer; transition: background-color 0.2s, border-color 0.2s; }
+.motion-btn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.5); }
+.motion-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.motion-btn svg { width: 18px; height: 18px; fill: currentColor; }
+.motion-btn--line svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

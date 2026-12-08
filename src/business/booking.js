@@ -14,13 +14,14 @@ import { loadBookings, saveBooking, naira, stamp, clock } from "./bookings-data.
 import { fadeClose, riseOpen } from "./dialogs.js";
 import { initToast } from "./toast.js";
 import { needsPlan } from "./plan.js";
+import { payoutAccount } from "./payouts.js";
 
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ORDER = ["booked", "working", "check", "done"];
 /* per state: steps done, the current step, and the cards on the right */
 const VIEW = {
   needs: { done: 0, now: "booked", cards: ["confirm"] },
-  confirmed: { done: 1, now: null, cards: ["update", "last"] },
+  confirmed: { done: 1, now: null, cards: ["start", "update", "last"] },
   working: { done: 1, now: "working", cards: ["update", "last", "finish"] },
   check: { done: 2, now: "check", cards: ["waiting", "last"] },
   paid: { done: 4, now: null, cards: ["paid", "last"] },
@@ -28,7 +29,7 @@ const VIEW = {
   problem: { done: 2, now: "check", cards: ["report", "respond"] },
   resolved: { done: 4, now: null, cards: ["outcome"] },
 };
-const CARDS = ["confirm", "update", "waiting", "paid", "cancelled", "last", "finish", "report", "respond", "sent", "outcome"];
+const CARDS = ["confirm", "start", "update", "waiting", "paid", "cancelled", "last", "finish", "report", "respond", "sent", "outcome"];
 const LABELS = ["Booked", "Working", "Check", "Done"];
 /* J14-05a to 05e. refund: what went back to the customer (null = what you offered) */
 const OUTCOMES = {
@@ -47,7 +48,8 @@ export function initBooking() {
   applyStateParam();
   const id = new URLSearchParams(location.search).get("b") || "funke";
   const all = loadBookings();
-  const b = all.find((x) => x.id === id) || all.find((x) => x.id === "funke");
+  const b = all.find((x) => x.id === id);
+  if (!b) return notFound();
   const toast = initToast();
   const $ = (s, root = document) => root.querySelector(s);
   const set = (key, text) => document.querySelectorAll(`[data-b="${key}"]`).forEach((el) => (el.textContent = text));
@@ -76,7 +78,10 @@ export function initBooking() {
     set("dates", b.dates);
     const phone = $('[data-b="phone"]');
     phone.textContent = b.phone || "";
-    phone.href = b.phone ? `tel:${b.phone.replace(/\s/g, "")}` : "";
+    if (b.phone) phone.href = `tel:${b.phone.replace(/\s/g, "")}`;
+    else phone.removeAttribute("href");
+    $('[data-b-row="address"]').hidden = !b.address;
+    $('[data-b-row="phone"]').hidden = !b.phone;
 
     const [title, sub] = status();
     set("status", title);
@@ -107,8 +112,8 @@ export function initBooking() {
     if (b.state === "needs") set("confirmText", `${b.first} booked and paid. Confirm by ${b.confirmBy} or the booking is cancelled and ${b.she} gets a full refund.`);
     if (b.state === "check") set("held", `${naira(b.amount)} is paid to you when ${b.first} confirms, or automatically on ${b.autoPay}`);
     if (b.state === "paid") {
-      set("paidText", `${b.first} confirmed the job and rated you ${b.rating} stars.`);
-      set("paidPill", `${naira(b.amount)} paid to your bank on ${b.paidOn}`);
+      set("paidText", b.rating ? `${b.first} confirmed the job and rated you ${b.rating} stars.` : `${b.first} confirmed the job.`);
+      set("paidPill", b.payout === "failed" ? `${naira(b.amount)} payout failed, retrying` : b.payout === "way" ? `${naira(b.amount)} on its way to your bank` : `${naira(b.amount)} paid to your bank on ${b.paidOn}`);
     }
     if (b.state === "cancelled") set("reason", b.reason);
     if (b.state === "problem") renderReport();
@@ -123,7 +128,9 @@ export function initBooking() {
       case "confirmed": return ["Booked", `Starts ${b.dates}.`];
       case "working": return ["Work in progress", `Day ${b.day} of ${b.days}. Finishes ${b.ends}.`];
       case "check": return [`Waiting for ${b.first} to confirm`, `You marked the job as done on ${b.markedAt}. ${hoursLeft()} hours left.`];
-      case "paid": return ["Paid", `${naira(b.amount)} paid to your bank on ${b.paidOn}.`];
+      case "paid": return b.payout === "failed" ? ["Payout failed", `The ${naira(b.amount)} payout was returned by the bank. We’ll retry it.`]
+        : b.payout === "way" ? ["Payout on its way", `${naira(b.amount)} sent to your bank on ${b.paidOn}.`]
+        : ["Paid", `${naira(b.amount)} paid to your bank on ${b.paidOn}.`];
       case "problem": {
         const r = b.response;
         if (!r) return [`${b.first} reported a problem`, `Reply by ${b.report.replyBy}`];
@@ -145,8 +152,11 @@ export function initBooking() {
     if (b.state === "resolved") {
       const o = OUTCOMES[b.outcome];
       if (!o.pay) return ["No payout for this booking", `${naira(b.amount)} went back to ${b.first}`];
-      return [`${naira(b.amount - refundOf())} on its way to you`, `Arrives by ${o.pay} · GTBank •••• 6789`];
+      const acct = payoutAccount();
+      return [`${naira(b.amount - refundOf())} on its way to you`, acct ? `Arrives by ${o.pay} · ${acct.short} •••• ${acct.last4}` : `Add a payout account to receive it by ${o.pay}`];
     }
+    if (b.state === "paid" && b.payout === "failed") return [`${naira(b.amount)} payout failed`, "The bank returned it. Check your account on Payouts and we’ll try again"];
+    if (b.state === "paid" && b.payout === "way") return [`${naira(b.amount)} on its way to you`, `Sent to your bank on ${b.paidOn}, arrives within 2 working days`];
     if (b.state === "paid") return [`${naira(b.amount)} paid to you`, `Sent to your bank on ${b.paidOn}`];
     if (b.state === "cancelled") return [`${naira(b.amount)} refunded to ${b.first}`, "Cancelled bookings aren’t paid"];
     if (b.state === "check") return [`${naira(b.amount)} held for you`, `Paid when ${b.first} confirms, or automatically after 48 hours`];
@@ -321,6 +331,21 @@ export function initBooking() {
     }, reduce() ? 0 : 700);
   });
 
+  /* ---------- confirmed: start the job (filled in, no frame) ---------- */
+  $("[data-start-job]").addEventListener("click", (e) => {
+    const btn = e.currentTarget;
+    btn.classList.add("is-busy");
+    setTimeout(() => {
+      btn.classList.remove("is-busy");
+      const day1 = b.dates.split(",")[0];
+      patch({ state: "working", day: 1, days: b.days || 1, ends: b.ends || day1 });
+      render();
+      swapIn();
+      focusStatus();
+      toast({ title: "Job started", text: `${b.first} can see you’ve started. Send an update as you go.` });
+    }, reduce() ? 0 : 600);
+  });
+
   /* ---------- needs-you: confirm / decline ---------- */
   $("[data-confirm]").addEventListener("click", (e) => {
     /* free bookings used up: the J13-11 paywall lives on Your bookings */
@@ -335,6 +360,7 @@ export function initBooking() {
       patch({ state: "confirmed" });
       render();
       swapIn();
+      focusStatus();
       toast({ title: "Booking confirmed", text: `${b.first} can see you’re coming on ${b.startDay} at ${b.startTime}.` });
     }, reduce() ? 0 : 600);
   });
@@ -343,6 +369,7 @@ export function initBooking() {
     patch({ state: "cancelled", reason: `You declined, so ${b.first} was refunded in full.` });
     render();
     swapIn();
+    focusStatus();
     toast({ title: "Booking declined", text: `${b.first} has been refunded.`, undo: () => { patch(before); render(); swapIn(); } });
   });
 
@@ -440,8 +467,7 @@ export function initBooking() {
       patch({ response });
       render();
       swapIn();
-      $("#sent-title").setAttribute("tabindex", "-1");
-      $("#sent-title").focus({ preventScroll: true });
+      focusStatus("#sent-title");
       const TOAST = {
         fix: ["Response sent", `${b.first} knows you’re coming back on ${response.date}.`],
         refund: ["Offer sent", `${b.first} can accept it or ask Hilora to decide.`],
@@ -451,14 +477,30 @@ export function initBooking() {
     }, reduce() ? 0 : 700);
   });
 
+  /* the card holding the focused button goes away, so focus moves to the new heading */
+  function focusStatus(sel = "#status-title") {
+    const el = $(sel);
+    el.setAttribute("tabindex", "-1");
+    el.focus({ preventScroll: true });
+  }
+
   function swapIn() {
     if (reduce()) return;
-    gsap.fromTo([".bz-status", ".bz-bd__side > :not([hidden])"], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power3.out", clearProps: "all" });
+    gsap.fromTo([".bz-status", ".bz-bd__side > :not([hidden])"], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power3.out", clearProps: "all" });
     gsap.fromTo(".bz-track li.is-now .bz-track__dot", { scale: 0.6 }, { scale: 1, duration: 0.5, ease: "back.out(2)", clearProps: "transform" });
   }
 
   render();
   if (b.id === "funke" && (import.meta.env?.DEV || new URLSearchParams(location.search).has("preview"))) addPicker(b);
+}
+
+/* ?b= names a booking that doesn't exist: say so, with a way back */
+function notFound() {
+  document.title = "Booking not found · Hilora";
+  document.querySelector("[data-detail]").hidden = true;
+  document.querySelector("[data-notfound]").hidden = false;
+  document.querySelectorAll('[data-b="title"]').forEach((el) => (el.textContent = "Booking not found"));
+  document.querySelectorAll('[data-b="sub"]').forEach((el) => (el.textContent = ""));
 }
 
 /* ---------- preview picker for Funke's booking (one entry per frame) ---------- */

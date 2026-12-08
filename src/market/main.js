@@ -25,7 +25,7 @@ import { initProfile } from "./profile.js";
 import { initLocate } from "./locate.js";
 import { initQuotes, initCheckout } from "./booking.js";
 import { initJob } from "./job.js";
-import { initJobs } from "./jobs.js";
+import { initJobs, jobLists } from "./jobs.js";
 import { initMessages } from "./messages.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -34,6 +34,8 @@ if (import.meta.env?.DEV) window.gsap = gsap;
 const page = document.body.dataset.page;
 
 initHeader();
+/* the account menu's "My job bookings" count follows the jobs list */
+document.querySelectorAll(".m-account__count").forEach((el) => (el.textContent = jobLists().ongoing.length));
 initMobileMenu();
 initMenus();
 initSaves();

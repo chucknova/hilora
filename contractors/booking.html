@@ -18,12 +18,12 @@
 
       <!-- J12-06a–k: one page, twelve states. The content of each state lives in
            src/market/job-states.js; src/market/job.js renders it. -->
-      <div class="jb" aria-live="polite">
+      <div class="jb">
         <div class="jb__left">
           <!-- status + 4-step tracker -->
           <section class="jb-card jb-status" aria-labelledby="jb-title">
             <div class="jb-status__who"><img class="jb-status__photo" src="" width="32" height="32" alt="" /><p class="jb-status__name"></p></div>
-            <div>
+            <div aria-live="polite" aria-atomic="true">
               <h2 class="jb-status__title" id="jb-title" tabindex="-1"></h2>
               <p class="jb-status__sub"></p>
             </div>
@@ -38,8 +38,8 @@
 
           <section class="jb-card jb-who" aria-label="Your contractor"></section>
 
-          <a href="#" class="jb-card jb-link jb-pay"><span><strong>Payment</strong><span class="jb-link__sub"></span></span><i class="jb-ico jb-ico--chev" aria-hidden="true"></i></a>
-          <a href="#" class="jb-card jb-link jb-help"><span><strong></strong><span class="jb-link__sub"></span></span><i class="jb-ico jb-ico--chev" aria-hidden="true"></i></a>
+          <a href="#" role="button" class="jb-card jb-link jb-pay"><span><strong>Payment</strong><span class="jb-link__sub"></span></span><i class="jb-ico jb-ico--chev" aria-hidden="true"></i></a>
+          <a href="#" role="button" class="jb-card jb-link jb-help"><span><strong></strong><span class="jb-link__sub"></span></span><i class="jb-ico jb-ico--chev" aria-hidden="true"></i></a>
         </div>
 
         <div class="jb__right"></div>

@@ -13,6 +13,7 @@
  */
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motionToggle } from "./utils.js";
 
 const CONFIG = {
   speed: 38, // px per second
@@ -59,12 +60,22 @@ export function initCredsAnimations() {
     gsap.to(loop, { timeScale: 1, duration: CONFIG.easeTime, ease: "power2.in", overwrite: true });
   });
 
+  // Pause / Play, and stop while a keyboard user is inside the strip
+  let stopped = false;
+  let onScreen = true;
+  const sync = () => (stopped || !onScreen ? loop.pause() : loop.play());
+  if (!band.querySelector(".motion-btn")) {
+    band.querySelector(".creds__inner").append(motionToggle({ name: "the moving list", className: "creds__pause", onToggle: (p) => { stopped = p; sync(); } }));
+  }
+  marquee.addEventListener("focusin", () => loop.pause());
+  marquee.addEventListener("focusout", sync);
+
   // pause off-screen
   ScrollTrigger.create({
     trigger: band,
     start: "top bottom",
     end: "bottom top",
-    onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
+    onToggle: (self) => { onScreen = self.isActive; sync(); },
   });
 
   // entrance

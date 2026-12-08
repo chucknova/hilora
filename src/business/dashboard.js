@@ -13,7 +13,8 @@
  * saved (localStorage "hilora:biz") → else active (someone already using the
  * dashboard; the F1 flow saves "review" when the application is sent).
  * The active state's stats are filled-in sample data that agree with the
- * other pages (3 requests, Kemi and Segun booked, Funke's ₦185,000 held, 4.9
+ * other pages and follow this session's changes (3 requests, Segun and Kemi
+ * booked, ₦243,000 held for Funke, Segun and Kemi, 4.9
  * from 38 reviews); the frame itself still shows the empty zeros. The live / declined dialog
  * shows on the first visit in that state ("hilora:biz-seen"); ?state=…&first
  * forces it. Every element tagged data-show="<states>" is shown only in those
@@ -24,6 +25,8 @@ import { store } from "./store.js";
 import { softClose } from "./dialogs.js";
 import { loadProfile } from "./profile-data.js";
 import { confetti } from "./confetti.js";
+import { openRequests } from "./requests-state.js";
+import { loadBookings, naira } from "./bookings-data.js";
 
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -99,12 +102,42 @@ function openDialog(dialog) {
 }
 
 /* J13-16 "How customers see you": the saved display title and the rating */
+/* the active dashboard follows what was done on Requests and Bookings this session */
+function fillCounts() {
+  const stat = (k) => document.querySelector(`[data-stat="${k}"]`);
+  const open = openRequests();
+  stat("requests").textContent = open.length;
+  const today = open.filter((r) => r.soon).length;
+  stat("requests-sub").textContent = open.length ? (today ? `${today} to reply to today` : "None due today") : "All replied to";
+
+  const all = loadBookings();
+  const byId = Object.fromEntries(all.map((b) => [b.id, b]));
+  const upcoming = all.filter((b) => b.state === "needs" || b.state === "confirmed").sort((a, b) => a.at - b.at);
+  stat("upcoming").textContent = upcoming.length;
+  const nextUp = upcoming[0];
+  stat("upcoming-sub").textContent = nextUp ? `Next: ${nextUp.first}, ${nextUp.dates.split(",")[0]}` : "Nothing booked yet";
+  const held = all.filter((b) => ["needs", "confirmed", "working", "check", "problem"].includes(b.state)).reduce((n, b) => n + b.amount, 0);
+  stat("held").textContent = naira(held);
+
+  const task = (k) => document.querySelector(`[data-task="${k}"]`);
+  const urgent = [...open].sort((a, b) => a.due - b.due)[0];
+  task("request").hidden = !urgent;
+  if (urgent && urgent.id !== "tobi") {
+    task("request").querySelector("[data-task-sub]").textContent = `${urgent.title}, ${urgent.area} · ${urgent.dueText}`;
+    task("request").querySelector("[data-task-link]").setAttribute("aria-label", `View the quote request: ${urgent.title}, ${urgent.area}`);
+  }
+  task("kemi").hidden = byId.kemi?.state !== "needs";
+  task("funke").hidden = byId.funke?.state !== "working";
+  document.querySelector("[data-tasks-none]").hidden = !!document.querySelector(".bz-task:not([hidden])");
+}
+
 function fillPreview() {
+  fillCounts();
   document.querySelector("[data-profile-title]").textContent = loadProfile().title;
   document.querySelector("[data-seen-stars]").innerHTML = Array.from({ length: 5 }, () =>
     '<img src="/assets/business/f7/i-star-white.svg" width="16" height="16" alt="" />').join("");
   if (reduce()) return;
-  gsap.from(".bz-task", { autoAlpha: 0, x: -8, duration: 0.4, delay: 0.35, stagger: 0.07, ease: "power2.out", clearProps: "all" });
+  gsap.from(".bz-task:not([hidden])", { autoAlpha: 0, x: -8, duration: 0.4, delay: 0.35, stagger: 0.07, ease: "power2.out", clearProps: "all" });
 }
 
 function render(state) {

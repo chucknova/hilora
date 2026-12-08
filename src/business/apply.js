@@ -147,10 +147,17 @@ export function initApply() {
 
   /* ---------- photo or logo ---------- */
   const preview = form.querySelector("[data-photo-preview]");
+  const photoErr = form.querySelector("[data-photo-err]");
+  const fileErr = form.querySelector("[data-file-err]");
+  const MB5 = 5 * 1048576;
+  const say = (el, text) => { el.textContent = text; el.hidden = !text; };
   form.querySelectorAll("[data-photo]").forEach((input) =>
     input.addEventListener("change", () => {
       const file = input.files?.[0];
-      if (!file || !/^image\/(jpeg|png)$/.test(file.type) || file.size > 5 * 1048576) return;
+      if (!file) return;
+      if (!/^image\/(jpeg|png)$/.test(file.type)) return say(photoErr, "That file isn't a JPG or PNG. Choose a photo in one of those formats.");
+      if (file.size > MB5) return say(photoErr, `That photo is ${(file.size / 1048576).toFixed(1)} MB. Choose one up to 5 MB.`);
+      say(photoErr, "");
       preview.src = URL.createObjectURL(file);
       preview.hidden = false;
       if (!reduce()) gsap.fromTo(preview, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" });
@@ -168,6 +175,9 @@ export function initApply() {
   form.querySelector("[data-file]").addEventListener("change", (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!/^(application\/pdf|image\/(jpeg|png))$/.test(file.type)) return say(fileErr, "Upload your licence as a PDF, JPG or PNG.");
+    if (file.size > 10 * 1048576) return say(fileErr, `That file is ${(file.size / 1048576).toFixed(1)} MB. Upload one up to 10 MB.`);
+    say(fileErr, "");
     fileName.textContent = file.name;
     fileSize.textContent = `${(file.size / 1048576).toFixed(1)} MB`;
     fileRow.classList.remove("is-empty", "is-invalid");
@@ -201,9 +211,17 @@ export function initApply() {
   form.addEventListener("input", clear);
   form.addEventListener("change", clear);
 
-  function check(pane) {
+  /* quiet: report only, so submit can find an earlier step that's incomplete */
+  function check(pane, quiet = false) {
     const bad = [];
     entries.forEach((commit) => commit());
+    if (quiet) {
+      const inside = (el) => { const h = el.closest("[hidden]"); return !h || h === pane; };
+      return ![...pane.querySelectorAll(".bz-input input[required], .bz-input select[required]")].some((i) => inside(i) && i.value.trim() === "")
+        && ![...pane.querySelectorAll("[data-required]")].some((g) => !g.querySelector('[data-chip][aria-pressed="true"]'))
+        && ![...pane.querySelectorAll("[data-required-file]")].some((r) => r.classList.contains("is-empty"))
+        && ![...pane.querySelectorAll(".bz-check input[required]")].some((b) => !b.checked);
+    }
     pane.querySelectorAll(".bz-input input[required], .bz-input select[required]").forEach((input) => {
       if (input.closest("[hidden]")) return;
       const ok = input.value.trim() !== "";
@@ -244,12 +262,18 @@ export function initApply() {
     e.preventDefault();
     if (next.classList.contains("is-busy") || !check(panes[step - 1])) return;
     if (step < 3) return show(step + 1, true);
+    // a resubmit can open straight on step 3, so the earlier steps are checked too
+    const gap = panes.slice(0, 2).findIndex((p) => !check(p, true));
+    if (gap >= 0) {
+      show(gap + 1, true);
+      return void requestAnimationFrame(() => check(panes[gap]));
+    }
     next.classList.add("is-busy");
     setTimeout(() => {
       next.classList.remove("is-busy");
       store.setJSON("hilora:biz", { status: "review" });
       store.remove("hilora:biz-seen");
-      store.remove(DRAFT);
+      save(); // kept, so "View application" and "Fix and resubmit" open the filled form
       openSent(dialog);
     }, reduce() ? 0 : 700);
   });

@@ -10,12 +10,13 @@
  * (plan.js) overrides the page default once there is one.
  */
 import { loadPlan, planStatus } from "./plan.js";
+import { openRequests } from "./requests-state.js";
 
 const FREE_TEXT = {
-  0: "Your first 3 completed bookings are free",
-  1: "2 more completed bookings are free",
-  2: "Next completed booking is your last free one",
-  3: "Subscribe to keep accepting bookings",
+  0: "Your first 3 completed bookings each month are free",
+  1: "2 more free completed bookings this month",
+  2: "Next completed booking is this month’s last free one",
+  3: "Subscribe to keep accepting bookings this month",
 };
 
 export function initSidebar() {
@@ -24,8 +25,10 @@ export function initSidebar() {
 
   const count = document.querySelector("[data-requests-count]");
   if (count && requests) {
-    count.textContent = requests;
-    count.hidden = false;
+    /* the page's figure, less any request answered on the Requests page */
+    const left = openRequests().length;
+    count.textContent = left;
+    count.hidden = left === 0;
   }
 
   renderPlan();
@@ -46,14 +49,14 @@ export function renderPlan() {
     const [t, x] = {
       new: ["Subscribed", `Renews ${sub.renews}`],
       active: ["Monthly plan · Active", `Renews on ${sub.renews}`],
-      failed: ["Payment failed", `Update payment by ${sub.grace || "29 Dec"}`],
+      failed: ["Payment failed", `Update payment by ${sub.grace || "27 Dec"}`],
       lapsed: ["Plan lapsed", "Renew to accept bookings"],
     }[planStatus(plan)];
     title.textContent = t;
     text.textContent = x;
     return;
   }
-  title.textContent = `${used} of 3 free bookings used`;
+  title.textContent = `${used} of 3 free bookings this month`;
   text.textContent = FREE_TEXT[used] ?? FREE_TEXT[3];
   bar.querySelectorAll("i").forEach((b, i) => b.classList.toggle("is-used", i < used));
 }

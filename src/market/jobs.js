@@ -22,6 +22,17 @@
 import { gsap } from "gsap";
 import { ONGOING, PAST } from "./jobs-data.js";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
+import { savedOther } from "./job-other.js";
+
+/* what an Ongoing card turns into once that job is done or cancelled (this
+   page or its own booking page; kept in "hilora:other-jobs") */
+const AFTER = {
+  "done-review": (j) => ({ pill: { text: "Done", tone: "done" }, money: `${j.money.split(" ")[0]} paid`, meta: `${j.meta.split(" · ")[0]} · Finished today`,
+    text: `You confirmed the job. How did ${j.meta.split(" ")[0]} do?`, actions: [{ text: "Leave a review", href: `/contractors/booking.html?job=${j.id}`, kind: "primary" }] }),
+  cancelled: (j) => ({ pill: { text: "Cancelled", tone: "muted" }, money: `${j.money.split(" ")[0]} refunded`, meta: "Cancelled today",
+    text: "You cancelled before work started. Refund sent to your card, usually 3–5 working days.", actions: [{ text: "View refund", href: `/contractors/booking.html?job=${j.id}`, kind: "outline" }] }),
+  problem: () => ({ stage: 2, alert: true, pill: { text: "Under review", tone: "warn" }, text: "Hilora is reviewing both sides. We’ll reply within 2 working days." }),
+};
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STEPS = ["Getting quotes", "Booked", "Check the work", "Done"];
@@ -51,7 +62,7 @@ function liveJob() {
     "done-reviewed": { tab: "past", pill: { text: "Done", tone: "done" }, meta: `${biz} · Finished Sat 21 Nov`, money: `${naira(c.price)} paid`, text: "You rated this job 5 stars.", actions: [{ text: "View receipt", href: "#", kind: "link" }, view("View booking")] },
     "done-auto": { tab: "past", pill: { text: "Done", tone: "done" }, meta: `${biz} · Released Mon 23 Nov`, money: `${naira(c.price)} paid`, text: `Payment was released automatically 48 hours after ${short} marked it done.`, actions: [view("Leave a review")] },
     resolved: { tab: "past", pill: { text: "Partly refunded", tone: "warn" }, meta: `${biz} · Decided Fri 27 Nov`, money: "₦25,000 refunded", text: `Hilora refunded ₦25,000 to your Visa and released ₦160,000 to ${short}.`, actions: [view("View decision")] },
-    cancelled: { tab: "past", pill: { text: "Cancelled", tone: "muted" }, meta: "Cancelled Tue 17 Nov", money: `${naira(c.price + SERVICE_FEE)} refunded`, text: "You cancelled before work started. Refund sent to your card, usually 3 to 5 working days.", actions: [view("View refund")] },
+    cancelled: { tab: "past", pill: { text: "Cancelled", tone: "muted" }, meta: "Cancelled Tue 17 Nov", money: `${naira(c.price + SERVICE_FEE)} refunded`, text: "You cancelled before work started. Refund sent to your card, usually 3–5 working days.", actions: [view("View refund")] },
     "not-confirmed": { tab: "past", pill: { text: "Cancelled", tone: "muted" }, meta: "Cancelled Wed 18 Nov", money: `${naira(c.price + SERVICE_FEE)} refunded`, text: "The contractor didn’t confirm in time, so we cancelled and refunded you in full.", actions: [view("See other quotes")] },
   };
   return { ...base, ...(map[state] || map.working) };
@@ -84,22 +95,37 @@ const cardHTML = (j, tab) => `
     </div>
   </li>`;
 
-export function initJobs() {
+/** Ongoing and past jobs as this session has them (the header count uses it too). */
+export function jobLists() {
   const live = liveJob();
   const lists = { ongoing: [...ONGOING], past: [...PAST] };
+  Object.entries(savedOther()).forEach(([id, st]) => {
+    const i = lists.ongoing.findIndex((j) => j.id === id);
+    if (i < 0 || !AFTER[st]) return;
+    const job = { ...lists.ongoing[i], ...AFTER[st](lists.ongoing[i]) };
+    if (st === "problem") lists.ongoing[i] = job;
+    else { lists.ongoing.splice(i, 1); lists.past.unshift(job); }
+  });
   lists[live.tab].unshift(live);
+  return lists;
+}
+
+export function initJobs() {
+  const lists = jobLists();
   const els = { ongoing: document.querySelector('[data-list="ongoing"]'), past: document.querySelector('[data-list="past"]') };
   const needs = document.querySelector(".mj__needs");
   const toast = document.querySelector(".jb-toast");
 
   function paintCounts() {
+    document.querySelectorAll(".m-account__count").forEach((el) => (el.textContent = lists.ongoing.length));
     document.querySelector('[data-count="ongoing"]').textContent = lists.ongoing.length;
     document.querySelector('[data-count="past"]').textContent = lists.past.length;
     const n = lists.ongoing.filter((j) => j.pill?.tone === "needs").length;
     needs.innerHTML = n ? `<span class="mj-dot" aria-hidden="true"></span>${n} job${n > 1 ? "s" : ""} need${n > 1 ? "" : "s"} you` : "Nothing needs you right now";
   }
+  const EMPTY = { ongoing: "No jobs on the go. Request quotes to get something started.", past: "Finished and cancelled jobs will show up here." };
   function paint(tab) {
-    els[tab].innerHTML = lists[tab].map((j) => cardHTML(j, tab)).join("");
+    els[tab].innerHTML = lists[tab].length ? lists[tab].map((j) => cardHTML(j, tab)).join("") : `<li class="mj-empty">${EMPTY[tab]}</li>`;
   }
   paint("ongoing");
   paint("past");
@@ -123,7 +149,9 @@ export function initJobs() {
     const finish = () => {
       li.remove();
       paintCounts();
+      els.past.querySelector(".mj-empty")?.remove();
       els.past.insertAdjacentHTML("afterbegin", cardHTML(job, "past"));
+      if (!lists.ongoing.length) paint("ongoing");
       say(message);
     };
     if (reduce) return finish();
@@ -137,10 +165,14 @@ export function initJobs() {
   document.querySelector(".mj").addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]");
     if (!b) return;
-    if (b.dataset.act === "confirm-done")
-      retire("ac", { pill: { text: "Done", tone: "done" }, money: "₦45,000 paid", meta: "CoolBreeze Services · Finished today", text: "You confirmed the job. How did CoolBreeze do?", actions: [{ text: "Leave a review", href: "/contractors/booking.html?state=done-review", kind: "primary" }] }, "Thanks. CoolBreeze has been paid.");
+    if (b.dataset.act === "confirm-done") {
+      const all = savedOther();
+      all.ac = "done-review";
+      try { sessionStorage.setItem("hilora:other-jobs", JSON.stringify(all)); } catch {}
+      retire("ac", AFTER["done-review"](lists.ongoing.find((j) => j.id === "ac")), "Thanks. CoolBreeze has been paid.");
+    }
     if (b.dataset.act === "cancel-request")
-      retire("repaint", { pill: { text: "Cancelled", tone: "muted" }, money: "Nothing paid", meta: "Request cancelled today", text: "You cancelled this request before any quotes came in.", actions: [{ text: "Request again", href: "/contractors/results.html", kind: "outline" }] }, "Request cancelled. The painters have been told.");
+      retire("repaint", { pill: { text: "Cancelled", tone: "muted" }, money: "Nothing paid", meta: "Request cancelled today", text: "You cancelled this request before any quotes came in.", actions: [{ text: "Request again", href: "/contractors/results.html?trade=painter", kind: "outline" }] }, "Request cancelled. The painters have been told.");
   });
 
   // tabs

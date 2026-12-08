@@ -25,9 +25,9 @@
 
         <div class="bz-tabs">
           <div class="bz-tabs__list" role="tablist" aria-label="Bookings">
-            <button type="button" class="bz-tab" role="tab" id="tab-active" aria-selected="true" aria-controls="bk-list" data-tab="active">Upcoming and active <span class="bz-tab__count" data-count="active">3</span></button>
-            <button type="button" class="bz-tab" role="tab" id="tab-completed" aria-selected="false" aria-controls="bk-list" tabindex="-1" data-tab="completed">Completed <span class="bz-tab__count" data-count="completed">46</span></button>
-            <button type="button" class="bz-tab" role="tab" id="tab-cancelled" aria-selected="false" aria-controls="bk-list" tabindex="-1" data-tab="cancelled">Cancelled <span class="bz-tab__count" data-count="cancelled">2</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-active" aria-selected="true" aria-controls="bk-panel" data-tab="active">Upcoming and active <span class="bz-tab__count" data-count="active">3</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-completed" aria-selected="false" aria-controls="bk-panel" tabindex="-1" data-tab="completed">Completed <span class="bz-tab__count" data-count="completed">46</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-cancelled" aria-selected="false" aria-controls="bk-panel" tabindex="-1" data-tab="cancelled">Cancelled <span class="bz-tab__count" data-count="cancelled">2</span></button>
           </div>
           <div class="bz-sortwrap">
             <button type="button" class="bz-sort" aria-haspopup="true" aria-expanded="false" aria-controls="sort-menu" data-sort-btn><span>Sort: <span data-sort-label>Date</span></span> <img src="/assets/business/f2/i-sort-chev.svg" width="16" height="16" alt="" /></button>
@@ -39,7 +39,7 @@
         </div>
 
         <div class="bz-main__body bz-bk-body">
-          <ul class="bz-bks" role="list" id="bk-list" aria-labelledby="tab-active" data-list></ul>
+          <div role="tabpanel" id="bk-panel" aria-labelledby="tab-active"><ul class="bz-bks" role="list" id="bk-list" data-list></ul></div>
           <button type="button" class="bz-btn bz-btn--ghost bz-bk-more" data-more hidden>Show more</button>
           <p class="bz-bk-note" data-note><strong>Cancelling a confirmed booking:</strong> 3 cancellations in 90 days pauses your profile. If plans change, message the customer first.</p>
         </div>
@@ -50,9 +50,9 @@
     <dialog class="bz-pw" id="paywall" aria-labelledby="pw-title" aria-describedby="pw-text">
       <form class="bz-pw__choose" data-pw-form novalidate>
         <div class="bz-pw__head">
-          <span class="bz-pw__used">3 of 3 free bookings used</span>
+          <span class="bz-pw__used">3 of 3 free bookings this month</span>
           <h2 class="bz-pw__title" id="pw-title" tabindex="-1">Subscribe to confirm <span data-pw-first>Kemi</span>’s booking</h2>
-          <p class="bz-pw__text" id="pw-text">Your 3 free bookings are used. Subscribe to keep accepting new bookings.</p>
+          <p class="bz-pw__text" id="pw-text">This month’s 3 free bookings are used. Subscribe to keep accepting new bookings.</p>
         </div>
         <fieldset class="bz-pw__pay">
           <legend class="bz-pw__label">How do you want to pay?</legend>
@@ -84,7 +84,7 @@
         <div class="bz-rc__head">
           <span class="bz-rc__check"><img src="/assets/business/f4/i-check-white.svg" width="22" height="22" alt="" /></span>
           <h2 class="bz-rc__title" id="rc-title" tabindex="-1">You’re subscribed to the Monthly plan</h2>
-          <p class="bz-rc__text"><span data-rc="paid">₦10,000 paid today.</span><br /><span data-rc="renewline">Renews on 22 Dec for ₦10,000 a month.</span></p>
+          <p class="bz-rc__text"><span data-rc="paid">₦10,000 paid today.</span><br /><span data-rc="renewline">Renews on 20 Dec for ₦10,000 a month.</span></p>
         </div>
         <section class="bz-rc__next" aria-labelledby="rc-next" data-rc-next>
           <p class="bz-rc__eyebrow">Next up</p>
@@ -108,8 +108,8 @@
           <div class="bz-rc__plan"><p>Monthly plan</p><p>Unlimited quotes and bookings</p></div>
           <dl class="bz-rc__rows">
             <div><dt>Paid today</dt><dd class="is-bold" data-rc="amount">₦10,000</dd></div>
-            <div><dt>Next payment</dt><dd data-rc="renews">22 Dec</dd></div>
-            <div><dt>Paying with</dt><dd data-rc="paying">Card ending 0921</dd></div>
+            <div><dt>Next payment</dt><dd data-rc="renews">20 Dec</dd></div>
+            <div><dt>Paying with</dt><dd data-rc="paying">Visa ending 0921</dd></div>
             <div><dt>Renews</dt><dd data-rc="auto">Automatically, monthly</dd></div>
           </dl>
         </div>

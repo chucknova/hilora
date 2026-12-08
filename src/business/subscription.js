@@ -31,12 +31,12 @@ function view(plan) {
     const paused = left === 0;
     return {
       status,
-      pill: ["Free bookings", "info"],
-      note: [`${Math.min(freeUsed, FREE)} of 3 free bookings used`, "info"],
+      pill: ["No plan yet", "info"],
+      note: [`${Math.min(freeUsed, FREE)} of 3 free bookings used this month`, "info"],
       actions: { pay: "Subscribe for ₦10,000", href: "/business/checkout.html?from=subscription", manage: false },
       details: [
-        { label: "Free bookings", hint: "Your first 3 completed bookings are free", value: `${Math.min(freeUsed, FREE)} of 3 used` },
-        { label: "After that", hint: "Subscribe to keep accepting bookings", value: "₦10,000 a month", strong: true },
+        { label: "Free bookings", hint: "Your first 3 completed bookings each month are free", value: `${Math.min(freeUsed, FREE)} of 3 used` },
+        { label: "After that", hint: "Subscribe to keep accepting bookings this month", value: "₦10,000 a month", strong: true },
         paused
           ? { label: "New bookings", hint: "Subscribe to accept them again", value: "Paused", tone: "danger" }
           : { label: "New bookings", hint: left === 1 ? "1 more free booking, then subscribe" : `${left} more free bookings, then subscribe`, value: "Open", tone: "success" },
@@ -55,7 +55,7 @@ function view(plan) {
   };
   const manage = (methodHint) => [
     { label: "Plan type", value: "Monthly" },
-    { label: "Billing cycle", value: "Monthly, on the 22nd" },
+    { label: "Billing cycle", value: "Monthly, on the 20th" },
     { label: "Payment method", hint: methodHint, value: payWith, action: ["Update", "Update payment method"] },
     { label: "Receipts sent to", value: EMAIL, action: ["Update", "Update receipts email"] },
     history,
@@ -72,7 +72,7 @@ function view(plan) {
         { label: "Recurring charge", hint: "Monthly plan for the next cycle", value: "₦10,000", strong: true },
         { label: "Grace period", hint: "New bookings pause after this date", value: sub.graceFull, tone: "warn" },
       ],
-      manage: manage("Declined on 22 Dec"),
+      manage: manage("Declined on 20 Dec"),
     };
   }
 
@@ -132,6 +132,9 @@ export function initSubscription() {
     const v = view(loadPlan());
     document.body.dataset.plan = v.status;
 
+    /* before a plan, the heading is the free allowance, not the plan you haven't bought */
+    $("name").textContent = v.status === "free" ? "Free bookings" : "Monthly";
+    $("price").innerHTML = v.status === "free" ? "<strong>3</strong> free bookings a month" : "<strong>₦10,000</strong> per month";
     const pill = $("pill");
     pill.textContent = v.pill[0];
     pill.dataset.tone = v.pill[1];

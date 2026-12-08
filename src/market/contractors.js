@@ -22,7 +22,7 @@ export const TRADES = {
     label: "Electrician", plural: "electricians",
     work: ["Rewiring", "Repairs & fault finding", "New installation", "Solar & inverter"],
     examples: "Fix sockets that keep tripping|Install a new distribution board|Full rewire of a 3-bedroom flat|Set up a 5kVA inverter and batteries|Add outdoor security lights",
-    fees: [["Full house wiring", "Conduit, wiring, sockets, lighting and DB for a new build", 650000], ["Solar & inverter install", "Panel mounting, inverter, battery bank and changeover", 180000], ["Fault finding call-out", "Diagnosis and minor repairs, materials extra", 25000]],
+    fees: [["Full house wiring", "Conduit, wiring, sockets, lighting and DB for a new build", 650000], ["Solar & inverter install", "Panel mounting, inverter, battery bank and changeover", 180000], ["Fault finding call-out", "Diagnosis and minor repairs, materials extra", 8000]],
     skills: ["House wiring", "DB installation", "Solar PV", "Inverters", "Earthing", "Fault finding", "Load calculation", "Testing and certification", "Generator changeover", "CCTV cabling", "Smart lighting", "Meter relocation"],
     certs: ["NEMSA Electrical Installer Licence", "COREN Registered Engineering Technician", "Solar PV Installation Certificate", "Site Safety Level 1"],
     promise: "I test every circuit before handover and explain what I’ve done.",
@@ -193,7 +193,7 @@ export const plural = (trade, n = 2) => (n === 1 ? TRADES[trade].plural.replace(
 const OVERRIDES = {
   chinedu: {
     about: "COREN-registered electrical technician handling full house wiring, distribution boards, solar-inverter integration and fault finding. I test and certify every installation before handover.",
-    fees: [{ title: "Full house wiring", desc: "Conduit, wiring, sockets, lighting and DB for a new build", price: 650000 }, { title: "Solar & inverter install", desc: "Panel mounting, inverter, battery bank and changeover", price: 180000 }, { title: "Fault finding call-out", desc: "Diagnosis and minor repairs, materials extra", price: 25000 }],
+    fees: [{ title: "Full house wiring", desc: "Conduit, wiring, sockets, lighting and DB for a new build", price: 650000 }, { title: "Solar & inverter install", desc: "Panel mounting, inverter, battery bank and changeover", price: 180000 }, { title: "Fault finding call-out", desc: "Diagnosis and minor repairs, materials extra", price: 8000 }],
     skills: ["House wiring", "DB installation", "Solar PV", "Inverters", "Earthing", "Fault finding", "Load calculation", "Testing and certification", "Generator changeover", "CCTV cabling"],
     certs: ["COREN Registered Engineering Technician", "NEMSA Electrical Installer Licence", "Solar PV Installation Certificate", "Site Safety Level 1"],
   },

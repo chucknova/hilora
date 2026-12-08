@@ -57,7 +57,7 @@ export function initBookings() {
       case "check":
         return `You marked the job as done. ${S} ${b.she === "they" ? "have" : "has"} until ${b.autoPay} to check it, then you’re paid automatically.`;
       case "paid":
-        return `Paid to your bank on ${b.paidOn}. ${b.first} rated you ${b.rating} stars.`;
+        return `${b.payout === "failed" ? `Payout failed on ${b.paidOn}, retrying` : b.payout === "way" ? `Sent to your bank on ${b.paidOn}` : `Paid to your bank on ${b.paidOn}`}.${b.rating ? ` ${b.first} rated you ${b.rating} ${b.rating === 1 ? "star" : "stars"}.` : ""}`;
       case "problem":
         if (!b.response) return `${b.first} reported a problem: ${b.report.reason.charAt(0).toLowerCase()}${b.report.reason.slice(1)}. Reply by ${b.report.replyBy}.`;
         return b.response.kind === "fix" ? `You’re going back on ${b.response.date}. ${b.first} confirms once it’s fixed.`
@@ -108,7 +108,7 @@ export function initBookings() {
     const list = sorted(inTab(tab));
     const visible = tab === "completed" ? list.slice(0, shown) : list;
     listEl.innerHTML = visible.length ? visible.map(cardHTML).join("") : `<li class="bz-bk-empty">${EMPTY[tab]}</li>`;
-    listEl.setAttribute("aria-labelledby", `tab-${tab}`);
+    listEl.closest("[role=tabpanel]").setAttribute("aria-labelledby", `tab-${tab}`);
     moreBtn.hidden = visible.length >= list.length;
     tabs.forEach((t) => (t.querySelector("[data-count]").textContent = inTab(t.dataset.tab).length));
     if (animate && !reduce()) gsap.fromTo(listEl.children, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.03, ease: "power2.out", clearProps: "all" });
@@ -202,8 +202,14 @@ export function initBookings() {
     const b = find(id);
     const before = { state: b.state, reason: b.reason };
     const card = listEl.querySelector(`[data-id="${id}"]`);
+    const nextId = card?.nextElementSibling?.dataset.id || card?.previousElementSibling?.dataset.id;
     update(id, { state: "cancelled", reason: `You declined, so ${b.first} was refunded in full.` });
-    const done = () => render(false);
+    /* the card goes away, so focus moves to the next booking (or the tab) rather than being lost */
+    const done = () => {
+      render(false);
+      const next = nextId && listEl.querySelector(`[data-id="${nextId}"] a, [data-id="${nextId}"] button`);
+      (next || document.querySelector('.bz-tab[aria-selected="true"]'))?.focus({ preventScroll: !next });
+    };
     if (card && !reduce()) gsap.to(card, { height: 0, autoAlpha: 0, marginTop: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", duration: 0.3, ease: "power2.in", onComplete: done });
     else done();
     toast({
@@ -231,7 +237,7 @@ export function initBookings() {
     const lapsed = planStatus() === "lapsed";
     paywall.querySelector(".bz-pw__used").textContent = lapsed ? "Plan lapsed" : pwCopy.used;
     paywall.querySelector("#pw-title").innerHTML = lapsed ? "Renew to confirm <span data-pw-first></span>’s booking" : pwCopy.title;
-    paywall.querySelector("#pw-text").textContent = lapsed ? "Your plan lapsed on 29 Dec, so new bookings are paused. Renew to accept them again." : pwCopy.text;
+    paywall.querySelector("#pw-text").textContent = lapsed ? "Your plan lapsed on 27 Dec, so new bookings are paused. Renew to accept them again." : pwCopy.text;
     paywall.querySelector(".bz-pw__go").textContent = lapsed ? "Renew ₦10,000 & confirm booking" : pwCopy.go;
     paywall.dataset.renew = lapsed ? "1" : "";
     paywall.querySelectorAll("[data-pw-first]").forEach((el) => (el.textContent = find(id).first));
@@ -325,7 +331,7 @@ function addPicker() {
     resetPlan();
     sessionStorage.removeItem("hilora:bookings");
     if (i === 2) {
-      savePlan({ freeUsed: FREE, sub: { method: "card", status: "new", paidOn: "22 Nov", renews: "22 Dec", renewsFull: "22 Dec 2026", receipt: "HL-SUB-2611-0921", amount: 10000, payments: 1, failedPayments: 0, last: "22 Nov" } });
+      savePlan({ freeUsed: FREE, sub: { method: "card", status: "new", paidOn: "20 Nov", renews: "20 Dec", renewsFull: "20 Dec 2026", receipt: "HL-SUB-2611-0921", amount: 10000, payments: 1, failedPayments: 0, last: "20 Nov" } });
       saveBooking("kemi", { state: "confirmed" });
     }
     location.href = `${location.pathname}${FRAMES[i][1]}${FRAMES[i][1] ? "&" : "?"}preview`;

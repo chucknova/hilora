@@ -8,7 +8,8 @@
  */
 import { gsap } from "gsap";
 import { fadeClose, riseOpen } from "./dialogs.js";
-import { NEW, QUOTED, EXPIRED, REASONS } from "./requests-data.js";
+import { QUOTED, EXPIRED, REASONS } from "./requests-data.js";
+import { loadHandled, saveHandled, openRequests } from "./requests-state.js";
 
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Nigerian mobile numbers, with or without +234 and spaces or dashes */
@@ -21,10 +22,12 @@ const EMPTY = {
 };
 
 export function initRequests() {
-  const lists = { new: [...NEW], quoted: [...QUOTED], expired: [...EXPIRED] };
-  const picked = { new: "tobi", quoted: lists.quoted[0].id, expired: lists.expired[0].id };
+  const handled = loadHandled();
+  const lists = { new: openRequests(), quoted: [...handled.sent, ...QUOTED], expired: [...EXPIRED] };
+  const first = lists.new.find((r) => r.id === "tobi") ? "tobi" : lists.new[0]?.id;
+  const picked = { new: first, quoted: lists.quoted[0].id, expired: lists.expired[0].id };
   let tab = "new";
-  let current = "tobi";
+  let current = first;
 
   const listEl = document.querySelector("[data-list]");
   const detail = document.querySelector("[data-detail]");
@@ -50,7 +53,7 @@ export function initRequests() {
   }
   function renderList() {
     listEl.innerHTML = lists[tab].map(rowHTML).join("");
-    listEl.setAttribute("aria-labelledby", `tab-${tab}`);
+    listEl.closest("[role=tabpanel]").setAttribute("aria-labelledby", `tab-${tab}`);
     markCurrent();
   }
   function markCurrent() {
@@ -192,22 +195,36 @@ export function initRequests() {
     listEl.querySelector(`[data-req="${selectId}"]`)?.focus();
   }
 
-  /* Decline: gone from New, with Undo in the toast */
+  /* Decline: gone from New, with Undo in the toast. Declines made while the
+     toast is still up are gathered, so Undo brings every one of them back. */
+  let undone = [];
   function decline() {
     if (tab !== "new" || !current) return;
     const { r, i, next } = takeFromNew(current);
+    handled.declined.push(r.id);
+    saveHandled(handled);
+    if (toastEl.hidden || !undoFn) undone = [];
+    undone.push({ r, i });
     const row = listEl.querySelector(`[data-req="${r.id}"]`)?.closest("li");
     const finish = () => refreshNew(next?.id);
     if (row && !reduce()) gsap.to(row, { height: 0, autoAlpha: 0, overflow: "hidden", duration: 0.25, ease: "power2.in", onComplete: finish });
     else finish();
+    const names = undone.map((d) => `${d.r.name}’s`);
     toast({
-      title: "Request declined",
-      text: `${r.name}’s request is no longer in your list.`,
+      title: undone.length > 1 ? `${undone.length} requests declined` : "Request declined",
+      text: undone.length > 1
+        ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)} requests are no longer in your list.`
+        : `${r.name}’s request is no longer in your list.`,
       undo: () => {
-        lists.new.splice(i, 0, r);
-        picked.new = r.id;
+        const back = undone.reverse();
+        undone = [];
+        back.forEach((d) => lists.new.splice(Math.min(d.i, lists.new.length), 0, d.r));
+        handled.declined = handled.declined.filter((id) => !back.some((d) => d.r.id === id));
+        saveHandled(handled);
+        const top = back.at(-1).r.id; // the first one declined
+        picked.new = top;
         if (tab !== "new") setTab("new");
-        refreshNew(r.id);
+        refreshNew(top);
       },
     });
   }
@@ -215,7 +232,7 @@ export function initRequests() {
 
   renderList();
   current = null;
-  show("tobi", false);
+  show(first, false);
   updateCounts();
 
   /* ---------- the quote dialog ---------- */
@@ -289,11 +306,14 @@ export function initRequests() {
     setTimeout(() => {
       send.classList.remove("is-busy");
       const { r, next } = takeFromNew(current);
-      lists.quoted.unshift({
+      const quote = {
         ...r, when: "Just now", at: 200, price: Number(price.value.replace(/\D/g, "")),
         start: form.elements.start.selectedOptions[0].text, takes: form.elements.takes.value.trim(),
         note: note.value.trim(), status: "sent", sent: "today", left: "7 days", read: true,
-      });
+      };
+      lists.quoted.unshift(quote);
+      handled.sent.unshift(quote);
+      saveHandled(handled);
       picked.quoted = r.id; // Quoted opens on the quote just sent
       refreshNew(next?.id);
       fadeClose(dialog, () => toast({
@@ -348,13 +368,15 @@ export function initRequests() {
   }
 }
 
-/* "Can start": the next 14 days, written like the design ("Thu 19 Nov") */
+/* "Can start": the next 14 days from the prototype's today (Fri 20 Nov 2026),
+   written like the design ("Thu 19 Nov") */
 function fillDays(select) {
   select.add(new Option("", "", true, true));
-  const d = new Date();
+  const d = new Date(2026, 10, 20);
+  const pad = (n) => String(n).padStart(2, "0");
   for (let i = 0; i < 14; i++, d.setDate(d.getDate() + 1)) {
     const label = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
-    select.add(new Option(label, d.toISOString().slice(0, 10)));
+    select.add(new Option(label, `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`));
   }
 }
 

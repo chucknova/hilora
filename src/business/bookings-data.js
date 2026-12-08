@@ -38,7 +38,12 @@ const ACTIVE = [
   },
 ];
 
-/* 46 completed jobs: a mix of the trade's usual work across the four areas */
+/* 46 completed jobs: a mix of the trade's usual work across the four areas.
+   Ratings follow the 38 reviews (34 five-star, 3 four-star, 1 three-star);
+   8 customers left none. c1's payout is on its way; c4's payout failed (Payouts). */
+const NO_REVIEW = new Set([5, 11, 17, 23, 29, 35, 41, 45]);
+const FOUR = new Set([3, 15, 27]);
+const THREE = 9;
 const PEOPLE = [
   ["Chidi", "Eze", "he", "his"], ["Bisi", "Adeyemi", "she", "her"], ["Tunde", "Ojo", "he", "his"], ["Aisha", "Bello", "she", "her"],
   ["Emeka", "Nwosu", "he", "his"], ["Ifeoma", "Okafor", "she", "her"], ["Yemi", "Alabi", "they", "their"], ["Halima", "Musa", "she", "her"],
@@ -56,8 +61,8 @@ const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function completed() {
   const out = [];
-  /* walk back from Mon 16 Nov 2026, one job every two or three days */
-  const d = new Date(2026, 10, 16);
+  /* walk back from Thu 19 Nov 2026, one job every two or three days */
+  const d = new Date(2026, 10, 19);
   for (let i = 0; i < 46; i++) {
     const [first, last, she, her] = PEOPLE[(i * 5) % PEOPLE.length];
     const [title, amount] = JOBS[(i * 7) % JOBS.length];
@@ -66,7 +71,8 @@ function completed() {
     out.push({
       id: `c${i + 1}`, state: "paid", title, first, name: `${first} ${last}`, short: `${first} ${last[0]}.`, initials: first[0] + last[0],
       she, her, area, when: date, dates: date, paidOn: date, amount, ref: `HB-${String(2600 - i * 7).padStart(4, "0")}-${String(400 - i * 3).padStart(4, "0")}`,
-      rating: i % 6 === 3 ? 4 : 5, at: -i, updates: [{ text: "All done and tested. Thank you for booking.", when: date, photos: 0 }],
+      rating: NO_REVIEW.has(i) ? null : i === THREE ? 3 : FOUR.has(i) ? 4 : 5, at: -i,
+      payout: i === 0 ? "way" : i === 3 ? "failed" : "paid", updates: [{ text: "All done and tested. Thank you for booking.", when: date, photos: 0 }],
     });
     d.setDate(d.getDate() - (i % 2 ? 3 : 2));
   }

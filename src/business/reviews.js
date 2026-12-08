@@ -70,11 +70,14 @@ export function initReviews() {
 
   /* ---------- one review ---------- */
   function actionsHTML(r) {
+    const reply = `<button type="button" class="bz-rvbtn" data-reply>${r.reply ? "Edit reply" : `<img src="/assets/business/f7/i-reply-btn.svg" width="18" height="18" alt="" />Reply`}</button>`;
     if (r.reported) {
-      return `<p class="bz-rvi__reported" tabindex="-1" data-reported><img src="/assets/business/f7/i-flag-muted.svg" width="16" height="16" alt="" />Reported. Hilora is checking this review.</p>`;
+      /* J13-18d shows the reported line; you can still reply while Hilora checks */
+      return `<p class="bz-rvi__reported" tabindex="-1" data-reported><img src="/assets/business/f7/i-flag-muted.svg" width="16" height="16" alt="" />Reported. Hilora is checking this review.</p>
+      <div class="bz-rvi__actions">${reply}</div>`;
     }
     return `<div class="bz-rvi__actions">
-      <button type="button" class="bz-rvbtn" data-reply>${r.reply ? "Edit reply" : `<img src="/assets/business/f7/i-reply-btn.svg" width="18" height="18" alt="" />Reply`}</button>
+      ${reply}
       <button type="button" class="bz-rvi__report" data-report><img src="/assets/business/f7/i-flag.svg" width="16" height="16" alt="" /><span>Report</span></button>
     </div>`;
   }
@@ -266,6 +269,7 @@ export function initReviews() {
   const closeReport = (done) => fadeClose(dialog, done);
   dialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeReport(() => focusItem(reporting, "[data-report]"))));
   dialog.addEventListener("cancel", (e) => { e.preventDefault(); closeReport(() => focusItem(reporting, "[data-report]")); });
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) closeReport(() => focusItem(reporting, "[data-report]")); });
   rMore.addEventListener("input", () => rMore.closest(".bz-input").classList.toggle("is-filled", rMore.value !== ""));
   rForm.addEventListener("change", () => {
     if (rForm.reason.value) {

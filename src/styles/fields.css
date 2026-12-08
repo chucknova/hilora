@@ -201,7 +201,7 @@
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
   .fields__row { height: 420px; }
-  .field__tab span { font-size: 13px; }
+  .field__tab span { font-size: 14px; }
 }
 /* tablets and phones: the same idea stacked vertically — closed rows, one open */
 @media (max-width: 900px) {

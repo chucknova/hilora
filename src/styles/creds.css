@@ -20,7 +20,7 @@
   flex-shrink: 0;
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.5;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -67,7 +67,7 @@
 }
 .cred__name {
   font-family: var(--font-ui);
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.35;
   color: rgba(255, 255, 255, 0.55);
   white-space: nowrap;
@@ -89,3 +89,5 @@
   .cred { padding: 14px 28px 14px 0; margin-right: 28px; }
   .cred__abbr { font-size: 17px; }
 }
+
+.creds__pause { margin-right: var(--gutter); }

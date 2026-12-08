@@ -11,6 +11,7 @@
 import { gsap } from "gsap";
 import { loadProfile, saveProfile } from "./profile-data.js";
 import { initToast } from "./toast.js";
+import { fadeClose, riseOpen } from "./dialogs.js";
 
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SHOWN = 5; // photo tiles in the frame before the add tile
@@ -31,7 +32,7 @@ export function initProfile() {
   const rowsEl = form.querySelector("[data-services]");
   const saveBtn = form.querySelector('[type="submit"]');
   const toast = initToast();
-  const added = []; // object URLs of photos added on this visit (shown first)
+  const added = []; // photos added on this visit, shown first: { src, saved }
   let pending = 0; // of those, how many are not saved yet
 
   title.value = profile.title;
@@ -40,7 +41,8 @@ export function initProfile() {
   /* ---------- photos ---------- */
   function renderPhotos() {
     photosEl.querySelectorAll(".bz-pf__photo").forEach((li) => li.remove());
-    const real = added.map((src) => `<li class="bz-pf__photo is-real"><img src="${src}" alt="" /></li>`);
+    const real = added.map(({ src }, i) => `<li class="bz-pf__photo is-real"><img src="${src}" alt="New photo ${i + 1}" />
+      <button type="button" class="bz-pf__unphoto" aria-label="Remove new photo ${i + 1}" data-unphoto="${i}"><img src="/assets/business/f7/i-close.svg" width="16" height="16" alt="" /></button></li>`);
     const blanks = Array.from({ length: Math.max(0, SHOWN - added.length) }, () =>
       `<li class="bz-pf__photo"><img src="/assets/business/f7/i-image.svg" width="22" height="22" alt="" /></li>`);
     addTile.insertAdjacentHTML("beforebegin", [...real, ...blanks].join(""));
@@ -48,7 +50,7 @@ export function initProfile() {
   }
   photoInput.addEventListener("change", () => {
     const files = [...photoInput.files].filter((f) => f.type.startsWith("image/"));
-    files.forEach((f) => added.unshift(URL.createObjectURL(f)));
+    files.forEach((f) => added.unshift({ src: URL.createObjectURL(f), saved: false }));
     pending += files.length;
     photoInput.value = "";
     if (!files.length) return;
@@ -56,6 +58,20 @@ export function initProfile() {
     if (!reduce()) gsap.from(photosEl.querySelectorAll(".bz-pf__photo.is-real"), { scale: 0.85, autoAlpha: 0, duration: 0.35, stagger: 0.05, ease: "back.out(1.7)", clearProps: "all" });
   });
   renderPhotos();
+  /* a photo added on this visit can be taken off again */
+  photosEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-unphoto]");
+    if (!btn) return;
+    const i = Number(btn.dataset.unphoto);
+    const [gone] = added.splice(i, 1);
+    URL.revokeObjectURL(gone.src);
+    if (gone.saved) {
+      profile.photos -= 1;
+      saveProfile(profile);
+    } else pending -= 1;
+    renderPhotos();
+    (photosEl.querySelector(`[data-unphoto="${Math.min(i, added.length - 1)}"]`) || photoInput).focus();
+  });
 
   /* ---------- services ---------- */
   let uid = 0;
@@ -142,7 +158,9 @@ export function initProfile() {
     setTimeout(() => {
       Object.assign(profile, { title: t, about: about.value.trim(), services, photos: profile.photos + pending });
       pending = 0;
+      added.forEach((p) => (p.saved = true));
       saveProfile(profile);
+      snapshot = state();
       saveBtn.classList.remove("is-busy");
       renderPhotos();
       toast({
@@ -151,6 +169,32 @@ export function initProfile() {
       });
     }, 600);
   });
+
+  /* ---------- leaving with unsaved edits (Cancel, Back) ---------- */
+  function state() {
+    const rows = [...rowsEl.querySelectorAll(".bz-pf__row")].map((li) => [li.querySelector(".bz-pf__svc").value.trim(), li.querySelector(".bz-pf__price input").value.trim()]);
+    return JSON.stringify([title.value.trim(), about.value.trim(), rows.filter((r) => r[0] || r[1])]);
+  }
+  let snapshot = state();
+  const dirty = () => pending > 0 || state() !== snapshot;
+  const discard = document.getElementById("discard-dialog");
+  let leaveTo = "/business/dashboard.html";
+  let opener = null;
+  document.querySelectorAll(".bz-pf [data-cancel], .bz-top .bz-back").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      if (!dirty()) return;
+      e.preventDefault();
+      leaveTo = a.href;
+      opener = a;
+      discard.querySelector("[data-discard]").href = leaveTo;
+      riseOpen(discard);
+      discard.querySelector("[data-autofocus]").focus();
+    })
+  );
+  const keep = () => fadeClose(discard, () => opener?.focus());
+  discard.querySelector("[data-keep]").addEventListener("click", keep);
+  discard.addEventListener("cancel", (e) => { e.preventDefault(); keep(); });
+  discard.addEventListener("click", (e) => { if (e.target === discard) keep(); });
 
   if (!reduce()) gsap.from(form, { autoAlpha: 0, y: 10, duration: 0.45, ease: "power2.out", clearProps: "all" });
 }

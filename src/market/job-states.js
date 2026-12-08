@@ -242,7 +242,7 @@ export function payment(state, c, m, { hold = false } = {}) {
   const short = c.business.split(" ").slice(0, 2).join(" ");
   const paid = { title: "Paid", sub: "Tue 17 Nov, 9:41am", mode: "done" };
   const charges = [["Quote", m.quote], ["Hilora service fee", "₦1,500"]];
-  const refundBack = "back to Visa ending 4417, usually within 5 to 10 working days";
+  const refundBack = "back to Visa ending 4417, usually within 3–5 working days";
 
   if (hold || state === "problem")
     return {
@@ -274,7 +274,7 @@ export function payment(state, c, m, { hold = false } = {}) {
         state === "cancelled"
           ? { title: "Booking cancelled", sub: "Tue 17 Nov, before the work started", mode: "done" }
           : { title: "The contractor didn’t confirm", sub: "Wed 18 Nov, so we cancelled the booking", mode: "done" },
-        { title: "Refund sent", sub: `Back the way you paid, usually within 5 to 10 working days`, mode: "done" },
+        { title: "Refund sent", sub: `Back the way you paid, usually within 3–5 working days`, mode: "done" },
       ],
       rows: [["Total paid", m.total]], total: ["Refunded to you", m.total],
     };

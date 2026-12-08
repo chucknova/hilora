@@ -56,7 +56,7 @@ const THREADS = (() => {
     },
     {
       id: "kemi", booked: true, name: kemi.business, person: kemi.first, photo: kemi.photo, unread: 1, time: "2:15pm",
-      meta: "AC servicing, 2 split units · Check the work", view: { text: "View booking", href: "/contractors/booking.html?state=check" },
+      meta: "AC servicing, 2 split units · Check the work", view: { text: "View booking", href: "/contractors/booking.html?job=ac" },
       log: [
         { day: "Sat 14 Nov · Booking confirmed" },
         { from: "them", text: "Good afternoon Funke. We’ll come on Friday at 11am for the two split units. Please make sure there’s power for testing.", time: "Sat 1:20pm" },
@@ -69,7 +69,7 @@ const THREADS = (() => {
     },
     {
       id: "daniel", booked: false, name: anon(daniel), photo: daniel.photo, time: "10:12am",
-      meta: "Generator servicing, 7.5kVA · Waiting for them to confirm", view: { text: "View booking", href: "/contractors/booking.html?state=waiting" },
+      meta: "Generator servicing, 7.5kVA · Waiting for them to confirm", view: { text: "View booking", href: "/contractors/booking.html?job=generator" },
       log: [
         { day: "Today · Paid, waiting for confirmation" },
         { from: "me", text: "Hi, it’s a 7.5kVA petrol generator. It hasn’t been serviced in about 6 months and it smokes a little at start-up.", time: "10:12am" },
@@ -78,7 +78,7 @@ const THREADS = (() => {
     },
     {
       id: "ifeoma", booked: true, name: ifeoma.business, person: ifeoma.first, photo: ifeoma.photo, time: "Wed",
-      meta: "Retile bathroom floor · Under review", view: { text: "View booking", href: "/contractors/booking.html?state=problem" },
+      meta: "Retile bathroom floor · Under review", view: { text: "View booking", href: "/contractors/booking.html?job=tiles" },
       log: [
         { day: "Mon 16 Nov · Booking confirmed" },
         { from: "them", text: "We’ll start on Tuesday morning. Please clear the bathroom the night before.", time: "Mon 9:30am" },

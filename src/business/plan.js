@@ -8,20 +8,21 @@
  *   { freeUsed: 3, sub: { method, receipt, … } }  subscribed (J13-12b)
  * sub.status moves through the Subscription frames:
  *   "new"     just paid (J13-12b sidebar says "Subscribed")
- *   "active"  J13-13a  Monthly plan · Active, renews 22 Dec
- *   "failed"  J13-13   the 22 Dec renewal was declined; 7 days' grace to 29 Dec
- *   "lapsed"  J13-13b  the last retry failed on 29 Dec; new bookings paused
- * Dates follow the design, where "today" is Sun 22 Nov 2026.
+ *   "active"  J13-13a  Monthly plan · Active, renews 20 Dec
+ *   "failed"  J13-13   the 20 Dec renewal was declined; 7 days' grace to 27 Dec
+ *   "lapsed"  J13-13b  the last retry failed on 27 Dec; new bookings paused
+ * Dates are counted from the prototype's "today", Fri 20 Nov 2026 (the design used 22 Nov):
+ * renewal a month on, 7 days' grace after a failed payment.
  */
 const KEY = "hilora:plan";
 export const FREE = 3;
 export const PRICE = 10000;
-export const TODAY = "22 Nov";
-export const RENEWS = "22 Dec";
-export const RENEWS_FULL = "22 Dec 2026";
+export const TODAY = "20 Nov";
+export const RENEWS = "20 Dec";
+export const RENEWS_FULL = "20 Dec 2026";
 
 export const METHODS = {
-  card: { label: "Card", paying: "Card ending 0921", renews: "Automatically, monthly" },
+  card: { label: "Card", paying: "Visa ending 0921", renews: "Automatically, monthly" },
   transfer: { label: "Bank transfer", paying: "Bank transfer", renews: "You renew each month" },
   ussd: { label: "USSD", paying: "USSD", renews: "You renew each month" },
 };
@@ -92,9 +93,9 @@ export function settlePlan() {
 
 /* The renewal frames, as stored plans (also used by the preview pickers). */
 const STATES = {
-  active: { status: "active", payments: 1, failedPayments: 0, last: "22 Nov" },
-  failed: { status: "failed", payments: 2, failedPayments: 1, last: "22 Dec", grace: "29 Dec", graceFull: "29 Dec 2026" },
-  lapsed: { status: "lapsed", payments: 3, failedPayments: 2, last: "29 Dec", lapsedOn: "29 Dec", lapsedFull: "29 Dec 2026" },
+  active: { status: "active", payments: 1, failedPayments: 0, last: "20 Nov" },
+  failed: { status: "failed", payments: 2, failedPayments: 1, last: "20 Dec", grace: "27 Dec", graceFull: "27 Dec 2026" },
+  lapsed: { status: "lapsed", payments: 3, failedPayments: 2, last: "27 Dec", lapsedOn: "27 Dec", lapsedFull: "27 Dec 2026" },
 };
 export function setPlanState(state, method = "card") {
   if (state === "free") return savePlan({ freeUsed: 2, sub: null });

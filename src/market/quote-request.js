@@ -115,10 +115,35 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
   rules.forEach(([field, ok]) =>
     field.addEventListener("input", () => field.getAttribute("aria-invalid") === "true" && check(field, ok(field.value.trim())))
   );
+  /* "Pick dates": both set, not before today (Fri 20 Nov 2026 in this prototype), To on or after From */
+  const TODAY = "2026-11-20";
+  const datesErr = form.querySelector(".qr-dates__err");
+  function checkDates() {
+    if (form.when.value !== "dates") return (datesErr.hidden = true);
+    const from = form.from.value;
+    const to = form.to.value;
+    const msg = !from || !to ? "Pick both dates, or choose another option."
+      : from < TODAY ? "The first date can’t be in the past."
+      : to < from ? "The last date has to be on or after the first."
+      : "";
+    [form.from, form.to].forEach((f) => {
+      const bad = !!msg && (!f.value || (f === form.from && from < TODAY) || (f === form.to && to < from));
+      f.closest(".qr-field").classList.toggle("is-invalid", bad);
+      f.setAttribute("aria-invalid", String(bad));
+    });
+    datesErr.textContent = msg;
+    datesErr.hidden = !msg;
+    return !msg;
+  }
+  [form.from, form.to].forEach((f) => f.addEventListener("change", () => datesErr.hidden || checkDates()));
+  form.querySelectorAll('input[name="when"]').forEach((r) => r.addEventListener("change", () => datesErr.hidden || checkDates()));
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const bad = rules.filter(([field, ok]) => !check(field, ok(field.value.trim())));
+    const datesOk = checkDates();
     if (bad.length) return bad[0][0].focus();
+    if (!datesOk) return (form.from.value && form.from.value >= TODAY ? form.to : form.from).focus();
     hints.stop();
     next();
   });
@@ -153,6 +178,7 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
     });
     addWrap.hidden = false;
     datesRow.hidden = true;
+    datesErr.hidden = true;
     area.reset();
     form.querySelectorAll(".is-invalid").forEach((f) => f.classList.remove("is-invalid"));
     form.querySelectorAll("[aria-invalid]").forEach((f) => f.removeAttribute("aria-invalid"));

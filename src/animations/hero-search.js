@@ -412,6 +412,16 @@ export function initHeroSearch(stage, { animate = true } = {}) {
     gsap.set([pill, status, glow], { autoAlpha: 0 });
     render(QUERIES[0].results);
     place();
+    /* chips and the search bar still swap the results, just without the typing */
+    const show = (i) => { render(QUERIES[i].results); place(); };
+    document.querySelectorAll("[data-demo-query]").forEach((chip) =>
+      chip.addEventListener("click", (e) => { e.preventDefault(); show(Number(chip.dataset.demoQuery)); }));
+    const bar = document.querySelector(".hero .search");
+    bar?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const typed = bar.querySelector('input[name="q"]').value.trim();
+      if (typed) show(bestMatch(typed));
+    });
     return { start() {} };
   }
 

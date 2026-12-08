@@ -25,10 +25,13 @@ const $ = (sel) => document.querySelector(sel);
 const AVAIL = { today: "Today", week: "This week", later: "From next week" };
 
 export function initProfile() {
-  const c = byId(new URLSearchParams(location.search).get("id")) || byId("chinedu");
+  const params = new URLSearchParams(location.search);
+  const c = byId(params.get("id")) || byId("chinedu");
   const p = profile(c);
   const many = cap(TRADES[c.trade].plural);
-  const results = `/contractors/results.html?trade=${c.trade}&area=${encodeURIComponent(c.area)}`;
+  /* back to the area the visitor searched (results passes it on), else the contractor's own */
+  const area = encodeURIComponent(params.get("area") || c.area);
+  const results = `/contractors/results.html?trade=${c.trade}&area=${area}`;
 
   document.title = `${c.name}, ${c.role} · Hilora`;
   document.querySelector('meta[name="description"]')?.setAttribute("content", `${c.role} in ${c.area}, Lagos. ${c.rating} stars from ${c.reviews} verified bookings.`);
@@ -58,7 +61,7 @@ export function initProfile() {
   facts[0].textContent = `${c.area}, Lagos · ${c.covers}`;
   facts[1].textContent = AVAIL[c.available];
   facts[2].textContent = `Within ${c.replyHours === 1 ? "1 hour" : `${c.replyHours} hours`}`;
-  $(".prof-card__actions .m-btn--primary").href = `/contractors/results.html?trade=${c.trade}&add=${c.id}`;
+  $(".prof-card__actions .m-btn--primary").href = `${results}&add=${c.id}`;
   $(".prof-save").dataset.id = c.id;
   try {
     if (JSON.parse(sessionStorage.getItem("hilora:saved") || "[]").includes(c.id)) {

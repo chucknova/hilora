@@ -46,7 +46,7 @@
                   <button type="button" class="bz-convo" data-convo="tobi">
                     <span class="bz-avatar bz-avatar--lg">T</span>
                     <span class="bz-convo__copy">
-                      <span class="bz-convo__line"><strong>Tobi, Surulere</strong><span class="bz-convo__time" data-time>Tue</span></span>
+                      <span class="bz-convo__line"><strong>Tobi, Surulere</strong><span class="bz-convo__time" data-time>10:03am</span></span>
                       <span class="bz-convo__last" data-last>How soon can you come today?</span>
                     </span>
                   </button>
@@ -55,12 +55,13 @@
                   <button type="button" class="bz-convo" data-convo="support">
                     <span class="bz-avatar bz-avatar--lg bz-avatar--navy">H</span>
                     <span class="bz-convo__copy">
-                      <span class="bz-convo__line"><strong>Hilora support</strong><span class="bz-convo__time" data-time>Tue</span></span>
+                      <span class="bz-convo__line"><strong>Hilora support</strong><span class="bz-convo__time" data-time>10:03am</span></span>
                       <span class="bz-convo__last" data-last>Your booking is confirmed.</span>
                     </span>
                   </button>
                 </li>
               </ul>
+              <p class="bz-convos__none" role="status" data-search-none hidden></p>
             </section>
 
             <!-- thread -->
@@ -72,7 +73,7 @@
                   <p data-thread-sub>Full rewire of a 3-bedroom flat · In progress · <span class="bz-nowrap">Booking HB-2611-0418</span></p>
                 </div>
                 <div class="bz-thread__actions" data-thread-actions>
-                  <a href="#" class="bz-pill bz-pill--soft">View booking</a>
+                  <a href="/business/booking.html?b=funke" class="bz-pill bz-pill--soft">View booking</a>
                   <a href="#" class="bz-pill">Report</a>
                 </div>
               </header>
@@ -112,6 +113,7 @@
                 <label class="sr-only" for="composer-input">Write a message</label>
                 <input id="composer-input" class="bz-composer__input" placeholder="Write a message" autocomplete="off" data-input />
                 <button type="submit" class="bz-composer__send" aria-label="Send"><img src="/assets/business/f2/i-send-round.svg" width="20" height="20" alt="" /></button>
+                <p class="sr-only" role="status" data-composer-note></p>
               </form>
             </section>
           </div>

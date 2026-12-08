@@ -26,9 +26,9 @@
         <!-- Tabs bar -->
         <div class="bz-tabs">
           <div class="bz-tabs__list" role="tablist" aria-label="Quote requests">
-            <button type="button" class="bz-tab" role="tab" id="tab-new" aria-selected="true" aria-controls="req-list" data-tab="new">New <span class="bz-tab__count" data-count="new">3</span></button>
-            <button type="button" class="bz-tab" role="tab" id="tab-quoted" aria-selected="false" aria-controls="req-list" tabindex="-1" data-tab="quoted">Quoted <span class="bz-tab__count" data-count="quoted">9</span></button>
-            <button type="button" class="bz-tab" role="tab" id="tab-expired" aria-selected="false" aria-controls="req-list" tabindex="-1" data-tab="expired">Expired <span class="bz-tab__count" data-count="expired">9</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-new" aria-selected="true" aria-controls="req-panel" data-tab="new">New <span class="bz-tab__count" data-count="new">3</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-quoted" aria-selected="false" aria-controls="req-panel" tabindex="-1" data-tab="quoted">Quoted <span class="bz-tab__count" data-count="quoted">9</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-expired" aria-selected="false" aria-controls="req-panel" tabindex="-1" data-tab="expired">Expired <span class="bz-tab__count" data-count="expired">9</span></button>
           </div>
           <div class="bz-sortwrap">
             <button type="button" class="bz-sort" aria-haspopup="true" aria-expanded="false" aria-controls="sort-menu" data-sort-btn><span>Sort: <span data-sort-label>Reply time</span></span> <img src="/assets/business/f2/i-sort-chev.svg" width="16" height="16" alt="" /></button>
@@ -42,7 +42,8 @@
         <div class="bz-main__body bz-inbox-wrap">
           <div class="bz-inbox">
             <!-- request list -->
-            <ul class="bz-reqs" role="list" id="req-list" aria-labelledby="tab-new" data-list>
+            <div class="bz-reqs-panel" role="tabpanel" id="req-panel" aria-labelledby="tab-new">
+            <ul class="bz-reqs" role="list" id="req-list" data-list>
               <li>
                 <button type="button" class="bz-req" data-req="funke">
                   <span class="bz-avatar">FO</span>
@@ -74,6 +75,7 @@
                 </button>
               </li>
             </ul>
+            </div>
 
             <!-- request detail -->
             <section class="bz-detail" aria-labelledby="req-title">

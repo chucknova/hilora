@@ -1,28 +1,30 @@
 /**
  * Ratings and reviews (Figma J13-18). The first four reviews are the ones in
- * the frame (Funke, Bola, Tolu, Segun). The other 34 are filled-in sample data
- * so the totals in the summary hold: 38 reviews, 34 five-star, 3 four-star,
+ * the frame. Their names were Funke, Bola (Ikeja), Tolu and Segun; Funke's and
+ * Segun's jobs haven't finished yet (Bookings) and Ikeja isn't an area you
+ * cover, so they read Ifeoma, Bola (Lagos Island), Tolu and Femi here.
+ * The other 34 are filled-in sample data so the totals in the summary hold: 38 reviews, 34 five-star, 3 four-star,
  * 1 three-star (4.9 average), and 3 without a reply ("Needs a reply").
  *   at     sort key, bigger is newer
- *   when   the date line ("Reviewed on 22 Nov 2026" / "Reviewed in October 2026")
+ *   when   the date line ("Reviewed on 18 Nov 2026" / "Reviewed in October 2026")
  *   reply  the contractor's public reply, or "" when it still needs one
  */
 export const REVIEWS = [
-  { id: "funke", who: "Funke, Yaba", stars: 5, job: "Full rewire", when: "Reviewed on 22 Nov 2026", at: 1000,
+  { id: "ifeoma-r", who: "Ifeoma, Lagos Island", stars: 5, job: "Rewire a shop", when: "Reviewed on 18 Nov 2026", at: 1000,
     text: "Great job on the project! Everything was completed on schedule, and they took the time to thoroughly explain each step of the process.", reply: "" },
-  { id: "bola", who: "Bola, Ikeja", stars: 3, job: "Fault finding", when: "Reviewed on 19 Nov 2026", at: 990,
+  { id: "bola", who: "Bola, Lagos Island", stars: 3, job: "Fault finding", when: "Reviewed on 19 Nov 2026", at: 990,
     text: "Never showed up. I had to call someone else in the end.", reply: "" },
   { id: "tolu", who: "Tolu, Surulere", stars: 5, job: "Full rewire", when: "Reviewed in October 2026", at: 980,
     text: "Finished a day early and labelled every circuit on the new board.", reply: "Thank you, Tolu. It was a pleasure working on your home." },
-  { id: "segun", who: "Segun, Surulere", stars: 4, job: "Distribution board upgrade", when: "Reviewed in October 2026", at: 970,
+  { id: "femi-r", who: "Femi, Surulere", stars: 4, job: "Distribution board upgrade", when: "Reviewed in October 2026", at: 970,
     text: "Good work and tidy. Arrived an hour later than agreed but kept me updated.", reply: "" },
 ];
 
 /* ---- filled in: the other 34, oldest last ---- */
 const PEOPLE = [
   ["Kemi", "Surulere"], ["Emeka", "Yaba"], ["Ngozi", "Ebute-Metta"], ["Tunde", "Yaba"], ["Aisha", "Surulere"],
-  ["Chidi", "Ebute-Metta"], ["Ifeoma", "Lagos Island"], ["Halima", "Yaba"], ["Bisi", "Lagos Island"], ["Musa", "Ebute-Metta"],
-  ["Ada", "Yaba"], ["Yemi", "Surulere"], ["Uche", "Lagos Island"], ["Shade", "Yaba"], ["Femi", "Ebute-Metta"],
+  ["Chidi", "Ebute-Metta"], ["Remi", "Lagos Island"], ["Halima", "Yaba"], ["Bisi", "Lagos Island"], ["Musa", "Ebute-Metta"],
+  ["Ada", "Yaba"], ["Yemi", "Surulere"], ["Uche", "Lagos Island"], ["Shade", "Yaba"], ["Tayo", "Ebute-Metta"],
   ["Zainab", "Surulere"], ["Obinna", "Yaba"], ["Lara", "Lagos Island"], ["Kunle", "Surulere"], ["Amaka", "Ebute-Metta"],
   ["Sola", "Yaba"], ["Ireti", "Surulere"], ["Dapo", "Lagos Island"], ["Nkechi", "Yaba"], ["Wale", "Ebute-Metta"],
   ["Toyin", "Surulere"], ["Gbenga", "Yaba"], ["Chioma", "Lagos Island"], ["Bayo", "Surulere"], ["Rukayat", "Yaba"],

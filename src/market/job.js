@@ -2,8 +2,8 @@
  * BOOKING PAGE (J12-06a–k) — renders one of twelve states from job-states.js
  *
  * Which state:  ?state=<name>  →  else the last state reached in this tab
- *               (sessionStorage "hilora:job-state")  →  else "waiting"
- *               (where checkout lands). The contractor comes from the
+ *               (sessionStorage "hilora:job-state")  →  else "working"
+ *               (checkout saves "waiting" on payment). The contractor comes from the
  *               checkout ("hilora:booking", default Chinedu).
  *
  * The page moves on by itself where the real product would:
@@ -29,6 +29,7 @@ import { gsap } from "gsap";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { states, payment } from "./job-states.js";
 import { initReport } from "./report.js";
+import { initOtherJob } from "./job-other.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEY = "hilora:job-state";
@@ -40,12 +41,16 @@ const store = {
 const ICON = { booked: "booked", working: "working", check: "fact", done: "task" };
 
 export function initJob() {
+  /* the other jobs on My jobs open as ?job=<id>, and never touch this booking's state */
+  const asked = new URLSearchParams(location.search).get("job");
+  if (asked && asked !== "live") return initOtherJob(asked, new URLSearchParams(location.search));
   const id = store.get("hilora:booking") || "chinedu";
   const c = { id, ...(QUOTES[id] || QUOTES.chinedu) };
   const m = { quote: naira(c.price), total: naira(c.price + SERVICE_FEE) };
   const ALL = states(c, m);
   const params = new URLSearchParams(location.search);
-  let current = ALL[params.get("state")] ? params.get("state") : ALL[store.get(KEY)] ? store.get(KEY) : "waiting";
+  /* with nothing saved, the booking is mid-job, as My jobs shows it */
+  let current = ALL[params.get("state")] ? params.get("state") : ALL[store.get(KEY)] ? store.get(KEY) : "working";
   let autoTimer = 0;
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -103,6 +108,8 @@ export function initJob() {
     help.querySelector(".jb-link__sub").textContent = st.help.sub;
     help.classList.toggle("jb-help--cancel", st.help.kind === "cancel");
     right.innerHTML = st.right;
+    if (name === "done-reviewed") showOwnReview();
+    if (onHold && HOLDS.includes(name)) $(".jb-pay .jb-link__sub").textContent = `${m.quote} on hold while Hilora reviews`;
     initReview();
     syncPicker();
 
@@ -141,7 +148,27 @@ export function initJob() {
     }, 3800);
   }
 
-  let onHold = false; // set when a contractor report asks to hold the payment
+  /* set when a contractor report asks to hold the payment; kept for the session */
+  let onHold = store.get("hilora:job-hold") === "1";
+  const HOLDS = ["booked", "working", "working-empty", "check"];
+
+  /* the review you posted, with what led to it (confirmed, paid automatically or after a decision) */
+  function showOwnReview() {
+    let r = null;
+    try { r = JSON.parse(store.get("hilora:job-review")); } catch {}
+    if (!r) return;
+    const stars = right.querySelector(".stars--gold");
+    stars.style.setProperty("--rating", r.stars);
+    stars.setAttribute("aria-label", `${r.stars} out of 5`);
+    const text = stars.nextElementSibling;
+    if (r.text) text.textContent = r.text;
+    else text.remove();
+    right.querySelector(".jb-meta").textContent = "Today";
+    if (r.from === "done-auto" || r.from === "resolved") {
+      $(".jb-status__sub").textContent = ALL[r.from].sub;
+      $(".jb-pay .jb-link__sub").textContent = ALL[r.from].pay;
+    }
+  }
 
   // payment details (J12-16a–e): the Payment row opens a breakdown for this state
   const pd = $(".pd");
@@ -187,6 +214,7 @@ export function initJob() {
       say("Report sent. We’ll email you within 2 working days.");
       if (hold) {
         onHold = true;
+        store.set("hilora:job-hold", "1");
         $(".jb-pay .jb-link__sub").textContent = `${m.quote} on hold while Hilora reviews`;
       }
     },
@@ -225,6 +253,7 @@ export function initJob() {
     });
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      store.set("hilora:job-review", JSON.stringify({ stars: Number(form.stars.value), text: form.text.value.trim(), from: current }));
       go("done-reviewed", "Thanks, your review is posted.");
     });
   }

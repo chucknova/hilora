@@ -21,7 +21,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { unclipMasks, motionToggle } from "./utils.js";
+import { unclipMasks } from "./utils.js";
 
 const CONFIG = {
   start: "top 72%",
@@ -57,8 +57,7 @@ export function initFeatured() {
   let started = false;
   let hovered = false;
   let onScreen = false;
-  let paused = false; // Pause button, or keyboard focus inside the row
-  let focused = false;
+  let focused = false; // keyboard focus inside the row
   let timer = null;
 
   row.classList.add("is-carousel");
@@ -128,7 +127,7 @@ export function initFeatured() {
 
   function schedule() {
     timer?.kill();
-    if (!started || hovered || paused || focused || !onScreen || busy) return;
+    if (!started || hovered || focused || !onScreen || busy) return;
     timer = gsap.delayedCall(CONFIG.interval, () => go(1));
   }
 
@@ -142,26 +141,7 @@ export function initFeatured() {
     hovered = false;
     schedule();
   });
-  /* Previous / Pause / Next (WCAG 2.2.2); focus inside the row also pauses */
-  if (!section.querySelector(".fp-controls")) {
-    const controls = document.createElement("div");
-    controls.className = "fp-controls";
-    const arrow = (label, d, steps) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "motion-btn motion-btn--line";
-      b.setAttribute("aria-label", label);
-      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" /></svg>`;
-      b.addEventListener("click", () => go(steps));
-      return b;
-    };
-    controls.append(
-      arrow("Previous profile", "M14.5 6l-6 6 6 6", -1),
-      motionToggle({ name: "the profiles", onToggle: (p) => { paused = p; p ? timer?.kill() : schedule(); } }),
-      arrow("Next profile", "M9.5 6l6 6-6 6", 1)
-    );
-    row.after(controls);
-  }
+  /* keyboard focus inside the row pauses it */
   row.addEventListener("focusin", () => { focused = true; timer?.kill(); });
   row.addEventListener("focusout", (e) => { if (!row.contains(e.relatedTarget)) { focused = false; schedule(); } });
 

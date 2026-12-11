@@ -1,0 +1,345 @@
+/**
+ * F3 WAIT FOR VERIFICATION (professional/dashboard.html), frames P3-01 to P3-09a.
+ *
+ * The review lives in sessionStorage "hilora:pro" under `review`:
+ *   { state, refs: [{ name, title, company, how, email, phone, status, sent }],
+ *     latest: { at, text } }   (latest is set when something happened here)
+ * F2's "Submit for review" starts it at "asked"; "Fix and resubmit" (P3-07)
+ * goes back to F2 and the next submit puts it back in review.
+ *
+ * What moves it on here: P3-02 "Change referee" and P3-03 "Add another referee"
+ * open P3-03a, and sending a link starts the reference checks again; P3-05
+ * "Send to our team" picks the review back up. Everything else (a referee
+ * replying, our team deciding) happens on Hilora's side, so a "Preview state"
+ * picker (dev server or ?preview) and ?state=… switch between the frames.
+ *
+ * "Finish your profile" opens the skills (P3-08) and preferences (P3-09)
+ * panels; they save to `skills` and `prefs`.
+ */
+import { loadPro, savePro, normalPhone, firstName } from "./account.js";
+import { esc, KNOW_HOW, fileSize } from "./profile.js";
+import { EMAIL_RE, busy } from "../shared/auth-kit.js";
+import { field, select, optionsHtml, watchFields, report, setNote, takeFile, fileProblem, fileBox, viewFile } from "./build-ui.js";
+import { SAMPLE_REFS, SENT, REF_STATUS, STEPS, TRACK, FRAMES } from "./dash-data.js";
+import { initSkills, initPrefs } from "./dash-panels.js";
+
+const KNOWN = FRAMES.map(([s]) => s);
+const $ = (s, root = document) => root.querySelector(s);
+const first = (name = "") => name.trim().split(/\s+/)[0];
+/* Figma says "her" for Chioma; anyone added later gets "their" */
+const her = (r) => (/^chioma\b/i.test(r?.name || "") ? "her" : "their");
+
+/* a fresh review in `state`, with the referees from F2 */
+export function startReview(state, pro = loadPro()) {
+  const from = pro.profile?.refs?.filter((r) => r?.name).length === 2 ? pro.profile.refs : SAMPLE_REFS;
+  const status = REF_STATUS[state] || REF_STATUS.asked;
+  return { state, refs: from.map((r, i) => ({ ...r, status: status[i], sent: SENT })) };
+}
+
+export function initDashboard() {
+  const params = new URLSearchParams(location.search);
+  let pro = loadPro();
+  const asked = params.get("state");
+  if (KNOWN.includes(asked)) {
+    pro = savePro({ review: startReview(asked, pro) });
+    params.delete("state");
+    history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}`);
+  } else if (!KNOWN.includes(pro.review?.state)) {
+    pro = savePro({ review: startReview("asked", pro), submitted: true });
+  }
+
+  const announce = (text) => {
+    const box = $("[data-announce]");
+    box.textContent = "";
+    setTimeout(() => (box.textContent = text), 60);
+  };
+  const review = () => loadPro().review;
+  const setReview = (patch) => savePro({ review: { ...review(), ...patch } });
+
+  /* ---------- who's signed in ---------- */
+  const P = pro.profile || {};
+  const name = P.first || firstName(pro.email) || "Amaka";
+  const last = P.last || (P.first ? "" : "Obi");
+  $("[data-hello]").textContent = `Welcome back, ${name}`;
+  $("[data-me-initials]").textContent = `${name[0]}${last[0] || ""}`.toUpperCase();
+  $("[data-me-name]").textContent = last ? `${name} ${last[0]}.` : name;
+  $("[data-me-title]").textContent = pro.title || "Accountant";
+  $('.pd-side [data-nav="dashboard"]').setAttribute("aria-current", "page");
+
+  /* links and buttons that have nowhere to go yet (parked) */
+  document.addEventListener("click", (e) => e.target.closest("[data-parked]") && e.preventDefault());
+
+  /* ---------- the credential the team asks about (P3-05, P3-07) ---------- */
+  const credId = Object.keys(P.creds || {})[0] || "ICAN";
+  const credNumber = P.creds?.[credId]?.number || "ICAN/2019/045812";
+
+  /* ---------- drawing ---------- */
+  const track = $("[data-track]");
+  const labels = $("[data-track-labels]");
+  function drawTrack(state) {
+    const [now, problem] = TRACK[state];
+    track.innerHTML = STEPS.map(([label, icon], i) => {
+      const kind = i < now ? "done" : i === now ? (problem ? "error" : "now") : "todo";
+      const ico = kind === "done" ? "t-check" : kind === "error" ? "t-report" : icon;
+      const said = kind === "done" ? "done" : kind === "now" ? "in progress" : kind === "error" ? "needs fixing" : "to come";
+      return `<li class="pd-track__step is-${kind}"${kind === "now" || kind === "error" ? ' aria-current="step"' : ""}><span class="pd-track__dot"><i style="--ico: url('/assets/pro/dash/${ico}.svg')"></i></span><span class="sr-only">${label}, ${said}</span></li>`;
+    }).join("");
+    labels.innerHTML = STEPS.map(([label], i) => `<span${i <= now ? ' class="is-on"' : ""}>${label}</span>`).join("");
+  }
+
+  function drawRefs(refs) {
+    $("[data-refs]").innerHTML = refs
+      .map((r) => {
+        const done = r.status === "replied";
+        return `<li class="pd-ref"><span class="pd-ref__pic" aria-hidden="true"><span class="pd-ref__face"><img src="/assets/pro/dash/r-person.svg" width="16" height="16" alt="" /></span>${done ? `<span class="pd-ref__badge is-ok"><img src="/assets/pro/dash/r-check.svg" width="8" height="8" alt="" /></span>` : `<img class="pd-ref__badge" src="/assets/pro/dash/r-clock.svg" width="16" height="16" alt="" />`}</span><span class="pd-ref__copy"><strong>${esc(r.name)}</strong><span>${esc(r.title)} · ${done ? "Replied" : `Emailed ${esc(r.sent)}`}</span></span></li>`;
+      })
+      .join("");
+  }
+
+  const card = (inner, cls = "") => `<section class="pd-card pd-note ${cls}">${inner}</section>`;
+  const latest = (at, text, { head = "Latest from Hilora", muted = false } = {}) =>
+    card(`<div class="pd-note__head"><h2 class="pd-note__title">${head}</h2><p class="pd-note__at">${esc(at)}</p></div><div class="pd-note__text${muted ? " is-muted" : ""}">${text}</div>`);
+
+  function finishCard() {
+    const p = loadPro();
+    const skills = p.skills?.length || 0;
+    const prefs = !!p.prefs;
+    const both = skills && prefs;
+    const done = [skills ? `${skills} ${skills === 1 ? "skill" : "skills"} added` : "", prefs ? "Preferences saved" : ""].filter(Boolean);
+    return card(`<h2 class="pd-note__flag is-warn"><img src="/assets/pro/dash/user-ok.svg" width="24" height="24" alt="" />${both ? "Profile finished" : "Finish your profile"}</h2>
+      <p class="pd-note__text">${both ? "Employers will find you by these once you go live. You can change them any time." : "Add your skills and preferences before you go live. Employers search by them, and they don’t hold up your review."}</p>
+      ${done.length ? `<ul class="pd-done" role="list">${done.map((d) => `<li><img src="/assets/pro/i-ok.svg" width="16" height="16" alt="" />${d}</li>`).join("")}</ul>` : ""}
+      <div class="pd-actions"><button type="button" class="pd-pill" data-open-skills>${skills ? "Edit skills" : "Add skills"}</button><button type="button" class="pd-textlink" data-open-prefs>${prefs ? "Edit preferences" : "Set preferences"}</button></div>`, "pd-finish");
+  }
+
+  function uploadBox() {
+    const file = upload.files.more;
+    return file || fileProblem("more")
+      ? fileBox("more", file, { label: "Upload a new copy", what: "copy" })
+      : `<label class="pd-drop" data-drop><span class="pd-drop__icon"><img src="/assets/pro/dash/upload.svg" width="24" height="24" alt="" /></span><span class="pd-drop__text"><strong>Drag your licence here</strong><span>or choose a file from your device</span><span class="pd-drop__rule">PDF, JPG or PNG, up to 10 MB</span></span><span class="pb-btn pb-btn--ghost pd-drop__btn">Choose file</span><input type="file" class="sr-only" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-file-input="more" aria-describedby="n-upload" /></label>`;
+  }
+  function uploadCard() {
+    return card(`<h2 class="pd-note__title">Upload a new copy</h2><p class="pd-note__lead">We’ll pick your review back up as soon as it arrives.</p><div data-upload-box>${uploadBox()}</div><p class="au-note" id="n-upload" hidden></p><div class="pd-actions"><button type="button" class="pd-pill is-primary" data-send-upload>Send to our team</button></div>`, "pd-upload");
+  }
+
+  const STATE = {
+    asked: (refs, L) => ({
+      title: "Checking your references",
+      sub: "Day 1 of 3. Most referees reply within 3 days.",
+      side: [L || latest("Tue 10 Dec, 2:15pm", `We emailed ${esc(first(refs[0].name))} &amp; ${esc(first(refs[1].name))} a short reference form. We’ll email you as each one replies.`), finishCard()],
+    }),
+    one: (refs) => ({
+      title: "Checking your references",
+      sub: `Day 3 of 3. ${esc(first(refs[1].name))} hasn’t replied yet.`,
+      side: [
+        latest("Fri 13 Dec, 9:00am", `${esc(first(refs[0].name))} has replied. It remains ${esc(first(refs[1].name))}.`),
+        card(`<h2 class="pd-note__flag is-warn"><img src="/assets/pro/dash/phone-off.svg" width="24" height="24" alt="" />${esc(first(refs[1].name))} can’t reply?</h2><p class="pd-note__text">Add someone else in ${her(refs[1])} place and we’ll email them straight away.</p><div class="pd-actions"><button type="button" class="pd-pill" data-open-ref>Change referee</button></div>`),
+      ],
+    }),
+    expired: (refs) => ({
+      title: "Waiting on a referee",
+      sub: `${esc(first(refs[1].name))}’s link expired on Tue 17 Dec.`,
+      top: "Your profile isn’t live yet. One thing needs you.",
+      fee: true,
+      side: [
+        card(`<h2 class="pd-note__title">Add another referee</h2><p class="pd-note__text">${esc(first(refs[1].name))} hasn’t replied in 7 days, so ${her(refs[1])} link has expired. Add someone else and we’ll carry on.</p><div class="pd-actions"><button type="button" class="pd-pill is-primary" data-open-ref>Add another referee</button></div>`),
+        latest("Tue 17 Dec, 9:00am", "We need two replies before our team can review your profile.", { muted: true }),
+      ],
+    }),
+    review: (refs, L) => ({
+      title: "In our review",
+      sub: "About 2 working days. We’ll email you when it’s done.",
+      side: [L || latest("Thu 12 Dec, 4:10pm", "Both referees have replied! We’re now checking your identity, credentials and references."), finishCard()],
+    }),
+    more: () => ({
+      title: "We need one more thing",
+      sub: "Your review is paused until you upload it.",
+      top: "Your profile isn’t live yet. One thing needs you.",
+      side: [latest("Fri 13 Dec, 11:30am", `“Your ${esc(credId)} certificate is hard to read. Please upload a clearer copy or a current membership letter.”`, { head: "From our team" }), uploadCard()],
+    }),
+    closer: () => ({
+      title: "Taking a closer look",
+      sub: "Up to 5 working days. You don’t need to do anything.",
+      side: [latest("Fri 13 Dec, 3:00pm", "One of your references needs a second check. This is routine."), finishCard()],
+    }),
+    declined: () => ({
+      title: "Not approved",
+      sub: `${esc(credId)} couldn’t confirm your membership.`,
+      top: "Your profile isn’t live yet. One thing needs fixing.",
+      error: true,
+      side: [
+        card(`<div class="pd-note__head"><h2 class="pd-note__title">From our team</h2><p class="pd-note__at">Mon 16 Dec, 10:00am</p></div><div class="pd-note__text"><p>${esc(credId)} couldn’t confirm membership number ${esc(credNumber)}. It may have been entered wrongly, or the membership may have lapsed.</p><p>You haven’t been charged. Correct the number or upload proof your membership is current, then send your profile back to us.</p></div><div class="pd-actions pd-actions--top"><a class="pd-pill is-primary" href="/professional/build.html?step=3">Fix and resubmit</a></div><p class="pd-note__line">Think this is a mistake? <a href="#" data-parked>Contact our team</a></p>`),
+      ],
+    }),
+  };
+
+  function draw() {
+    const r = review();
+    const L = r.latest ? latest(r.latest.at, esc(r.latest.text)) : null;
+    const s = STATE[r.state](r.refs, L);
+    document.body.dataset.state = r.state;
+    $("[data-status-title]").innerHTML = s.title;
+    $("[data-status-title]").classList.toggle("is-error", !!s.error);
+    $("[data-status-sub]").innerHTML = s.sub;
+    $("[data-top-sub]").textContent = s.top || "Your profile isn’t live yet.";
+    $("[data-fee]").hidden = !s.fee;
+    drawTrack(r.state);
+    drawRefs(r.refs);
+    $("[data-side]").innerHTML = s.side.join("");
+  }
+
+  /* ---------- P3-05: upload a clearer copy ---------- */
+  const upload = { files: {} };
+  const side = $("[data-side]");
+  const redrawUpload = () => (side.querySelector("[data-upload-box]").innerHTML = uploadBox());
+  function pick(f) {
+    const ok = takeFile("more", f, upload);
+    if (!ok) delete upload.files.more;
+    redrawUpload();
+    setNote("n-upload", "");
+    announce(ok ? `${f.name} is ready to send.` : "That file can’t be used. Choose another.");
+    side.querySelector(ok ? "[data-send-upload]" : "[data-upload-box] input")?.focus();
+  }
+  side.addEventListener("change", (e) => {
+    const input = e.target.closest("[data-file-input]");
+    if (input?.files[0]) pick(input.files[0]);
+  });
+  side.addEventListener("click", (e) => {
+    const view = e.target.closest("[data-file-view]");
+    if (view) viewFile(view.dataset.fileView);
+  });
+  side.addEventListener("dragover", (e) => {
+    const drop = e.target.closest("[data-drop]");
+    if (!drop) return;
+    e.preventDefault();
+    drop.classList.add("is-over");
+  });
+  side.addEventListener("dragleave", (e) => e.target.closest("[data-drop]")?.classList.remove("is-over"));
+  side.addEventListener("drop", (e) => {
+    const drop = e.target.closest("[data-drop]");
+    if (!drop) return;
+    e.preventDefault();
+    drop.classList.remove("is-over");
+    if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]);
+  });
+  side.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-send-upload]");
+    if (!btn) return;
+    if (!upload.files.more) {
+      setNote("n-upload", fileProblem("more") ? "Choose a PDF, JPG or PNG under 10 MB to send." : "Choose a file to send to our team.");
+      side.querySelector("[data-upload-box] input")?.focus();
+      return;
+    }
+    busy(btn, true);
+    setTimeout(() => {
+      setReview({ state: "review", refs: review().refs.map((r) => ({ ...r, status: "replied" })), latest: { at: "Fri 13 Dec, 2:05pm", text: `Thanks, we’ve got your new copy (${upload.files.more.name}, ${fileSize(upload.files.more.size)}). Your review has started again.` } });
+      draw();
+      announce("Sent. Your review has started again.");
+      $("#pd-status-title").setAttribute("tabindex", "-1");
+      $("#pd-status-title").focus();
+    }, 700);
+  });
+
+  /* ---------- P3-03a: add another referee ---------- */
+  const refDialog = $("[data-ref-dialog]");
+  const refForm = $("[data-ref-form]");
+  const rf = (k) => refForm.elements[`nr-${k}`];
+  let tried = false;
+  function openRef() {
+    const r = review();
+    const out = r.refs.findIndex((x) => x.status !== "replied");
+    const gone = r.refs[out];
+    refDialog.dataset.out = out;
+    $("[data-ref-text]").textContent = `They’ll replace ${first(gone.name)}. We’ll email them a new link straight away.`;
+    $("[data-ref-fields]").innerHTML = `
+      <div class="pb-row">${field({ name: "nr-name", label: "Full name", attrs: 'autocomplete="off"' })}${field({ name: "nr-title", label: "Their job title", attrs: 'autocomplete="off"' })}</div>
+      <div class="pb-row">${field({ name: "nr-company", label: "Company", attrs: 'autocomplete="off"' })}${select({ name: "nr-how", label: "How you know them", options: optionsHtml(KNOW_HOW, "") })}</div>
+      <div class="pb-row">${field({ name: "nr-email", label: "Work email", type: "email", attrs: 'autocomplete="off" spellcheck="false"' })}${field({ name: "nr-phone", label: "Phone", type: "tel", attrs: 'autocomplete="off" inputmode="tel"' })}</div>`;
+    tried = false;
+    refDialog.showModal();
+    rf("name").focus();
+  }
+  watchFields(refForm);
+  function checkRef(quiet) {
+    const r = review();
+    const out = +refDialog.dataset.out;
+    const stay = r.refs[1 - out];
+    const gone = r.refs[out];
+    const v = (k) => rf(k).value.trim();
+    const email = v("email").toLowerCase();
+    const nm = v("name").toLowerCase();
+    let emailProblem = "";
+    if (!email) emailProblem = "Enter their work email";
+    else if (!EMAIL_RE.test(email)) emailProblem = "Enter a full email address, like name@company.com";
+    else if (email === (loadPro().email || "").toLowerCase()) emailProblem = "Use your referee’s email, not your own.";
+    else if (email === (stay.email || "").toLowerCase()) emailProblem = "Each referee needs their own email address.";
+    else if (email === (gone.email || "").toLowerCase()) emailProblem = `That’s ${first(gone.name)}’s email. Add someone else.`;
+    let nameProblem = nm ? "" : "Enter their full name";
+    if (!nameProblem && nm === stay.name.toLowerCase()) nameProblem = "Your two referees must be different people.";
+    else if (!nameProblem && nm === gone.name.toLowerCase()) nameProblem = `Add someone other than ${first(gone.name)}.`;
+    return report([
+      [rf("name"), nameProblem],
+      [rf("title"), v("title") ? "" : "Enter their job title"],
+      [rf("company"), v("company") ? "" : "Enter where they work, or worked, with you"],
+      [rf("how"), v("how") ? "" : "Choose how you know them"],
+      [rf("email"), emailProblem],
+      [rf("phone"), !v("phone") ? "Enter their phone number" : normalPhone(v("phone")) ? "" : "Enter all 11 digits, like 0803 555 0190."],
+    ], quiet);
+  }
+  refForm.addEventListener("input", () => tried && checkRef(true));
+  refForm.addEventListener("change", () => tried && checkRef(true));
+  refForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    tried = true;
+    if (!checkRef(false)) return;
+    const btn = refForm.querySelector('[type="submit"]');
+    busy(btn, true);
+    setTimeout(() => {
+      busy(btn, false);
+      const r = review();
+      const out = +refDialog.dataset.out;
+      const v = (k) => rf(k).value.trim();
+      const day = r.state === "expired" ? "17 Dec" : "13 Dec";
+      const added = { name: v("name"), title: v("title"), company: v("company"), how: v("how"), email: v("email"), phone: normalPhone(v("phone")), status: "emailed", sent: day };
+      const refs = r.refs.map((x, i) => (i === out ? added : x));
+      setReview({ state: "asked", refs, latest: { at: `${r.state === "expired" ? "Tue" : "Fri"} ${day}, 9:20am`, text: `We emailed ${first(added.name)} a short reference form. We’ll email you when they reply.` } });
+      refDialog.close();
+      draw();
+      announce(`Link sent to ${first(added.name)}.`);
+      $("#pd-status-title").setAttribute("tabindex", "-1");
+      $("#pd-status-title").focus();
+    }, 600);
+  });
+
+  /* ---------- dialogs and panels: close on X, Cancel, Esc or the backdrop ---------- */
+  document.querySelectorAll("dialog").forEach((d) => {
+    d.addEventListener("click", (e) => {
+      if (e.target === d || e.target.closest("[data-close]")) d.close();
+    });
+    d.addEventListener("close", () => d.querySelectorAll(".bz-input").forEach((b) => b.classList.remove("is-invalid")));
+  });
+
+  const skills = initSkills({ announce, onSave: draw });
+  const prefs = initPrefs({ announce, onSave: draw });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-open-ref]")) openRef();
+    else if (e.target.closest("[data-open-skills]")) skills.open();
+    else if (e.target.closest("[data-open-prefs]")) prefs.open();
+  });
+
+  draw();
+  if (import.meta.env?.DEV || params.has("preview")) addPicker();
+}
+
+function addPicker() {
+  const box = document.createElement("label");
+  box.className = "bz-picker";
+  const now = loadPro().review?.state;
+  box.innerHTML = `Preview state<select>${FRAMES.map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select>`;
+  box.querySelector("select").addEventListener("change", (e) => {
+    const url = new URL(location.href);
+    url.searchParams.set("state", e.target.value);
+    location.href = url;
+  });
+  document.body.append(box);
+}

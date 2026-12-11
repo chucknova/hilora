@@ -17,6 +17,7 @@ import { initWork } from "./build-work.js";
 import { initCreds } from "./build-creds.js";
 import { initPhoto } from "./build-photo.js";
 import { renderPreview, avatarHtml } from "./build-preview.js";
+import { startReview } from "./dashboard.js";
 
 const STEP1 = ["first", "last", "photo", "photoName", "city", "country", "nationality", "langs", "dob", "citizen", "offshore"];
 const MIN_WORDS = 150;
@@ -268,10 +269,18 @@ export function initBuild() {
     busy(nextBtn, true);
     setTimeout(() => {
       busy(nextBtn, false);
-      savePro({ stepsDone: 6, submitted: true });
+      const before = loadPro().review;
+      const again = before?.state === "declined";
+      /* first time: the reference checks start (P3-01); after "Fix and resubmit" (P3-07): back in review */
+      const review = again
+        ? { ...before, state: "review", refs: before.refs.map((r) => ({ ...r, status: "replied" })), latest: { at: "Mon 16 Dec, 2:30pm", text: "Thanks for sending your profile back. We’re checking your corrected details now." } }
+        : startReview("asked");
+      savePro({ stepsDone: 6, submitted: true, review });
       const names = P.refs.map((r) => (r.name || "").split(/\s+/)[0]).filter(Boolean);
       sent.querySelector("[data-sent-pic]").innerHTML = avatarHtml(P, loadPro(), 120);
-      sent.querySelector("[data-sent-text]").textContent = `We’ve emailed ${names.length === 2 ? `${names[0]} and ${names[1]}` : "your referees"}. Most referees reply within 3 days. You won’t pay anything until we approve you.`;
+      sent.querySelector("[data-sent-text]").textContent = again
+        ? "Our team will check your corrected details, usually within 2 working days. You won’t pay anything until we approve you."
+        : `We’ve emailed ${names.length === 2 ? `${names[0]} and ${names[1]}` : "your referees"}. Most referees reply within 3 days. You won’t pay anything until we approve you.`;
       sent.showModal();
     }, 700);
   }

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/pro-head.html -->
+    <title>Dashboard · Hilora</title>
+    <meta name="description" content="Follow your Hilora verification: references, review, payment and going live." />
+  </head>
+  <body data-page="pro-dash" data-state="asked">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <div class="pd-app">
+      <!-- @include partials/pro-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title" data-hello>Welcome back, Amaka</h1>
+            <p class="bz-top__sub" data-top-sub>Your profile isn’t live yet.</p>
+          </div>
+          <div class="bz-top__actions">
+            <a href="#" class="bz-btn bz-btn--ghost" data-parked>Edit profile</a>
+            <button type="button" class="bz-iconbtn" aria-label="Search"><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="pd-body">
+          <div class="pd-cols">
+            <div class="pd-col pd-col--main">
+              <!-- status and tracker (P3-01 to P3-07) -->
+              <section class="pd-card pd-status" aria-labelledby="pd-status-title" aria-live="polite">
+                <div class="pd-status__titles">
+                  <h2 class="pd-status__title" id="pd-status-title" data-status-title>Checking your references</h2>
+                  <p class="pd-status__sub" data-status-sub>Day 1 of 3. Most referees reply within 3 days.</p>
+                </div>
+                <ol class="pd-track" role="list" data-track aria-label="Where you are"></ol>
+                <p class="pd-track__labels" aria-hidden="true" data-track-labels></p>
+              </section>
+
+              <section class="pd-card pd-refs" aria-labelledby="pd-refs-title">
+                <div>
+                  <h2 class="pd-refs__title" id="pd-refs-title">Your referees</h2>
+                  <p class="pd-refs__sub">You won’t see what they write. Their answers go only to our team.</p>
+                </div>
+                <ul class="pd-refs__list" role="list" data-refs></ul>
+              </section>
+
+              <a href="#" class="pd-card pd-link" data-parked data-fee hidden>
+                <span class="pd-link__copy"><strong>₦50,000 registration fee</strong><span>Paid once, after we approve you</span></span>
+                <img src="/assets/pro/dash/chev.svg" width="22" height="22" alt="" />
+              </a>
+              <a href="#" class="pd-card pd-link" data-parked>
+                <span class="pd-link__copy"><strong>Need help with something?</strong><span>Change a referee or contact Hilora</span></span>
+                <img src="/assets/pro/dash/chev.svg" width="22" height="22" alt="" />
+              </a>
+            </div>
+
+            <div class="pd-col pd-col--side" data-side></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- P3-03a Add another referee -->
+    <dialog class="pb-dialog pf pd-modal" aria-labelledby="ref-dialog-title" data-ref-dialog>
+      <form novalidate data-ref-form>
+        <div class="pb-dialog__head">
+          <h2 class="pb-dialog__title" id="ref-dialog-title">Add another referee</h2>
+          <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/dash/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="pb-dialog__body pd-modal__body">
+          <p class="pd-modal__text" data-ref-text>They’ll replace Chioma. We’ll email them a new link straight away.</p>
+          <div data-ref-fields></div>
+        </div>
+        <div class="pb-dialog__foot">
+          <button type="button" class="pb-btn pb-btn--ghost pd-btn-lg" data-close>Cancel</button>
+          <button type="submit" class="pb-btn pb-btn--primary pd-btn-lg pd-btn-wide">Send link</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- P3-08 / P3-08a Your skills -->
+    <dialog class="pf pd-panel" aria-labelledby="skills-title" data-skills-panel>
+      <form class="pd-panel__form" novalidate data-skills-form>
+        <div class="pd-panel__head">
+          <div>
+            <h2 class="pd-panel__title" id="skills-title">Your skills</h2>
+            <p class="pd-panel__sub">Pick up to 12 from our list so employers can find you.</p>
+          </div>
+          <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/dash/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="pd-panel__body" data-skills-body></div>
+        <div class="pd-panel__foot">
+          <button type="button" class="pb-btn pb-btn--ghost pd-btn-lg" data-close>Cancel</button>
+          <button type="submit" class="pb-btn pb-btn--primary pd-btn-lg">Save skills</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- P3-09 / P3-09a Your preferences -->
+    <dialog class="pf pd-panel" aria-labelledby="prefs-title" data-prefs-panel>
+      <form class="pd-panel__form" novalidate data-prefs-form>
+        <div class="pd-panel__head">
+          <div>
+            <h2 class="pd-panel__title" id="prefs-title">Your preferences</h2>
+            <p class="pd-panel__sub">What you want next. Employers don’t see your salary until you accept them.</p>
+          </div>
+          <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/dash/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="pd-panel__body" data-prefs-body></div>
+        <div class="pd-panel__foot">
+          <button type="button" class="pb-btn pb-btn--ghost pd-btn-lg" data-close>Cancel</button>
+          <button type="submit" class="pb-btn pb-btn--primary pd-btn-lg">Save preferences</button>
+        </div>
+      </form>
+    </dialog>
+
+    <p class="sr-only" role="status" data-announce></p>
+  </body>
+</html>

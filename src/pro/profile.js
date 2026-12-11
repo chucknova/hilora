@@ -77,7 +77,7 @@ export const UNIVERSITIES = [
 
 export const START_AREAS = ["Financial analysis", "Data analysis", "Banking operations", "Research", "Audit", "Tax"];
 
-export const KNOW_HOW = ["Direct manager", "Senior colleague", "Colleague", "Client", "Lecturer or supervisor"];
+export const KNOW_HOW = ["Direct manager", "Senior manager", "Senior colleague", "Colleague", "Client", "Lecturer or supervisor"];
 
 /* ---------- dates ---------- */
 export const monthLabel = (d) => (d ? `${MONTHS[d.m - 1]} ${d.y}` : "");

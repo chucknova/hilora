@@ -127,7 +127,8 @@ function initSignin() {
     const same = pro.email && pro.email.toLowerCase() === email.toLowerCase();
     savePro({ email, signedIn: true, stepsDone: same ? pro.stepsDone || 0 : SAMPLE.stepsDone });
     busy(form.querySelector("[type=submit]"));
-    setTimeout(() => location.assign("/professional/welcome-back.html"), 500);
+    /* a submitted profile goes to the F3 dashboard; an unfinished one to "welcome back" */
+    setTimeout(() => location.assign(loadPro().submitted ? "/professional/dashboard.html" : "/professional/welcome-back.html"), 500);
   });
 }
 

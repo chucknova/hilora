@@ -51,6 +51,7 @@ export default defineConfig({
         "professional/sign-in": resolve(__dirname, "professional/sign-in.html"),
         "professional/welcome-back": resolve(__dirname, "professional/welcome-back.html"),
         "professional/build": resolve(__dirname, "professional/build.html"),
+        "professional/dashboard": resolve(__dirname, "professional/dashboard.html"),
       },
     },
   },

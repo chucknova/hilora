@@ -34,11 +34,11 @@ import { SAMPLE_REFS, SENT, REF_STATUS, REPLIED_ON, STEPS, TRACK, FRAMES, FEE, A
 import { initSkills, initPrefs } from "./dash-panels.js";
 import { initHome } from "./home.js";
 import { confetti } from "../business/confetti.js";
-import { HOME_FRAMES, TALK_FRAMES, BOOST_FRAMES, NEW_HOME } from "./home-data.js";
+import { HOME_FRAMES, TALK_FRAMES, BOOST_FRAMES, SETTINGS_FRAMES, NEW_HOME } from "./home-data.js";
 import { EDIT_FRAMES } from "./edit-data.js";
 
 const KNOWN = FRAMES.map(([s]) => s);
-const LIVE_FRAMES = [...HOME_FRAMES, ...TALK_FRAMES, ...EDIT_FRAMES, ...BOOST_FRAMES];
+const LIVE_FRAMES = [...HOME_FRAMES, ...TALK_FRAMES, ...EDIT_FRAMES, ...BOOST_FRAMES, ...SETTINGS_FRAMES];
 const HOME_KNOWN = LIVE_FRAMES.map(([s]) => s);
 const $ = (s, root = document) => root.querySelector(s);
 const first = (name = "") => name.trim().split(/\s+/)[0];

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/pro-head.html -->
+    <title>Settings · Hilora</title>
+    <meta name="description" content="Your Hilora account, notifications and data." />
+  </head>
+  <body data-page="pro-settings">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <div class="pd-app">
+      <!-- @include partials/pro-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title">Settings</h1>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="ps-body">
+          <!-- P10-01 Account -->
+          <section class="ps-card" aria-labelledby="ps-account-title">
+            <h2 class="ps-card__title" id="ps-account-title">Account</h2>
+            <dl class="ps-fields">
+              <div class="ps-field"><dt>Email address</dt><dd data-account-email>amaka.obi@gmail.com</dd></div>
+              <div class="ps-field"><dt>Mobile number</dt><dd data-account-phone>+234 803 555 0117</dd></div>
+            </dl>
+            <div class="ps-line">
+              <div class="ps-line__copy">
+                <p class="ps-line__title">Password</p>
+                <p class="ps-line__sub">Last changed 10 December</p>
+              </div>
+              <button type="button" class="ps-btn" data-parked>Change password</button>
+            </div>
+          </section>
+
+          <!-- Notifications -->
+          <section class="ps-card ps-card--list" aria-labelledby="ps-notify-title">
+            <h2 class="ps-card__title ps-card__title--bar" id="ps-notify-title">Notifications</h2>
+            <ul class="ps-prefs" role="list" data-prefs></ul>
+          </section>
+
+          <!-- Your data -->
+          <section class="ps-card" aria-labelledby="ps-data-title">
+            <h2 class="ps-card__title" id="ps-data-title">Your data</h2>
+            <div class="ps-line">
+              <div class="ps-line__copy">
+                <p class="ps-line__title" id="ps-download-title">Download your data</p>
+                <p class="ps-line__sub" id="ps-download-sub">Everything we hold about you, as a file. We email you a link.</p>
+              </div>
+              <button type="button" class="ps-btn" aria-describedby="ps-download-sub" data-download>Request download</button>
+            </div>
+            <div class="ps-line ps-line--rule">
+              <div class="ps-line__copy">
+                <p class="ps-line__title ps-line__title--danger">Delete your account</p>
+                <p class="ps-line__sub" id="ps-delete-sub">Removes your profile and everything in it. This can’t be undone.</p>
+              </div>
+              <button type="button" class="ps-btn" aria-describedby="ps-delete-sub" data-delete-open>Delete account</button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- P10-02 toast -->
+    <div class="ps-toast" data-toast hidden><img src="/assets/pro/settings/toast-check.svg" width="18" height="18" alt="" /><span data-toast-text></span></div>
+
+    <!-- P10-03 delete your account -->
+    <dialog class="pb-dialog pf ps-delete" aria-labelledby="ps-delete-title" aria-describedby="ps-delete-text" data-delete-dialog>
+      <form method="dialog" novalidate data-delete-form>
+        <div class="pb-dialog__head">
+          <h2 class="pb-dialog__title ps-delete__title" id="ps-delete-title">Delete your account?</h2>
+          <button type="button" class="pb-dialog__x" aria-label="Close" data-delete-close><img src="/assets/pro/home/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="ps-delete__body">
+          <p class="ps-delete__text" id="ps-delete-text">This removes your profile, credentials and references. Employers you’ve shared details with keep what you already sent them.</p>
+          <p class="ps-warn"><img src="/assets/pro/settings/warn.svg" width="18" height="18" alt="" /><span>Your registration fee isn’t refunded. If you come back, you’ll go through verification again.</span></p>
+          <div class="pb-field">
+            <label class="bz-input bz-input--po"><span class="bz-input__label">Type DELETE to confirm</span><input name="confirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ps-confirm-note" /></label>
+            <p class="au-note" id="ps-confirm-note" hidden></p>
+          </div>
+        </div>
+        <div class="pb-dialog__foot">
+          <button type="button" class="pb-btn pb-btn--ghost" data-delete-close>Cancel</button>
+          <button type="submit" class="pb-btn ps-btn--danger" data-delete-yes>Delete my account</button>
+        </div>
+      </form>
+    </dialog>
+
+    <p class="sr-only" role="status" data-announce></p>
+  </body>
+</html>

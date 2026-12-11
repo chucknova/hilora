@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/pro-head.html -->
+    <title>Account deleted · Hilora</title>
+    <meta name="description" content="Your Hilora account has been deleted." />
+  </head>
+  <body data-page="pro-bye" class="au-page">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <header class="au-header">
+      <a href="/" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
+      <a href="/" class="bz-link ps-back">Back to Hilora</a>
+    </header>
+
+    <main class="au-auth ps-bye" id="main" tabindex="-1">
+      <!-- P10-04 -->
+      <div class="au-card ps-bye__card pf" data-bye-ask>
+        <span class="ps-bye__icon"><img src="/assets/pro/settings/check-navy.svg" width="28" height="28" alt="" /></span>
+        <h1 class="ps-bye__title" data-bye-title>We’re sorry to see you go, Amaka</h1>
+        <p class="ps-bye__text">Your account and profile have been deleted. We’ve emailed you a confirmation.</p>
+        <form class="ps-bye__form" novalidate data-bye-form>
+          <fieldset class="ps-bye__why" aria-describedby="bye-hint bye-err">
+            <legend class="ps-bye__q">Would you tell us why you left?</legend>
+            <p class="ps-bye__hint" id="bye-hint">Optional, and not linked to your name.</p>
+            <div class="pb-radios ps-bye__reasons">
+              <label class="pb-radio"><input type="radio" name="why" value="job" /><span class="pb-radio__dot"></span><span>I found a job</span></label>
+              <label class="pb-radio"><input type="radio" name="why" value="not-looking" /><span class="pb-radio__dot"></span><span>I’m not looking any more</span></label>
+              <label class="pb-radio"><input type="radio" name="why" value="few-requests" /><span class="pb-radio__dot"></span><span>I didn’t get enough requests</span></label>
+              <label class="pb-radio"><input type="radio" name="why" value="fee" /><span class="pb-radio__dot"></span><span>The fee wasn’t worth it</span></label>
+              <label class="pb-radio"><input type="radio" name="why" value="privacy" /><span class="pb-radio__dot"></span><span>I was worried about my privacy</span></label>
+              <label class="pb-radio"><input type="radio" name="why" value="other" /><span class="pb-radio__dot"></span><span>Something else</span></label>
+            </div>
+            <p class="au-note is-error" id="bye-err" role="alert" hidden>Pick a reason or write something below. Or choose Skip.</p>
+          </fieldset>
+          <div class="pb-field">
+            <label class="bz-input pb-area"><span class="bz-input__label">Anything else? (optional)</span><textarea name="more" rows="1"></textarea></label>
+          </div>
+          <div class="ps-bye__actions">
+            <button type="submit" class="pb-btn pb-btn--primary pb-btn--block">Send feedback</button>
+            <a href="/" class="bz-link ps-bye__skip">Skip</a>
+          </div>
+        </form>
+      </div>
+
+      <!-- P10-05 -->
+      <div class="au-card ps-bye__card" data-bye-done hidden>
+        <span class="ps-bye__icon ps-bye__icon--ok"><img src="/assets/pro/settings/check-green.svg" width="28" height="28" alt="" /></span>
+        <h1 class="ps-bye__title" id="bye-done-title" tabindex="-1">Thanks for telling us</h1>
+        <p class="ps-bye__text">It helps us make Hilora better. You’re welcome back any time, you’ll just go through verification again.</p>
+        <div class="ps-bye__actions">
+          <a href="/" class="pb-btn pb-btn--ghost pb-btn--block">Go to Hilora home</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -60,6 +60,14 @@ export const BOOST_FRAMES = [
   ["boost-ended", "P9-03 Boost · ended", { ...LIVE, boost: { state: "ended", ...BOOSTED } }, "/professional/boost.html"],
   ["boost-paused", "P9-04 Boost · not available", { ...LIVE, paused: true }, "/professional/boost.html"],
 ];
+/* F10 settings frames (professional/settings.html, goodbye.html) */
+export const SETTINGS_FRAMES = [
+  ["settings", "P10-01 Settings", LIVE, "/professional/settings.html"],
+  ["settings-download", "P10-02 Settings · download requested", LIVE, "/professional/settings.html?toast=download"],
+  ["settings-delete", "P10-03 Delete your account", LIVE, "/professional/settings.html?ask=delete"],
+  ["bye", "P10-04 Account deleted · feedback", LIVE, "/professional/goodbye.html"],
+  ["bye-sent", "P10-05 Feedback sent", LIVE, "/professional/goodbye.html?sent"],
+];
 /* paying now starts it at 3pm today, after Okafor Logistics' 9:14am request */
 export const BOOST_NOW = 1217.15;
 export const BOOST_PRICE = "₦5,000";
@@ -200,7 +208,7 @@ export function liveSidebar(pro, current) {
   }
   const plan = document.querySelector(".pd-side__plan");
   if (plan) plan.hidden = true;
-  for (const [nav, href] of [["resume", "resume"], ["requests", "requests"], ["interviews", "interviews"], ["messages", "messages"], ["profile", "profile"], ["boost", "boost"]]) {
+  for (const [nav, href] of [["resume", "resume"], ["requests", "requests"], ["interviews", "interviews"], ["messages", "messages"], ["profile", "profile"], ["boost", "boost"], ["settings", "settings"], ["me", "settings"]]) {
     const a = document.querySelector(`.pd-side [data-nav="${nav}"]`);
     a.href = `/professional/${href}.html`;
     a.removeAttribute("data-parked");

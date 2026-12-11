@@ -62,6 +62,8 @@ export default defineConfig({
         "professional/interviews": resolve(__dirname, "professional/interviews.html"),
         "professional/profile": resolve(__dirname, "professional/profile.html"),
         "professional/boost": resolve(__dirname, "professional/boost.html"),
+        "professional/settings": resolve(__dirname, "professional/settings.html"),
+        "professional/goodbye": resolve(__dirname, "professional/goodbye.html"),
       },
     },
   },

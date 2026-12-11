@@ -237,4 +237,67 @@
 @media (prefers-reduced-motion: reduce) {
   .pd-track__dot, .pd-note, .pd-panel[open], .pd-panel[open]::backdrop { animation: none; }
 }
+/* =========================================================================
+   F5 PAY AND GO LIVE on the dashboard: P5-01 approved, pending (filled in),
+   P5-05 live and its modal. Figma's 12–13px text is raised to 14px.
+   ========================================================================= */
+@media (min-width: 1181px) {
+  /* P5-01: the fee sits under the status while there's something to pay */
+  .pd-status { order: -2; }
+  body:is([data-state="approved"], [data-state="pending"]) .pd-fee { order: -1; }
+}
+.pd-fee:not([data-parked]) .pd-link__copy strong { text-decoration: underline transparent; text-underline-offset: 3px; transition: text-decoration-color 0.2s; }
+.pd-fee:not([data-parked]):hover .pd-link__copy strong { text-decoration-color: currentColor; }
+
+/* P5-01 what being verified gets you */
+.pd-gets { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px 24px; animation: pd-in 0.35s var(--ease-out) both; }
+.pd-gets__title { font-weight: 700; font-size: 20px; line-height: 1.3; color: var(--pd-navy); }
+.pd-gets__list { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 4px 0; list-style: none; }
+.pd-gets__list li { display: flex; align-items: center; gap: 8px; }
+.pd-gets__tick { flex-shrink: 0; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--pd-green); }
+.pd-gets__list p { flex: 1; padding: 4px 0; font-size: 16px; line-height: 1.5; color: var(--pd-body); }
+.pd-gets__list strong { display: block; font-weight: 700; color: var(--pd-navy); }
+.pd-gets__fee { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid #dde1ea; }
+.pd-gets__fee p { font-weight: 600; font-size: 16px; line-height: 1.45; color: var(--pd-navy); }
+.pd-gets__fee strong { font-weight: 800; }
+
+/* P5-05 referees, once live: one line each and the privacy note */
+.pd-refs:has(.is-compact) { gap: 10px; }
+.pd-refs__list.is-compact { gap: 10px; }
+.pd-ref-line { display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 14px; line-height: 1.3; color: var(--pd-navy); }
+.pd-ref-line img { flex-shrink: 0; }
+.pd-refs__private { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #f7f8fb; font-size: 14px; line-height: 1.45; color: var(--pd-body); }
+.pd-refs__private img { flex-shrink: 0; margin-top: 2px; }
+.pd-refs__private[hidden] { display: none; }
+
+/* P5-05 you're live */
+.pd-live { width: min(520px, calc(100vw - 32px)); max-width: none; margin: auto; padding: 0; border: 0; border-radius: 16px; background: #fff; color: var(--pd-navy); overflow: visible; filter: drop-shadow(0 24px 24px rgba(13, 13, 94, 0.18)); }
+.pd-live::backdrop { background: rgba(13, 13, 94, 0.55); }
+.pd-live[open] { animation: pd-live-in 0.35s var(--ease-out); }
+.pd-live[open]::backdrop { animation: pd-fade 0.3s ease-out; }
+@keyframes pd-live-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.pd-live__in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 40px 32px 32px; }
+.pd-live__confetti { position: absolute; inset: 0 0 auto; height: 180px; pointer-events: none; }
+.pd-live__bit { position: absolute; left: calc(50% + var(--x)); top: var(--y); transform: translate(-50%, -50%) rotate(var(--r)); animation: pd-bit 0.7s var(--ease-out) var(--d) both; }
+.pd-live__bit.is-bar { width: 10px; height: 4px; border-radius: 1px; }
+@keyframes pd-bit { from { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.5); } }
+.pd-live__x { position: absolute; top: 20px; right: 20px; display: grid; place-items: center; width: 32px; height: 32px; margin: -5px; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+.pd-live__x:hover { background: #eef0f5; }
+.pd-live__photo { position: relative; flex-shrink: 0; width: 120px; height: 120px; }
+.pd-live__avatar { display: grid; place-items: center; width: 120px; height: 120px; border-radius: 50%; background: #eef0fa; font-weight: 700; font-size: 46px; line-height: 1; }
+.pd-live__badge { position: absolute; left: 84.5px; top: 79px; width: 42.3px; height: 42.3px; }
+.pd-live__text { display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.pd-live__title { font-weight: 700; font-size: 24px; line-height: 1.25; }
+.pd-live__sub { font-size: 16px; line-height: 1.5; }
+.pd-live__actions { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.pd-live__actions .pb-btn { min-height: 48px; padding: 14px 28px; }
+.pd-live :is(a, button):focus-visible { outline: 2px solid var(--blue-400); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .pd-gets { padding: 20px 18px 22px; }
+  .pd-gets__fee { flex-direction: column; align-items: stretch; }
+  .pd-live__in { padding: 40px 20px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-gets, .pd-live[open], .pd-live[open]::backdrop, .pd-live__bit { animation: none; }
+}
 .bz-picker__link { font-weight: 600; color: var(--lilac-600); text-decoration: underline; }

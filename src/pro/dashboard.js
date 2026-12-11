@@ -15,12 +15,18 @@
  *
  * "Finish your profile" opens the skills (P3-08) and preferences (P3-09)
  * panels; they save to `skills` and `prefs`.
+ *
+ * F5: once approved (P5-01) "Make payment to go live" opens the checkout
+ * (professional/checkout.html). Paying by card makes the profile live and
+ * comes back here with P5-05 "You're live" (once: `pay.celebrate`). A bank
+ * transfer marked as sent waits in "pending" until it clears on Hilora's side
+ * (the picker's "P5-05 You're live" stands in for that).
  */
 import { loadPro, savePro, normalPhone, firstName } from "./account.js";
 import { esc, KNOW_HOW, fileSize } from "./profile.js";
 import { EMAIL_RE, busy } from "../shared/auth-kit.js";
 import { field, select, optionsHtml, watchFields, report, setNote, takeFile, fileProblem, fileBox, viewFile } from "./build-ui.js";
-import { SAMPLE_REFS, SENT, REF_STATUS, STEPS, TRACK, FRAMES } from "./dash-data.js";
+import { SAMPLE_REFS, SENT, REF_STATUS, REPLIED_ON, STEPS, TRACK, FRAMES, FEE, APPROVED_AT, PAY_REF, SENT_AT, PAID_AT, PAID_DAY, PAY_FOR, feeBasis } from "./dash-data.js";
 import { initSkills, initPrefs } from "./dash-panels.js";
 
 const KNOWN = FRAMES.map(([s]) => s);
@@ -44,7 +50,7 @@ export function initDashboard() {
   let pro = loadPro();
   const asked = params.get("state");
   if (KNOWN.includes(asked)) {
-    pro = savePro({ review: startReview(asked, pro) });
+    pro = savePro({ review: startReview(asked, pro), pay: PAY_FOR[asked] || null });
     params.delete("state");
     history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}`);
   } else if (!KNOWN.includes(pro.review?.state)) {
@@ -63,7 +69,6 @@ export function initDashboard() {
   const P = pro.profile || {};
   const name = P.first || firstName(pro.email) || "Amaka";
   const last = P.last || (P.first ? "" : "Obi");
-  $("[data-hello]").textContent = `Welcome back, ${name}`;
   $("[data-me-initials]").textContent = `${name[0]}${last[0] || ""}`.toUpperCase();
   $("[data-me-name]").textContent = last ? `${name} ${last[0]}.` : name;
   $("[data-me-title]").textContent = pro.title || "Accountant";
@@ -90,7 +95,14 @@ export function initDashboard() {
     labels.innerHTML = STEPS.map(([label], i) => `<span${i <= now ? ' class="is-on"' : ""}>${label}</span>`).join("");
   }
 
-  function drawRefs(refs) {
+  function drawRefs(refs, compact) {
+    $("[data-refs]").classList.toggle("is-compact", !!compact);
+    $("[data-refs-sub]").hidden = !!compact;
+    $("[data-refs-private]").hidden = !compact;
+    if (compact) {
+      $("[data-refs]").innerHTML = refs.map((r, i) => `<li class="pd-ref-line"><img src="/assets/pro/pay/person.svg" width="17" height="17" alt="" /><span>${esc(r.name)}, ${esc(r.title)} · Replied ${esc(r.repliedOn || REPLIED_ON[i])}</span></li>`).join("");
+      return;
+    }
     $("[data-refs]").innerHTML = refs
       .map((r) => {
         const done = r.status === "replied";
@@ -98,6 +110,22 @@ export function initDashboard() {
       })
       .join("");
   }
+
+  const both = (refs) => `${esc(first(refs[0].name))} and ${esc(first(refs[1].name))}`;
+  const pay = () => loadPro().pay || {};
+
+  /* P5-01: what being verified gets you, and the way to pay */
+  const GETS = [
+    ["Employers come to you.", "Only verified profiles show up in search, so you’re not lost among unchecked CVs."],
+    ["Your details stay private.", "Employers see your phone and email only after you accept their request."],
+    ["No agent taking a cut.", "Employers contact you directly. No agent fees, ever."],
+    ["Your badge is earned.", "Checked credentials &amp; references sit on your profile for every employer to see."],
+  ];
+  const getsCard = () => `<section class="pd-card pd-gets" aria-labelledby="pd-gets-title">
+      <h2 class="pd-gets__title" id="pd-gets-title">What being verified gets you</h2>
+      <ul class="pd-gets__list" role="list">${GETS.map(([h, t]) => `<li><span class="pd-gets__tick"><img src="/assets/pro/pay/benefit-check.svg" width="12" height="12" alt="" /></span><p><strong>${h}</strong> ${t}</p></li>`).join("")}</ul>
+      <div class="pd-gets__fee"><p>One fee of <strong>${FEE}</strong>. No monthly charge.</p><a class="pd-pill is-primary" href="/professional/checkout.html">Make payment to go live</a></div>
+    </section>`;
 
   const card = (inner, cls = "") => `<section class="pd-card pd-note ${cls}">${inner}</section>`;
   const latest = (at, text, { head = "Latest from Hilora", muted = false } = {}) =>
@@ -165,6 +193,36 @@ export function initDashboard() {
       sub: "Up to 5 working days. You don’t need to do anything.",
       side: [latest("Fri 13 Dec, 3:00pm", "One of your references needs a second check. This is routine."), finishCard()],
     }),
+    approved: (refs) => ({
+      hello: `Congratulations, ${name}`,
+      top: "You’re verified. Here’s what that means for you.",
+      title: "You’re verified and approved!",
+      sub: `Approved on Sun 15 Dec. Your references and ${esc(credId)} membership checked out.`,
+      fee: { title: `Registration fee: ${FEE}, once`, text: feeBasis(P), href: "/professional/checkout.html" },
+      help: "Payment questions or contact Hilora",
+      plan: `${FEE}, once. Go live whenever you’re ready.`,
+      side: [getsCard(), latest(APPROVED_AT, `${both(refs)} vouched for you, and ${esc(credId)} confirmed your membership. Your profile is ready for employers whenever you are.`, { muted: true })],
+    }),
+    pending: () => ({
+      top: "Your profile goes live when your transfer clears.",
+      title: "Confirming your payment",
+      sub: "Transfers usually clear within a few minutes, sometimes up to an hour.",
+      fee: { title: `${FEE} transfer sent`, text: `Marked as sent ${pay().sentAt || SENT_AT}`, href: "/professional/checkout.html" },
+      help: "Payment questions or contact Hilora",
+      plan: `Transfer of ${FEE} sent. We’re confirming it.`,
+      side: [latest(pay().sentAt || SENT_AT, `You marked your ${FEE} transfer as sent (reference ${esc(pay().ref || PAY_REF)}). We’ll email you the moment it clears and your profile goes live.`, { muted: true }), finishCard()],
+    }),
+    live: () => ({
+      hello: `Welcome, ${name}`,
+      top: "Your profile is live.",
+      title: "You’re live",
+      sub: "Employers can now find you in search.",
+      fee: { title: `${FEE} paid`, text: `${PAID_DAY}. Receipt emailed` },
+      help: "Contact Hilora",
+      plan: `Paid on ${PAID_DAY}. Nothing else to pay.`,
+      compactRefs: true,
+      side: [latest(pay().paidAt || PAID_AT, "Payment received. Your profile is live and employers can now find you.", { muted: true })],
+    }),
     declined: () => ({
       title: "Not approved",
       sub: `${esc(credId)} couldn’t confirm your membership.`,
@@ -184,12 +242,46 @@ export function initDashboard() {
     $("[data-status-title]").innerHTML = s.title;
     $("[data-status-title]").classList.toggle("is-error", !!s.error);
     $("[data-status-sub]").innerHTML = s.sub;
+    $("[data-hello]").textContent = s.hello || `Welcome back, ${name}`;
     $("[data-top-sub]").textContent = s.top || "Your profile isn’t live yet.";
-    $("[data-fee]").hidden = !s.fee;
+    drawFee(s.fee);
+    $("[data-help-text]").textContent = s.help || "Change a referee or contact Hilora";
+    $("[data-plan-text]").textContent = s.plan || `${FEE}, paid once after we approve you. Nothing to pay now.`;
     drawTrack(r.state);
-    drawRefs(r.refs);
+    drawRefs(r.refs, s.compactRefs);
     $("[data-side]").innerHTML = s.side.join("");
   }
+
+  /* the fee link: parked in F3 (expired), to the checkout in F5, receipt parked once paid */
+  function drawFee(fee) {
+    const link = $("[data-fee]");
+    link.hidden = !fee;
+    if (!fee) return;
+    if (fee === true) fee = { title: `${FEE} registration fee`, text: "Paid once, after we approve you" };
+    $("[data-fee-title]").textContent = fee.title;
+    $("[data-fee-text]").textContent = fee.text;
+    link.href = fee.href || "#";
+    link.toggleAttribute("data-parked", !fee.href);
+  }
+
+  /* ---------- P5-05: you're live (once, after paying) ---------- */
+  const liveDialog = $("[data-live-dialog]");
+  function celebrate() {
+    const p = pay();
+    if (review().state !== "live" || !p.celebrate) return;
+    savePro({ pay: { ...p, celebrate: false } });
+    $("[data-live-initials]").textContent = $("[data-me-initials]").textContent;
+    $("[data-confetti]").innerHTML = CONFETTI.map(([kind, x, y, r, c], i) => {
+      const style = `--x:${x - 260}px;--y:${y}px;--r:${r}deg;--dx:${Math.round((260 - x) * 0.25)}px;--dy:${Math.round((100 - y) * 0.25)}px;--d:${i * 25}ms`;
+      return kind === "bar" ? `<i class="pd-live__bit is-bar" style="${style};background:${c}"></i>` : `<img class="pd-live__bit" style="${style}" src="/assets/pro/pay/${c}.svg" alt="" />`;
+    }).join("");
+    liveDialog.showModal();
+    liveDialog.querySelector("[data-close]:not(.pd-live__x)").focus();
+  }
+  liveDialog.addEventListener("close", () => {
+    $("#pd-status-title").setAttribute("tabindex", "-1");
+    $("#pd-status-title").focus();
+  });
 
   /* ---------- P3-05: upload a clearer copy ---------- */
   const upload = { files: {} };
@@ -335,8 +427,19 @@ export function initDashboard() {
   });
 
   draw();
+  celebrate();
   if (import.meta.env?.DEV || params.has("preview")) addPicker();
 }
+
+/* P5-05 confetti, read off Figma: [kind, centre x, centre y in the 520px modal, rotation, colour or file] */
+const CONFETTI = [
+  ["bar", 153, 50, 30, "#ff6b4a"], ["dot", 180, 96, 0, "piece-0"], ["bar", 201, 30, -20, "#115a3b"],
+  ["dot", 138, 115, -10, "piece-1"], ["bar", 172, 137, -60, "#0d0d5e"], ["dot", 208, 154, 0, "piece-2"],
+  ["bar", 343, 39, -35, "#3f74d8"], ["dot", 322, 100, 0, "piece-3"], ["bar", 360, 122, 20, "#ff6b4a"],
+  ["dot", 379, 73, 15, "piece-4"], ["dot", 350, 154, 0, "piece-5"], ["bar", 302, 27, 50, "#c98a06"],
+  ["dot", 244, 26, 0, "piece-6"], ["bar", 277, 161, -15, "#3f74d8"], ["dot", 126, 68, 0, "piece-5"],
+  ["bar", 402, 92, -70, "#ff6b4a"],
+];
 
 function addPicker() {
   const box = document.createElement("label");

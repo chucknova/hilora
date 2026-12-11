@@ -1,0 +1,62 @@
+/* =========================================================================
+   F5 PAY THE REGISTRATION FEE (professional/checkout.html), P5-02 to P5-04.
+   Builds on the contractor checkout in business.css (header, card, methods,
+   "what happens next", button). The summary is navy here. Figma's 12–13px
+   text is raised to 14px.
+   ========================================================================= */
+.pc-card { align-items: stretch; }
+.pc-sum { display: flex; flex-direction: column; gap: 14px; padding: 40px 36px; background: #0d0d5e; color: #fff; }
+.pc-sum__label { font-weight: 600; font-size: 14px; line-height: 1.45; letter-spacing: 0.02em; text-transform: uppercase; color: #aeb4de; }
+.pc-sum__amount { font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.01em; }
+.pc-sum__what { font-size: 14px; line-height: 1.45; color: #d5d9f2; }
+.pc-sum__rows { display: flex; flex-direction: column; margin: 0; padding-top: 16px; font-size: 14px; line-height: 1.45; }
+.pc-sum__rows div { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #2b3182; }
+.pc-sum__rows dt { flex: 1; color: #aeb4de; }
+.pc-sum__rows dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.pc-sum__note { display: flex; align-items: center; gap: 10px; padding-top: 16px; font-weight: 500; font-size: 14px; line-height: 1.45; color: #d5d9f2; }
+.pc-sum__note img { flex-shrink: 0; }
+
+/* the methods: 14px labels as in Figma */
+.pc-method { font-size: 14px; }
+.pc-pay .bz-co__next-title { font-size: 15px; }
+.pc-pay .bz-co__next-text { font-size: 14px; }
+.pc-pay [hidden] { display: none !important; }
+
+/* P5-03 */
+.pc-alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #fce8ec; font-weight: 500; font-size: 15px; line-height: 1.45; color: #a51f3c; animation: pc-in 0.3s var(--ease-out) both; }
+.pc-alert img { flex-shrink: 0; margin-top: 2px; }
+
+/* P5-02a transfer details, P5-04 details */
+.pc-rows { display: flex; flex-direction: column; margin: 0; padding: 6px 20px; border-radius: 10px; background: #f7f8fb; font-size: 15px; line-height: 1.4; }
+.pc-rows div { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid #dde1ea; }
+.pc-rows div:last-child { border-bottom: 0; }
+.pc-rows dt { flex: 1; color: #5f6678; }
+.pc-rows dd { margin: 0; font-weight: 600; color: #0d0d5e; text-align: right; font-variant-numeric: tabular-nums; }
+.pc-rows--sm { padding: 4px 16px; font-size: 14px; line-height: 1.45; }
+.pc-rows--sm div { align-items: flex-start; padding: 11px 0; }
+
+/* P5-04 */
+.pc-pending { align-items: flex-start; }
+.pc-pill { padding: 3px 10px; border-radius: 999px; background: #fff4de; font-weight: 600; font-size: 14px; line-height: 1.4; color: #7a5200; }
+.pc-pending__title { font-weight: 700; font-size: 24px; line-height: 1.25; }
+.pc-pending__title:focus { outline: none; }
+.pc-pending__text { font-size: 16px; line-height: 1.45; color: #4a4e5a; }
+.pc-pending .pc-rows { width: 100%; }
+.pc-pending__go { min-height: 48px; padding: 14px 28px; }
+.pc-pending__help { align-self: stretch; font-size: 14px; line-height: 1.45; color: #5f6678; text-align: center; }
+.pc-pending__help a { font-weight: 600; color: #0d0d5e; text-decoration: underline; text-underline-offset: 2px; }
+
+@keyframes pc-in { from { opacity: 0; transform: translateY(4px); } }
+
+@media (max-width: 940px) {
+  .pc-sum { padding: 32px 28px; }
+}
+@media (max-width: 640px) {
+  .pc-sum { padding: 24px 20px; }
+  .pc-sum__amount { font-size: 36px; }
+  .pc-rows { padding-inline: 16px; }
+  .pc-rows div { flex-wrap: wrap; gap: 2px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-alert { animation: none; }
+}

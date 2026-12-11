@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/pro-head.html -->
+    <title>Secure checkout · Hilora</title>
+    <meta name="description" content="Pay your Hilora registration fee and go live." />
+  </head>
+  <!-- Figma xLDISIMwjbu46c6tqWy1nW: P5-02 card, P5-02a bank transfer, P5-03 card declined, P5-04 confirming your payment. USSD is filled in. -->
+  <body data-page="pro-pay" class="bz-co-page">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <header class="bz-co-head">
+      <a href="/professional/dashboard.html" aria-label="Hilora, back to your dashboard"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="" /></a>
+      <p class="bz-co-head__secure"><img src="/assets/pro/pay/lock.svg" width="16" height="16" alt="" />Secure checkout</p>
+    </header>
+
+    <main class="bz-co" id="main" tabindex="-1">
+      <h1 class="sr-only">Pay your registration fee</h1>
+      <div class="bz-co__card pc-card">
+        <section class="pc-sum" aria-labelledby="pc-due">
+          <h2 class="pc-sum__label" id="pc-due">Due today</h2>
+          <p class="pc-sum__amount">₦50,000</p>
+          <p class="pc-sum__what">Registration fee&nbsp;<span aria-hidden="true">·</span> <span data-fee-basis>Based on your 5 years’ experience</span></p>
+          <dl class="pc-sum__rows">
+            <div><dt>Registration fee</dt><dd>₦50,000</dd></div>
+            <div><dt>Charged</dt><dd>Once</dd></div>
+            <div><dt>Renewals</dt><dd>None</dd></div>
+          </dl>
+          <p class="pc-sum__note"><img src="/assets/pro/pay/dot.svg" width="8" height="8" alt="" />Your verified profile goes live the moment your payment clears.</p>
+        </section>
+
+        <section class="bz-co__pay pc-pay" aria-labelledby="pc-pay-title" data-choose>
+          <h2 class="bz-co__pay-title" id="pc-pay-title">How would you like to pay?</h2>
+          <form class="bz-co__form" data-pay-form novalidate>
+            <div class="bz-co__methods" role="radiogroup" aria-labelledby="pc-pay-title">
+              <label class="bz-co__method pc-method"><input type="radio" name="method" value="card" checked /><span class="bz-co__micon" style="--icon: url(/assets/pro/pay/m-card.svg)"></span>Card</label>
+              <label class="bz-co__method pc-method"><input type="radio" name="method" value="transfer" /><span class="bz-co__micon" style="--icon: url(/assets/pro/pay/m-bank.svg)"></span>Bank transfer</label>
+              <label class="bz-co__method pc-method"><input type="radio" name="method" value="ussd" /><span class="bz-co__micon" style="--icon: url(/assets/pro/pay/m-dial.svg)"></span>USSD</label>
+            </div>
+            <p class="pc-alert" role="alert" data-declined hidden><img src="/assets/pro/pay/error.svg" width="18" height="18" alt="" /><span>Your card was declined and you weren’t charged. Try another card, or pay by bank transfer or USSD.</span></p>
+            <div class="bz-co__next pc-next" data-next>
+              <span class="bz-co__icon bz-co__icon--40"><span class="bz-co__nicon" data-next-icon style="--icon: url(/assets/pro/pay/card-lg.svg)"></span></span>
+              <div>
+                <p class="bz-co__next-title" data-next-title>Pay with your card in Paystack’s secure window</p>
+                <p class="bz-co__next-text" data-next-text>No renewals. This is the only fee you’ll pay Hilora.</p>
+              </div>
+            </div>
+            <dl class="pc-rows pc-transfer" data-transfer hidden>
+              <div><dt>Bank</dt><dd>Wema Bank</dd></div>
+              <div><dt>Account number</dt><dd>7820 114 563</dd></div>
+              <div><dt>Account name</dt><dd>Hilora / Paystack</dd></div>
+              <div><dt>Amount</dt><dd>₦50,000</dd></div>
+              <div><dt>Expires</dt><dd>In 30 minutes</dd></div>
+            </dl>
+            <button type="submit" class="bz-btn bz-btn--primary bz-co__go" data-go>Continue to pay ₦50,000</button>
+            <p class="bz-co__secured"><img src="/assets/pro/pay/lock-sm.svg" width="14" height="14" alt="" /><span data-secured>Opens Paystack’s secure window. Hilora never sees your card or bank details.</span></p>
+          </form>
+        </section>
+
+        <!-- P5-04 -->
+        <section class="bz-co__pay pc-pay pc-pending" aria-labelledby="pc-pending-title" data-pending hidden>
+          <p class="pc-pill">Payment pending</p>
+          <h2 class="pc-pending__title" id="pc-pending-title" tabindex="-1">We’re confirming your transfer</h2>
+          <p class="pc-pending__text">Transfers usually clear within a few minutes, sometimes up to an hour. We’ll email you the moment your profile is live. You can close this page.</p>
+          <dl class="pc-rows pc-rows--sm">
+            <div><dt>Amount</dt><dd>₦50,000</dd></div>
+            <div><dt>Reference</dt><dd data-pay-ref>HIL-REG-2612-0418</dd></div>
+            <div><dt>Marked as sent</dt><dd data-pay-sent>Mon 16 Dec, 9:40am</dd></div>
+          </dl>
+          <a class="pb-btn pb-btn--primary pb-btn--block pc-pending__go" href="/professional/dashboard.html">Go to your dashboard</a>
+          <p class="pc-pending__help">Something wrong? <a href="#" data-parked>Contact Hilora</a></p>
+        </section>
+      </div>
+    </main>
+
+    <p class="sr-only" role="status" data-announce></p>
+  </body>
+</html>

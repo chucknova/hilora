@@ -39,17 +39,19 @@
               <section class="pd-card pd-refs" aria-labelledby="pd-refs-title">
                 <div>
                   <h2 class="pd-refs__title" id="pd-refs-title">Your referees</h2>
-                  <p class="pd-refs__sub">You won’t see what they write. Their answers go only to our team.</p>
+                  <p class="pd-refs__sub" data-refs-sub>You won’t see what they write. Their answers go only to our team.</p>
                 </div>
                 <ul class="pd-refs__list" role="list" data-refs></ul>
+                <p class="pd-refs__private" data-refs-private hidden><img src="/assets/pro/pay/lock.svg" width="16" height="16" alt="" />You won’t see what they write. Their answers go only to our team.</p>
               </section>
 
-              <a href="#" class="pd-card pd-link" data-parked data-fee hidden>
-                <span class="pd-link__copy"><strong>₦50,000 registration fee</strong><span>Paid once, after we approve you</span></span>
+              <!-- F3 expired: parked; F5 approved and pending: to checkout; F5 live: receipt (parked) -->
+              <a href="#" class="pd-card pd-link pd-fee" data-parked data-fee hidden>
+                <span class="pd-link__copy"><strong data-fee-title>₦50,000 registration fee</strong><span data-fee-text>Paid once, after we approve you</span></span>
                 <img src="/assets/pro/dash/chev.svg" width="22" height="22" alt="" />
               </a>
               <a href="#" class="pd-card pd-link" data-parked>
-                <span class="pd-link__copy"><strong>Need help with something?</strong><span>Change a referee or contact Hilora</span></span>
+                <span class="pd-link__copy"><strong>Need help with something?</strong><span data-help-text>Change a referee or contact Hilora</span></span>
                 <img src="/assets/pro/dash/chev.svg" width="22" height="22" alt="" />
               </a>
             </div>
@@ -112,6 +114,26 @@
           <button type="submit" class="pb-btn pb-btn--primary pd-btn-lg">Save preferences</button>
         </div>
       </form>
+    </dialog>
+
+    <!-- P5-05 You're live (shown once, after paying) -->
+    <dialog class="pd-live" aria-labelledby="live-title" aria-describedby="live-text" data-live-dialog>
+      <div class="pd-live__in">
+        <div class="pd-live__confetti" aria-hidden="true" data-confetti></div>
+        <button type="button" class="pd-live__x" aria-label="Close" data-close><img src="/assets/pro/pay/close.svg" width="22" height="22" alt="" /></button>
+        <div class="pd-live__photo" aria-hidden="true">
+          <span class="pd-live__avatar" data-live-initials>AO</span>
+          <img class="pd-live__badge" src="/assets/pro/pay/verified.svg" width="42" height="42" alt="" />
+        </div>
+        <div class="pd-live__text">
+          <h2 class="pd-live__title" id="live-title">You’re live on Hilora!</h2>
+          <p class="pd-live__sub" id="live-text">Employers can now find you in search. We’ve emailed your receipt.</p>
+        </div>
+        <div class="pd-live__actions">
+          <a href="#" class="pb-btn pb-btn--primary pb-btn--block" data-parked>View your profile</a>
+          <button type="button" class="pb-btn pb-btn--ghost pb-btn--block" data-close>Go to my dashboard</button>
+        </div>
+      </div>
     </dialog>
 
     <p class="sr-only" role="status" data-announce></p>

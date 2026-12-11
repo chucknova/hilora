@@ -54,6 +54,7 @@ export default defineConfig({
         "professional/dashboard": resolve(__dirname, "professional/dashboard.html"),
         "professional/reference": resolve(__dirname, "professional/reference.html"),
         "professional/reference-email": resolve(__dirname, "professional/reference-email.html"),
+        "professional/checkout": resolve(__dirname, "professional/checkout.html"),
       },
     },
   },

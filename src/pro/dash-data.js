@@ -9,8 +9,14 @@
  *   more      P3-05 more information needed (upload a clearer copy)
  *   closer    P3-06 taking a closer look
  *   declined  P3-07 not approved (fix and resubmit in F2)
+ *
+ * F5 PAY THE REGISTRATION FEE AND GO LIVE (dates: approved Sun 15 Dec, paid Mon 16 Dec)
+ *   approved  P5-01 approved, pay to go live
+ *   pending   transfer marked as sent, waiting for it to clear (filled in; P5-04 links here)
+ *   live      P5-05 you're live (the modal shows once, after paying)
  */
 import { SECTORS } from "./disciplines.js";
+import { yearsOfExperience } from "./profile.js";
 
 /* the referees Amaka added in F2 (P2-04), used when F2 wasn't filled in this browser */
 export const SAMPLE_REFS = [
@@ -28,7 +34,12 @@ export const REF_STATUS = {
   more: ["replied", "replied"],
   closer: ["replied", "emailed"],
   declined: ["replied", "replied"],
+  approved: ["replied", "replied"],
+  pending: ["replied", "replied"],
+  live: ["replied", "replied"],
 };
+/* when each referee replied (P5-05 shows the dates) */
+export const REPLIED_ON = ["11 Dec", "12 Dec"];
 
 /* tracker: Submitted, References, Review, Payment, Live */
 export const STEPS = [
@@ -47,6 +58,9 @@ export const TRACK = {
   more: [2],
   closer: [2],
   declined: [2, "error"],
+  approved: [3],
+  pending: [3],
+  live: [5],
 };
 
 export const FRAMES = [
@@ -57,7 +71,31 @@ export const FRAMES = [
   ["more", "P3-05 More information needed"],
   ["closer", "P3-06 Taking a closer look"],
   ["declined", "P3-07 Not approved"],
+  ["approved", "P5-01 Approved, pay to go live"],
+  ["pending", "Transfer pending (filled in)"],
+  ["live", "P5-05 You’re live"],
 ];
+
+/* F5: the fee and the payment record (sessionStorage `pay`) */
+export const FEE = "₦50,000";
+export const APPROVED_AT = "Sun 15 Dec, 10:00am";
+export const PAY_REF = "HIL-REG-2612-0418";
+export const SENT_AT = "Mon 16 Dec, 9:40am";
+export const PAID_AT = "Mon 16 Dec, 11:05am";
+export const PAID_DAY = "Mon 16 Dec";
+/* "Based on your 5 years’ experience": from the F2 work history, else Amaka's 5 */
+export function feeBasis(profile) {
+  const years = profile?.roles?.length ? yearsOfExperience(profile.roles) : 5;
+  if (!years) return "For professionals starting out";
+  return `Based on your ${years} ${years === 1 ? "year’s" : "years’"} experience`;
+}
+
+/* the pay record each F5 state starts with when picked from the preview picker */
+export const PAY_FOR = {
+  approved: null,
+  pending: { state: "pending", method: "transfer", ref: PAY_REF, sentAt: SENT_AT },
+  live: { state: "paid", method: "card", ref: PAY_REF, paidAt: PAID_AT, celebrate: true },
+};
 
 /* "Accounting and finance" -> "Finance"; the graduate track and the
    disciplines without a filter group use the general list */

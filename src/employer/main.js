@@ -9,7 +9,7 @@
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/business.css";
-import "../styles/employer.css";
+import "../styles/auth.css";
 import { initAuth } from "./auth.js";
 
 const page = document.body.dataset.page;

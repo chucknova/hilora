@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/pro-head.html -->
+    <title>Sign in · Hilora</title>
+    <meta name="description" content="Sign in to carry on with your Hilora profile." />
+  </head>
+  <body data-page="pro-signin" class="au-page">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ P1-03 SIGN IN ============ -->
+    <header class="au-header">
+      <a href="/" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
+      <a href="/professional/start.html" class="bz-link">New to Hilora? Create an account</a>
+    </header>
+
+    <main class="au-auth" id="main" tabindex="-1">
+      <div class="au-card">
+        <h1 class="au-card__title">Welcome back</h1>
+        <p class="au-card__sub">Sign in to carry on with your profile.</p>
+
+        <form class="au-form" novalidate data-signin>
+          <label class="bz-input">
+            <span class="bz-input__label">Email address</span>
+            <input name="email" type="email" autocomplete="email" required aria-describedby="err-email" />
+          </label>
+          <p class="au-note is-error" id="err-email" hidden></p>
+
+          <label class="bz-input">
+            <span class="bz-input__label">Password</span>
+            <input name="password" type="password" autocomplete="current-password" required aria-describedby="err-password" />
+          </label>
+          <p class="au-note is-error" id="err-password" hidden></p>
+
+          <p class="au-forgot"><a href="#" class="bz-link">Forgot your password?</a></p>
+          <button type="submit" class="bz-btn bz-btn--primary au-form__submit">Sign in</button>
+        </form>
+      </div>
+    </main>
+  </body>
+</html>

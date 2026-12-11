@@ -2,7 +2,7 @@
  * CONTRACTOR SIDE — entry point (Figma page "Contractor", file xLDISIMwjbu46c6tqWy1nW)
  *
  * Per page (body[data-page]):
- *   join       J13-01 choose account type (static, no script needed)
+ *   join       J13-01 choose account type; P0-01 with ?as=professional
  *   apply      J13-02 to J13-05 the three-step application (apply.js)
  *   dashboard  J13-16a–e dashboard states (dashboard.js)
  *   requests   J13-06 quote requests, J13-07 your quote, J13-07b sent toast (requests.js)
@@ -34,6 +34,12 @@ import { initProfile } from "./profile.js";
 import { initReviews } from "./reviews.js";
 
 const page = document.body.dataset.page;
+/* P0-01 is the same page with "I'm a professional" picked: ?as=professional (or hiring, scout) */
+if (page === "join") {
+  const as = new URLSearchParams(location.search).get("as");
+  const card = as && document.querySelector(`.bz-type[data-type="${as}"]`);
+  if (card) document.querySelectorAll(".bz-type").forEach((c) => c.classList.toggle("is-picked", c === card));
+}
 /* the dashboard picks its state first, which sets the sidebar's counts */
 if (page === "dashboard") initDashboard();
 if (document.querySelector(".bz-side")) initSidebar();

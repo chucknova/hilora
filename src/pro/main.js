@@ -1,0 +1,22 @@
+/**
+ * PROFESSIONAL SIDE — entry point (Figma page "professionals", node 4610:777,
+ * file xLDISIMwjbu46c6tqWy1nW)
+ *
+ * Per page (body[data-page]):
+ *   pro-start   P0-02, P0-04, P0-05, P1-01, P1-01a, P1-01b (start.js)
+ *   pro-verify  P1-02, P1-02a, P1-02b (verify.js)
+ *   pro-signin  P1-03 (verify.js)
+ *   pro-back    P1-05 (verify.js)
+ * P0-01 (how will you use Hilora?) is business/join.html?as=professional.
+ */
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/business.css";
+import "../styles/auth.css";
+import "../styles/pro.css";
+import { initStart } from "./start.js";
+import { initVerifyPages } from "./verify.js";
+
+const page = document.body.dataset.page;
+if (page === "pro-start") initStart();
+else if (page?.startsWith("pro-")) initVerifyPages(page);

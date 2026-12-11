@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/pro-head.html -->
+    <title>Confirm your phone number · Hilora</title>
+    <meta name="description" content="Enter the 6-digit code we texted you to create your Hilora account." />
+  </head>
+  <body data-page="pro-verify" class="au-page">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ P1-02 CONFIRM YOUR PHONE · P1-02a WRONG CODE · P1-02b TOO MANY ATTEMPTS ============ -->
+    <header class="au-header">
+      <a href="/" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
+      <p class="au-header__who">Signed in as <span data-email>amaka.obi@gmail.com</span></p>
+    </header>
+
+    <main class="au-auth" id="main" tabindex="-1">
+      <div class="au-card au-card--code" data-code-card>
+        <img class="au-card__art" src="/assets/employer/code-phone.png" width="134" height="134" alt="" />
+        <h1 class="au-card__title">Confirm your phone number</h1>
+        <p class="au-card__sub">We sent a 6-digit code to <span data-phone>0803 ••• 0117</span>.<br />Enter it to create your account.</p>
+
+        <form class="pr-code-form" novalidate data-code-form>
+          <div class="au-code" role="group" aria-label="6-digit code" data-code>
+            <input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1 of 6" aria-describedby="code-err" />
+            <input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 2 of 6" />
+            <input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 3 of 6" />
+            <input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 4 of 6" />
+            <input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 5 of 6" />
+            <input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 6 of 6" />
+          </div>
+          <p class="au-code-err" id="code-err" role="alert" hidden></p>
+          <p class="au-resend" data-resend>
+            <span data-resend-wait><span data-wait-text>Didn’t get it? You can resend in</span> <span data-resend-time>1:00</span><span data-wait-dot>.</span></span>
+            <span data-resend-ready hidden>Didn’t get it? <button type="button" data-resend-btn>Send a new code</button></span>
+            <a href="/professional/start.html?fix=phone#account" data-change>Use a different number</a>
+          </p>
+          <button type="submit" class="bz-btn bz-btn--primary au-form__submit" data-submit>Confirm and continue</button>
+        </form>
+      </div>
+
+      <!-- P1-02b too many attempts -->
+      <div class="au-card pr-locked" hidden data-locked>
+        <h1 class="au-card__title" tabindex="-1">Too many attempts</h1>
+        <p class="au-card__sub">For your security, we’ve paused this for 30 minutes after 5&nbsp;wrong codes.</p>
+        <div class="pr-wait" role="status">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 18.5 17h-17z" fill="currentColor" /><path d="M10 8v4.2" stroke="#fff4dd" stroke-width="1.8" stroke-linecap="round" /><circle cx="10" cy="14.6" r="1" fill="#fff4dd" /></svg>
+          <div>
+            <strong>You can try again at <span data-until>10:42am</span>.</strong>
+            <span>We’ll send a fresh code then.</span>
+          </div>
+        </div>
+        <a href="/" class="bz-btn bz-btn--ghost">Back to Hilora</a>
+        <p class="pr-locked__help">Not you trying?<a href="#" class="bz-link">Contact support</a></p>
+      </div>
+    </main>
+  </body>
+</html>

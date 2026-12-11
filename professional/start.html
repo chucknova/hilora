@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/pro-head.html -->
+    <title>What do you do? · Hilora</title>
+    <meta name="description" content="Check that we verify your discipline, then create your Hilora account." />
+  </head>
+  <body data-page="pro-start" class="au-page">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ P0-02 CHECK YOUR DISCIPLINE · P0-04 NOT COVERED · P0-05 DISCIPLINES PANEL
+                       P1-01 COVERED, CREATE YOUR ACCOUNT · P1-01a ERRORS · P1-01b GRADUATE TRACK ============ -->
+    <header class="au-header">
+      <a href="/" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
+      <a href="/professional/sign-in.html" class="bz-link">Already have an account? Sign in</a>
+    </header>
+
+    <main class="au-auth" id="main" tabindex="-1">
+      <div class="au-card pr-card">
+        <div class="pr-steps">
+          <div class="pr-steps__track" aria-hidden="true"><i data-track="1"></i><i data-track="2"></i></div>
+          <ol class="pr-steps__list" aria-label="Sign-up progress">
+          <li class="pr-step is-current" data-step="field" aria-current="step">
+            <span class="pr-step__dot">
+              <svg class="pr-step__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4" /><path d="m15 15 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+              <svg class="pr-step__done" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </span>
+            <span class="pr-step__label">Check your field<span class="sr-only" data-step-state></span></span>
+          </li>
+          <li class="pr-step" data-step="account">
+            <span class="pr-step__dot">
+              <svg class="pr-step__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" /><path d="M4 20c.6-4 4-6 8-6s7.4 2 8 6z" fill="currentColor" /></svg>
+              <svg class="pr-step__done" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </span>
+            <span class="pr-step__label">Create account<span class="sr-only" data-step-state></span></span>
+          </li>
+          <li class="pr-step" data-step="profile">
+            <span class="pr-step__dot">
+              <svg class="pr-step__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="currentColor" /><path d="M8.5 12.5h7M8.5 16h7" stroke="#fff" stroke-width="1.6" stroke-linecap="round" /></svg>
+            </span>
+            <span class="pr-step__label">Build profile</span>
+          </li>
+          </ol>
+        </div>
+
+        <h1 class="au-card__title">What do you do?</h1>
+        <p class="au-card__sub">We verify professionals in 42 accredited disciplines. Search your job title to check yours.</p>
+
+        <!-- job title search (a combobox) -->
+        <div class="pr-title-field au-form">
+          <label class="bz-input">
+            <span class="bz-input__label">Your job title</span>
+            <input name="title" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="title-list" autocomplete="off" data-title />
+          </label>
+        </div>
+        <ul class="pr-suggest" id="title-list" role="listbox" aria-label="Matching job titles" hidden data-suggest></ul>
+        <p class="sr-only" aria-live="polite" data-suggest-status></p>
+
+        <p class="pr-directory" data-directory>Not sure what it’s called?<button type="button" class="pr-linkbtn" style="margin-left: 6px" data-open-panel>Browse all 42 disciplines</button></p>
+
+        <!-- P0-04 not covered -->
+        <section data-nope hidden aria-labelledby="nope-title">
+          <div class="pr-nope">
+            <h2 id="nope-title" tabindex="-1">Sorry, we don’t verify <span data-nope-what>drivers</span> yet</h2>
+            <p>We cover accredited disciplines, like accounting, nursing and engineering. Nothing you typed has been saved.</p>
+          </div>
+          <div class="pr-nope__actions">
+            <button type="button" class="bz-btn bz-btn--ghost" data-open-panel>See all disciplines</button>
+            <button type="button" class="pr-linkbtn" data-search-again>Search again</button>
+          </div>
+          <div class="pr-route">
+            <p class="pr-route__q">Run a service business, like plumbing, electrical work or car repairs?</p>
+            <p class="pr-route__line">Customers can book you on Hilora.<a href="/business/apply.html" class="bz-link">Join as a contractor</a></p>
+          </div>
+        </section>
+
+        <!-- P1-01 covered, then the account form -->
+        <section data-covered hidden>
+          <p class="pr-covered" role="status">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="currentColor" /><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span data-covered-text>You’ll be checked against ICAN, ACCA, ANAN, CITN or CPA.</span>
+          </p>
+
+          <div class="pr-account" id="account">
+            <h2 class="pr-account__title" tabindex="-1" data-account-title>Now create your account</h2>
+            <p class="pr-account__sub">You’ll use these to sign in.</p>
+
+            <form class="au-form" novalidate data-account>
+              <label class="bz-input">
+                <span class="bz-input__label">Email address</span>
+                <input name="email" type="email" autocomplete="email" required aria-describedby="err-email" />
+              </label>
+              <p class="au-note is-error" id="err-email" hidden></p>
+
+              <label class="bz-input pr-phone">
+                <span class="bz-input__label">Mobile number</span>
+                <span class="pr-phone__cc" aria-hidden="true">+234</span>
+                <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required aria-describedby="note-phone" />
+              </label>
+              <p class="au-note" id="note-phone" data-hint="We’ll text you a code to confirm it’s yours.">We’ll text you a code to confirm it’s yours.</p>
+
+              <label class="bz-input">
+                <span class="bz-input__label">Create a password</span>
+                <input name="password" type="password" autocomplete="new-password" required aria-describedby="pw-rules" />
+              </label>
+              <ul class="pr-rules" id="pw-rules" aria-label="Password rules" data-rules>
+                <li data-rule="length">
+                  <svg class="pr-no" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                  <svg class="pr-ok" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <span>At least 10 characters<span class="sr-only" data-rule-state>, not yet</span></span>
+                </li>
+                <li data-rule="personal">
+                  <svg class="pr-no" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                  <svg class="pr-ok" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <span>Not your name or email<span class="sr-only" data-rule-state>, not yet</span></span>
+                </li>
+              </ul>
+
+              <label class="pr-agree" data-agree-box>
+                <input type="checkbox" name="agree" aria-describedby="err-agree" />
+                <span class="pr-agree__box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                <span>I agree to Hilora’s Terms and Privacy policy</span>
+              </label>
+              <p class="au-note is-error" id="err-agree" hidden></p>
+
+              <button type="submit" class="bz-btn bz-btn--primary au-form__submit">Create account</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- P0-05 disciplines we verify -->
+    <div class="pr-panel" hidden data-panel>
+      <div class="pr-panel__scrim" data-close-panel></div>
+      <section class="pr-panel__sheet" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+        <header class="pr-panel__head">
+          <div>
+            <h2 class="pr-panel__title" id="panel-title">Disciplines we verify</h2>
+            <p class="pr-panel__sub">42 accredited sectors. Filter, then pick your job title.</p>
+          </div>
+          <button type="button" class="pr-panel__close" aria-label="Close" data-close-panel>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          </button>
+        </header>
+        <div class="pr-panel__body">
+          <div class="pr-panel__search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <input type="search" placeholder="Search job titles" aria-label="Search job titles" data-panel-search />
+          </div>
+          <div class="pr-chips" role="group" aria-label="Filter by area" data-chips></div>
+          <div class="pr-sectors" data-sectors></div>
+        </div>
+        <footer class="pr-panel__foot">
+          <strong>Can’t find your role?</strong>
+          <p>If you run a service business, <a href="/business/apply.html" class="bz-link" style="margin-left: 0">join as a contractor</a></p>
+        </footer>
+      </section>
+    </div>
+  </body>
+</html>

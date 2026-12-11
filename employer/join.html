@@ -5,43 +5,43 @@
     <title>Create your employer account · Hilora</title>
     <meta name="description" content="Create an employer account and browse verified professionals straight away." />
   </head>
-  <body data-page="em-join" class="em-auth-page">
+  <body data-page="em-join" class="au-page">
     <a href="#main" class="bz-skip">Skip to main content</a>
     <!-- ============ E0-01 CREATE YOUR EMPLOYER ACCOUNT · E0-01a ERRORS ============ -->
-    <header class="em-auth__header">
+    <header class="au-header">
       <a href="/" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
       <a href="/employer/sign-in.html" class="bz-link">Already have an account? Sign in</a>
     </header>
 
-    <main class="em-auth" id="main" tabindex="-1">
-      <div class="em-card">
-        <h1 class="em-card__title">Create your employer account</h1>
-        <p class="em-card__sub">Browse verified professionals straight away. We check your company later.</p>
+    <main class="au-auth" id="main" tabindex="-1">
+      <div class="au-card">
+        <h1 class="au-card__title">Create your employer account</h1>
+        <p class="au-card__sub">Browse verified professionals straight away. We check your company later.</p>
 
-        <form class="em-form" novalidate data-signup>
+        <form class="au-form" novalidate data-signup>
           <label class="bz-input">
             <span class="bz-input__label">Company name</span>
             <input name="company" autocomplete="organization" required aria-describedby="err-company" />
           </label>
-          <p class="em-note is-error" id="err-company" hidden></p>
+          <p class="au-note is-error" id="err-company" hidden></p>
 
           <label class="bz-input">
             <span class="bz-input__label">Business email</span>
             <input name="email" type="email" autocomplete="email" required aria-describedby="err-email" />
           </label>
-          <p class="em-note is-error" id="err-email" hidden></p>
+          <p class="au-note is-error" id="err-email" hidden></p>
 
           <label class="bz-input">
             <span class="bz-input__label">Password</span>
             <input name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="note-password" />
           </label>
-          <p class="em-note" id="note-password" data-hint="At least 8 characters">At least 8 characters</p>
+          <p class="au-note" id="note-password" data-hint="At least 8 characters">At least 8 characters</p>
 
-          <button type="submit" class="bz-btn bz-btn--primary em-form__submit">Create account</button>
+          <button type="submit" class="bz-btn bz-btn--primary au-form__submit">Create account</button>
         </form>
 
-        <p class="em-card__terms">By continuing you agree to the Terms and Privacy Policy.</p>
-        <p class="em-card__alt"><a href="/business/join.html" class="bz-link">Looking for work instead? Join free</a></p>
+        <p class="au-card__terms">By continuing you agree to the Terms and Privacy Policy.</p>
+        <p class="au-card__alt"><a href="/business/join.html" class="bz-link">Looking for work instead? Join free</a></p>
       </div>
     </main>
   </body>

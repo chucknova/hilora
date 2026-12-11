@@ -1,6 +1,7 @@
 <aside class="pd-side" aria-label="Professional menu">
   <a href="/" class="pd-side__logo" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
-  <nav class="pd-side__nav" aria-label="Main">
+  <button type="button" class="pd-side__menu" aria-expanded="false" aria-controls="pd-side-nav pd-side-bottom" data-side-menu><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>Menu</button>
+  <nav class="pd-side__nav" id="pd-side-nav" aria-label="Main">
     <ul role="list">
       <li><a href="/professional/dashboard.html" data-nav="dashboard"><img src="/assets/pro/dash/n-home.svg" width="20" height="20" alt="" />Dashboard</a></li>
       <li><a href="#" data-parked data-nav="requests"><img src="/assets/pro/dash/n-inbox.svg" width="20" height="20" alt="" />Contact requests<span class="pd-side__count" data-req-count hidden><span class="sr-only">, </span><span data-req-n>2</span><span class="sr-only"> new</span></span></a></li>
@@ -18,7 +19,7 @@
       <li><a href="#" data-parked data-nav="settings"><img src="/assets/pro/dash/n-tune.svg" width="20" height="20" alt="" />Settings</a></li>
     </ul>
   </nav>
-  <div class="pd-side__bottom">
+  <div class="pd-side__bottom" id="pd-side-bottom">
     <div class="pd-side__plan">
       <p class="pd-side__plan-title">Registration fee</p>
       <p class="pd-side__plan-text" data-plan-text>₦50,000, paid once after we approve you. Nothing to pay now.</p>

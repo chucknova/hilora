@@ -162,3 +162,9 @@
   .ph-hero, .ph-req, .ph-paused, .pr-resume .pb-pv__card { animation: none; }
   .ph-toggle, .ph-toggle i { transition: none; }
 }
+
+/* sidebar pages before the profile is live (filled in, no frame) */
+.pd-prelive { padding: 24px 40px 64px; }
+.pd-prelive .ph-empty__body { gap: 8px; }
+.pd-prelive__btn { margin-top: 14px; }
+@media (max-width: 760px) { .pd-prelive { padding: 16px 16px 48px; } }

@@ -10,13 +10,13 @@ import { loadPro } from "./account.js";
 import { esc, monthLabel, sortRoles, headlineRole, yearsOfExperience } from "./profile.js";
 import { credentialsFor } from "./credentials.js";
 import { avatarHtml } from "./build-preview.js";
-import { person, liveSidebar, SAMPLE_SUMMARY, SAMPLE_SKILLS, SAMPLE_CREDS } from "./home-data.js";
+import { person, liveSidebar, preLivePage, SAMPLE_SUMMARY, SAMPLE_SKILLS, SAMPLE_CREDS } from "./home-data.js";
 
 export function initResume() {
   const pro = loadPro();
   /* only a live profile has a résumé employers can see */
   if (pro.review?.state !== "live") {
-    location.replace("/professional/dashboard.html");
+    preLivePage("resume");
     return;
   }
   document.addEventListener("click", (e) => e.target.closest("[data-parked]") && e.preventDefault());

@@ -23,6 +23,7 @@
 .pd-main:focus { outline: none; }
 
 .pd-side { position: sticky; top: 0; flex: 0 0 256px; height: 100vh; display: flex; flex-direction: column; gap: 0; padding: 24px 16px 20px; overflow: hidden auto; color: #fff; background: var(--pd-navy) url("/assets/pro/pattern.webp") -560px 0 / 720px auto repeat-x; }
+.pd-side__menu { display: none; }
 .pd-side__logo { display: block; width: max-content; padding: 0 8px 24px; }
 .pd-side__logo img { display: block; transform: scaleY(-1); filter: brightness(0) invert(1); } /* the logo file is stored upside down */
 .pd-side__nav ul { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -219,6 +220,11 @@
   .pd-side { position: relative; height: auto; flex-basis: auto; padding: 14px 16px; background-position: -560px -300px; }
   .pd-side__logo { padding-bottom: 0; }
   .pd-side__nav, .pd-side__bottom { display: none; }
+  .pd-side.is-open .pd-side__nav { display: block; margin-top: 16px; }
+  .pd-side.is-open .pd-side__bottom { display: flex; padding-top: 16px; }
+  .pd-side__menu { position: absolute; top: 14px; right: 16px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 10px; font-weight: 600; font-size: 15px; color: #fff; cursor: pointer; }
+  .pd-side__menu svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .pd-side__menu:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .pd-body { padding: 16px 16px 48px; }
   .pd-top { flex-wrap: wrap; padding-inline: 16px; }
 }

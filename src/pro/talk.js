@@ -18,16 +18,25 @@ import { loadPro, savePro } from "./account.js";
 import { esc } from "./profile.js";
 import { initAnswer } from "./answer.js";
 import { EDIT_FRAMES } from "./edit-data.js";
-import { NEW_HOME, HOME_FRAMES, TALK_FRAMES, BOOST_FRAMES, SETTINGS_FRAMES, PENDING, pendingFor, earlierFor, slotOf, lagosAccepted, sharedDetails, liveSidebar, meSidebar } from "./home-data.js";
+import { NEW_HOME, HOME_FRAMES, TALK_FRAMES, BOOST_FRAMES, SETTINGS_FRAMES, PENDING, pendingFor, earlierFor, slotOf, lagosAccepted, sharedDetails, liveSidebar, meSidebar, wireSidebar, preLivePage } from "./home-data.js";
 
 const $ = (s, root = document) => root.querySelector(s);
 
 /* shared set-up for the live pages; null when the account isn't live */
 export function livePage(current) {
   const pro = loadPro();
-  if (pro.review?.state !== "live") {
-    location.replace("/professional/dashboard.html");
+  /* before going live, Settings works as usual and the rest say what's coming */
+  if (pro.review?.state !== "live" && current !== "settings") {
+    preLivePage(current);
+    if (import.meta.env?.DEV || new URLSearchParams(location.search).has("preview")) addPicker();
     return null;
+  }
+  if (pro.review?.state !== "live") {
+    document.addEventListener("click", (e) => e.target.closest("[data-parked]") && e.preventDefault());
+    wireSidebar(current);
+    const me = meSidebar(pro);
+    if (import.meta.env?.DEV || new URLSearchParams(location.search).has("preview")) addPicker();
+    return { me, home: () => NEW_HOME, announce: (text) => { const box = $("[data-announce]"); box.textContent = ""; setTimeout(() => (box.textContent = text), 60); } };
   }
   if (!pro.home) savePro({ home: { ...NEW_HOME } });
   document.addEventListener("click", (e) => e.target.closest("[data-parked]") && e.preventDefault());

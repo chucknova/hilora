@@ -26,7 +26,7 @@
  * is a Wednesday (Figma's F7 copy says Thu 18, Fri 19 and Sun 21 Dec).
  */
 import { SAMPLE_PROFILE, headlineRole, yearsOfExperience } from "./profile.js";
-import { firstName } from "./account.js";
+import { firstName, loadPro } from "./account.js";
 
 export const TODAY = { y: 2024, m: 12, d: 17 };
 
@@ -208,8 +208,15 @@ export function liveSidebar(pro, current) {
   }
   const plan = document.querySelector(".pd-side__plan");
   if (plan) plan.hidden = true;
+  wireSidebar(current);
+}
+
+/* every sidebar link goes to its page, live or not (before going live the
+   pages show what's coming: see preLivePage) */
+export function wireSidebar(current) {
   for (const [nav, href] of [["resume", "resume"], ["requests", "requests"], ["interviews", "interviews"], ["messages", "messages"], ["profile", "profile"], ["boost", "boost"], ["settings", "settings"], ["me", "settings"]]) {
     const a = document.querySelector(`.pd-side [data-nav="${nav}"]`);
+    if (!a) continue;
     a.href = `/professional/${href}.html`;
     a.removeAttribute("data-parked");
   }
@@ -217,6 +224,31 @@ export function liveSidebar(pro, current) {
     document.querySelectorAll(".pd-side [aria-current]").forEach((a) => a.removeAttribute("aria-current"));
     document.querySelector(`.pd-side [data-nav="${current}"]`)?.setAttribute("aria-current", "page");
   }
+}
+
+/* Not in Figma (filled in): the sidebar pages before the profile is live.
+   Figma's F3 frames show the full sidebar; until going live these pages have
+   nothing in them yet, so each says what will appear and when. */
+const PRE_LIVE = {
+  requests: ["inbox-empty", "No contact requests yet", "Once your profile is live, employers can ask to contact you. Their requests show up here."],
+  interviews: ["inbox-empty", "No interviews yet", "When you accept a contact request and the employer books a time, the interview shows up here."],
+  messages: ["inbox-empty", "No messages yet", "Once you accept a contact request, you and the employer can message each other here."],
+  profile: ["inbox-empty", "You can edit your profile once it’s live", "Until then, your dashboard shows where your profile is and anything we need from you."],
+  resume: ["inbox-empty", "Your résumé goes up when you’re live", "Employers see your résumé once your profile is live. It’s built from the profile you sent us."],
+  boost: ["inbox-empty", "Boost opens once you’re live", "A boost puts your profile near the top of employers’ searches for 7 days. You can boost once your profile is live."],
+};
+export function preLivePage(current) {
+  const pro = loadPro();
+  meSidebar(pro);
+  wireSidebar(current);
+  document.addEventListener("click", (e) => e.target.closest("[data-parked]") && e.preventDefault());
+  const main = document.querySelector(".pd-main");
+  const [icon, title, text] = PRE_LIVE[current] || PRE_LIVE.requests;
+  [...main.children].forEach((el) => el.matches(".pd-top") || el.remove());
+  main.insertAdjacentHTML("beforeend", `<div class="pd-prelive"><section class="ph-empty" aria-labelledby="pd-prelive-title">
+      <div class="ph-empty__body"><span class="ph-empty__icon"><img src="/assets/pro/home/${icon}.svg" width="28" height="28" alt="" /></span><h2 class="ph-empty__title" id="pd-prelive-title">${title}</h2><p class="ph-empty__text">${text}</p><a class="pb-btn pb-btn--ghost pd-prelive__btn" href="/professional/dashboard.html">Go to your dashboard</a></div>
+    </section></div>`);
+  main.querySelector(".bz-top__sub")?.remove();
 }
 
 /* the account row at the foot of the sidebar */

@@ -34,7 +34,7 @@ import { SAMPLE_REFS, SENT, REF_STATUS, REPLIED_ON, STEPS, TRACK, FRAMES, FEE, A
 import { initSkills, initPrefs } from "./dash-panels.js";
 import { initHome } from "./home.js";
 import { confetti } from "../business/confetti.js";
-import { HOME_FRAMES, TALK_FRAMES, BOOST_FRAMES, SETTINGS_FRAMES, NEW_HOME } from "./home-data.js";
+import { HOME_FRAMES, TALK_FRAMES, BOOST_FRAMES, SETTINGS_FRAMES, NEW_HOME, wireSidebar } from "./home-data.js";
 import { EDIT_FRAMES } from "./edit-data.js";
 
 const KNOWN = FRAMES.map(([s]) => s);
@@ -94,7 +94,7 @@ export function initDashboard() {
   $("[data-me-initials]").textContent = `${name[0]}${last[0] || ""}`.toUpperCase();
   $("[data-me-name]").textContent = last ? `${name} ${last[0]}.` : name;
   $("[data-me-title]").textContent = pro.title || "Accountant";
-  $('.pd-side [data-nav="dashboard"]').setAttribute("aria-current", "page");
+  wireSidebar("dashboard");
 
   /* links and buttons that have nowhere to go yet (parked) */
   document.addEventListener("click", (e) => e.target.closest("[data-parked]") && e.preventDefault());

@@ -55,6 +55,20 @@ import { initSettings, initGoodbye } from "./settings.js";
 import { initEmails } from "./emails.js";
 
 const page = document.body.dataset.page;
+
+/* phones: the sidebar folds into a Menu button */
+const sideMenu = document.querySelector("[data-side-menu]");
+sideMenu?.addEventListener("click", () => {
+  const open = sideMenu.getAttribute("aria-expanded") !== "true";
+  sideMenu.setAttribute("aria-expanded", String(open));
+  sideMenu.closest(".pd-side").classList.toggle("is-open", open);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && sideMenu?.getAttribute("aria-expanded") === "true") {
+    sideMenu.click();
+    sideMenu.focus();
+  }
+});
 if (page === "pro-start") initStart();
 else if (page === "pro-build") initBuild();
 else if (page === "pro-dash") initDashboard();

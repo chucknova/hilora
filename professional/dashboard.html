@@ -62,6 +62,7 @@
 
         <!-- F6 live dashboard (P6-01 to P6-03): shown once the profile is live and the P5-05 modal is closed -->
         <div class="ph" data-home hidden>
+          <div data-home-banner></div>
           <section class="ph-hero" aria-labelledby="ph-name">
             <div class="ph-hero__photo" data-home-photo></div>
             <div class="ph-hero__who">
@@ -182,6 +183,25 @@
     </dialog>
 
     <!-- @include partials/pro-answer.html -->
+
+    <!-- P8-05 send proof while paused (not designed: F3's upload, in a dialog) -->
+    <dialog class="pb-dialog pf pd-modal" aria-labelledby="proof-title" aria-describedby="proof-text" data-proof-dialog>
+      <form novalidate data-proof-form>
+        <div class="pb-dialog__head">
+          <h2 class="pb-dialog__title" id="proof-title">Send proof</h2>
+          <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/home/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="pb-dialog__body pd-modal__body">
+          <p class="pd-modal__text" id="proof-text">Upload something that shows your ICAN membership is current, like this year’s membership receipt or a letter from the institute.</p>
+          <div data-proof-box></div>
+          <p class="au-note is-error" id="n-proof" hidden></p>
+        </div>
+        <div class="pb-dialog__foot">
+          <button type="button" class="pb-btn pb-btn--ghost pd-btn-lg" data-close>Cancel</button>
+          <button type="submit" class="pb-btn pb-btn--primary pd-btn-lg pd-btn-wide">Send proof</button>
+        </div>
+      </form>
+    </dialog>
 
     <p class="sr-only" role="status" data-announce></p>
   </body>

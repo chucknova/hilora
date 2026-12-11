@@ -17,6 +17,7 @@
 import { loadPro, savePro } from "./account.js";
 import { esc } from "./profile.js";
 import { initAnswer } from "./answer.js";
+import { EDIT_FRAMES } from "./edit-data.js";
 import { NEW_HOME, HOME_FRAMES, TALK_FRAMES, PENDING, pendingFor, earlierFor, slotOf, lagosAccepted, sharedDetails, liveSidebar, meSidebar } from "./home-data.js";
 
 const $ = (s, root = document) => root.querySelector(s);
@@ -44,7 +45,7 @@ export function livePage(current) {
 function addPicker() {
   const box = document.createElement("label");
   box.className = "bz-picker";
-  box.innerHTML = `Preview state<select><option value="" selected>This page</option>${[...HOME_FRAMES, ...TALK_FRAMES].map(([s, name]) => `<option value="${s}">${name}</option>`).join("")}</select>`;
+  box.innerHTML = `Preview state<select><option value="" selected>This page</option>${[...HOME_FRAMES, ...TALK_FRAMES, ...EDIT_FRAMES].map(([s, name]) => `<option value="${s}">${name}</option>`).join("")}</select>`;
   box.querySelector("select").addEventListener("change", (e) => {
     if (e.target.value) location.href = `/professional/dashboard.html?state=${e.target.value}`;
   });
@@ -79,7 +80,7 @@ export function initRequests() {
   };
 
   const NOTES = {
-    new: () => (home().open ? "Reply within 5 days. Requests you don’t answer close automatically and the employer isn’t told why." : "You’re hidden from employer search, so new requests are paused. Employers who already asked can still hear back from you."),
+    new: () => (home().paused ? "Your profile is paused while we look into something, so requests are on hold. Everything picks up where it left off once we’ve finished checking." : home().open ? "Reply within 5 days. Requests you don’t answer close automatically and the employer isn’t told why." : "You’re hidden from employer search, so new requests are paused. Employers who already asked can still hear back from you."),
     accepted: () => "Employers you accepted can see your phone, email and salary expectation. Keep talking to them in <a href=\"/professional/messages.html\">Messages</a>.",
     declined: () => "Employers you declined can’t see your contact details. They aren’t told why.",
   };

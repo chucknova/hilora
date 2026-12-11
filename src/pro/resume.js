@@ -4,7 +4,7 @@
  * (pb-pv) with the checks done: the Verified badge, both references passed,
  * credentials verified, and the skills from P3-08. Where F2 wasn't filled
  * in this browser it shows Amaka's sample (home-data.js).
- * "Edit profile" is parked until F8 designs it.
+ * "Edit profile" opens F8 (profile.html).
  */
 import { loadPro } from "./account.js";
 import { esc, monthLabel, sortRoles, headlineRole, yearsOfExperience } from "./profile.js";
@@ -66,7 +66,7 @@ export function initResume() {
         <p class="pr-badges"><span class="pr-verified"><img src="/assets/pro/home/r-verified.svg" width="16" height="16" alt="" />Verified</span><span class="pr-refs-ok">References ${refs} of ${refs} passed</span></p>
       </div>
     </header>
-    ${section("Summary", `<p class="pb-pv__summary">${esc(P.summary?.trim() || SAMPLE_SUMMARY)}</p>`)}
+    ${section("Summary", `<p class="pb-pv__summary">${esc(P.summary?.trim() || pro.summary?.trim() || SAMPLE_SUMMARY)}</p>`)}
     ${roles ? section("Experience", roles) : ""}
     ${education ? section("Education", education) : ""}
     ${creds ? section("Credentials", creds) : ""}

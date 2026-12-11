@@ -60,6 +60,7 @@ export default defineConfig({
         "professional/request": resolve(__dirname, "professional/request.html"),
         "professional/messages": resolve(__dirname, "professional/messages.html"),
         "professional/interviews": resolve(__dirname, "professional/interviews.html"),
+        "professional/profile": resolve(__dirname, "professional/profile.html"),
       },
     },
   },

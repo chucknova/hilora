@@ -35,9 +35,11 @@ import { initSkills, initPrefs } from "./dash-panels.js";
 import { initHome } from "./home.js";
 import { confetti } from "../business/confetti.js";
 import { HOME_FRAMES, TALK_FRAMES, NEW_HOME } from "./home-data.js";
+import { EDIT_FRAMES } from "./edit-data.js";
 
 const KNOWN = FRAMES.map(([s]) => s);
-const HOME_KNOWN = [...HOME_FRAMES, ...TALK_FRAMES].map(([s]) => s);
+const LIVE_FRAMES = [...HOME_FRAMES, ...TALK_FRAMES, ...EDIT_FRAMES];
+const HOME_KNOWN = LIVE_FRAMES.map(([s]) => s);
 const $ = (s, root = document) => root.querySelector(s);
 const first = (name = "") => name.trim().split(/\s+/)[0];
 /* Figma says "her" for Chioma; anyone added later gets "their" */
@@ -60,9 +62,9 @@ export function initDashboard() {
   if (KNOWN.includes(asked)) {
     pro = savePro({ review: startReview(asked, pro), pay: PAY_FOR[asked] || null, home: null });
   } else if (HOME_KNOWN.includes(asked)) {
-    const [, , home, goTo] = [...HOME_FRAMES, ...TALK_FRAMES].find(([s]) => s === asked);
+    const [, , home, goTo] = LIVE_FRAMES.find(([s]) => s === asked);
     pro = savePro({ review: startReview("live", pro), pay: { ...PAY_FOR.live, celebrate: false }, home: { ...home } });
-    /* the F7 frames are on their own pages */
+    /* the F7 and F8 frames are on their own pages */
     if (goTo) {
       location.replace(`${goTo}${location.search.includes("preview") ? `${goTo.includes("?") ? "&" : "?"}preview` : ""}`);
       return;
@@ -470,10 +472,10 @@ function addPicker() {
   const box = document.createElement("label");
   box.className = "bz-picker";
   const p = loadPro();
-  const now = p.review?.state === "live" && p.home ? (!p.home.answers && !p.home.msgs && p.home.slot === undefined && HOME_FRAMES.find(([, , h]) => h.stage === p.home.stage && h.open === p.home.open)?.[0]) || "" : p.review?.state;
+  const now = p.review?.state === "live" && p.home ? (p.home.paused && !p.home.proof && !p.home.pending && !p.home.answers ? "paused" : !p.home.answers && !p.home.msgs && p.home.slot === undefined && !p.home.pending && !p.home.paused && !p.home.renewal && HOME_FRAMES.find(([, , h]) => h.stage === p.home.stage && h.open === p.home.open)?.[0]) || "" : p.review?.state;
   const refs = loadPro().review?.refs || [];
   const next = Math.max(0, refs.findIndex((r) => r.status !== "replied"));
-  box.innerHTML = `Preview state<select>${now ? "" : `<option value="" selected>Live (changed here)</option>`}${[...FRAMES, ...HOME_FRAMES, ...TALK_FRAMES].map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select><a class="bz-picker__link" href="/professional/reference-email.html?ref=${next}">F4 Referee’s email</a>`;
+  box.innerHTML = `Preview state<select>${now ? "" : `<option value="" selected>Live (changed here)</option>`}${[...FRAMES, ...LIVE_FRAMES].map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select><a class="bz-picker__link" href="/professional/reference-email.html?ref=${next}">F4 Referee’s email</a>`;
   box.querySelector("select").addEventListener("change", (e) => {
     const url = new URL(location.href);
     url.searchParams.set("state", e.target.value);

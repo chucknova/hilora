@@ -11,12 +11,16 @@
  *             none; a paused note while hidden
  *   side      Coming up (this month, 3 at most; "See all" opens P6-01a with
  *             everything) and the privacy card
+ *   F8 P8-05  home.paused: the red banner with "Send proof" (an upload
+ *             dialog, not designed), the switch locked on "Paused", requests
+ *             and conversations on hold
  */
 import { loadPro, savePro } from "./account.js";
 import { esc } from "./profile.js";
 import { avatarHtml } from "./build-preview.js";
 import { initAnswer } from "./answer.js";
-import { NEW_HOME, pendingFor, earlierFor, comingUp, monthShort, groupOf, person, liveSidebar } from "./home-data.js";
+import { fileBox, takeFile, fileProblem, viewFile, setNote } from "./build-ui.js";
+import { NEW_HOME, ANSWER_DAY, pendingFor, earlierFor, comingUp, monthShort, groupOf, person, liveSidebar } from "./home-data.js";
 
 const $ = (s, root = document) => root.querySelector(s);
 const MAX_ITEMS = 3;
@@ -42,14 +46,72 @@ export function initHome({ announce }) {
     drawAvail();
   }
   function drawAvail() {
-    const open = home().open;
+    const { open, paused } = home();
     const sw = $("[data-avail]");
-    sw.setAttribute("aria-checked", String(open));
-    sw.setAttribute("aria-label", open ? "Open to offers" : "Open to offers: not available");
-    $("[data-avail-label]").textContent = open ? "Open to offers" : "Not available";
-    $("[data-avail-note]").textContent = open ? "You show up in employer search" : "You’re hidden from employer search";
+    sw.setAttribute("aria-checked", String(open && !paused));
+    sw.classList.toggle("is-paused", !!paused);
+    if (paused) sw.setAttribute("aria-disabled", "true");
+    else sw.removeAttribute("aria-disabled");
+    sw.setAttribute("aria-label", paused ? "Open to offers: paused" : open ? "Open to offers" : "Open to offers: not available");
+    $("[data-avail-label]").textContent = paused ? "Paused" : open ? "Open to offers" : "Not available";
+    $("[data-avail-note]").textContent = paused ? "Hidden from search while paused" : open ? "You show up in employer search" : "You’re hidden from employer search";
   }
+
+  /* ---------- P8-05 paused ---------- */
+  function drawBanner() {
+    const h = home();
+    const bannerBox = $("[data-home-banner]");
+    bannerBox.hidden = !h.paused;
+    if (!h.paused) return (bannerBox.innerHTML = "");
+    bannerBox.innerHTML = h.proof
+      ? `<div class="pe-banner pe-banner--danger"><span class="pe-banner__mark" aria-hidden="true">!</span><div class="pe-banner__copy"><p class="pe-banner__title" id="ph-paused-title" tabindex="-1">Thanks, we’ve got your proof.</p><p class="pe-banner__text">We’re checking it with the institute and will let you know within 3 working days. Your profile stays paused until then.</p></div></div>`
+      : `<div class="pe-banner pe-banner--danger"><span class="pe-banner__mark" aria-hidden="true">!</span><div class="pe-banner__copy"><p class="pe-banner__title" id="ph-paused-title" tabindex="-1">Your profile is paused while we look into something.</p><p class="pe-banner__text">An employer told us your ICAN membership may not be current. We’re checking with the institute, usually within 3 working days.</p></div><button type="button" class="pe-pillbtn" aria-haspopup="dialog" data-send-proof>Send proof</button></div>`;
+  }
+  const proofDialog = $("[data-proof-dialog]");
+  const proof = { files: {} };
+  const proofBox = () => ($("[data-proof-box]").innerHTML = fileBox("proof", proof.files.proof, { label: "Upload your proof", what: "file" }));
+  root.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-send-proof]")) return;
+    proof.files = {};
+    proofBox();
+    setNote("n-proof", "");
+    proofDialog.showModal();
+    proofDialog.querySelector("[data-file-input]").focus();
+  });
+  proofDialog.addEventListener("change", (e) => {
+    const input = e.target.closest("[data-file-input]");
+    if (!input?.files[0]) return;
+    const ok = takeFile("proof", input.files[0], proof);
+    if (!ok) delete proof.files.proof;
+    proofBox();
+    setNote("n-proof", "");
+    announce(ok ? `${input.files[0].name} is ready to send.` : "That file can’t be used. Choose another.");
+    proofDialog.querySelector(ok ? '[type="submit"]' : "[data-file-input]").focus();
+  });
+  proofDialog.addEventListener("click", (e) => {
+    const view = e.target.closest("[data-file-view]");
+    if (view) viewFile(view.dataset.fileView);
+  });
+  $("[data-proof-form]").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!proof.files.proof) {
+      setNote("n-proof", fileProblem("proof") ? "Choose a PDF, JPG or PNG under 10 MB to send." : "Choose a file to send to our team.");
+      proofDialog.querySelector("[data-file-input]").focus();
+      return;
+    }
+    savePro({ home: { ...home(), proof: ANSWER_DAY } });
+    proofDialog.close();
+    drawBanner();
+    drawRequests();
+    $("#ph-paused-title").focus();
+    announce("Sent. Thanks, we’ve got your proof. We’ll let you know within 3 working days.");
+  });
+
   $("[data-avail]").addEventListener("click", () => {
+    if (home().paused) {
+      announce("You can’t change this while your profile is paused.");
+      return;
+    }
     const open = !home().open;
     savePro({ home: { ...home(), open } });
     drawAvail();
@@ -89,7 +151,10 @@ export function initHome({ announce }) {
     const earlier = earlierFor(h);
     const box = $("[data-home-requests]");
     let html;
-    if (!h.open) {
+    if (h.paused) {
+      html = `<div class="ph-head"><h2 class="ph-head__title" id="ph-req-title" tabindex="-1">Contact requests</h2><p class="ph-head__aside">On hold while paused</p></div>
+        <div class="ph-card ph-paused"><p class="ph-paused__title">Requests and conversations are on hold.</p><p class="ph-paused__text">Everything picks up where it left off once we’ve finished checking.${h.proof ? "" : " If you have proof your membership is current, sending it now speeds things up."}</p></div>`;
+    } else if (!h.open) {
       html = `<div class="ph-head"><h2 class="ph-head__title" id="ph-req-title" tabindex="-1">Contact requests</h2><p class="ph-head__aside">Paused while you’re hidden</p></div>
         <div class="ph-card ph-paused"><p class="ph-paused__title">You won’t get new requests while you’re hidden.</p><p class="ph-paused__text">Employers who already contacted you can still message you. Turn on “Open to offers” when you’re looking again.</p></div>
         ${pending.map(requestCard).join("")}
@@ -155,6 +220,7 @@ export function initHome({ announce }) {
 
   return {
     draw() {
+      drawBanner();
       drawHero();
       drawRequests();
     },

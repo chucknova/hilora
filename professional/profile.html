@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/pro-head.html -->
+    <title>Edit profile · Hilora</title>
+    <meta name="description" content="Edit your Hilora profile. Changes to verified details are checked again before employers see them." />
+  </head>
+  <body data-page="pro-profile">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <div class="pd-app">
+      <!-- @include partials/pro-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title">Edit profile</h1>
+            <p class="bz-top__sub">Changes to verified details are checked again before they show</p>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="pe-body">
+          <div class="pe-banners" data-banners></div>
+          <div class="pe-cols">
+            <div class="pe-main">
+              <section class="pe-card" aria-labelledby="pe-checked-title">
+                <div class="pe-card__head">
+                  <h2 class="pe-card__title" id="pe-checked-title">Checked before it shows</h2>
+                  <p class="pe-card__sub">Our team checks changes here first, usually within 2 working days. Employers see your current version meanwhile.</p>
+                </div>
+                <ul class="pe-rows" role="list" data-rows-verified></ul>
+              </section>
+              <section class="pe-card" aria-labelledby="pe-instant-title">
+                <div class="pe-card__head">
+                  <h2 class="pe-card__title" id="pe-instant-title">Updates straight away</h2>
+                  <p class="pe-card__sub">These go live as soon as you save.</p>
+                </div>
+                <ul class="pe-rows" role="list" data-rows-instant></ul>
+              </section>
+            </div>
+            <aside class="pe-card pe-side" aria-labelledby="pe-resume-title">
+              <h2 class="pe-side__title" id="pe-resume-title">Your résumé</h2>
+              <p class="pe-side__text">Every change here shows on the résumé employers see.</p>
+              <a href="/professional/resume.html" class="pb-btn pb-btn--ghost pe-side__btn">Preview résumé</a>
+            </aside>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- P8-02 to P8-02f, P8-03a a verified section -->
+    <dialog class="pf pd-panel pe-panel" aria-labelledby="pe-panel-title" aria-describedby="pe-panel-sub" data-edit-panel>
+      <form class="pd-panel__form" novalidate data-edit-form>
+        <div class="pd-panel__head">
+          <div>
+            <h2 class="pd-panel__title" id="pe-panel-title" data-edit-title>Edit experience</h2>
+            <p class="pd-panel__sub" id="pe-panel-sub" data-edit-sub>Changes here are checked before employers see them. Your current version stays live.</p>
+          </div>
+          <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/home/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="pd-panel__body" data-edit-body>
+          <div class="pe-wait" data-edit-pending hidden>
+            <p class="pe-wait__title" data-pending-since>Waiting for our team since 15 Dec</p>
+            <p class="pe-wait__text">This is the version you sent. Employers still see your current one until we approve it.</p>
+          </div>
+          <p class="pe-panel__error" role="alert" tabindex="-1" data-edit-error hidden></p>
+          <div class="pe-sec" data-readonly hidden></div>
+          <div class="pe-sec" data-sec="personal" hidden>
+            <div data-personal-names></div>
+            <section class="pb-section" aria-labelledby="pe-photo">
+              <h3 class="pb-q" id="pe-photo">Corporate headshot</h3>
+              <div class="pb-photo" data-photo>
+                <div class="pb-photo__pic" data-photo-pic></div>
+                <div class="pb-photo__copy">
+                  <p class="pb-photo__name" data-photo-name>Corporate headshot</p>
+                  <p class="pb-photo__hint" data-photo-hint>Plain background, face forward. JPG or PNG, up to 5 MB.</p>
+                  <div class="pb-photo__actions">
+                    <label class="pb-sbtn" data-photo-pick><span data-photo-pick-text>Upload photo</span><input type="file" class="sr-only" accept="image/jpeg,image/png" name="photo" aria-describedby="n-photo" /></label>
+                    <button type="button" class="pb-sbtn" data-photo-remove hidden>Remove</button>
+                  </div>
+                </div>
+              </div>
+              <p class="au-note is-error" id="n-photo" hidden></p>
+            </section>
+            <div data-personal-rest></div>
+          </div>
+          <div class="pe-sec" data-sec="experience" hidden></div>
+          <div class="pe-sec" data-sec="education" hidden></div>
+          <div class="pe-sec" data-sec="credentials" hidden></div>
+          <div class="pe-sec" data-sec="auth" hidden></div>
+          <div class="pe-sec" data-sec="references" hidden></div>
+        </div>
+        <div class="pd-panel__foot">
+          <button type="button" class="pb-btn pb-btn--ghost pd-btn-lg" data-edit-secondary>Cancel</button>
+          <button type="submit" class="pb-btn pb-btn--primary pd-btn-lg" data-edit-primary>Send for checking</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- P2-01a crop your headshot (F2's, for "Replace") -->
+    <dialog class="pb-dialog pb-crop" aria-labelledby="crop-title" data-crop>
+      <div class="pb-dialog__head">
+        <h2 class="pb-dialog__title" id="crop-title">Crop your headshot</h2>
+        <button type="button" class="pb-dialog__x" aria-label="Close" data-crop-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      </div>
+      <div class="pb-dialog__body">
+        <div class="pb-crop__stage" tabindex="0" role="application" aria-label="Photo position. Drag, or use the arrow keys to move it." data-crop-stage>
+          <img alt="" data-crop-img />
+          <span class="pb-crop__ring" aria-hidden="true"></span>
+        </div>
+        <label class="pb-crop__zoom"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="1" data-crop-zoom /></label>
+        <p class="pb-crop__tip">Keep your face in the circle, with a little space above your head.</p>
+      </div>
+      <div class="pb-dialog__foot">
+        <label class="pb-btn pb-btn--ghost">Choose another<input type="file" class="sr-only" accept="image/jpeg,image/png" data-crop-another /></label>
+        <button type="button" class="pb-btn pb-btn--primary" data-crop-use>Use this photo</button>
+      </div>
+    </dialog>
+
+    <!-- P8-06 Edit summary -->
+    <dialog class="pf pd-panel" aria-labelledby="sum-title" aria-describedby="sum-sub" data-summary-panel>
+      <form class="pd-panel__form" novalidate data-summary-form>
+        <div class="pd-panel__head">
+          <div>
+            <h2 class="pd-panel__title" id="sum-title">Edit summary</h2>
+            <p class="pd-panel__sub" id="sum-sub">Changes here go live as soon as you save.</p>
+          </div>
+          <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/home/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="pd-panel__body">
+          <section class="pb-section" aria-labelledby="sum-q">
+            <h3 class="pb-q" id="sum-q">Summary</h3>
+            <div class="pb-field">
+              <label class="bz-input pb-area pe-summary"><span class="bz-input__label">Your summary</span><textarea name="summary" rows="12" aria-describedby="sum-err sum-help"></textarea></label>
+              <p class="au-note" id="sum-err" hidden></p>
+              <p class="pe-help" id="sum-help"><span>Between 150 and 250 words.</span><span class="pe-help__count" data-summary-count>143 of 150 to 250 words</span></p>
+            </div>
+          </section>
+        </div>
+        <div class="pd-panel__foot">
+          <button type="button" class="pb-btn pb-btn--ghost pd-btn-lg" data-close>Cancel</button>
+          <button type="submit" class="pb-btn pb-btn--primary pd-btn-lg">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- P8-06a Edit skills (F3's P3-08 panel) -->
+    <dialog class="pf pd-panel" aria-labelledby="skills-title" aria-describedby="skills-sub" data-skills-panel>
+      <form class="pd-panel__form" novalidate data-skills-form>
+        <div class="pd-panel__head">
+          <div>
+            <h2 class="pd-panel__title" id="skills-title">Edit skills</h2>
+            <p class="pd-panel__sub" id="skills-sub">Changes here go live as soon as you save.</p>
+          </div>
+          <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/home/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="pd-panel__body" data-skills-body></div>
+        <div class="pd-panel__foot">
+          <button type="button" class="pb-btn pb-btn--ghost pd-btn-lg" data-close>Cancel</button>
+          <button type="submit" class="pb-btn pb-btn--primary pd-btn-lg">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- P8-06b Edit preferences (F3's P3-09 panel) -->
+    <dialog class="pf pd-panel" aria-labelledby="prefs-title" aria-describedby="prefs-sub" data-prefs-panel>
+      <form class="pd-panel__form" novalidate data-prefs-form>
+        <div class="pd-panel__head">
+          <div>
+            <h2 class="pd-panel__title" id="prefs-title">Edit preferences</h2>
+            <p class="pd-panel__sub" id="prefs-sub">Changes here go live as soon as you save.</p>
+          </div>
+          <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/home/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="pd-panel__body" data-prefs-body></div>
+        <div class="pd-panel__foot">
+          <button type="button" class="pb-btn pb-btn--ghost pd-btn-lg" data-close>Cancel</button>
+          <button type="submit" class="pb-btn pb-btn--primary pd-btn-lg">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- P8-07 toast -->
+    <div class="pe-toast" data-toast hidden>
+      <img src="/assets/pro/edit/done.svg" width="24" height="24" alt="" />
+      <div class="pe-toast__copy"><p class="pe-toast__title" data-toast-title>Summary saved</p><p class="pe-toast__text" data-toast-text>Employers see the update straight away.</p></div>
+      <button type="button" class="pe-toast__x" aria-label="Dismiss" data-toast-close><img src="/assets/pro/edit/toast-close.svg" width="18" height="18" alt="" /></button>
+    </div>
+
+    <p class="sr-only" role="status" data-announce></p>
+  </body>
+</html>

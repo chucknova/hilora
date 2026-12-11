@@ -15,6 +15,7 @@
  *            missing = the first one, as in P6-01, P7-01a, P7-06 and P7-07;
  *            null = not picked yet (P7-05)
  *   msgs     { [conversation id]: [{ text, at }] } what Amaka sent
+ * and from F8 (edit the profile): pending, renewal, paused, proof (edit-data.js)
  * Closing the P5-05 "You're live" modal starts a live account at "new".
  * Employers asking happens elsewhere, so the preview picker switches
  * between the stages.
@@ -109,12 +110,13 @@ export const lagosAccepted = (home) => earlierFor(home).some((r) => r.id === "la
 export function comingUp(home) {
   const accepted = lagosAccepted(home);
   const slot = slotOf(home);
-  const waiting = pendingFor(home).some((r) => r.id === "dangote");
+  /* while paused (F8 P8-05) requests are on hold, so no reply reminder */
+  const waiting = !home?.paused && pendingFor(home).some((r) => r.id === "dangote");
   const items = [
     accepted && slot && { date: { y: 2024, m: 12, d: slot.d }, title: "Interview, Lagos Free Zone", text: `${slot.start} · video call` },
     accepted && !slot && { date: { ...TODAY }, title: "Pick an interview time", text: "Lagos Free Zone sent three times that work for them", urgent: true },
     waiting && { date: { y: 2024, m: 12, d: 19 }, title: "Reply to Dangote Sugar", text: "The request closes on Thu if you don’t answer", urgent: true },
-    { date: { y: 2024, m: 12, d: 31 }, title: "ICAN certificate expires", text: "Upload the renewal to keep your badge", urgent: true },
+    !home?.renewal && { date: { y: 2024, m: 12, d: 31 }, title: "ICAN certificate expires", text: "Upload the renewal to keep your badge", urgent: true },
     accepted && { date: { y: 2025, m: 2, d: 1 }, title: "You said you can start", text: "Still right? Update your availability" },
   ].filter(Boolean);
   return items.sort((a, b) => key(a.date) - key(b.date));
@@ -147,14 +149,20 @@ export function person(pro) {
   };
 }
 
-/* résumé sample text where F2 wasn't filled in this browser (P6-04) */
-export const SAMPLE_SUMMARY = "Chartered accountant with five years in audit and corporate finance, most recently leading monthly reporting for three business units at Flour Mills of Nigeria. Strong in IFRS reporting and month-end close; cut the close from nine working days to five.";
+/* résumé sample text where F2 wasn't filled in this browser: F8's P8-06
+   version, so the résumé and "Edit summary" agree (P6-04 had a shorter one) */
+export const SAMPLE_SUMMARY = [
+  "I’m a chartered accountant with five years in audit and corporate finance, most recently at Flour Mills of Nigeria, where I lead monthly reporting for three business units. Before that I spent three years at KPMG auditing manufacturing and consumer goods clients.",
+  "My strengths are IFRS reporting, building clean month-end processes and explaining numbers to people who aren’t accountants. At Flour Mills I cut our close from nine working days to five by redesigning reconciliations in SAP and training a team of four.",
+  "I’m a member of ICAN and working towards ACCA. I enjoy work that sits between finance and operations, and I’m happiest in teams that care about getting the detail right.",
+  "I’m looking for a financial controller or finance manager role in Lagos, in manufacturing, FMCG or logistics, where I can own reporting end to end and grow a small team.",
+].join("\n\n");
 export const SAMPLE_SKILLS = ["IFRS reporting", "Month-end close", "Financial modelling", "SAP FICO", "Tax compliance", "Budgeting"];
 export const SAMPLE_CREDS = { ICAN: { number: "ICAN/2019/045812", date: "2019" } };
 
 /* the sidebar while live: the request count, no fee card, the Résumé link */
 export function liveSidebar(pro, current) {
-  const count = pendingFor(pro.home).length;
+  const count = pro.home?.paused ? 0 : pendingFor(pro.home).length;
   const badge = document.querySelector("[data-req-count]");
   if (badge) {
     badge.hidden = !count;
@@ -162,7 +170,7 @@ export function liveSidebar(pro, current) {
   }
   const plan = document.querySelector(".pd-side__plan");
   if (plan) plan.hidden = true;
-  for (const [nav, href] of [["resume", "resume"], ["requests", "requests"], ["interviews", "interviews"], ["messages", "messages"]]) {
+  for (const [nav, href] of [["resume", "resume"], ["requests", "requests"], ["interviews", "interviews"], ["messages", "messages"], ["profile", "profile"]]) {
     const a = document.querySelector(`.pd-side [data-nav="${nav}"]`);
     a.href = `/professional/${href}.html`;
     a.removeAttribute("data-parked");

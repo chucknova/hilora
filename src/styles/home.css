@@ -119,7 +119,7 @@
 .pr-cols { display: flex; align-items: flex-start; gap: 24px; }
 .pr-resume { flex: 1; min-width: 0; max-width: none; }
 .pr-resume .pb-pv__card { box-shadow: none; animation: pd-in 0.35s var(--ease-out) both; }
-.pr-resume .pb-pv__summary { display: block; -webkit-line-clamp: none; overflow: visible; }
+.pr-resume .pb-pv__summary { display: block; -webkit-line-clamp: none; overflow: visible; white-space: pre-line; }
 .pr-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pr-verified { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #e6f5ee; font-weight: 600; font-size: 14px; line-height: 1.4; color: #115a3b; }
 .pr-refs-ok { font-weight: 500; font-size: 14px; line-height: 1.4; color: #115a3b; }

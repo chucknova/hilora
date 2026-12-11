@@ -14,8 +14,10 @@ const ICON = {
   add: `<img src="/assets/pro/i-add.svg" width="20" height="20" alt="" />`,
 };
 
-export function initWork(ctx) {
-  const root = document.querySelector("[data-work]");
+/* opts.root: where to draw (default [data-work]); opts.only: "roles" or
+   "quals" draws one half, for F8's separate Experience and Education panels */
+export function initWork(ctx, opts = {}) {
+  const root = opts.root || document.querySelector("[data-work]");
   let editing = null; /* { kind: "role" | "qual", id } — id null for a new one */
   let tried = false;
 
@@ -145,7 +147,9 @@ export function initWork(ctx) {
   }
 
   function render(focusSel) {
-    root.innerHTML = grad()
+    if (opts.only === "roles") root.innerHTML = rolesSection();
+    else if (opts.only === "quals") root.innerHTML = grad() ? degreeSection() : qualsSection();
+    else root.innerHTML = grad()
       ? `${rolesSection()}${degreeSection()}`
       : `${rolesSection()}${qualsSection()}<p class="pb-note"><img src="/assets/pro/i-info.svg" width="18" height="18" alt="" />Your referees will be asked to confirm these roles, so keep the dates accurate.</p>`;
     root.querySelectorAll("textarea").forEach(grow);
@@ -307,7 +311,7 @@ export function initWork(ctx) {
       }
       return false;
     }
-    if (grad()) {
+    if (grad() && opts.only !== "roles") {
       const g = ctx.P.grad || {};
       const f = (n) => root.querySelector(`[name="${n}"]`);
       const nyscNeedsFile = (g.nysc === "serving" || g.nysc === "completed") && !ctx.P.files.nysc;
@@ -321,6 +325,7 @@ export function initWork(ctx) {
         [root.querySelector("[data-areas]"), g.areas?.length ? "" : "Pick at least one area", "n-areas"],
       ], quiet);
     }
+    if (grad() && opts.only === "roles") return true;
     return report([
       [root.querySelector("[data-roles-list]"), ctx.P.roles?.length ? "" : "Add at least one role to continue.", "n-roles"],
       [root.querySelector("[data-quals-list]"), ctx.P.quals?.length ? "" : "Add your highest qualification to continue.", "n-quals"],
@@ -329,6 +334,12 @@ export function initWork(ctx) {
 
   return {
     render: () => render(),
+    /* F8: start again on a fresh copy, with no editor open */
+    reset() {
+      editing = null;
+      tried = false;
+      render();
+    },
     check() {
       tried = true;
       return check(false);

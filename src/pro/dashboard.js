@@ -21,6 +21,10 @@
  * comes back here with P5-05 "You're live" (once: `pay.celebrate`). A bank
  * transfer marked as sent waits in "pending" until it clears on Hilora's side
  * (the picker's "P5-05 You're live" stands in for that).
+ *
+ * F6: closing the "You're live" modal swaps the tracker for the live
+ * dashboard (home.js, P6-01 to P6-03), and a live account opens on it from
+ * then on (`home` in sessionStorage).
  */
 import { loadPro, savePro, normalPhone, firstName } from "./account.js";
 import { esc, KNOW_HOW, fileSize } from "./profile.js";
@@ -28,8 +32,11 @@ import { EMAIL_RE, busy } from "../shared/auth-kit.js";
 import { field, select, optionsHtml, watchFields, report, setNote, takeFile, fileProblem, fileBox, viewFile } from "./build-ui.js";
 import { SAMPLE_REFS, SENT, REF_STATUS, REPLIED_ON, STEPS, TRACK, FRAMES, FEE, APPROVED_AT, PAY_REF, SENT_AT, PAID_AT, PAID_DAY, PAY_FOR, feeBasis } from "./dash-data.js";
 import { initSkills, initPrefs } from "./dash-panels.js";
+import { initHome } from "./home.js";
+import { HOME_FRAMES, NEW_HOME } from "./home-data.js";
 
 const KNOWN = FRAMES.map(([s]) => s);
+const HOME_KNOWN = HOME_FRAMES.map(([s]) => s);
 const $ = (s, root = document) => root.querySelector(s);
 const first = (name = "") => name.trim().split(/\s+/)[0];
 /* Figma says "her" for Chioma; anyone added later gets "their" */
@@ -50,12 +57,19 @@ export function initDashboard() {
   let pro = loadPro();
   const asked = params.get("state");
   if (KNOWN.includes(asked)) {
-    pro = savePro({ review: startReview(asked, pro), pay: PAY_FOR[asked] || null });
-    params.delete("state");
-    history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}`);
+    pro = savePro({ review: startReview(asked, pro), pay: PAY_FOR[asked] || null, home: null });
+  } else if (HOME_KNOWN.includes(asked)) {
+    const home = HOME_FRAMES.find(([s]) => s === asked)[2];
+    pro = savePro({ review: startReview("live", pro), pay: { ...PAY_FOR.live, celebrate: false }, home: { ...home } });
   } else if (!KNOWN.includes(pro.review?.state)) {
     pro = savePro({ review: startReview("asked", pro), submitted: true });
   }
+  if (asked) {
+    params.delete("state");
+    history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}`);
+  }
+  /* live and past the "You're live" modal: the live dashboard from now on */
+  if (pro.review.state === "live" && !pro.home && !pro.pay?.celebrate) pro = savePro({ home: { ...NEW_HOME } });
 
   const announce = (text) => {
     const box = $("[data-announce]");
@@ -234,7 +248,19 @@ export function initDashboard() {
     }),
   };
 
+  const home = initHome({ announce });
+  const isHome = () => review().state === "live" && !!loadPro().home;
+
   function draw() {
+    const showHome = isHome();
+    $(".pd-top").hidden = showHome;
+    $(".pd-body").hidden = showHome;
+    $("[data-home]").hidden = !showHome;
+    if (showHome) {
+      document.body.dataset.state = "home";
+      home.draw();
+      return;
+    }
     const r = review();
     const L = r.latest ? latest(r.latest.at, esc(r.latest.text)) : null;
     const s = STATE[r.state](r.refs, L);
@@ -279,8 +305,9 @@ export function initDashboard() {
     liveDialog.querySelector("[data-close]:not(.pd-live__x)").focus();
   }
   liveDialog.addEventListener("close", () => {
-    $("#pd-status-title").setAttribute("tabindex", "-1");
-    $("#pd-status-title").focus();
+    if (!loadPro().home) savePro({ home: { ...NEW_HOME } });
+    draw();
+    $("#ph-name").focus();
   });
 
   /* ---------- P3-05: upload a clearer copy ---------- */
@@ -444,10 +471,11 @@ const CONFETTI = [
 function addPicker() {
   const box = document.createElement("label");
   box.className = "bz-picker";
-  const now = loadPro().review?.state;
+  const p = loadPro();
+  const now = p.review?.state === "live" && p.home ? HOME_FRAMES.find(([, , h]) => h.stage === p.home.stage && h.open === p.home.open)?.[0] || "" : p.review?.state;
   const refs = loadPro().review?.refs || [];
   const next = Math.max(0, refs.findIndex((r) => r.status !== "replied"));
-  box.innerHTML = `Preview state<select>${FRAMES.map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select><a class="bz-picker__link" href="/professional/reference-email.html?ref=${next}">F4 Referee’s email</a>`;
+  box.innerHTML = `Preview state<select>${now ? "" : `<option value="" selected>Live (changed here)</option>`}${[...FRAMES, ...HOME_FRAMES].map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select><a class="bz-picker__link" href="/professional/reference-email.html?ref=${next}">F4 Referee’s email</a>`;
   box.querySelector("select").addEventListener("change", (e) => {
     const url = new URL(location.href);
     url.searchParams.set("state", e.target.value);

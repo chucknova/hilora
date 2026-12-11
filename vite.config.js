@@ -55,6 +55,7 @@ export default defineConfig({
         "professional/reference": resolve(__dirname, "professional/reference.html"),
         "professional/reference-email": resolve(__dirname, "professional/reference-email.html"),
         "professional/checkout": resolve(__dirname, "professional/checkout.html"),
+        "professional/resume": resolve(__dirname, "professional/resume.html"),
       },
     },
   },

@@ -59,6 +59,38 @@
             <div class="pd-col pd-col--side" data-side></div>
           </div>
         </div>
+
+        <!-- F6 live dashboard (P6-01 to P6-03): shown once the profile is live and the P5-05 modal is closed -->
+        <div class="ph" data-home hidden>
+          <section class="ph-hero" aria-labelledby="ph-name">
+            <div class="ph-hero__photo" data-home-photo></div>
+            <div class="ph-hero__who">
+              <p class="ph-hero__hello" data-home-hello>Good afternoon,</p>
+              <div class="ph-hero__name-wrap">
+                <h1 class="ph-hero__name" id="ph-name" tabindex="-1" data-home-name>Amaka Obi</h1>
+                <p class="ph-hero__line" data-home-line>Senior Accountant · Lagos · 5 years’ experience</p>
+              </div>
+            </div>
+            <div class="ph-hero__actions">
+              <button type="button" class="ph-avail" role="switch" aria-checked="true" aria-describedby="ph-avail-note" data-avail>
+                <span data-avail-label>Open to offers</span><span class="ph-toggle" aria-hidden="true"><i></i></span>
+              </button>
+              <p class="ph-hero__note" id="ph-avail-note" data-avail-note>You show up in employer search</p>
+              <a class="ph-hero__link" href="/professional/resume.html">View your résumé</a>
+            </div>
+          </section>
+
+          <div class="ph-cols">
+            <div class="ph-requests" data-home-requests></div>
+            <div class="ph-side">
+              <section class="ph-card ph-cu" aria-labelledby="ph-cu-title" data-coming-up></section>
+              <section class="ph-card ph-private" aria-labelledby="ph-private-title">
+                <h2 class="ph-private__title" id="ph-private-title">Your details are private</h2>
+                <p class="ph-private__text">Employers see your phone, email and salary only after you accept their request.</p>
+              </section>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
 
@@ -133,6 +165,20 @@
           <a href="#" class="pb-btn pb-btn--primary pb-btn--block" data-parked>View your profile</a>
           <button type="button" class="pb-btn pb-btn--ghost pb-btn--block" data-close>Go to my dashboard</button>
         </div>
+      </div>
+    </dialog>
+
+    <!-- P6-01a Coming up: everything with a date -->
+    <dialog class="pf pd-panel ph-panel" aria-labelledby="cu-title" data-cu-panel>
+      <div class="pd-panel__form">
+        <div class="pd-panel__head">
+          <div>
+            <h2 class="pd-panel__title" id="cu-title">Coming up</h2>
+            <p class="pd-panel__sub">Everything with a date, soonest first.</p>
+          </div>
+          <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/home/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="pd-panel__body ph-panel__body" data-cu-body></div>
       </div>
     </dialog>
 

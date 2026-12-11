@@ -135,7 +135,7 @@ function initBack() {
   const pro = { ...SAMPLE, ...loadPro() };
   fillEmail(pro.email);
   const done = Math.min(pro.stepsDone ?? SAMPLE.stepsDone, PROFILE_STEPS.length - 1);
-  const name = firstName(pro.email);
+  const name = pro.profile?.first || firstName(pro.email);
   document.querySelector("[data-hello]").textContent = name ? `Welcome back, ${name}` : "Welcome back";
   document.querySelector("[data-steps-text]").textContent =
     done === 0 ? "You haven’t started your profile yet. It takes about 25 minutes." : `You’re ${done} of 6 steps in. We saved everything.`;
@@ -143,7 +143,9 @@ function initBack() {
   bar.setAttribute("aria-label", `${done} of 6 profile steps done`);
   [...bar.children].forEach((i, k) => i.classList.toggle("is-done", k < done));
   document.querySelector("[data-next]").textContent = `Next: ${PROFILE_STEPS[done]}`;
-  document.querySelector("[data-continue]").textContent = done === 0 ? "Start your profile" : "Continue where I left off";
+  const go = document.querySelector("[data-continue]");
+  go.textContent = done === 0 ? "Start your profile" : "Continue where I left off";
+  go.href = `${BUILD}?step=${done + 1}`;
 }
 
 export function initVerifyPages(page) {

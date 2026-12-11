@@ -88,7 +88,7 @@ export const SECTORS = [
   { name: "Health, safety and environment", group: "Oil and gas", bodies: "ISPON, NEBOSH or IOSH",
     titles: ["HSE officer", "HSE manager", "Safety engineer", "Environmental officer"] },
   { name: "Offshore operations", group: "Oil and gas", bodies: "OPITO and COREN",
-    titles: ["Offshore installation manager", "Marine engineer", "Subsea engineer", "Rig supervisor"] },
+    titles: ["Offshore engineer", "Offshore installation manager", "Marine engineer", "Subsea engineer", "Rig supervisor"] },
 
   { name: "Human resources", group: null, bodies: "the CIPM",
     titles: ["HR manager", "HR business partner", "Recruiter", "Talent acquisition lead", "Learning and development manager"] },

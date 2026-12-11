@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/pro-head.html -->
+    <title>Build your profile · Hilora</title>
+    <meta name="description" content="Build the profile employers see: about you, work history, credentials, references and a short summary." />
+  </head>
+  <body data-page="pro-build">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ F2 BUILD YOUR PROFILE: P2-01 to P2-06a ============ -->
+    <div class="pb">
+      <div class="pb__form-side">
+        <header class="pb__top">
+          <a href="/" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
+          <a href="/professional/welcome-back.html" class="bz-link pb__save" data-save-later>Save and finish later</a>
+        </header>
+
+        <main class="pb__main" id="main" tabindex="-1">
+          <form class="pb__form" id="build-form" novalidate data-build>
+            <div class="pb-progress">
+              <p class="pb-progress__label" aria-live="polite"><span class="pb-progress__num">Step <span data-step-num>1</span> of 6</span> <span aria-hidden="true">·</span> <span data-step-name>About you</span></p>
+              <div class="pb-progress__bar" aria-hidden="true" data-bar><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+
+            <!-- ---------- P2-01 about you (01a crop, 01b errors, 01c not a citizen) ---------- -->
+            <section class="pb-pane" data-pane="1" aria-labelledby="h-1">
+              <div class="pb-titles">
+                <h1 class="pb-title" id="h-1" tabindex="-1">About you</h1>
+                <p class="pb-sub">The basics employers see first, and whether you can work in Nigeria.</p>
+              </div>
+              <div class="pb-sections">
+                <div class="pb-row">
+                  <div class="pb-field">
+                    <label class="bz-input"><span class="bz-input__label">First name</span><input name="first" autocomplete="given-name" aria-describedby="n-first" /></label>
+                    <p class="au-note" id="n-first" hidden></p>
+                  </div>
+                  <div class="pb-field">
+                    <label class="bz-input"><span class="bz-input__label">Last name</span><input name="last" autocomplete="family-name" aria-describedby="n-last" /></label>
+                    <p class="au-note" id="n-last" hidden></p>
+                  </div>
+                </div>
+
+                <section class="pb-section" aria-labelledby="q-photo">
+                  <h2 class="pb-q" id="q-photo">Corporate headshot</h2>
+                  <div class="pb-photo" data-photo>
+                    <div class="pb-photo__pic" data-photo-pic></div>
+                    <div class="pb-photo__copy">
+                      <p class="pb-photo__name" data-photo-name>Corporate headshot</p>
+                      <p class="pb-photo__hint" data-photo-hint>Plain background, face forward. JPG or PNG, up to 5 MB.</p>
+                      <div class="pb-photo__actions">
+                        <label class="pb-sbtn" data-photo-pick><span data-photo-pick-text>Upload photo</span><input type="file" class="sr-only" accept="image/jpeg,image/png" name="photo" aria-describedby="n-photo" /></label>
+                        <button type="button" class="pb-sbtn" data-photo-remove hidden>Remove</button>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="au-note is-error" id="n-photo" hidden></p>
+                </section>
+
+                <section class="pb-section" aria-labelledby="q-based">
+                  <h2 class="pb-q" id="q-based">Where are you based?</h2>
+                  <div class="pb-row">
+                    <div class="pb-field">
+                      <label class="bz-input bz-input--select"><span class="bz-input__label">City</span><select name="city" aria-describedby="n-city" data-city></select><svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></label>
+                      <p class="au-note" id="n-city" hidden></p>
+                    </div>
+                    <div class="pb-field">
+                      <label class="bz-input bz-input--select"><span class="bz-input__label">Country</span><select name="country" aria-describedby="n-country" data-options="countries"></select><svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></label>
+                      <p class="au-note" id="n-country" hidden></p>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="pb-section" aria-labelledby="q-nat">
+                  <h2 class="pb-q" id="q-nat">Nationality and languages</h2>
+                  <div class="pb-field">
+                    <label class="bz-input bz-input--select"><span class="bz-input__label">Nationality</span><select name="nationality" aria-describedby="n-nationality" data-options="nationalities"></select><svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></label>
+                    <p class="au-note" id="n-nationality" hidden></p>
+                  </div>
+                  <div class="bz-chips pb-chips" role="group" aria-label="Languages you speak" aria-describedby="n-langs" data-langs></div>
+                  <p class="au-note is-error" id="n-langs" hidden></p>
+                </section>
+
+                <section class="pb-section" aria-labelledby="q-dob">
+                  <h2 class="pb-q" id="q-dob">Date of birth</h2>
+                  <div class="pb-row pb-row--date" role="group" aria-labelledby="q-dob" data-date="dob"></div>
+                  <p class="au-note is-error" id="n-dob" hidden></p>
+                  <p class="pb-note"><img src="/assets/pro/i-lock.svg" width="18" height="18" alt="" />Hidden from employers. We only use it to confirm your identity.</p>
+                </section>
+
+                <fieldset class="pb-section" aria-describedby="n-citizen">
+                  <legend class="pb-q">Are you a Nigerian citizen?</legend>
+                  <div class="pb-radios">
+                    <label class="pb-radio"><input type="radio" name="citizen" value="yes" /><span class="pb-radio__dot"></span><span>Yes</span></label>
+                    <label class="pb-radio"><input type="radio" name="citizen" value="no" /><span class="pb-radio__dot"></span><span>No</span></label>
+                  </div>
+                  <p class="au-note is-error" id="n-citizen" hidden></p>
+                  <div class="pb-field" data-if-citizen="no" hidden>
+                    <label class="bz-input bz-input--select"><span class="bz-input__label">Citizenship</span><select name="citizenship" aria-describedby="n-citizenship" data-options="citizenships"></select><svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></label>
+                    <p class="au-note" id="n-citizenship" hidden></p>
+                  </div>
+                </fieldset>
+
+                <fieldset class="pb-section" aria-describedby="n-permit" data-if-citizen="no" hidden>
+                  <legend class="pb-q">Can you work in Nigeria?</legend>
+                  <div class="pb-radios">
+                    <label class="pb-radio"><input type="radio" name="permit" value="yes" /><span class="pb-radio__dot"></span><span>Yes, I already have a permit</span></label>
+                    <label class="pb-radio"><input type="radio" name="permit" value="sponsor" /><span class="pb-radio__dot"></span><span>Not yet, an employer would need to sponsor me</span></label>
+                  </div>
+                  <p class="au-note is-error" id="n-permit" hidden></p>
+                </fieldset>
+
+                <fieldset class="pb-section" aria-describedby="q-offshore-sub n-offshore">
+                  <legend class="pb-q">Will you need documents for offshore or overseas postings?</legend>
+                  <p class="pb-q-sub" id="q-offshore-sub">For example a visa or a seaman’s book.</p>
+                  <div class="pb-radios">
+                    <label class="pb-radio"><input type="radio" name="offshore" value="yes" /><span class="pb-radio__dot"></span><span>Yes</span></label>
+                    <label class="pb-radio"><input type="radio" name="offshore" value="no" /><span class="pb-radio__dot"></span><span>No</span></label>
+                  </div>
+                  <p class="au-note is-error" id="n-offshore" hidden></p>
+                  <p class="pb-note" data-if-offshore hidden><img src="/assets/pro/i-info.svg" width="18" height="18" alt="" />We’ll add a document vault to your dashboard for your passport, visa and permits. Nothing in it is shared without your OK.</p>
+                </fieldset>
+              </div>
+            </section>
+
+            <!-- ---------- P2-02 work history (02a add a role, 02b graduate degree) ---------- -->
+            <section class="pb-pane" data-pane="2" aria-labelledby="h-2" hidden>
+              <div class="pb-titles">
+                <h1 class="pb-title" id="h-2" tabindex="-1">Work history</h1>
+                <p class="pb-sub">Your roles and qualifications. Employers see these on your résumé.</p>
+              </div>
+              <div class="pb-sections" data-work></div>
+            </section>
+
+            <!-- ---------- P2-03 profession and credentials (03a other professions, 03b file too big) ---------- -->
+            <section class="pb-pane" data-pane="3" aria-labelledby="h-3" hidden>
+              <div class="pb-titles">
+                <h1 class="pb-title" id="h-3" tabindex="-1">Profession and credentials</h1>
+                <p class="pb-sub">Pick your profession and we’ll show the credentials employers look for. Our team checks each one before your profile goes live.</p>
+              </div>
+              <div class="pb-sections pb-sections--creds" data-creds></div>
+            </section>
+
+            <!-- ---------- P2-04 references (04a same email twice) ---------- -->
+            <section class="pb-pane" data-pane="4" aria-labelledby="h-4" hidden>
+              <div class="pb-titles">
+                <h1 class="pb-title" id="h-4" tabindex="-1">Add two referees</h1>
+                <p class="pb-sub">People who managed you or worked closely with you. We email each one a short form after you submit. They must be two different people, not you or a family member. You’ll never see what they write.</p>
+              </div>
+              <section class="pb-section" aria-labelledby="q-refs">
+                <h2 class="pb-q" id="q-refs">Your referees</h2>
+                <div class="pb-refs" data-refs></div>
+              </section>
+            </section>
+
+            <!-- ---------- P2-05 summary (05a too short) ---------- -->
+            <section class="pb-pane" data-pane="5" aria-labelledby="h-5" hidden>
+              <div class="pb-titles">
+                <h1 class="pb-title" id="h-5" tabindex="-1">Your professional summary</h1>
+                <p class="pb-sub">This is the only long text on your profile. Say what you do, what you’re good at and what you’re looking for.</p>
+              </div>
+              <div class="pb-sections">
+                <section class="pb-section" aria-labelledby="q-summary">
+                  <h2 class="pb-q" id="q-summary">Summary</h2>
+                  <div class="pb-field">
+                    <label class="bz-input pb-area"><span class="bz-input__label">Your summary</span><textarea name="summary" rows="4" aria-describedby="n-summary n-words"></textarea></label>
+                    <div class="pb-count">
+                      <p class="au-note" id="n-summary" data-hint="Between 150 and 250 words.">Between 150 and 250 words.</p>
+                      <p class="pb-count__n" id="n-words" data-words>0 of 150 to 250 words</p>
+                    </div>
+                  </div>
+                </section>
+                <div class="pb-tips">
+                  <p class="pb-tips__title">What works well</p>
+                  <ul>
+                    <li><img src="/assets/pro/i-ok.svg" width="16" height="16" alt="" />What you do now and for how long</li>
+                    <li><img src="/assets/pro/i-ok.svg" width="16" height="16" alt="" />One or two results you’re proud of, with numbers</li>
+                    <li><img src="/assets/pro/i-ok.svg" width="16" height="16" alt="" />The kind of role you want next</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <!-- ---------- P2-06 review and submit (06a profile sent) ---------- -->
+            <section class="pb-pane" data-pane="6" aria-labelledby="h-6" hidden>
+              <div class="pb-titles">
+                <h1 class="pb-title" id="h-6" tabindex="-1">Review and submit</h1>
+                <p class="pb-sub">This is how employers will see you once you’re verified. Check it, then send it to our team.</p>
+              </div>
+              <label class="pb-declare" data-declare>
+                <input type="checkbox" name="declared" aria-describedby="n-declared" />
+                <span class="bz-check__box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>
+                <span>Everything here is true. I understand Hilora checks it with my referees and the bodies that issued my credentials.</span>
+              </label>
+              <p class="au-note is-error" id="n-declared" hidden></p>
+              <p class="pb-review-hint">Spotted something? Use <strong>Edit</strong> on any section of your profile to go back to it.</p>
+            </section>
+          </form>
+        </main>
+
+        <div class="pb-actions">
+          <button type="button" class="pb-btn pb-btn--ghost" data-back>Back</button>
+          <button type="submit" class="pb-btn pb-btn--primary" form="build-form" data-next>Continue</button>
+        </div>
+      </div>
+
+      <!-- ============ live preview: how employers will see you ============ -->
+      <aside class="pb__brand" aria-labelledby="pv-title">
+        <div class="pb__brand-inner">
+          <h2 class="pb-pv__head" id="pv-title">How employers will see you</h2>
+          <div class="pb-pv" data-preview></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- P2-01a crop your headshot -->
+    <dialog class="pb-dialog pb-crop" aria-labelledby="crop-title" data-crop>
+      <div class="pb-dialog__head">
+        <h2 class="pb-dialog__title" id="crop-title">Crop your headshot</h2>
+        <button type="button" class="pb-dialog__x" aria-label="Close" data-crop-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      </div>
+      <div class="pb-dialog__body">
+        <div class="pb-crop__stage" tabindex="0" role="application" aria-label="Photo position. Drag, or use the arrow keys to move it." data-crop-stage>
+          <img alt="" data-crop-img />
+          <span class="pb-crop__ring" aria-hidden="true"></span>
+        </div>
+        <label class="pb-crop__zoom"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="1" data-crop-zoom /></label>
+        <p class="pb-crop__tip">Keep your face in the circle, with a little space above your head.</p>
+      </div>
+      <div class="pb-dialog__foot">
+        <label class="pb-btn pb-btn--ghost">Choose another<input type="file" class="sr-only" accept="image/jpeg,image/png" data-crop-another /></label>
+        <button type="button" class="pb-btn pb-btn--primary" data-crop-use>Use this photo</button>
+      </div>
+    </dialog>
+
+    <!-- P2-06a your profile is with us -->
+    <dialog class="pb-dialog pb-sent" aria-labelledby="sent-title" data-sent>
+      <button type="button" class="pb-dialog__x" aria-label="Close" data-sent-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      <div class="pb-sent__pic" data-sent-pic></div>
+      <h2 class="pb-sent__title" id="sent-title">Your profile is with us</h2>
+      <p class="pb-sent__text" data-sent-text>We’ve emailed your referees. Most referees reply within 3 days. You won’t pay anything until we approve you.</p>
+      <a class="pb-btn pb-btn--primary pb-btn--block" href="/professional/dashboard.html">Go to your dashboard</a>
+    </dialog>
+  </body>
+</html>

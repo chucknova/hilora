@@ -7,6 +7,7 @@
  *   pro-verify  P1-02, P1-02a, P1-02b (verify.js)
  *   pro-signin  P1-03 (verify.js)
  *   pro-back    P1-05 (verify.js)
+ *   pro-build   F2 build your profile, P2-01 to P2-06a (build.js)
  * P0-01 (how will you use Hilora?) is business/join.html?as=professional.
  */
 import "../styles/tokens.css";
@@ -14,9 +15,12 @@ import "../styles/base.css";
 import "../styles/business.css";
 import "../styles/auth.css";
 import "../styles/pro.css";
+import "../styles/build.css";
 import { initStart } from "./start.js";
 import { initVerifyPages } from "./verify.js";
+import { initBuild } from "./build.js";
 
 const page = document.body.dataset.page;
 if (page === "pro-start") initStart();
+else if (page === "pro-build") initBuild();
 else if (page?.startsWith("pro-")) initVerifyPages(page);

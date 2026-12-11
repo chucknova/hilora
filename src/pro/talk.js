@@ -18,7 +18,7 @@ import { loadPro, savePro } from "./account.js";
 import { esc } from "./profile.js";
 import { initAnswer } from "./answer.js";
 import { EDIT_FRAMES } from "./edit-data.js";
-import { NEW_HOME, HOME_FRAMES, TALK_FRAMES, PENDING, pendingFor, earlierFor, slotOf, lagosAccepted, sharedDetails, liveSidebar, meSidebar } from "./home-data.js";
+import { NEW_HOME, HOME_FRAMES, TALK_FRAMES, BOOST_FRAMES, PENDING, pendingFor, earlierFor, slotOf, lagosAccepted, sharedDetails, liveSidebar, meSidebar } from "./home-data.js";
 
 const $ = (s, root = document) => root.querySelector(s);
 
@@ -45,7 +45,7 @@ export function livePage(current) {
 function addPicker() {
   const box = document.createElement("label");
   box.className = "bz-picker";
-  box.innerHTML = `Preview state<select><option value="" selected>This page</option>${[...HOME_FRAMES, ...TALK_FRAMES, ...EDIT_FRAMES].map(([s, name]) => `<option value="${s}">${name}</option>`).join("")}</select>`;
+  box.innerHTML = `Preview state<select><option value="" selected>This page</option>${[...HOME_FRAMES, ...TALK_FRAMES, ...EDIT_FRAMES, ...BOOST_FRAMES].map(([s, name]) => `<option value="${s}">${name}</option>`).join("")}</select>`;
   box.querySelector("select").addEventListener("change", (e) => {
     if (e.target.value) location.href = `/professional/dashboard.html?state=${e.target.value}`;
   });

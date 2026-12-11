@@ -16,6 +16,8 @@
  *            null = not picked yet (P7-05)
  *   msgs     { [conversation id]: [{ text, at }] } what Amaka sent
  * and from F8 (edit the profile): pending, renewal, paused, proof (edit-data.js)
+ * and from F9 (boost): boost { state "on"|"ended", start } where start is
+ *   when it began, as MMDD.HHMM like a request's `sent` (BOOST_FRAMES below)
  * Closing the P5-05 "You're live" modal starts a live account at "new".
  * Employers asking happens elsewhere, so the preview picker switches
  * between the stages.
@@ -48,6 +50,20 @@ export const TALK_FRAMES = [
   ["req-declined", "P7-01b Contact requests · declined", LIVE, "/professional/requests.html?tab=declined"],
 ];
 export const NEW_HOME = { stage: "new", open: true };
+
+/* F9 boost frames (professional/boost.html). P9-02 started on Mon 16 Dec,
+   so it's on day 2; P9-03 is a week on, after it ran out. */
+const BOOSTED = { start: 1216.08 };
+export const BOOST_FRAMES = [
+  ["boost", "P9-01 Boost", LIVE, "/professional/boost.html"],
+  ["boost-on", "P9-02 Boost · active", { ...LIVE, boost: { state: "on", ...BOOSTED } }, "/professional/boost.html"],
+  ["boost-ended", "P9-03 Boost · ended", { ...LIVE, boost: { state: "ended", ...BOOSTED } }, "/professional/boost.html"],
+  ["boost-paused", "P9-04 Boost · not available", { ...LIVE, paused: true }, "/professional/boost.html"],
+];
+/* paying now starts it at 3pm today, after Okafor Logistics' 9:14am request */
+export const BOOST_NOW = 1217.15;
+export const BOOST_PRICE = "₦5,000";
+export const BOOST_DAYS = 7;
 
 /* new contact requests, waiting for Amaka's answer (P6-01, P7-01, P7-02).
    closes: the reply-by day; sent: when it came in (the "Closing soonest"
@@ -91,6 +107,19 @@ export function earlierFor(home) {
   return [...mine, ...EARLIER];
 }
 
+/* F9: the boost's days in December, and the requests that came in while it ran */
+export function boostDays(boost) {
+  const from = Math.floor(boost.start) % 100;
+  const to = from + BOOST_DAYS - 1;
+  return { from, to, day: Math.min(TODAY.d - from + 1, BOOST_DAYS) };
+}
+export const boostOn = (home) => home?.boost?.state === "on" && !home.paused;
+export function boostRequests(home) {
+  if (!home?.boost || home.stage !== "requests") return [];
+  return PENDING.filter((r) => r.sent >= home.boost.start).sort((a, b) => b.sent - a.sent);
+}
+export const dayName = (d) => new Date(Date.UTC(TODAY.y, TODAY.m - 1, d)).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+
 /* the Lagos Free Zone interview (P7-05 to P7-07) */
 export const SLOTS = [
   { day: "Wed 18 Dec", long: "Wednesday 18 December", d: 18, time: "10:00 to 10:45am", start: "10:00am" },
@@ -117,6 +146,7 @@ export function comingUp(home) {
     accepted && !slot && { date: { ...TODAY }, title: "Pick an interview time", text: "Lagos Free Zone sent three times that work for them", urgent: true },
     waiting && { date: { y: 2024, m: 12, d: 19 }, title: "Reply to Dangote Sugar", text: "The request closes on Thu if you don’t answer", urgent: true },
     !home?.renewal && { date: { y: 2024, m: 12, d: 31 }, title: "ICAN certificate expires", text: "Upload the renewal to keep your badge", urgent: true },
+    boostOn(home) && { date: { y: 2024, m: 12, d: boostDays(home.boost).to }, title: "Boost ends", text: "You’ll stop showing first in searches" },
     accepted && { date: { y: 2025, m: 2, d: 1 }, title: "You said you can start", text: "Still right? Update your availability" },
   ].filter(Boolean);
   return items.sort((a, b) => key(a.date) - key(b.date));
@@ -170,7 +200,7 @@ export function liveSidebar(pro, current) {
   }
   const plan = document.querySelector(".pd-side__plan");
   if (plan) plan.hidden = true;
-  for (const [nav, href] of [["resume", "resume"], ["requests", "requests"], ["interviews", "interviews"], ["messages", "messages"], ["profile", "profile"]]) {
+  for (const [nav, href] of [["resume", "resume"], ["requests", "requests"], ["interviews", "interviews"], ["messages", "messages"], ["profile", "profile"], ["boost", "boost"]]) {
     const a = document.querySelector(`.pd-side [data-nav="${nav}"]`);
     a.href = `/professional/${href}.html`;
     a.removeAttribute("data-parked");

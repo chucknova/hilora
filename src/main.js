@@ -8,6 +8,7 @@ import "./styles/featured.css";
 import "./styles/different.css";
 import "./styles/fields.css";
 import "./styles/cta.css";
+import "./styles/footer.css";
 
 import { initHeader } from "./header.js";
 import { initSoundToggle } from "./sound.js";

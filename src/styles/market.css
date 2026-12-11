@@ -19,25 +19,7 @@
 
 body[data-page] { font-family: var(--font-ui); color: var(--m-text); }
 
-/* ---------- Header actions (marketplace variant) ---------- */
-.m-signin { font-family: var(--font-sans); font-weight: 700; font-size: 14px; line-height: 1.45; color: var(--navy-600); display: inline-flex; align-items: center; padding: 0 4px; }
-.m-signin:hover { text-decoration: underline; text-underline-offset: 4px; }
-.m-join {
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 4px;
-  background: var(--navy-600);
-  color: var(--neutral-0);
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 14px;
-  transition: background-color 0.25s var(--ease-out);
-}
-.m-join:hover { background: var(--navy-700); }
-.site-header--market .site-header__actions { align-items: center; gap: 16px; }
-.site-header--market .site-nav { justify-content: flex-end; }
+/* ---------- Header: the homepage header; the current section keeps its underline ---------- */
 .site-nav__link[aria-current="page"]::after { transform: scaleX(1); }
 
 /* ---------- Buttons ---------- */
@@ -496,16 +478,6 @@ body[data-page] { font-family: var(--font-ui); color: var(--m-text); }
 .prof-docs__text { max-width: 640px; font-size: 17px; line-height: 1.6; }
 
 /* ---------- Footer (light) ---------- */
-.m-footer { background: var(--neutral-0); font-family: "Inter", var(--font-sans); color: #08083f; }
-.m-footer__inner { display: flex; gap: 120px; width: min(1200px, 100% - 2 * var(--gutter)); margin: 0 auto; padding: 100px 0 150px; }
-.m-footer__brand { flex: 1; display: flex; flex-direction: column; gap: 16px; }
-.m-footer__logo { width: 143px; height: 47px; transform: scaleY(-1); }
-.m-footer__brand p { max-width: 308px; font-size: 16px; line-height: 1.45; }
-.m-footer__copy { margin-top: 32px; font-size: 14px !important; }
-.m-footer__cols { display: flex; gap: 80px; width: 743px; max-width: 100%; }
-.m-footer__col { flex: 1; display: flex; flex-direction: column; gap: 16px; font-weight: 500; font-size: 16px; line-height: 1.45; color: var(--neutral-900); }
-.m-footer__head { margin-bottom: 8px; font-weight: 700; }
-.m-footer__col a:hover { color: var(--navy-600); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
@@ -513,7 +485,6 @@ body[data-page] { font-family: var(--font-ui); color: var(--m-text); }
   .m-results__side { position: static; width: 100%; margin-top: 0; }
   .prof__cols { gap: 32px; }
   .certs { grid-template-columns: repeat(2, 1fr); }
-  .m-footer__inner { flex-direction: column; gap: 48px; padding-bottom: 80px; }
 }
 @media (max-width: 960px) {
   .dir-hero { width: calc(100% - 32px); padding: 40px 28px; }
@@ -545,7 +516,6 @@ body[data-page] { font-family: var(--font-ui); color: var(--m-text); }
   .rv-summary { flex-direction: column; align-items: stretch; gap: 16px; }
   .certs { grid-template-columns: 1fr; }
   .prof-quick { flex-wrap: wrap; row-gap: 12px; }
-  .m-footer__cols { flex-direction: column; gap: 32px; width: 100%; }
 }
 
 /* ===================== J12-03 REQUEST A QUOTE (dialog) ===================== */
@@ -752,7 +722,7 @@ body[data-page] { font-family: var(--font-ui); color: var(--m-text); }
 }
 
 /* ===================== Signed-in header: bell + account menu ===================== */
-.site-header__actions--user { gap: 22px; }
+.site-header__actions--user { align-items: center; gap: 22px; min-height: 44px; }
 .m-bell { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; transition: background-color 0.2s; }
 .m-bell:hover { background: var(--navy-50); }
 .m-account { position: relative; }

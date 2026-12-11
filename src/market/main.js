@@ -17,6 +17,7 @@
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/header.css";
+import "../styles/footer.css";
 import "../styles/market.css";
 import { gsap } from "gsap";
 import { initHeader } from "../header.js";

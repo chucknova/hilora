@@ -4,6 +4,8 @@
   top: 0;
   z-index: 50;
   background: var(--neutral-0);
+  /* the homepage font, even on pages whose body uses another */
+  font-family: var(--font-sans);
   transition: box-shadow 0.3s var(--ease-out);
 }
 .site-header.is-scrolled { box-shadow: 0 6px 24px rgba(8, 8, 63, 0.08); }

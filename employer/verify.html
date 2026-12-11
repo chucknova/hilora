@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Check your email · Hilora</title>
+    <meta name="description" content="Enter the 6-digit code we emailed you to start browsing verified professionals." />
+  </head>
+  <body data-page="em-verify" class="em-auth-page">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E0-02 CHECK YOUR EMAIL ============ -->
+    <header class="em-auth__header">
+      <a href="/" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
+      <a href="/employer/join.html" class="bz-link" data-email-link><span class="sr-only">Signing up as </span><span data-email>folake@okaforlogistics.ng</span></a>
+    </header>
+
+    <main class="em-auth" id="main" tabindex="-1">
+      <div class="em-card em-card--code">
+        <img class="em-card__art" src="/assets/employer/code-phone.png" width="134" height="134" alt="" />
+        <h1 class="em-card__title">Check your email</h1>
+        <p class="em-card__sub">We sent a 6-digit code to <span data-email>folake@okaforlogistics.ng</span>. Enter it to start browsing.</p>
+
+        <form novalidate data-code-form>
+          <div class="em-code" role="group" aria-label="6-digit code" data-code>
+            <input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1 of 6" />
+            <input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 2 of 6" />
+            <input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 3 of 6" />
+            <input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 4 of 6" />
+            <input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 5 of 6" />
+            <input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 6 of 6" />
+          </div>
+          <p class="em-code-err" id="code-err" role="alert" hidden></p>
+          <p class="em-resend" aria-live="polite" data-resend>
+            <span data-resend-wait>Didn’t get it? You can resend in <span data-resend-time>1:00</span>.</span>
+            <span data-resend-ready hidden>Didn’t get it? <button type="button" data-resend-btn>Send a new code</button></span>
+            <a href="/employer/join.html" data-change-email>Use a different email</a>
+          </p>
+          <button type="submit" class="bz-btn bz-btn--primary em-form__submit">Confirm and start browsing</button>
+        </form>
+      </div>
+    </main>
+  </body>
+</html>

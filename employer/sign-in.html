@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Sign in · Hilora for employers</title>
+    <meta name="description" content="Sign in to search verified talent on Hilora." />
+  </head>
+  <body data-page="em-signin" class="em-auth-page">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E0-03 SIGN IN ============ -->
+    <header class="em-auth__header">
+      <a href="/" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
+      <a href="/employer/join.html" class="bz-link">New to Hilora? Create an employer account</a>
+    </header>
+
+    <main class="em-auth" id="main" tabindex="-1">
+      <div class="em-card">
+        <h1 class="em-card__title">Welcome back</h1>
+        <p class="em-card__sub">Sign in to search verified talent.</p>
+
+        <form class="em-form" novalidate data-signin>
+          <label class="bz-input">
+            <span class="bz-input__label">Email address</span>
+            <input name="email" type="email" autocomplete="email" required aria-describedby="err-email" />
+          </label>
+          <p class="em-note is-error" id="err-email" hidden></p>
+
+          <label class="bz-input">
+            <span class="bz-input__label">Password</span>
+            <input name="password" type="password" autocomplete="current-password" required aria-describedby="err-password" />
+          </label>
+          <p class="em-note is-error" id="err-password" hidden></p>
+
+          <p class="em-forgot"><a href="#" class="bz-link" data-parked>Forgot your password?</a></p>
+          <button type="submit" class="bz-btn bz-btn--primary em-form__submit">Sign in</button>
+        </form>
+      </div>
+    </main>
+  </body>
+</html>

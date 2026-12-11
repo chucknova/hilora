@@ -63,6 +63,8 @@ export function initDashboard() {
     pro = savePro({ review: startReview(asked, pro), pay: PAY_FOR[asked] || null, home: null });
   } else if (HOME_KNOWN.includes(asked)) {
     const [, , home, goTo] = LIVE_FRAMES.find(([s]) => s === asked);
+    /* frames that share a page (the Boost states) tell that page's picker which one this is */
+    sessionStorage.setItem("hilora:pick", asked);
     pro = savePro({ review: startReview("live", pro), pay: { ...PAY_FOR.live, celebrate: false }, home: { ...home } });
     /* the F7 and F8 frames are on their own pages */
     if (goTo) {
@@ -468,6 +470,8 @@ export function initDashboard() {
   if (import.meta.env?.DEV || params.has("preview")) addPicker();
 }
 
+/* the dashboard's own states: F3 and F5 (verification, paying), P6 home and
+   the paused profile; the other pages' states sit in their own pickers */
 function addPicker() {
   const box = document.createElement("label");
   box.className = "bz-picker";
@@ -475,7 +479,8 @@ function addPicker() {
   const now = p.review?.state === "live" && p.home ? (p.home.paused && !p.home.proof && !p.home.pending && !p.home.answers ? "paused" : !p.home.answers && !p.home.msgs && p.home.slot === undefined && !p.home.pending && !p.home.paused && !p.home.renewal && !p.home.boost && HOME_FRAMES.find(([, , h]) => h.stage === p.home.stage && h.open === p.home.open)?.[0]) || "" : p.review?.state;
   const refs = loadPro().review?.refs || [];
   const next = Math.max(0, refs.findIndex((r) => r.status !== "replied"));
-  box.innerHTML = `Preview state<select>${now ? "" : `<option value="" selected>Live (changed here)</option>`}${[...FRAMES, ...LIVE_FRAMES].map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select><a class="bz-picker__link" href="/professional/reference-email.html?ref=${next}">F4 Referee’s email</a><a class="bz-picker__link" href="/professional/emails.html">F11 Emails</a>`;
+  const mine = [...FRAMES, ...LIVE_FRAMES.filter(([, , , to]) => !to)];
+  box.innerHTML = `Preview state<select>${mine.some(([s]) => s === now) ? "" : `<option value="" selected>Live (changed here)</option>`}${mine.map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select><a class="bz-picker__link" href="/professional/reference-email.html?ref=${next}">F4 Referee’s email</a><a class="bz-picker__link" href="/professional/emails.html">F11 Emails</a>`;
   box.querySelector("select").addEventListener("change", (e) => {
     const url = new URL(location.href);
     url.searchParams.set("state", e.target.value);

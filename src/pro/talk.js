@@ -54,7 +54,12 @@ export function livePage(current) {
 function addPicker() {
   const box = document.createElement("label");
   box.className = "bz-picker";
-  box.innerHTML = `Preview state<select><option value="" selected>This page</option>${[...HOME_FRAMES, ...TALK_FRAMES, ...EDIT_FRAMES, ...BOOST_FRAMES, ...SETTINGS_FRAMES].map(([s, name]) => `<option value="${s}">${name}</option>`).join("")}</select>`;
+  /* only the frames that open on this page (each frame's 4th item is where it lands) */
+  const here = [...HOME_FRAMES, ...TALK_FRAMES, ...EDIT_FRAMES, ...BOOST_FRAMES, ...SETTINGS_FRAMES].filter(([, , , to]) => to && new URL(to, location.origin).pathname === location.pathname);
+  if (!here.length) return;
+  const picked = sessionStorage.getItem("hilora:pick");
+  const now = here.find(([s]) => s === picked)?.[0] || here.find(([, , , to]) => to === location.pathname + location.search)?.[0];
+  box.innerHTML = `Preview state<select>${now ? "" : `<option value="" selected>This page</option>`}${here.map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select>`;
   box.querySelector("select").addEventListener("change", (e) => {
     if (e.target.value) location.href = `/professional/dashboard.html?state=${e.target.value}`;
   });

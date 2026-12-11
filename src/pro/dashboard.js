@@ -33,10 +33,11 @@ import { field, select, optionsHtml, watchFields, report, setNote, takeFile, fil
 import { SAMPLE_REFS, SENT, REF_STATUS, REPLIED_ON, STEPS, TRACK, FRAMES, FEE, APPROVED_AT, PAY_REF, SENT_AT, PAID_AT, PAID_DAY, PAY_FOR, feeBasis } from "./dash-data.js";
 import { initSkills, initPrefs } from "./dash-panels.js";
 import { initHome } from "./home.js";
-import { HOME_FRAMES, NEW_HOME } from "./home-data.js";
+import { confetti } from "../business/confetti.js";
+import { HOME_FRAMES, TALK_FRAMES, NEW_HOME } from "./home-data.js";
 
 const KNOWN = FRAMES.map(([s]) => s);
-const HOME_KNOWN = HOME_FRAMES.map(([s]) => s);
+const HOME_KNOWN = [...HOME_FRAMES, ...TALK_FRAMES].map(([s]) => s);
 const $ = (s, root = document) => root.querySelector(s);
 const first = (name = "") => name.trim().split(/\s+/)[0];
 /* Figma says "her" for Chioma; anyone added later gets "their" */
@@ -59,8 +60,13 @@ export function initDashboard() {
   if (KNOWN.includes(asked)) {
     pro = savePro({ review: startReview(asked, pro), pay: PAY_FOR[asked] || null, home: null });
   } else if (HOME_KNOWN.includes(asked)) {
-    const home = HOME_FRAMES.find(([s]) => s === asked)[2];
+    const [, , home, goTo] = [...HOME_FRAMES, ...TALK_FRAMES].find(([s]) => s === asked);
     pro = savePro({ review: startReview("live", pro), pay: { ...PAY_FOR.live, celebrate: false }, home: { ...home } });
+    /* the F7 frames are on their own pages */
+    if (goTo) {
+      location.replace(`${goTo}${location.search.includes("preview") ? `${goTo.includes("?") ? "&" : "?"}preview` : ""}`);
+      return;
+    }
   } else if (!KNOWN.includes(pro.review?.state)) {
     pro = savePro({ review: startReview("asked", pro), submitted: true });
   }
@@ -297,12 +303,14 @@ export function initDashboard() {
     if (review().state !== "live" || !p.celebrate) return;
     savePro({ pay: { ...p, celebrate: false } });
     $("[data-live-initials]").textContent = $("[data-me-initials]").textContent;
-    $("[data-confetti]").innerHTML = CONFETTI.map(([kind, x, y, r, c], i) => {
-      const style = `--x:${x - 260}px;--y:${y}px;--r:${r}deg;--dx:${Math.round((260 - x) * 0.25)}px;--dy:${Math.round((100 - y) * 0.25)}px;--d:${i * 25}ms`;
-      return kind === "bar" ? `<i class="pd-live__bit is-bar" style="${style};background:${c}"></i>` : `<img class="pd-live__bit" style="${style}" src="/assets/pro/pay/${c}.svg" alt="" />`;
-    }).join("");
     liveDialog.showModal();
     liveDialog.querySelector("[data-close]:not(.pd-live__x)").focus();
+    /* one burst from the photo as the modal settles, the same as the contractor's "You're live"; it falls, fades and clears */
+    setTimeout(() => {
+      if (!liveDialog.open) return;
+      const r = liveDialog.querySelector(".pd-live__photo").getBoundingClientRect();
+      confetti({ x: r.left + r.width / 2, y: r.top + r.height * 0.45, count: 120, spread: 75 });
+    }, 300);
   }
   liveDialog.addEventListener("close", () => {
     if (!loadPro().home) savePro({ home: { ...NEW_HOME } });
@@ -458,24 +466,14 @@ export function initDashboard() {
   if (import.meta.env?.DEV || params.has("preview")) addPicker();
 }
 
-/* P5-05 confetti, read off Figma: [kind, centre x, centre y in the 520px modal, rotation, colour or file] */
-const CONFETTI = [
-  ["bar", 153, 50, 30, "#ff6b4a"], ["dot", 180, 96, 0, "piece-0"], ["bar", 201, 30, -20, "#115a3b"],
-  ["dot", 138, 115, -10, "piece-1"], ["bar", 172, 137, -60, "#0d0d5e"], ["dot", 208, 154, 0, "piece-2"],
-  ["bar", 343, 39, -35, "#3f74d8"], ["dot", 322, 100, 0, "piece-3"], ["bar", 360, 122, 20, "#ff6b4a"],
-  ["dot", 379, 73, 15, "piece-4"], ["dot", 350, 154, 0, "piece-5"], ["bar", 302, 27, 50, "#c98a06"],
-  ["dot", 244, 26, 0, "piece-6"], ["bar", 277, 161, -15, "#3f74d8"], ["dot", 126, 68, 0, "piece-5"],
-  ["bar", 402, 92, -70, "#ff6b4a"],
-];
-
 function addPicker() {
   const box = document.createElement("label");
   box.className = "bz-picker";
   const p = loadPro();
-  const now = p.review?.state === "live" && p.home ? HOME_FRAMES.find(([, , h]) => h.stage === p.home.stage && h.open === p.home.open)?.[0] || "" : p.review?.state;
+  const now = p.review?.state === "live" && p.home ? (!p.home.answers && !p.home.msgs && p.home.slot === undefined && HOME_FRAMES.find(([, , h]) => h.stage === p.home.stage && h.open === p.home.open)?.[0]) || "" : p.review?.state;
   const refs = loadPro().review?.refs || [];
   const next = Math.max(0, refs.findIndex((r) => r.status !== "replied"));
-  box.innerHTML = `Preview state<select>${now ? "" : `<option value="" selected>Live (changed here)</option>`}${[...FRAMES, ...HOME_FRAMES].map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select><a class="bz-picker__link" href="/professional/reference-email.html?ref=${next}">F4 Referee’s email</a>`;
+  box.innerHTML = `Preview state<select>${now ? "" : `<option value="" selected>Live (changed here)</option>`}${[...FRAMES, ...HOME_FRAMES, ...TALK_FRAMES].map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select><a class="bz-picker__link" href="/professional/reference-email.html?ref=${next}">F4 Referee’s email</a>`;
   box.querySelector("select").addEventListener("change", (e) => {
     const url = new URL(location.href);
     url.searchParams.set("state", e.target.value);

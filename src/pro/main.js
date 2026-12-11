@@ -15,6 +15,8 @@
  *   pro-pay     F5 checkout, P5-02 to P5-04 (checkout.js)
  *   pro-dash    also F6 the live dashboard, P6-01 to P6-03 (home.js)
  *   pro-resume  F6 P6-04 your résumé (resume.js)
+ *   pro-requests, pro-request, pro-interviews  F7 P7-01 to P7-04, P7-07 (talk.js)
+ *   pro-messages  F7 P7-05, P7-06 (talk-messages.js)
  * P0-01 (how will you use Hilora?) is business/join.html?as=professional.
  */
 import "../styles/tokens.css";
@@ -27,6 +29,7 @@ import "../styles/dash.css";
 import "../styles/reference.css";
 import "../styles/pay.css";
 import "../styles/home.css";
+import "../styles/talk.css";
 import { initStart } from "./start.js";
 import { initVerifyPages } from "./verify.js";
 import { initBuild } from "./build.js";
@@ -34,6 +37,8 @@ import { initDashboard } from "./dashboard.js";
 import { initReference, initReferenceEmail } from "./reference.js";
 import { initCheckout } from "./checkout.js";
 import { initResume } from "./resume.js";
+import { initRequests, initRequest, initInterviews } from "./talk.js";
+import { initMessages } from "./talk-messages.js";
 
 const page = document.body.dataset.page;
 if (page === "pro-start") initStart();
@@ -43,4 +48,8 @@ else if (page === "pro-ref") initReference();
 else if (page === "pro-ref-email") initReferenceEmail();
 else if (page === "pro-pay") initCheckout();
 else if (page === "pro-resume") initResume();
+else if (page === "pro-requests") initRequests();
+else if (page === "pro-request") initRequest();
+else if (page === "pro-messages") initMessages();
+else if (page === "pro-interviews") initInterviews();
 else if (page?.startsWith("pro-")) initVerifyPages(page);

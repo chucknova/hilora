@@ -1,0 +1,30 @@
+<!-- F7 P7-03 accept and P7-04 decline a contact request (src/pro/answer.js) -->
+<dialog class="pb-dialog pt-ask" aria-labelledby="pt-accept-title" aria-describedby="pt-accept-text" data-accept-dialog>
+  <div class="pb-dialog__head pt-ask__head">
+    <h2 class="pb-dialog__title" id="pt-accept-title" data-accept-title>Share your details?</h2>
+    <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/home/close.svg" width="24" height="24" alt="" /></button>
+  </div>
+  <div class="pt-ask__body">
+    <p class="pt-ask__text" id="pt-accept-text" data-accept-text></p>
+    <dl class="pt-shared" data-accept-shared></dl>
+  </div>
+  <div class="pb-dialog__foot pt-ask__foot">
+    <button type="button" class="pb-btn pb-btn--ghost pt-ask__no" data-close>Not yet</button>
+    <button type="button" class="pb-btn pb-btn--primary pt-ask__yes" data-accept-yes>Accept and share</button>
+  </div>
+</dialog>
+
+<dialog class="pb-dialog pt-ask" aria-labelledby="pt-decline-title" data-decline-dialog>
+  <div class="pb-dialog__head pt-ask__head">
+    <h2 class="pb-dialog__title" id="pt-decline-title" data-decline-title>Decline?</h2>
+    <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/home/close.svg" width="24" height="24" alt="" /></button>
+  </div>
+  <div class="pt-ask__body">
+    <p class="pt-ask__label" id="pt-why">Why? (optional, only Hilora sees this)</p>
+    <div class="bz-chips pt-why" role="group" aria-labelledby="pt-why" data-decline-why></div>
+  </div>
+  <div class="pb-dialog__foot pt-ask__foot">
+    <button type="button" class="pb-btn pb-btn--ghost pt-ask__no" data-close>Cancel</button>
+    <button type="button" class="pb-btn pb-btn--primary pt-ask__yes" data-decline-yes>Decline</button>
+  </div>
+</dialog>

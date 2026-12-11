@@ -4,8 +4,8 @@
  * ("Editing now"). On step 6 every section gets an Edit link.
  *
  * Updates are patched in place, section by section, so only what changed
- * moves: the edited section warms briefly, new rows and first-time content
- * fade up, the "Editing now" pill settles in. On desktop the navy panel
+ * moves: new rows and first-time content fade up once, the "Editing now"
+ * pill settles in. Typing doesn't flash anything (the user found it blinky). On desktop the navy panel
  * scrolls itself so the section being edited is always in view.
  */
 import { esc, monthLabel, sortRoles, headlineRole, yearsOfExperience } from "./profile.js";
@@ -107,19 +107,12 @@ export function renderPreview(root, { P, pro, step }) {
 /* ---------- patching and keeping the edited part in view ---------- */
 const ITEMS = ".pb-pv__role, .pb-pv__edu, .pb-pv__cred";
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const timers = new WeakMap();
 
 /** what a part says, ignoring its "Editing now" pill or Edit link */
 function content(el) {
   const c = el.cloneNode(true);
   c.querySelectorAll(".pb-pill--now, .pb-edit").forEach((x) => x.remove());
   return c.innerHTML;
-}
-
-function warm(el) {
-  el.classList.add("is-updated");
-  clearTimeout(timers.get(el));
-  timers.set(el, setTimeout(() => el.classList.remove("is-updated"), 700));
 }
 
 function patch(root, html, step) {
@@ -149,7 +142,6 @@ function patch(root, html, step) {
     if (!wasNow && o.classList.contains("is-now")) o.querySelector(".pb-pill--now")?.classList.add("is-in");
     if (said === content(o)) return;
     changed = o;
-    warm(o);
     if (wasEmpty && !o.classList.contains("is-empty")) {
       [...o.children].slice(1).forEach((c) => c.classList.add("is-in"));
     } else {
@@ -157,7 +149,8 @@ function patch(root, html, step) {
       [...items].slice(before).forEach((c) => c.classList.add("is-in"));
     }
     const av = o.querySelector(".pb-avatar");
-    if (pic && av && av.outerHTML !== pic) av.classList.add("is-in");
+    /* a new photo settles in; initials changing as you type don't move */
+    if (pic && av?.tagName === "IMG" && av.outerHTML !== pic) av.classList.add("is-in");
   });
   if (root.dataset.step !== String(step)) {
     root.dataset.step = step;

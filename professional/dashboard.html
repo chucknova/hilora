@@ -151,7 +151,6 @@
     <!-- P5-05 You're live (shown once, after paying) -->
     <dialog class="pd-live" aria-labelledby="live-title" aria-describedby="live-text" data-live-dialog>
       <div class="pd-live__in">
-        <div class="pd-live__confetti" aria-hidden="true" data-confetti></div>
         <button type="button" class="pd-live__x" aria-label="Close" data-close><img src="/assets/pro/pay/close.svg" width="22" height="22" alt="" /></button>
         <div class="pd-live__photo" aria-hidden="true">
           <span class="pd-live__avatar" data-live-initials>AO</span>
@@ -181,6 +180,8 @@
         <div class="pd-panel__body ph-panel__body" data-cu-body></div>
       </div>
     </dialog>
+
+    <!-- @include partials/pro-answer.html -->
 
     <p class="sr-only" role="status" data-announce></p>
   </body>

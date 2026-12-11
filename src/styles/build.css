@@ -251,9 +251,7 @@ fieldset.pb-section > legend + * { clear: both; margin-top: 0; }
 .pb-pv__sec.is-now { padding: 21px 27px; }
 .pb-pill--now { background: #fff0eb; color: var(--pb-coral-text); }
 /* live preview micro-interactions: only what changed moves, and only a little */
-.pb-pv__header, .pb-pv__sec { transition: background-color 0.5s ease, border-color 0.3s ease; }
-.pb-pv__header.is-updated, .pb-pv__sec.is-updated { background-color: #ffeee8; transition-duration: 0.12s; }
-.pb-pv__header:not(.is-now).is-updated, .pb-pv__sec:not(.is-now).is-updated { background-color: #f4f5fb; }
+.pb-pv__header, .pb-pv__sec { transition: border-color 0.3s ease; }
 .pb-pv__name { transition: color 0.3s ease; }
 .pb-pv__card.is-in { animation: pb-pv-card 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .pb-pv .is-in:not(.pb-pv__card, .pb-pill, .pb-avatar) { animation: pb-pv-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -279,6 +277,14 @@ fieldset.pb-section > legend + * { clear: both; margin-top: 0; }
 .pb-pv__edu strong, .pb-pv__cred strong { font-weight: 700; font-size: 15px; color: var(--bz-text); }
 .pb-pv__year { flex-shrink: 0; color: var(--pb-muted); }
 .pb-pv__checking { flex-shrink: 0; align-self: center; font-weight: 500; color: var(--pb-amber); }
+/* F2's preview: the section text a size up (the user found it too small); the header with the name keeps its size */
+.pb__brand .pb-pv__sec-head h3 { font-size: 19px; }
+.pb__brand :is(.pb-pv__summary, .pb-pv__text) { font-size: 17px; }
+.pb__brand .pb-pv__top { font-size: 17px; }
+.pb__brand :is(.pb-pv__top span, .pb-pv__org, .pb-pv__desc, .pb-pv__later) { font-size: 16px; }
+.pb__brand :is(.pb-pv__edu, .pb-pv__cred) { font-size: 16px; }
+.pb__brand :is(.pb-pv__edu strong, .pb-pv__cred strong) { font-size: 17px; }
+.pb__brand .pb-pv__private { font-size: 16px; }
 .pb-pv__private { display: flex; align-items: center; gap: 8px; padding: 14px 28px; background: var(--pb-soft); font-weight: 500; font-size: 14px; line-height: 1.4; color: var(--pb-muted); }
 
 /* ---------- dialogs: crop your headshot (P2-01a), profile sent (P2-06a) ---------- */

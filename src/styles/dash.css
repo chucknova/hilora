@@ -277,10 +277,6 @@
 .pd-live[open]::backdrop { animation: pd-fade 0.3s ease-out; }
 @keyframes pd-live-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
 .pd-live__in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 40px 32px 32px; }
-.pd-live__confetti { position: absolute; inset: 0 0 auto; height: 180px; pointer-events: none; }
-.pd-live__bit { position: absolute; left: calc(50% + var(--x)); top: var(--y); transform: translate(-50%, -50%) rotate(var(--r)); animation: pd-bit 0.7s var(--ease-out) var(--d) both; }
-.pd-live__bit.is-bar { width: 10px; height: 4px; border-radius: 1px; }
-@keyframes pd-bit { from { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.5); } }
 .pd-live__x { position: absolute; top: 20px; right: 20px; display: grid; place-items: center; width: 32px; height: 32px; margin: -5px; border: 0; border-radius: 8px; background: none; cursor: pointer; }
 .pd-live__x:hover { background: #eef0f5; }
 .pd-live__photo { position: relative; flex-shrink: 0; width: 120px; height: 120px; }
@@ -298,6 +294,6 @@
   .pd-live__in { padding: 40px 20px 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pd-gets, .pd-live[open], .pd-live[open]::backdrop, .pd-live__bit { animation: none; }
+  .pd-gets, .pd-live[open], .pd-live[open]::backdrop { animation: none; }
 }
 .bz-picker__link { font-weight: 600; color: var(--lilac-600); text-decoration: underline; }

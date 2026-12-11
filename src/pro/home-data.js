@@ -9,9 +9,18 @@
  *          "past"      only the earlier ones (P6-02)
  *   open   true: "Open to offers", shown in employer search
  *          false: "Not available", hidden, new requests paused (P6-02)
+ * and from F7 (contact requests, messages, interviews):
+ *   answers  { [request id]: { status "Accepted"|"Declined", on "17 Dec", reason } }
+ *   slot     the Lagos Free Zone interview time picked (index into SLOTS);
+ *            missing = the first one, as in P6-01, P7-01a, P7-06 and P7-07;
+ *            null = not picked yet (P7-05)
+ *   msgs     { [conversation id]: [{ text, at }] } what Amaka sent
  * Closing the P5-05 "You're live" modal starts a live account at "new".
- * Employers asking, accepting and declining happen elsewhere (F7), so the
- * preview picker switches between the stages.
+ * Employers asking happens elsewhere, so the preview picker switches
+ * between the stages.
+ *
+ * Weekdays: the professional side's "today" is Tue 17 Dec 2024, so 18 Dec
+ * is a Wednesday (Figma's F7 copy says Thu 18, Fri 19 and Sun 21 Dec).
  */
 import { SAMPLE_PROFILE, headlineRole, yearsOfExperience } from "./profile.js";
 import { firstName } from "./account.js";
@@ -24,29 +33,72 @@ export const HOME_FRAMES = [
   ["home-requests", "P6-01 Live with requests", { stage: "requests", open: true }],
   ["home-off", "P6-02 Not available", { stage: "past", open: false }],
 ];
+/* F7 frames live on other pages: [value, label, home record, page] */
+const LIVE = { stage: "requests", open: true };
+export const TALK_FRAMES = [
+  ["req-new", "P7-01 Contact requests", LIVE, "/professional/requests.html"],
+  ["req-detail", "P7-02 Request · Okafor Logistics", LIVE, "/professional/request.html?id=okafor"],
+  ["req-accept", "P7-03 Accept the request", LIVE, "/professional/request.html?id=okafor&ask=accept"],
+  ["req-decline", "P7-04 Decline the request", LIVE, "/professional/request.html?id=okafor&ask=decline"],
+  ["msg-pick", "P7-05 Messages · pick a time", { ...LIVE, slot: null }, "/professional/messages.html?c=lagos"],
+  ["msg-booked", "P7-06 Messages · interview confirmed", LIVE, "/professional/messages.html?c=lagos"],
+  ["interviews", "P7-07 Interviews", LIVE, "/professional/interviews.html"],
+  ["req-accepted", "P7-01a Contact requests · accepted", LIVE, "/professional/requests.html?tab=accepted"],
+  ["req-declined", "P7-01b Contact requests · declined", LIVE, "/professional/requests.html?tab=declined"],
+];
 export const NEW_HOME = { stage: "new", open: true };
 
-/* new contact requests, waiting for Amaka's answer (Accept and Decline come in F7) */
+/* new contact requests, waiting for Amaka's answer (P6-01, P7-01, P7-02).
+   closes: the reply-by day; sent: when it came in (the "Closing soonest"
+   and "Newest first" sorts) */
 export const PENDING = [
   {
     id: "okafor", logo: "OL", company: "Okafor Logistics", role: "Financial Controller", where: "Apapa, Lagos", when: "Today",
     note: "We’re building out our finance team in Apapa and your reporting background stood out, especially the work on month-end close.",
-    from: "Folake Adeyemi, Head of HR",
+    from: "Folake Adeyemi, Head of HR", contact: "Folake", sentAt: "Today, 9:14am", sent: 1217.0914, closes: 21, closesLabel: "Sat 21 Dec",
+    about: "Verified employer · Logistics · 200 to 500 staff",
+    terms: ["Financial Controller", "Apapa, Lagos", "On-site", "Full-time"],
+    letter: [
+      "We’re building out our finance team in Apapa and your reporting background stood out, especially the work on month-end close. We’re hiring a Financial Controller to own reporting for our three depots.",
+      "Would you be open to a 30-minute call this week?",
+    ],
   },
   {
     id: "dangote", logo: "DS", company: "Dangote Sugar", role: "Finance Manager", where: "Lagos head office", when: "16 Dec",
     note: "Hi Amaka, we have a Finance Manager opening at our Lagos head office and would love to tell you more.",
-    from: "Chidi Eze, Talent Partner",
+    from: "Chidi Eze, Talent Partner", contact: "Chidi", sentAt: "16 Dec, 4:30pm", sent: 1216.1630, closes: 19, closesLabel: "Thu 19 Dec",
+    about: "Verified employer · Manufacturing · 1,000+ staff",
+    terms: ["Finance Manager", "Lagos head office", "Hybrid", "Full-time"],
+    letter: [
+      "We have a Finance Manager opening at our Lagos head office and would love to tell you more. The role leads budgeting and monthly reporting for our refinery and sales teams, and your IFRS work is exactly what we need.",
+      "Could we have a short call before Thursday?",
+    ],
   },
 ];
-/* requests already answered */
+/* requests already answered. note: the line under the role on P7-01a/b */
 export const EARLIER = [
-  { logo: "LF", company: "Lagos Free Zone", role: "Head of Reporting", when: "12 Dec", status: "Accepted" },
-  { logo: "PS", company: "Paystack", role: "Senior Accountant", when: "8 Dec", status: "Declined" },
+  { id: "lagos", logo: "LF", company: "Lagos Free Zone", role: "Head of Reporting", when: "12 Dec", status: "Accepted" },
+  { id: "paystack", logo: "PS", company: "Paystack", role: "Senior Accountant", when: "8 Dec", status: "Declined" },
 ];
+export const ANSWER_DAY = "17 Dec";
 
-export const pendingFor = (home) => (home?.stage === "requests" ? PENDING : []);
-export const earlierFor = (home) => (home && home.stage !== "new" ? EARLIER : []);
+export const pendingFor = (home) => (home?.stage === "requests" ? PENDING.filter((r) => !home.answers?.[r.id]) : []);
+/* answered here first (newest), then the sample ones */
+export function earlierFor(home) {
+  if (!home || home.stage === "new") return [];
+  const mine = home.stage === "requests" ? PENDING.filter((r) => home.answers?.[r.id]).reverse().map((r) => ({ ...r, when: home.answers[r.id].on, status: home.answers[r.id].status })) : [];
+  return [...mine, ...EARLIER];
+}
+
+/* the Lagos Free Zone interview (P7-05 to P7-07) */
+export const SLOTS = [
+  { day: "Wed 18 Dec", long: "Wednesday 18 December", d: 18, time: "10:00 to 10:45am", start: "10:00am" },
+  { day: "Wed 18 Dec", long: "Wednesday 18 December", d: 18, time: "2:00 to 2:45pm", start: "2:00pm" },
+  { day: "Thu 19 Dec", long: "Thursday 19 December", d: 19, time: "11:00 to 11:45am", start: "11:00am" },
+];
+/* the picked slot, or null while Amaka hasn't chosen */
+export const slotOf = (home) => (home?.slot === null ? null : SLOTS[home?.slot ?? 0]);
+export const lagosAccepted = (home) => earlierFor(home).some((r) => r.id === "lagos");
 
 /**
  * Coming up: everything with a date, soonest first. What's there follows the
@@ -55,11 +107,13 @@ export const earlierFor = (home) => (home && home.stage !== "new" ? EARLIER : []
  * urgent: amber date block (a request closing, a credential expiring).
  */
 export function comingUp(home) {
-  const accepted = earlierFor(home).some((r) => r.status === "Accepted");
+  const accepted = lagosAccepted(home);
+  const slot = slotOf(home);
   const waiting = pendingFor(home).some((r) => r.id === "dangote");
   const items = [
-    accepted && { date: { y: 2024, m: 12, d: 18 }, title: "Interview, Lagos Free Zone", text: "10:00am · video call" },
-    waiting && { date: { y: 2024, m: 12, d: 19 }, title: "Reply to Dangote Sugar", text: "The request closes on Fri if you don’t answer", urgent: true },
+    accepted && slot && { date: { y: 2024, m: 12, d: slot.d }, title: "Interview, Lagos Free Zone", text: `${slot.start} · video call` },
+    accepted && !slot && { date: { ...TODAY }, title: "Pick an interview time", text: "Lagos Free Zone sent three times that work for them", urgent: true },
+    waiting && { date: { y: 2024, m: 12, d: 19 }, title: "Reply to Dangote Sugar", text: "The request closes on Thu if you don’t answer", urgent: true },
     { date: { y: 2024, m: 12, d: 31 }, title: "ICAN certificate expires", text: "Upload the renewal to keep your badge", urgent: true },
     accepted && { date: { y: 2025, m: 2, d: 1 }, title: "You said you can start", text: "Still right? Update your availability" },
   ].filter(Boolean);
@@ -108,11 +162,33 @@ export function liveSidebar(pro, current) {
   }
   const plan = document.querySelector(".pd-side__plan");
   if (plan) plan.hidden = true;
-  const resume = document.querySelector('.pd-side [data-nav="resume"]');
-  resume.href = "/professional/resume.html";
-  resume.removeAttribute("data-parked");
+  for (const [nav, href] of [["resume", "resume"], ["requests", "requests"], ["interviews", "interviews"], ["messages", "messages"]]) {
+    const a = document.querySelector(`.pd-side [data-nav="${nav}"]`);
+    a.href = `/professional/${href}.html`;
+    a.removeAttribute("data-parked");
+  }
   if (current) {
     document.querySelectorAll(".pd-side [aria-current]").forEach((a) => a.removeAttribute("aria-current"));
     document.querySelector(`.pd-side [data-nav="${current}"]`)?.setAttribute("aria-current", "page");
   }
+}
+
+/* the account row at the foot of the sidebar */
+export function meSidebar(pro) {
+  const me = person(pro);
+  const last = me.P.last || "";
+  document.querySelector("[data-me-initials]").textContent = `${me.first[0]}${last[0] || ""}`.toUpperCase();
+  document.querySelector("[data-me-name]").textContent = last ? `${me.first} ${last[0]}.` : me.first;
+  document.querySelector("[data-me-title]").textContent = pro.title || "Accountant";
+  return me;
+}
+
+/* what an employer sees once Amaka accepts (P7-02 side card, P7-03) */
+export function sharedDetails(pro) {
+  const salary = Number(pro.prefs?.salary) || 10800000;
+  return [
+    ["Phone", pro.phone || "0803 555 0117"],
+    ["Email", pro.email || "amaka.obi@gmail.com"],
+    ["Salary expectation", `₦${salary.toLocaleString("en-NG")} a year`],
+  ];
 }

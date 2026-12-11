@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/pro-head.html -->
+    <title>Contact requests · Hilora</title>
+    <meta name="description" content="Employers who want to talk to you, and the requests you answered." />
+  </head>
+  <body data-page="pro-requests">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <div class="pd-app">
+      <!-- @include partials/pro-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title">Contact requests</h1>
+            <p class="bz-top__sub">Employers who want to talk to you</p>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+        <div class="bz-tabs pt-tabs">
+          <div class="bz-tabs__list" role="tablist" aria-label="Contact requests">
+            <button type="button" class="bz-tab" role="tab" id="tab-new" aria-selected="true" aria-controls="pt-panel" data-tab="new">New <span class="bz-tab__count" data-count="new">2</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-accepted" aria-selected="false" aria-controls="pt-panel" tabindex="-1" data-tab="accepted">Accepted <span class="bz-tab__count" data-count="accepted">1</span></button>
+            <button type="button" class="bz-tab" role="tab" id="tab-declined" aria-selected="false" aria-controls="pt-panel" tabindex="-1" data-tab="declined">Declined <span class="bz-tab__count" data-count="declined">1</span></button>
+          </div>
+          <div class="bz-sortwrap" data-sortwrap>
+            <button type="button" class="bz-sort" aria-haspopup="true" aria-expanded="false" aria-controls="sort-menu" data-sort-btn><span>Sort: <span data-sort-label>Closing soonest</span></span> <img src="/assets/pro/talk/sort.svg" width="16" height="16" alt="" /></button>
+            <ul class="bz-sortmenu" id="sort-menu" role="menu" aria-label="Sort requests" hidden data-sort-menu>
+              <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-sort="closes">Closing soonest</button></li>
+              <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-sort="sent">Newest first</button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="pt-body" role="tabpanel" id="pt-panel" aria-labelledby="tab-new" data-panel></div>
+      </main>
+    </div>
+
+    <p class="sr-only" role="status" data-announce></p>
+  </body>
+</html>

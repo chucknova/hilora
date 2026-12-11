@@ -1,0 +1,27 @@
+/* F11 EMAILS AND TEXTS (professional/emails.html), Figma "Professional · F11".
+   The email itself uses F4's rf-mail styles (reference.css). */
+body[data-page="pro-emails"] { background: #e4e7ef; }
+.em-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 760px; margin: 24px auto -16px; padding: 0 4px; font-size: 15px; line-height: 1.4; }
+.em-nav__count { margin: 0; color: #4a4e5a; }
+.em-nav__step { font-weight: 600; color: var(--bz-text); text-decoration: underline; text-underline-offset: 3px; }
+.em-nav__step[hidden] { display: block; visibility: hidden; }
+.em-nav__step:last-child { text-align: right; }
+
+/* P11-01 the code */
+.em-code { align-self: stretch; margin: 0; padding: 14px 24px; border-radius: 10px; background: #eef0fa; font-weight: 700; font-size: 32px; line-height: 1.1; text-align: center; color: var(--bz-text); }
+/* P11-09 the employer's note */
+.em-quote { margin: 0; font-weight: 500; color: var(--bz-text); }
+/* P11-06, P11-08, P11-10 details */
+.em-rows { align-self: stretch; margin: 0; padding: 6px 20px; border-radius: 10px; background: #f7f8fb; font-size: 15px; line-height: 1.4; }
+.em-rows div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.em-rows div + div { border-top: 1px solid #dde1ea; }
+.em-rows dt { color: #5f6678; }
+.em-rows dd { margin: 0; font-weight: 600; text-align: right; color: var(--bz-text); }
+
+@media (max-width: 640px) {
+  .em-nav { margin: 12px 16px; }
+  .em-code { font-size: 28px; }
+  .em-rows { padding: 4px 14px; }
+  .em-rows div { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .em-rows dd { text-align: left; }
+}

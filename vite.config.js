@@ -64,6 +64,7 @@ export default defineConfig({
         "professional/boost": resolve(__dirname, "professional/boost.html"),
         "professional/settings": resolve(__dirname, "professional/settings.html"),
         "professional/goodbye": resolve(__dirname, "professional/goodbye.html"),
+        "professional/emails": resolve(__dirname, "professional/emails.html"),
       },
     },
   },

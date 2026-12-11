@@ -28,6 +28,9 @@ const $ = (s, root = document) => root.querySelector(s);
 const first = (name = "") => name.trim().split(/\s+/)[0];
 /* Figma says "her" for Chioma; anyone added later gets "their" */
 const her = (r) => (/^chioma\b/i.test(r?.name || "") ? "her" : "their");
+/* in "one referee replied" states: who has, and who we're still waiting on */
+const waiting = (refs) => refs.find((r) => r.status !== "replied") || refs[1];
+const replied = (refs) => refs.find((r) => r.status === "replied") || refs[0];
 
 /* a fresh review in `state`, with the referees from F2 */
 export function startReview(state, pro = loadPro()) {
@@ -128,21 +131,21 @@ export function initDashboard() {
       sub: "Day 1 of 3. Most referees reply within 3 days.",
       side: [L || latest("Tue 10 Dec, 2:15pm", `We emailed ${esc(first(refs[0].name))} &amp; ${esc(first(refs[1].name))} a short reference form. We’ll email you as each one replies.`), finishCard()],
     }),
-    one: (refs) => ({
+    one: (refs, L) => ({
       title: "Checking your references",
-      sub: `Day 3 of 3. ${esc(first(refs[1].name))} hasn’t replied yet.`,
+      sub: `Day 3 of 3. ${esc(first(waiting(refs).name))} hasn’t replied yet.`,
       side: [
-        latest("Fri 13 Dec, 9:00am", `${esc(first(refs[0].name))} has replied. It remains ${esc(first(refs[1].name))}.`),
-        card(`<h2 class="pd-note__flag is-warn"><img src="/assets/pro/dash/phone-off.svg" width="24" height="24" alt="" />${esc(first(refs[1].name))} can’t reply?</h2><p class="pd-note__text">Add someone else in ${her(refs[1])} place and we’ll email them straight away.</p><div class="pd-actions"><button type="button" class="pd-pill" data-open-ref>Change referee</button></div>`),
+        L || latest("Fri 13 Dec, 9:00am", `${esc(first(replied(refs).name))} has replied. It remains ${esc(first(waiting(refs).name))}.`),
+        card(`<h2 class="pd-note__flag is-warn"><img src="/assets/pro/dash/phone-off.svg" width="24" height="24" alt="" />${esc(first(waiting(refs).name))} can’t reply?</h2><p class="pd-note__text">Add someone else in ${her(waiting(refs))} place and we’ll email them straight away.</p><div class="pd-actions"><button type="button" class="pd-pill" data-open-ref>Change referee</button></div>`),
       ],
     }),
     expired: (refs) => ({
       title: "Waiting on a referee",
-      sub: `${esc(first(refs[1].name))}’s link expired on Tue 17 Dec.`,
+      sub: `${esc(first(waiting(refs).name))}’s link expired on Tue 17 Dec.`,
       top: "Your profile isn’t live yet. One thing needs you.",
       fee: true,
       side: [
-        card(`<h2 class="pd-note__title">Add another referee</h2><p class="pd-note__text">${esc(first(refs[1].name))} hasn’t replied in 7 days, so ${her(refs[1])} link has expired. Add someone else and we’ll carry on.</p><div class="pd-actions"><button type="button" class="pd-pill is-primary" data-open-ref>Add another referee</button></div>`),
+        card(`<h2 class="pd-note__title">Add another referee</h2><p class="pd-note__text">${esc(first(waiting(refs).name))} hasn’t replied in 7 days, so ${her(waiting(refs))} link has expired. Add someone else and we’ll carry on.</p><div class="pd-actions"><button type="button" class="pd-pill is-primary" data-open-ref>Add another referee</button></div>`),
         latest("Tue 17 Dec, 9:00am", "We need two replies before our team can review your profile.", { muted: true }),
       ],
     }),
@@ -302,6 +305,10 @@ export function initDashboard() {
       const day = r.state === "expired" ? "17 Dec" : "13 Dec";
       const added = { name: v("name"), title: v("title"), company: v("company"), how: v("how"), email: v("email"), phone: normalPhone(v("phone")), status: "emailed", sent: day };
       const refs = r.refs.map((x, i) => (i === out ? added : x));
+      /* the new referee gets a fresh form (F4), not the old one's answers */
+      const forms = { ...(loadPro().refForms || {}) };
+      delete forms[out];
+      savePro({ refForms: forms });
       setReview({ state: "asked", refs, latest: { at: `${r.state === "expired" ? "Tue" : "Fri"} ${day}, 9:20am`, text: `We emailed ${first(added.name)} a short reference form. We’ll email you when they reply.` } });
       refDialog.close();
       draw();
@@ -335,7 +342,9 @@ function addPicker() {
   const box = document.createElement("label");
   box.className = "bz-picker";
   const now = loadPro().review?.state;
-  box.innerHTML = `Preview state<select>${FRAMES.map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select>`;
+  const refs = loadPro().review?.refs || [];
+  const next = Math.max(0, refs.findIndex((r) => r.status !== "replied"));
+  box.innerHTML = `Preview state<select>${FRAMES.map(([s, name]) => `<option value="${s}"${s === now ? " selected" : ""}>${name}</option>`).join("")}</select><a class="bz-picker__link" href="/professional/reference-email.html?ref=${next}">F4 Referee’s email</a>`;
   box.querySelector("select").addEventListener("change", (e) => {
     const url = new URL(location.href);
     url.searchParams.set("state", e.target.value);

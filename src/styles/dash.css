@@ -237,3 +237,4 @@
 @media (prefers-reduced-motion: reduce) {
   .pd-track__dot, .pd-note, .pd-panel[open], .pd-panel[open]::backdrop { animation: none; }
 }
+.bz-picker__link { font-weight: 600; color: var(--lilac-600); text-decoration: underline; }

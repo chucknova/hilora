@@ -9,6 +9,8 @@
  *   pro-back    P1-05 (verify.js)
  *   pro-build   F2 build your profile, P2-01 to P2-06a (build.js)
  *   pro-dash    F3 wait for verification, P3-01 to P3-09a (dashboard.js)
+ *   pro-ref-email  F4 P4-01 the email to the referee (reference.js)
+ *   pro-ref     F4 the referee's form and end states, P4-02 to P4-08 (reference.js)
  * P0-01 (how will you use Hilora?) is business/join.html?as=professional.
  */
 import "../styles/tokens.css";
@@ -18,13 +20,17 @@ import "../styles/auth.css";
 import "../styles/pro.css";
 import "../styles/build.css";
 import "../styles/dash.css";
+import "../styles/reference.css";
 import { initStart } from "./start.js";
 import { initVerifyPages } from "./verify.js";
 import { initBuild } from "./build.js";
 import { initDashboard } from "./dashboard.js";
+import { initReference, initReferenceEmail } from "./reference.js";
 
 const page = document.body.dataset.page;
 if (page === "pro-start") initStart();
 else if (page === "pro-build") initBuild();
 else if (page === "pro-dash") initDashboard();
+else if (page === "pro-ref") initReference();
+else if (page === "pro-ref-email") initReferenceEmail();
 else if (page?.startsWith("pro-")) initVerifyPages(page);

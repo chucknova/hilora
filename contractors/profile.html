@@ -15,139 +15,108 @@
         <p class="m-band__sub">48 licence-checked electricians cover your area.</p>
       </section>
 
-      <div class="prof">
-        <a href="/contractors/results.html" class="prof__back"><img src="/assets/market/i-arrow-left.svg" width="14" height="14" alt="" />All electricians</a>
+      <!-- ============ J12-02 contractor profile (Figma 4654:4916) ============ -->
+      <div class="cp">
+        <p class="cp__back"><a href="/contractors/results.html" data-back><img src="/assets/market/i-arrow-left.svg" width="14" height="14" alt="" /><span>All electricians</span></a><span aria-hidden="true">/</span><span data-first>Chinedu</span></p>
 
-        <div class="prof__cols">
-          <!-- ============ LEFT: identity + actions ============ -->
-          <aside class="prof__side">
-            <div class="prof-head">
-              <div class="prof-head__photo">
-                <img src="/assets/market/profile-photo.webp" width="88" height="88" alt="" />
-                <img class="prof-head__tick" src="/assets/market/i-verified-2.svg" width="31" height="31" alt="Verified" />
-              </div>
+        <div class="cp__cols">
+          <!-- who they are -->
+          <header class="cp-id">
+            <div class="cp-id__photo">
+              <img src="/assets/market/profile-photo.webp" width="120" height="120" alt="" data-photo />
+              <img class="cp-id__tick" src="/assets/market/i-verified-2.svg" width="42" height="42" alt="Verified by Hilora" />
+            </div>
+            <div class="cp-id__text">
               <div>
-                <h1 class="prof-head__name">Chinedu Okafor</h1>
-                <p class="prof-head__role">Licensed Electrical Installer</p>
+                <h1 class="cp-id__name" data-name>Chinedu Okafor</h1>
+                <p class="cp-id__role" data-role>Licensed electrical installer · Yaba, Lagos</p>
               </div>
-              <div class="prof-head__rating">
-                <span class="stars" style="--rating: 4.9" aria-hidden="true"></span>
-                <strong>4.9</strong><span>(38 reviews)</span>
-              </div>
-              <!-- The business name stays hidden until a booking is confirmed -->
-              <div class="prof-head__biz">
-                <img src="/assets/market/i-group1-profile.svg" width="16" height="16" alt="" />
-                <div><span class="prof-head__blur" aria-hidden="true"></span><p>Business details shown after booking</p></div>
-              </div>
+              <p class="cp-id__rating">
+                <span class="stars" style="--rating: 4.9" aria-hidden="true" data-stars></span>
+                <a href="#reviews" class="cp-id__score"><strong data-score>4.9 out of 5</strong> <span data-count>· 38 reviews</span></a>
+              </p>
+              <ul class="badges badges--lg" aria-label="Badges" data-badges></ul>
             </div>
+            <div class="cp-id__tools">
+              <button type="button" class="cp-tool" data-share><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6.25c0 .41.34.75.75.75h12.5c.41 0 .75-.34.75-.75V13" /></svg><span>Share</span></button>
+              <button type="button" class="cp-tool cp-save" aria-pressed="false" data-save-top><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.75h12a.75.75 0 0 1 .75.75v16.2l-6.75-4.5-6.75 4.5V4.5A.75.75 0 0 1 6 3.75z" /></svg><span>Save</span></button>
+            </div>
+          </header>
 
-            <div class="prof-card">
-              <ul class="badges badges--lg">
-                <li class="badge badge--verified"><img src="/assets/market/i-verified.svg" alt="" />Verified</li>
-                <li class="badge badge--home"><img src="/assets/market/i-home.svg" alt="" />Home Visits</li>
-                <li class="badge badge--demand"><img src="/assets/market/i-hot.svg" alt="" />In Demand</li>
-              </ul>
-              <dl class="prof-facts">
-                <div><dt><img src="/assets/market/i-location.svg" width="24" height="24" alt="" />Area:</dt><dd>Lagos · covers Lagos &amp; Ogun</dd></div>
-                <div><dt><img src="/assets/market/i-group2-profile.svg" width="24" height="24" alt="" />Availability:</dt><dd>This week</dd></div>
-                <div><dt><img src="/assets/market/i-group3-profile.svg" width="24" height="24" alt="" />Replies:</dt><dd>Within 4 hours</dd></div>
-              </dl>
-              <div class="prof-card__actions">
-                <a href="/contractors/results.html" class="m-btn m-btn--primary">Request a Quote</a>
-                <button type="button" class="m-btn m-btn--ghost prof-save" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.75h12a.75.75 0 0 1 .75.75v16.2l-6.75-4.5-6.75 4.5V4.5A.75.75 0 0 1 6 3.75z" /></svg><span>Save for later</span></button>
+          <!-- ask for a quote -->
+          <aside class="cp-card" aria-labelledby="cp-quote-title">
+            <form class="cp-card__form" data-quote novalidate>
+              <div class="cp-card__head">
+                <h2 class="cp-card__title" id="cp-quote-title">Request a quote</h2>
+                <p class="cp-card__sub" id="cp-quote-sub" data-quote-sub>Pick a service. Chinedu replies with a fixed price before you pay.</p>
               </div>
-              <p class="prof-card__note">Keep all bookings, messages and payments on Hilora. Jobs arranged off the platform lose escrow and dispute protection, and Hilora can't be held responsible for them.</p>
-              <button type="button" class="prof-report">Report this contractor</button>
-            </div>
+              <fieldset class="cp-svc" aria-describedby="cp-quote-sub cp-svc-err">
+                <legend class="sr-only">Service</legend>
+                <div class="cp-svc__list" data-services></div>
+                <p class="cp-err" id="cp-svc-err" role="alert" hidden>Pick a service to ask for a quote.</p>
+              </fieldset>
+              <div class="cp-card__actions">
+                <button type="submit" class="cp-btn cp-btn--primary">Request a quote</button>
+                <button type="button" class="cp-btn cp-btn--ghost cp-save" aria-pressed="false" data-save><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.75h12a.75.75 0 0 1 .75.75v16.2l-6.75-4.5-6.75 4.5V4.5A.75.75 0 0 1 6 3.75z" /></svg><span>Save for later</span></button>
+              </div>
+            </form>
+            <dl class="cp-facts">
+              <div><dt>Replies</dt><dd data-replies>Within 4 hours</dd></div>
+              <div><dt>Available</dt><dd data-available>This week</dd></div>
+              <div><dt>Covers</dt><dd data-covers>Lagos and Ogun</dd></div>
+            </dl>
+            <p class="cp-card__privacy"><img src="/assets/market/i-lock.svg" width="16" height="16" alt="" />Phone and business name show after you book. Keep payments on Hilora.</p>
           </aside>
 
-          <!-- ============ RIGHT: details ============ -->
-          <div class="prof__main">
-            <section class="prof-sec">
-              <h2 class="prof-sec__title">About</h2>
-              <p class="prof-about">COREN-registered electrical technician handling full house wiring, distribution boards, solar-inverter integration and fault finding. I test and certify every installation before handover.</p>
-              <dl class="prof-quick">
-                <div><dt>11 years</dt><dd>in the trade</dd></div>
-                <div><dt>English, Igbo</dt><dd>languages</dd></div>
-                <div><dt>52</dt><dd>jobs on Hilora</dd></div>
+          <div class="cp__main">
+            <nav class="cp-tabs" aria-label="On this page">
+              <a href="#about" aria-current="true">About</a>
+              <a href="#reviews">Reviews</a>
+              <a href="#credentials">Credentials</a>
+            </nav>
+
+            <section class="cp-sec" id="about" aria-labelledby="about-title">
+              <h2 class="cp-sec__title" id="about-title">About</h2>
+              <p class="cp-about" data-about></p>
+              <dl class="cp-quick">
+                <div><dt data-years>11 years</dt><dd>in the trade</dd></div>
+                <div><dt data-langs>English, Igbo</dt><dd>languages</dd></div>
+                <div><dt data-jobs>52</dt><dd>jobs on Hilora</dd></div>
               </dl>
-            </section>
-
-            <section class="prof-sec">
-              <h2 class="prof-sec__title">Services and fees</h2>
-              <ul class="svc-grid">
-                <li class="svc"><p class="svc__band">Full house wiring</p><div class="svc__body"><p class="svc__desc">Conduit, wiring, sockets, lighting and DB for a new build</p><p class="svc__from">From</p><p class="svc__price">₦650,000</p></div></li>
-                <li class="svc"><p class="svc__band">Solar &amp; inverter install</p><div class="svc__body"><p class="svc__desc">Panel mounting, inverter, battery bank and changeover</p><p class="svc__from">From</p><p class="svc__price">₦180,000</p></div></li>
-                <li class="svc"><p class="svc__band">Fault finding call-out</p><div class="svc__body"><p class="svc__desc">Diagnosis and minor repairs, materials extra</p><p class="svc__from">From</p><p class="svc__price">₦25,000</p></div></li>
-              </ul>
-              <p class="prof-muted">Materials, and travel outside Chinedu’s area, may be extra.</p>
-            </section>
-
-            <section class="prof-sec">
-              <h2 class="prof-sec__title">Skills</h2>
-              <ul class="skills">
-                <li>House wiring</li><li>DB installation</li><li>Solar PV</li><li>Inverters</li><li>Earthing</li><li>Fault finding</li><li>Load calculation</li><li>Testing and certification</li><li>Generator changeover</li><li>CCTV cabling</li>
-              </ul>
-            </section>
-
-            <section class="prof-sec">
-              <h2 class="prof-sec__title">Ratings and reviews</h2>
-              <div class="rv-summary">
-                <div class="rv-summary__score">
-                  <p class="rv-summary__num">4.9</p>
-                  <span class="stars" style="--rating: 4.9" aria-hidden="true"></span>
-                  <p class="rv-summary__based">Based on 38 reviews</p>
-                </div>
-                <ul class="rv-bars" aria-label="Rating breakdown">
-                  <li><span>5 ★</span><span class="rv-bars__track"><i style="--w: 0.89"></i></span><span class="sr-only">34 reviews</span></li>
-                  <li><span>4 ★</span><span class="rv-bars__track"><i style="--w: 0.11"></i></span><span class="sr-only">4 reviews</span></li>
-                  <li><span>3 ★</span><span class="rv-bars__track"><i style="--w: 0"></i></span><span class="sr-only">0 reviews</span></li>
-                  <li><span>2 ★</span><span class="rv-bars__track"><i style="--w: 0"></i></span><span class="sr-only">0 reviews</span></li>
-                  <li><span>1 ★</span><span class="rv-bars__track"><i style="--w: 0"></i></span><span class="sr-only">0 reviews</span></li>
-                </ul>
+              <div class="cp-skills">
+                <h3 class="cp-skills__title">Skills</h3>
+                <ul class="cp-skills__list" data-skills></ul>
               </div>
-              <ul class="rv-list">
-                <li class="rv">
-                  <span class="rv__avatar" aria-hidden="true">GE</span>
-                  <div class="rv__body">
-                    <div class="rv__top"><p class="rv__who">Grace E.</p><span class="badge badge--verified">Verified booking</span></div>
-                    <span class="stars stars--sm" style="--rating: 5" role="img" aria-label="5 out of 5"></span>
-                    <p class="rv__text">Absolutely excellent. He fixed an issue two other technicians couldn’t resolve. It took some extra time, but I’m thrilled with the outcome.</p>
-                    <p class="rv__date">Reviewed 12 Oct 2026</p>
-                  </div>
-                </li>
-                <li class="rv">
-                  <span class="rv__avatar" aria-hidden="true">IK</span>
-                  <div class="rv__body">
-                    <div class="rv__top"><p class="rv__who">Ibrahim K.</p><span class="badge badge--verified">Verified booking</span></div>
-                    <span class="stars stars--sm" style="--rating: 4" role="img" aria-label="4 out of 5"></span>
-                    <p class="rv__text">The job met all the standards, but there was room for improvement in communication. Clearer updates would have made it even better.</p>
-                    <div class="rv__reply"><p class="rv__reply-who">Reply from Chinedu</p><p>Fair point, thank you. I now send daily updates on every job.</p></div>
-                    <p class="rv__date">Reviewed 28 Sep 2026</p>
-                  </div>
-                </li>
-              </ul>
-              <a href="#" class="prof-link">Read all reviews</a>
             </section>
 
-            <section class="prof-sec">
-              <h2 class="prof-sec__title">Certifications, licences and training</h2>
-              <ul class="certs">
-                <li class="cert"><img src="/assets/market/i-cert-badge.svg" width="32" height="32" alt="" /><p class="cert__name">COREN Registered Engineering Technician</p><p class="cert__kind">Checked by Hilora</p></li>
-                <li class="cert"><img src="/assets/market/i-cert-badge.svg" width="32" height="32" alt="" /><p class="cert__name">NEMSA Electrical Installer Licence</p><p class="cert__kind">Checked by Hilora</p></li>
-                <li class="cert"><img src="/assets/market/i-cert-badge.svg" width="32" height="32" alt="" /><p class="cert__name">Solar PV Installation Certificate</p><p class="cert__kind">Checked by Hilora</p></li>
-                <li class="cert"><img src="/assets/market/i-cert-badge.svg" width="32" height="32" alt="" /><p class="cert__name">Site Safety Level 1</p><p class="cert__kind">Checked by Hilora</p></li>
-              </ul>
+            <section class="cp-sec" id="reviews" aria-labelledby="reviews-title">
+              <h2 class="cp-sec__title" id="reviews-title">Ratings and reviews</h2>
+              <div class="cp-sum">
+                <div class="cp-sum__score">
+                  <p class="cp-sum__num" data-sum-num>4.9</p>
+                  <span class="stars" style="--rating: 4.9" aria-hidden="true" data-sum-stars></span>
+                  <p class="cp-sum__count" data-sum-count>38 reviews</p>
+                </div>
+                <ul class="cp-bars" aria-label="Reviews by star rating" data-bars></ul>
+              </div>
+              <ul class="cp-rv-list" data-reviews></ul>
+              <button type="button" class="cp-link" data-more>Read all 38 reviews</button>
             </section>
 
-            <section class="prof-sec prof-sec--docs">
-              <h2 class="prof-sec__title">Credential documents</h2>
-              <p class="prof-docs__text">Hilora has checked these documents, but you can also ask Chinedu to share the originals for your own due diligence. Chinedu approves each request.</p>
-              <a href="#" class="m-btn m-btn--primary m-btn--sm">Sign in to request credentials</a>
+            <section class="cp-sec cp-sec--creds" id="credentials" aria-labelledby="creds-title">
+              <div class="cp-sec__head">
+                <h2 class="cp-sec__title" id="creds-title">Credentials</h2>
+                <p class="cp-sec__sub">Licences are checked by a Hilora officer before they show here.</p>
+              </div>
+              <ul class="cp-creds" data-creds></ul>
+              <p class="cp-ask"><span>Want the originals?</span> <button type="button" class="cp-ask__link" data-parked data-ask>Sign in to ask Chinedu to share them</button></p>
             </section>
+
+            <p class="cp-report"><button type="button" class="prof-report">Report this contractor</button></p>
           </div>
         </div>
       </div>
+      <p class="cp-toast" role="status" hidden data-cp-toast></p>
     </main>
 
     <!-- @include partials/report-dialogs.html -->

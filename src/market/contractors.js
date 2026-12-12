@@ -297,7 +297,7 @@ export function profile(c) {
   });
   // Chinedu keeps the reviews from the design
   if (c.id === "chinedu") {
-    const dates = ["12 Oct 2026", "28 Sep 2026", "19 Sep 2026", "2 Sep 2026", "21 Aug 2026", "9 Aug 2026"];
+    const dates = ["12 Nov 2026", "28 Oct 2026", "19 Oct 2026", "2 Oct 2026", "21 Sep 2026", "9 Sep 2026"];
     reviews.forEach((r, k) => (r.date = dates[k]));
     reviews[0].who = "Grace E.";
     reviews[0].text = "Absolutely excellent. He fixed an issue two other technicians couldn’t resolve. It took some extra time, but I’m thrilled with the outcome.";

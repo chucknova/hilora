@@ -24,17 +24,22 @@
         </header>
 
         <div class="pd-body">
-          <div class="pd-cols">
-            <div class="pd-col pd-col--main">
-              <!-- status and tracker (P3-01 to P3-07) -->
-              <section class="pd-card pd-status" aria-labelledby="pd-status-title" aria-live="polite">
-                <div class="pd-status__titles">
+          <div class="pd-stack">
+              <!-- status and tracker (P3-01 to P3-07, P5-01, P5-05); what needs doing sits inside it -->
+              <section class="pd-card pd-status" aria-labelledby="pd-status-title">
+                <div class="pd-status__titles" aria-live="polite">
+                  <p class="pd-flag" data-status-flag hidden><i aria-hidden="true"></i>Needs you</p>
                   <h2 class="pd-status__title" id="pd-status-title" data-status-title>Checking your references</h2>
-                  <p class="pd-status__sub" data-status-sub>Day 1 of 3. Most referees reply within 3 days.</p>
+                  <p class="pd-status__sub" data-status-sub>Day 1 of 3. Most referees reply within 3 days. Nothing for you to do.</p>
                 </div>
                 <ol class="pd-track" role="list" data-track aria-label="Where you are"></ol>
-                <p class="pd-track__labels" aria-hidden="true" data-track-labels></p>
+                <div class="pd-track__labels" aria-hidden="true" data-track-labels></div>
+                <div class="pd-status__more" data-status-more></div>
+                <button type="button" class="pd-activity-btn" aria-haspopup="dialog" data-open-activity>View activity<i aria-hidden="true"></i></button>
               </section>
+
+              <!-- P5-01: what being verified gets you, and the way to pay -->
+              <div class="pd-extra" data-extra></div>
 
               <section class="pd-card pd-refs" aria-labelledby="pd-refs-title">
                 <div>
@@ -54,9 +59,6 @@
                 <span class="pd-link__copy"><strong>Need help with something?</strong><span data-help-text>Change a referee or contact Hilora</span></span>
                 <img src="/assets/pro/dash/chev.svg" width="22" height="22" alt="" />
               </a>
-            </div>
-
-            <div class="pd-col pd-col--side" data-side></div>
           </div>
         </div>
 
@@ -113,40 +115,24 @@
       </form>
     </dialog>
 
-    <!-- P3-08 / P3-08a Your skills -->
-    <dialog class="pf pd-panel" aria-labelledby="skills-title" data-skills-panel>
-      <form class="pd-panel__form" novalidate data-skills-form>
+    <!-- P3-04a Activity: everything that's happened in the verification, newest first -->
+    <dialog class="pd-panel pd-act" aria-labelledby="act-title" aria-describedby="act-sub" data-activity-panel>
+      <div class="pd-panel__form">
         <div class="pd-panel__head">
           <div>
-            <h2 class="pd-panel__title" id="skills-title">Your skills</h2>
-            <p class="pd-panel__sub">Pick up to 12 from our list so employers can find you.</p>
+            <h2 class="pd-panel__title" id="act-title">Activity</h2>
+            <p class="pd-panel__sub" id="act-sub">Your verification</p>
           </div>
           <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/dash/close.svg" width="24" height="24" alt="" /></button>
         </div>
-        <div class="pd-panel__body" data-skills-body></div>
-        <div class="pd-panel__foot">
-          <button type="button" class="pb-btn pb-btn--ghost pd-btn-lg" data-close>Cancel</button>
-          <button type="submit" class="pb-btn pb-btn--primary pd-btn-lg">Save skills</button>
+        <div class="pd-panel__body">
+          <ol class="pd-act__list" role="list" data-activity></ol>
         </div>
-      </form>
-    </dialog>
-
-    <!-- P3-09 / P3-09a Your preferences -->
-    <dialog class="pf pd-panel" aria-labelledby="prefs-title" data-prefs-panel>
-      <form class="pd-panel__form" novalidate data-prefs-form>
-        <div class="pd-panel__head">
-          <div>
-            <h2 class="pd-panel__title" id="prefs-title">Your preferences</h2>
-            <p class="pd-panel__sub">What you want next. Employers don’t see your salary until you accept them.</p>
-          </div>
-          <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/dash/close.svg" width="24" height="24" alt="" /></button>
+        <div class="pd-act__foot">
+          <p data-activity-q>Questions about your review?</p>
+          <a href="#" data-parked>Contact Hilora</a>
         </div>
-        <div class="pd-panel__body" data-prefs-body></div>
-        <div class="pd-panel__foot">
-          <button type="button" class="pb-btn pb-btn--ghost pd-btn-lg" data-close>Cancel</button>
-          <button type="submit" class="pb-btn pb-btn--primary pd-btn-lg">Save preferences</button>
-        </div>
-      </form>
+      </div>
     </dialog>
 
     <!-- P5-05 You're live (shown once, after paying) -->

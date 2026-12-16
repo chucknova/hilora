@@ -11,8 +11,9 @@ export const NOW = { y: 2024, m: 11 };
 
 export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-/* the step labels shown as "Step 2 of 6 · Work history" */
-export const STEP_LABELS = ["About you", "Work history", "Profession and credentials", "References", "Summary", "Review and submit"];
+/* the step labels shown as "Step 2 of 8 · Work history" */
+export const STEP_LABELS = ["About you", "Work history", "Profession and credentials", "References", "Summary", "Skills", "Preferences", "Review and submit"];
+export const STEPS = STEP_LABELS.length;
 
 /* steps 1 and 2 as Amaka saved them, for someone who signs back in part-way (P1-05) */
 export const SAMPLE_PROFILE = {
@@ -36,7 +37,7 @@ export const SAMPLE_PROFILE = {
     {
       id: "r2", title: "Accountant", company: "KPMG Nigeria", start: { y: 2019, m: 9 }, end: { y: 2022, m: 2 },
       type: "Full-time", industry: "Professional services",
-      resp: "Audited manufacturing and consumer goods clients; led fieldwork for teams of three.",
+      resp: "Audited manufacturing and consumer goods clients. Led fieldwork for teams of three.",
       ach: "Led the audit of a ₦40bn turnover client two years running with no late adjustments.",
     },
   ],

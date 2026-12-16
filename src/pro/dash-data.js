@@ -63,6 +63,23 @@ export const TRACK = {
   live: [5],
 };
 
+/* the second line under each tracker label: [text, "alert"?] per step, up to the current one */
+const SENT_D = ["10 Dec"];
+const REFS_D = ["12 Dec"];
+const REVIEW_D = ["15 Dec"];
+export const TRACK_DATES = {
+  asked: [SENT_D],
+  one: [SENT_D],
+  expired: [SENT_D, ["Expired 17 Dec", "alert"]],
+  review: [SENT_D, REFS_D],
+  more: [SENT_D, REFS_D, ["Paused", "alert"]],
+  closer: [SENT_D, REFS_D],
+  declined: [SENT_D, REFS_D, ["16 Dec"]],
+  approved: [SENT_D, REFS_D, REVIEW_D, ["Due now", "alert"]],
+  pending: [SENT_D, REFS_D, REVIEW_D, ["Confirming"]],
+  live: [SENT_D, REFS_D, REVIEW_D, ["16 Dec"], ["16 Dec"]],
+};
+
 export const FRAMES = [
   ["asked", "P3-01 Referees asked"],
   ["one", "P3-02 One referee replied"],
@@ -104,7 +121,7 @@ export function groupOf(sector) {
   return SECTORS.find((s) => s.name === sector)?.group || "General";
 }
 
-/* P3-08: skills employers search by, per group. Finance is the Figma list. */
+/* P2-07: skills employers search by, per group. Finance is the Figma list. */
 export const SKILLS = {
   Finance: ["IFRS reporting", "Month-end close", "Financial modelling", "SAP FICO", "Tax compliance", "Budgeting", "Audit", "Consolidation", "Payroll", "Treasury", "Power BI", "Internal controls", "Cost accounting", "Excel (advanced)"],
   Health: ["Patient assessment", "Clinical documentation", "Infection control", "Medication administration", "Emergency care", "Health education", "Electronic health records", "Triage", "Wound care", "Clinical audit", "Team leadership", "Quality improvement"],
@@ -118,7 +135,7 @@ export const SKILLS = {
 export const ALL_SKILLS = [...new Set(Object.values(SKILLS).flat())].sort((a, b) => a.localeCompare(b));
 export const MAX_SKILLS = 12;
 
-/* P3-09 */
+/* P2-08 */
 export const START_OPTIONS = ["Immediately", "After 1 week’s notice", "After 2 weeks’ notice", "After 1 month’s notice", "After 2 months’ notice", "After 3 months’ notice"];
 export const WORK_MODES = ["On-site", "Hybrid", "Remote"];
 export const ROTATIONS = ["14 days on, 14 days off", "21 days on, 21 days off", "28 days on, 28 days off", "28 days on, 14 days off"];

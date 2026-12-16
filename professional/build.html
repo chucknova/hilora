@@ -3,11 +3,11 @@
   <head>
     <!-- @include partials/pro-head.html -->
     <title>Build your profile · Hilora</title>
-    <meta name="description" content="Build the profile employers see: about you, work history, credentials, references and a short summary." />
+    <meta name="description" content="Build the profile employers see: about you, work history, credentials, references, a short summary, your skills and what you want next." />
   </head>
   <body data-page="pro-build">
     <a href="#main" class="bz-skip">Skip to main content</a>
-    <!-- ============ F2 BUILD YOUR PROFILE: P2-01 to P2-06a ============ -->
+    <!-- ============ F2 BUILD YOUR PROFILE: P2-01 to P2-08 ============ -->
     <div class="pb">
       <div class="pb__form-side">
         <header class="pb__top">
@@ -18,8 +18,8 @@
         <main class="pb__main" id="main" tabindex="-1">
           <form class="pb__form" id="build-form" novalidate data-build>
             <div class="pb-progress">
-              <p class="pb-progress__label" aria-live="polite"><span class="pb-progress__num">Step <span data-step-num>1</span> of 6</span> <span aria-hidden="true">·</span> <span data-step-name>About you</span></p>
-              <div class="pb-progress__bar" aria-hidden="true" data-bar><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <p class="pb-progress__label" aria-live="polite"><span class="pb-progress__num">Step <span data-step-num>1</span> of <span data-step-total>8</span></span> <span aria-hidden="true">·</span> <span data-step-name>About you</span></p>
+              <div class="pb-progress__bar" aria-hidden="true" data-bar><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             </div>
 
             <!-- ---------- P2-01 about you (01a crop, 01b errors, 01c not a citizen) ---------- -->
@@ -180,10 +180,28 @@
               </div>
             </section>
 
-            <!-- ---------- P2-06 review and submit (06a profile sent) ---------- -->
+            <!-- ---------- P2-07 your skills ---------- -->
             <section class="pb-pane" data-pane="6" aria-labelledby="h-6" hidden>
               <div class="pb-titles">
-                <h1 class="pb-title" id="h-6" tabindex="-1">Review and submit</h1>
+                <h1 class="pb-title" id="h-6" tabindex="-1">Your skills</h1>
+                <p class="pb-sub">Pick up to 12 from our list so employers can find you.</p>
+              </div>
+              <div class="pb-sections" data-skills></div>
+            </section>
+
+            <!-- ---------- P2-08 your preferences ---------- -->
+            <section class="pb-pane" data-pane="7" aria-labelledby="h-7" hidden>
+              <div class="pb-titles">
+                <h1 class="pb-title" id="h-7" tabindex="-1">Your preferences</h1>
+                <p class="pb-sub">What you want next. Employers don’t see your salary until you accept them.</p>
+              </div>
+              <div class="pb-sections" data-prefs></div>
+            </section>
+
+            <!-- ---------- P2-06 review and submit (06a profile sent) ---------- -->
+            <section class="pb-pane" data-pane="8" aria-labelledby="h-8" hidden>
+              <div class="pb-titles">
+                <h1 class="pb-title" id="h-8" tabindex="-1">Review and submit</h1>
                 <p class="pb-sub">This is how employers will see you once you’re verified. Check it, then send it to our team.</p>
               </div>
               <label class="pb-declare" data-declare>
@@ -192,7 +210,6 @@
                 <span>Everything here is true. I understand Hilora checks it with my referees and the bodies that issued my credentials.</span>
               </label>
               <p class="au-note is-error" id="n-declared" hidden></p>
-              <p class="pb-review-hint">Spotted something? Use <strong>Edit</strong> on any section of your profile to go back to it.</p>
             </section>
           </form>
         </main>
@@ -202,6 +219,8 @@
           <button type="submit" class="pb-btn pb-btn--primary" form="build-form" data-next>Continue</button>
         </div>
       </div>
+
+      <p class="sr-only" aria-live="polite" data-announce></p>
 
       <!-- ============ live preview: how employers will see you ============ -->
       <aside class="pb__brand" aria-labelledby="pv-title">

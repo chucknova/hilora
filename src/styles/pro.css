@@ -178,7 +178,7 @@
 .pr-locked__help .bz-link { margin-left: 4px; }
 
 .pr-back { max-width: 558px; }
-.pr-progress { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 26px; }
+.pr-progress { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 26px; }
 .pr-progress i { height: 5px; border-radius: 3px; background: var(--pr-line); }
 .pr-progress i.is-done { background: var(--navy-800); }
 .pr-back__next { margin-top: 10px; font-weight: 600; font-size: 15px; line-height: 21px; color: var(--bz-text); }

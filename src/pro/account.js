@@ -5,15 +5,16 @@
  *   email, phone                     from P1-01 ("0803 555 0117" style)
  *   phoneOk                          the phone code was confirmed (P1-02)
  *   tries, lockedUntil               wrong codes and the 30-minute pause (P1-02a/b)
- *   stepsDone                        profile steps finished, out of 6 (F2)
+ *   stepsDone                        profile steps finished, out of 8 (F2)
+ *   skills, prefs                    F2 steps 6 and 7 (also edited in F8)
  *   taken                            emails that already have an account here
  */
 const KEY = "hilora:pro";
 
 export const SAMPLE = { email: "amaka.obi@gmail.com", phone: "0803 555 0117", stepsDone: 2 };
 
-/* the six "Build your profile" steps (F2), in order */
-export const PROFILE_STEPS = ["About you", "Work history", "Profession and credentials", "References", "Professional summary", "Review and submit"];
+/* the eight "Build your profile" steps (F2), in order */
+export const PROFILE_STEPS = ["About you", "Work history", "Profession and credentials", "References", "Professional summary", "Skills", "Preferences", "Review and submit"];
 
 export function loadPro() {
   try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; }

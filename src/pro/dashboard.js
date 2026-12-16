@@ -1,5 +1,5 @@
 /**
- * F3 WAIT FOR VERIFICATION (professional/dashboard.html), frames P3-01 to P3-09a.
+ * F3 WAIT FOR VERIFICATION (professional/dashboard.html), frames P3-01 to P3-07 and P3-04a.
  *
  * The review lives in sessionStorage "hilora:pro" under `review`:
  *   { state, refs: [{ name, title, company, how, email, phone, status, sent }],
@@ -13,8 +13,9 @@
  * replying, our team deciding) happens on Hilora's side, so a "Preview state"
  * picker (dev server or ?preview) and ?state=… switch between the frames.
  *
- * "Finish your profile" opens the skills (P3-08) and preferences (P3-09)
- * panels; they save to `skills` and `prefs`.
+ * Each state's one action sits in the status card ("Needs you" when it's
+ * on the professional), and "View activity" opens P3-04a: what's happened
+ * so far, newest first. Skills and preferences are now F2 steps 6 and 7.
  *
  * F5: once approved (P5-01) "Make payment to go live" opens the checkout
  * (professional/checkout.html). Paying by card makes the profile live and
@@ -30,8 +31,7 @@ import { loadPro, savePro, normalPhone, firstName } from "./account.js";
 import { esc, KNOW_HOW, fileSize } from "./profile.js";
 import { EMAIL_RE, busy } from "../shared/auth-kit.js";
 import { field, select, optionsHtml, watchFields, report, setNote, takeFile, fileProblem, fileBox, viewFile } from "./build-ui.js";
-import { SAMPLE_REFS, SENT, REF_STATUS, REPLIED_ON, STEPS, TRACK, FRAMES, FEE, APPROVED_AT, PAY_REF, SENT_AT, PAID_AT, PAID_DAY, PAY_FOR, feeBasis } from "./dash-data.js";
-import { initSkills, initPrefs } from "./dash-panels.js";
+import { SAMPLE_REFS, SENT, REF_STATUS, REPLIED_ON, STEPS, TRACK, TRACK_DATES, FRAMES, FEE, APPROVED_AT, PAY_REF, SENT_AT, PAID_AT, PAID_DAY, PAY_FOR, feeBasis } from "./dash-data.js";
 import { initHome } from "./home.js";
 import { confetti } from "../business/confetti.js";
 import { HOME_FRAMES, TALK_FRAMES, BOOST_FRAMES, SETTINGS_FRAMES, NEW_HOME, wireSidebar } from "./home-data.js";
@@ -116,7 +116,11 @@ export function initDashboard() {
       const said = kind === "done" ? "done" : kind === "now" ? "in progress" : kind === "error" ? "needs fixing" : "to come";
       return `<li class="pd-track__step is-${kind}"${kind === "now" || kind === "error" ? ' aria-current="step"' : ""}><span class="pd-track__dot"><i style="--ico: url('/assets/pro/dash/${ico}.svg')"></i></span><span class="sr-only">${label}, ${said}</span></li>`;
     }).join("");
-    labels.innerHTML = STEPS.map(([label], i) => `<span${i <= now ? ' class="is-on"' : ""}>${label}</span>`).join("");
+    const dates = TRACK_DATES[state] || [];
+    labels.innerHTML = STEPS.map(([label], i) => {
+      const [when, tone] = dates[i] || [];
+      return `<span${i <= now ? ' class="is-on"' : ""}>${label}${when ? `<small${tone ? ' class="is-alert"' : ""}>${esc(when)}</small>` : ""}</span>`;
+    }).join("");
   }
 
   function drawRefs(refs, compact) {
@@ -151,81 +155,70 @@ export function initDashboard() {
       <div class="pd-gets__fee"><p>One fee of <strong>${FEE}</strong>. No monthly charge.</p><a class="pd-pill is-primary" href="/professional/checkout.html">Make payment to go live</a></div>
     </section>`;
 
-  const card = (inner, cls = "") => `<section class="pd-card pd-note ${cls}">${inner}</section>`;
-  const latest = (at, text, { head = "Latest from Hilora", muted = false } = {}) =>
-    card(`<div class="pd-note__head"><h2 class="pd-note__title">${head}</h2><p class="pd-note__at">${esc(at)}</p></div><div class="pd-note__text${muted ? " is-muted" : ""}">${text}</div>`);
-
-  function finishCard() {
-    const p = loadPro();
-    const skills = p.skills?.length || 0;
-    const prefs = !!p.prefs;
-    const both = skills && prefs;
-    const done = [skills ? `${skills} ${skills === 1 ? "skill" : "skills"} added` : "", prefs ? "Preferences saved" : ""].filter(Boolean);
-    return card(`<h2 class="pd-note__flag is-warn"><img src="/assets/pro/dash/user-ok.svg" width="24" height="24" alt="" />${both ? "Profile finished" : "Finish your profile"}</h2>
-      <p class="pd-note__text">${both ? "Employers will find you by these once you go live. You can change them any time." : "Add your skills and preferences before you go live. Employers search by them, and they don’t hold up your review."}</p>
-      ${done.length ? `<ul class="pd-done" role="list">${done.map((d) => `<li><img src="/assets/pro/i-ok.svg" width="16" height="16" alt="" />${d}</li>`).join("")}</ul>` : ""}
-      <div class="pd-actions"><button type="button" class="pd-pill" data-open-skills>${skills ? "Edit skills" : "Add skills"}</button><button type="button" class="pd-textlink" data-open-prefs>${prefs ? "Edit preferences" : "Set preferences"}</button></div>`, "pd-finish");
-  }
+  /* the team's words, quoted in the status card (P3-05, P3-07) */
+  const quote = (text, at) => `<div class="pd-quote"><p>${text}</p><p class="pd-quote__at">Our team · ${at}</p></div>`;
 
   function uploadBox() {
     const file = upload.files.more;
     return file || fileProblem("more")
       ? fileBox("more", file, { label: "Upload a new copy", what: "copy" })
-      : `<label class="pd-drop" data-drop><span class="pd-drop__icon"><img src="/assets/pro/dash/upload.svg" width="24" height="24" alt="" /></span><span class="pd-drop__text"><strong>Drag your licence here</strong><span>or choose a file from your device</span><span class="pd-drop__rule">PDF, JPG or PNG, up to 10 MB</span></span><span class="pb-btn pb-btn--ghost pd-drop__btn">Choose file</span><input type="file" class="sr-only" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-file-input="more" aria-describedby="n-upload" /></label>`;
-  }
-  function uploadCard() {
-    return card(`<h2 class="pd-note__title">Upload a new copy</h2><p class="pd-note__lead">We’ll pick your review back up as soon as it arrives.</p><div data-upload-box>${uploadBox()}</div><p class="au-note" id="n-upload" hidden></p><div class="pd-actions"><button type="button" class="pd-pill is-primary" data-send-upload>Send to our team</button></div>`, "pd-upload");
+      : `<label class="pd-drop" data-drop><span class="pd-drop__icon"><img src="/assets/pro/dash/upload.svg" width="24" height="24" alt="" /></span><span class="pd-drop__text"><strong>Drag your new copy here</strong><span>or choose a file from your device</span><span class="pd-drop__rule">PDF, JPG or PNG, up to 10 MB</span></span><span class="pb-btn pb-btn--ghost pd-drop__btn">Choose file</span><input type="file" class="sr-only" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-file-input="more" aria-describedby="n-upload" /></label>`;
   }
 
   const STATE = {
-    asked: (refs, L) => ({
+    asked: () => ({
       title: "Checking your references",
-      sub: "Day 1 of 3. Most referees reply within 3 days.",
-      side: [L || latest("Tue 10 Dec, 2:15pm", `We emailed ${esc(first(refs[0].name))} &amp; ${esc(first(refs[1].name))} a short reference form. We’ll email you as each one replies.`), finishCard()],
+      sub: "Day 1 of 3. Most referees reply within 3 days. Nothing for you to do.",
     }),
-    one: (refs, L) => ({
+    one: (refs) => ({
       title: "Checking your references",
-      sub: `Day 3 of 3. ${esc(first(waiting(refs).name))} hasn’t replied yet.`,
-      side: [
-        L || latest("Fri 13 Dec, 9:00am", `${esc(first(replied(refs).name))} has replied. It remains ${esc(first(waiting(refs).name))}.`),
-        card(`<h2 class="pd-note__flag is-warn"><img src="/assets/pro/dash/phone-off.svg" width="24" height="24" alt="" />${esc(first(waiting(refs).name))} can’t reply?</h2><p class="pd-note__text">Add someone else in ${her(waiting(refs))} place and we’ll email them straight away.</p><div class="pd-actions"><button type="button" class="pd-pill" data-open-ref>Change referee</button></div>`),
-      ],
+      sub: `${esc(first(replied(refs).name))} has replied. ${esc(first(waiting(refs).name))} has until Tue 17 Dec.`,
+      more: `<div class="pd-actions"><p class="pd-actions__q">${esc(first(waiting(refs).name))} can’t reply?</p><button type="button" class="pd-pill" data-open-ref>Change referee</button></div>`,
     }),
     expired: (refs) => ({
+      flag: true,
       title: "Waiting on a referee",
-      sub: `${esc(first(waiting(refs).name))}’s link expired on Tue 17 Dec.`,
+      sub: `${esc(first(waiting(refs).name))} didn’t reply within 7 days, so ${her(waiting(refs))} link expired. Add someone else and we’ll carry on.`,
       top: "Your profile isn’t live yet. One thing needs you.",
       fee: true,
-      side: [
-        card(`<h2 class="pd-note__title">Add another referee</h2><p class="pd-note__text">${esc(first(waiting(refs).name))} hasn’t replied in 7 days, so ${her(waiting(refs))} link has expired. Add someone else and we’ll carry on.</p><div class="pd-actions"><button type="button" class="pd-pill is-primary" data-open-ref>Add another referee</button></div>`),
-        latest("Tue 17 Dec, 9:00am", "We need two replies before our team can review your profile.", { muted: true }),
-      ],
+      more: `<div class="pd-actions"><button type="button" class="pd-pill is-primary" data-open-ref>Add another referee</button></div>`,
     }),
-    review: (refs, L) => ({
+    review: () => ({
       title: "In our review",
       sub: "About 2 working days. We’ll email you when it’s done.",
-      side: [L || latest("Thu 12 Dec, 4:10pm", "Both referees have replied! We’re now checking your identity, credentials and references."), finishCard()],
     }),
     more: () => ({
+      flag: true,
       title: "We need one more thing",
-      sub: "Your review is paused until you upload it.",
+      sub: "Your review is paused until you send it.",
       top: "Your profile isn’t live yet. One thing needs you.",
-      side: [latest("Fri 13 Dec, 11:30am", `“Your ${esc(credId)} certificate is hard to read. Please upload a clearer copy or a current membership letter.”`, { head: "From our team" }), uploadCard()],
+      more: `${quote(`“Your ${esc(credId)} certificate is hard to read. Please upload a clearer copy or a current membership letter.”`, "Fri 13 Dec, 11:30am")}
+        <div data-upload-box>${uploadBox()}</div><p class="au-note" id="n-upload" hidden></p>
+        <div class="pd-actions"><button type="button" class="pd-pill is-primary" data-send-upload>Send to our team</button></div>`,
     }),
     closer: () => ({
       title: "Taking a closer look",
-      sub: "Up to 5 working days. You don’t need to do anything.",
-      side: [latest("Fri 13 Dec, 3:00pm", "One of your references needs a second check. This is routine."), finishCard()],
+      sub: "Up to 5 working days. One reference needs a second check, which is routine.",
     }),
-    approved: (refs) => ({
+    declined: () => ({
+      flag: true,
+      error: true,
+      title: "Not approved",
+      sub: `${esc(credId)} couldn’t confirm your membership. You haven’t been charged.`,
+      top: "Your profile isn’t live yet. One thing needs fixing.",
+      more: `${quote(`${esc(credId)} couldn’t confirm membership number ${esc(credNumber)}. It may have been entered wrongly, or the membership may have lapsed. Correct it or upload proof it’s current, then send your profile back.`, "Mon 16 Dec, 10:00am")}
+        <div class="pd-actions"><a class="pd-pill is-primary" href="/professional/build.html?step=3">Fix and resubmit</a></div>
+        <p class="pd-status__line">Think this is a mistake? <a href="#" data-parked>Contact our team</a></p>`,
+    }),
+    approved: () => ({
       hello: `Congratulations, ${name}`,
       top: "You’re verified. Here’s what that means for you.",
       title: "You’re verified and approved!",
-      sub: `Approved on Sun 15 Dec. Your references and ${esc(credId)} membership checked out.`,
-      fee: { title: `Registration fee: ${FEE}, once`, text: feeBasis(P), href: "/professional/checkout.html" },
+      sub: `Your references and ${esc(credId)} membership checked out. Pay the one-off ${FEE} fee to go live.`,
       help: "Payment questions or contact Hilora",
       plan: `${FEE}, once. Go live whenever you’re ready.`,
-      side: [getsCard(), latest(APPROVED_AT, `${both(refs)} vouched for you, and ${esc(credId)} confirmed your membership. Your profile is ready for employers whenever you are.`, { muted: true })],
+      extra: getsCard(),
+      ask: "Questions about your payment?",
     }),
     pending: () => ({
       top: "Your profile goes live when your transfer clears.",
@@ -234,7 +227,7 @@ export function initDashboard() {
       fee: { title: `${FEE} transfer sent`, text: `Marked as sent ${pay().sentAt || SENT_AT}`, href: "/professional/checkout.html" },
       help: "Payment questions or contact Hilora",
       plan: `Transfer of ${FEE} sent. We’re confirming it.`,
-      side: [latest(pay().sentAt || SENT_AT, `You marked your ${FEE} transfer as sent (reference ${esc(pay().ref || PAY_REF)}). We’ll email you the moment it clears and your profile goes live.`, { muted: true }), finishCard()],
+      ask: "Questions about your payment?",
     }),
     live: () => ({
       hello: `Welcome, ${name}`,
@@ -245,18 +238,49 @@ export function initDashboard() {
       help: "Contact Hilora",
       plan: `Paid on ${PAID_DAY}. Nothing else to pay.`,
       compactRefs: true,
-      side: [latest(pay().paidAt || PAID_AT, "Payment received. Your profile is live and employers can now find you.", { muted: true })],
-    }),
-    declined: () => ({
-      title: "Not approved",
-      sub: `${esc(credId)} couldn’t confirm your membership.`,
-      top: "Your profile isn’t live yet. One thing needs fixing.",
-      error: true,
-      side: [
-        card(`<div class="pd-note__head"><h2 class="pd-note__title">From our team</h2><p class="pd-note__at">Mon 16 Dec, 10:00am</p></div><div class="pd-note__text"><p>${esc(credId)} couldn’t confirm membership number ${esc(credNumber)}. It may have been entered wrongly, or the membership may have lapsed.</p><p>You haven’t been charged. Correct the number or upload proof your membership is current, then send your profile back to us.</p></div><div class="pd-actions pd-actions--top"><a class="pd-pill is-primary" href="/professional/build.html?step=3">Fix and resubmit</a></div><p class="pd-note__line">Think this is a mistake? <a href="#" data-parked>Contact our team</a></p>`),
-      ],
+      ask: "Questions about your payment?",
     }),
   };
+
+  /* ---------- P3-04a activity: newest first, with what happens next on top ---------- */
+  function activity(r) {
+    const [a, b] = r.refs;
+    const rep = replied(r.refs);
+    const wait = waiting(r.refs);
+    const base = [
+      [`We emailed ${first(a.name)} and ${first(b.name)} a reference form`, "Hilora · Tue 10 Dec, 2:15pm"],
+      ["You submitted your profile", "You · Tue 10 Dec, 2:05pm"],
+    ];
+    const oneIn = [[`${rep.name} replied`, "Hilora · Wed 11 Dec, 6:20pm"], ...base];
+    const bothIn = [["Both referees replied. Our review started", "Hilora · Thu 12 Dec, 4:10pm"], [`${a.name} replied`, "Hilora · Wed 11 Dec, 6:20pm"], ...base];
+    const ok = [["You’re verified and approved", `Hilora · ${APPROVED_AT}`], ...bothIn];
+    const L = {
+      asked: [[`Next: ${first(a.name)} and ${first(b.name)} reply`, "Most referees reply within 3 days"], base],
+      one: [[`Next: ${first(wait.name)} replies`, `${her(wait) === "her" ? "Her" : "Their"} link is open until Tue 17 Dec`], oneIn],
+      expired: [["Next: add another referee", "We need two replies before our team can review your profile"], [[`${first(wait.name)}’s link expired`, "Hilora · Tue 17 Dec, 9:00am"], ...oneIn]],
+      review: [["Next: our team finishes the review", "About 2 working days"], bothIn],
+      more: [["Next: send our team a clearer copy", "Your review is paused until then"], [[`Our team asked for a clearer ${credId} certificate`, "Our team · Fri 13 Dec, 11:30am"], ...bothIn]],
+      closer: [["Next: our team finishes the second check", "Up to 5 working days"], [["One reference needs a second check", "Hilora · Fri 13 Dec, 3:00pm"], ...bothIn]],
+      declined: [["Next: fix and resubmit", "You haven’t been charged"], [[`Not approved. ${credId} couldn’t confirm your membership`, "Our team · Mon 16 Dec, 10:00am"], ...bothIn]],
+      approved: [[`Next: pay ${FEE} to go live`, "Whenever you’re ready"], ok],
+      pending: [["Next: we confirm your transfer", "Usually within a few minutes, sometimes up to an hour"], [["You marked your transfer as sent", `You · ${pay().sentAt || SENT_AT}`], ...ok]],
+      live: [null, [["Payment received. You’re live", `Hilora · ${pay().paidAt || PAID_AT}`], ...ok]],
+    }[r.state];
+    const [next, done] = L;
+    const past = r.latest ? [[r.latest.text, `Hilora · ${r.latest.at}`], ...done] : done;
+    return [...(next ? [[...next, true]] : []), ...past];
+  }
+  const actPanel = $("[data-activity-panel]");
+  function openActivity() {
+    const r = review();
+    $("[data-activity]").innerHTML = activity(r)
+      .map(([what, when, next]) => `<li class="pd-act__item${next ? " is-next" : ""}"><span class="pd-act__rail" aria-hidden="true"><i></i></span><div class="pd-act__text"><p class="pd-act__what">${esc(what)}</p><p class="pd-act__when">${esc(when)}</p></div></li>`)
+      .join("");
+    $("[data-activity-q]").textContent = STATE[r.state](r.refs).ask || "Questions about your review?";
+    actPanel.showModal();
+    actPanel.querySelector("[data-close]").focus();
+  }
+  actPanel.addEventListener("close", () => $("[data-open-activity]").focus());
 
   const home = initHome({ announce });
   const isHome = () => review().state === "live" && !!loadPro().home;
@@ -272,12 +296,16 @@ export function initDashboard() {
       return;
     }
     const r = review();
-    const L = r.latest ? latest(r.latest.at, esc(r.latest.text)) : null;
-    const s = STATE[r.state](r.refs, L);
+    const s = STATE[r.state](r.refs);
     document.body.dataset.state = r.state;
     $("[data-status-title]").innerHTML = s.title;
     $("[data-status-title]").classList.toggle("is-error", !!s.error);
     $("[data-status-sub]").innerHTML = s.sub;
+    $("[data-status-flag]").hidden = !s.flag;
+    $("[data-status-more]").innerHTML = s.more || "";
+    $("[data-status-more]").hidden = !s.more;
+    $("[data-extra]").innerHTML = s.extra || "";
+    $("[data-extra]").hidden = !s.extra;
     $("[data-hello]").textContent = s.hello || `Welcome back, ${name}`;
     $("[data-top-sub]").textContent = s.top || "Your profile isn’t live yet.";
     drawFee(s.fee);
@@ -285,7 +313,6 @@ export function initDashboard() {
     $("[data-plan-text]").textContent = s.plan || `${FEE}, paid once after we approve you. Nothing to pay now.`;
     drawTrack(r.state);
     drawRefs(r.refs, s.compactRefs);
-    $("[data-side]").innerHTML = s.side.join("");
   }
 
   /* the fee link: parked in F3 (expired), to the checkout in F5, receipt parked once paid */
@@ -324,7 +351,7 @@ export function initDashboard() {
 
   /* ---------- P3-05: upload a clearer copy ---------- */
   const upload = { files: {} };
-  const side = $("[data-side]");
+  const side = $("[data-status-more]");
   const redrawUpload = () => (side.querySelector("[data-upload-box]").innerHTML = uploadBox());
   function pick(f) {
     const ok = takeFile("more", f, upload);
@@ -457,12 +484,9 @@ export function initDashboard() {
     d.addEventListener("close", () => d.querySelectorAll(".bz-input").forEach((b) => b.classList.remove("is-invalid")));
   });
 
-  const skills = initSkills({ announce, onSave: draw });
-  const prefs = initPrefs({ announce, onSave: draw });
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-open-ref]")) openRef();
-    else if (e.target.closest("[data-open-skills]")) skills.open();
-    else if (e.target.closest("[data-open-prefs]")) prefs.open();
+    else if (e.target.closest("[data-open-activity]")) openActivity();
   });
 
   draw();

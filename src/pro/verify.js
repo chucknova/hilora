@@ -139,9 +139,9 @@ function initBack() {
   const name = pro.profile?.first || firstName(pro.email);
   document.querySelector("[data-hello]").textContent = name ? `Welcome back, ${name}` : "Welcome back";
   document.querySelector("[data-steps-text]").textContent =
-    done === 0 ? "You haven’t started your profile yet. It takes about 25 minutes." : `You’re ${done} of 6 steps in. We saved everything.`;
+    done === 0 ? "You haven’t started your profile yet. It takes about 25 minutes." : `You’re ${done} of ${PROFILE_STEPS.length} steps in. We saved everything.`;
   const bar = document.querySelector("[data-progress]");
-  bar.setAttribute("aria-label", `${done} of 6 profile steps done`);
+  bar.setAttribute("aria-label", `${done} of ${PROFILE_STEPS.length} profile steps done`);
   [...bar.children].forEach((i, k) => i.classList.toggle("is-done", k < done));
   document.querySelector("[data-next]").textContent = `Next: ${PROFILE_STEPS[done]}`;
   const go = document.querySelector("[data-continue]");

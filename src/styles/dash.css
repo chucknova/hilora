@@ -1,5 +1,5 @@
 /* =========================================================================
-   F3 WAIT FOR VERIFICATION (professional/dashboard.html), P3-01 to P3-09a.
+   F3 WAIT FOR VERIFICATION (professional/dashboard.html), P3-01 to P3-07, P3-04a.
    The professional app shell (navy sidebar, white top bar) and the waiting
    dashboard. Builds on business.css (top bar, icon buttons, picker) and
    build.css (fields, chips, radios, notes, dialogs: scoped with .pf).
@@ -51,19 +51,34 @@
 
 /* ---------- body ---------- */
 .pd-body { padding: 24px 40px 64px; }
-.pd-cols { display: flex; align-items: flex-start; gap: 20px; }
-.pd-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.pd-col--main { flex: 0 0 420px; }
-.pd-col--side { flex: 1; }
+/* one 720px column, centred (Figma "Columns" 1104 with "Main" 720 at x 192) */
+.pd-stack { display: flex; flex-direction: column; gap: 16px; max-width: 720px; margin: 0 auto; }
+.pd-extra[hidden], .pd-status__more[hidden] { display: none; }
 .pd-card { border-radius: 14px; background: #fff; }
 
 /* status and tracker */
-.pd-status { display: flex; flex-direction: column; gap: 18px; padding: 22px 24px 24px; }
-.pd-status__titles { display: flex; flex-direction: column; gap: 4px; }
+.pd-status { display: flex; flex-direction: column; gap: 20px; padding: 22px 24px 24px; }
+.pd-status__titles { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.pd-status__titles:has(.pd-flag:not([hidden])) { gap: 8px; }
+.pd-flag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #fff2ee; font-weight: 700; font-size: 14px; line-height: 1.3; color: #c2391b; }
+.pd-flag[hidden] { display: none; }
+.pd-flag i { width: 7px; height: 7px; border-radius: 50%; background: #ff6b4a; }
+.pd-status__more { display: flex; flex-direction: column; gap: 20px; }
+.pd-quote { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 10px; background: #e1eafc; font-size: 16px; line-height: 1.5; color: #000; }
+.pd-quote__at { font-size: 14px; color: #606878; }
+.pd-actions__q { font-size: 16px; line-height: 1.5; color: #000; }
+.pd-status__line { font-size: 16px; line-height: 1.5; color: #000; }
+.pd-status__line a { font-weight: 600; color: #2361c8; }
+.pd-status__line a:hover { text-decoration: underline; }
+/* "View activity" under a rule (opens P3-04a) */
+.pd-activity-btn { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: -1px; padding: 20px 0 0; border: 0; border-top: 1px solid #dde1ea; background: none; font: inherit; font-weight: 600; font-size: 16px; line-height: 1.5; color: #2361c8; cursor: pointer; }
+.pd-status > .pd-activity-btn { align-self: stretch; }
+.pd-activity-btn i { width: 22px; height: 22px; background: currentColor; -webkit-mask: url("/assets/pro/dash/chev.svg") center / contain no-repeat; mask: url("/assets/pro/dash/chev.svg") center / contain no-repeat; transform: rotate(90deg); }
+.pd-activity-btn:hover { text-decoration: underline; }
 .pd-status__title { font-weight: 700; font-size: 26px; line-height: 1.25; color: var(--pd-navy); }
 .pd-status__title.is-error { color: var(--pd-red); }
 .pd-status__title:focus { outline: none; }
-.pd-status__sub { font-size: 14px; line-height: 1.5; color: var(--pd-muted); }
+.pd-status__sub { font-size: 14px; line-height: 1.5; color: #000; }
 .pd-track { display: flex; margin: 0; padding: 0; list-style: none; }
 .pd-track__step { flex: 1; display: flex; align-items: center; }
 .pd-track__step:last-child { flex: 0 0 auto; }
@@ -76,8 +91,12 @@
 .is-error .pd-track__dot { background: var(--pd-red); }
 .is-done .pd-track__dot i, .is-now .pd-track__dot i, .is-error .pd-track__dot i { background: #fff; }
 /* the labels sit in their own row, spread edge to edge as in Figma (screen readers get them in the list) */
-.pd-track__labels { display: flex; justify-content: space-between; gap: 6px; margin-top: -6px; font-weight: 500; font-size: 14px; line-height: 1.3; color: var(--pd-muted); white-space: nowrap; }
-.pd-track__labels .is-on { font-weight: 600; color: var(--pd-navy); }
+.pd-track__labels { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; font-weight: 500; font-size: 14px; line-height: 1.3; color: var(--pd-muted); white-space: nowrap; }
+.pd-track__labels span { display: flex; flex-direction: column; }
+.pd-track__labels span:last-child { text-align: right; }
+.pd-track__labels .is-on { font-weight: 600; line-height: 1.4; color: var(--pd-navy); }
+.pd-track__labels small { font-weight: 400; font-size: 14px; line-height: 1.4; color: #606878; }
+.pd-track__labels small.is-alert { color: #c2391b; }
 .pd-track__dot { animation: pd-pop 0.4s var(--ease-out) both; }
 .pd-track__step:nth-child(2) .pd-track__dot { animation-delay: 0.05s; }
 .pd-track__step:nth-child(3) .pd-track__dot { animation-delay: 0.1s; }
@@ -105,26 +124,8 @@
 .pd-link__copy span { font-size: 14px; line-height: 1.4; color: var(--pd-muted); }
 .pd-link[hidden] { display: none; }
 
-/* right-hand cards */
-.pd-note { display: flex; flex-direction: column; gap: 14px; padding: 22px 24px 24px; animation: pd-in 0.35s var(--ease-out) both; }
-.pd-note + .pd-note { animation-delay: 0.06s; }
 @keyframes pd-in { from { opacity: 0; transform: translateY(6px); } }
-.pd-note__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.pd-note__title { font-weight: 700; font-size: 18px; line-height: 1.3; color: var(--pd-navy); }
-.pd-note__at { flex-shrink: 0; font-weight: 500; font-size: 14px; line-height: 1.3; color: var(--pd-muted); }
-.pd-note__text { font-size: 16px; line-height: 1.55; color: #000; }
-.pd-note__text p + p { margin-top: 25px; }
-.pd-note__text.is-muted { font-size: 15px; color: var(--pd-body); }
-.pd-note__lead { margin-top: -2px; font-size: 15px; line-height: 1.55; color: var(--pd-body); }
-.pd-note__flag { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 18px; line-height: 1.3; color: var(--pd-navy); }
-.pd-note__flag.is-warn { color: var(--pd-warn); }
-.pd-finish, .pd-upload { gap: 12px; }
-.pd-note__line { font-size: 15px; line-height: 1.45; color: var(--pd-body); }
-.pd-note__line a { font-weight: 600; color: var(--pd-navy); text-decoration: underline; }
 .pd-actions { display: flex; align-items: center; gap: 16px; }
-.pd-actions--top { padding-top: 16px; }
-.pd-done { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-weight: 500; font-size: 15px; color: var(--pd-green); }
-.pd-done li { display: flex; align-items: center; gap: 6px; }
 
 .pd-pill { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 22px 11px 18px; border: 1px solid #c4cad6; border-radius: 999px; background: #fff; font-weight: 700; font-size: 14px; line-height: 1.2; color: var(--pd-navy); white-space: nowrap; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
 .pd-pill:hover { border-color: var(--pd-navy); }
@@ -158,7 +159,7 @@
 .pd-btn-lg { min-height: 54px; padding: 16px 24px; font-weight: 700; }
 .pd-btn-wide { padding-inline: 32px; font-weight: 600; }
 
-/* ---------- P3-08 / P3-09 side panels ---------- */
+/* ---------- side panels (F8 skills and preferences, P3-04a activity) ---------- */
 .pd-panel { position: fixed; inset: 0 0 0 auto; width: min(560px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: var(--pd-navy); box-shadow: -16px 0 40px rgba(13, 13, 51, 0.12); }
 .pd-panel::backdrop { background: rgba(13, 13, 94, 0.5); }
 .pd-panel[open] { animation: pd-slide 0.32s var(--ease-out); }
@@ -205,15 +206,27 @@
 .pd-sub + .pd-sub { margin-top: 8px; }
 .pd-sub__q { padding: 0; font-weight: 600; font-size: 15px; line-height: 1.3; }
 
+/* ---------- P3-04a activity (a right-hand panel) ---------- */
+.pd-act .pd-panel__head { padding: 24px 24px 22px 32px; }
+.pd-act .pd-panel__sub { font-size: 16px; color: #606878; }
+.pd-act .pd-panel__body { padding: 28px 32px; }
+.pd-act__list { margin: 0; padding: 0; list-style: none; }
+.pd-act__item { display: flex; gap: 16px; }
+.pd-act__rail { flex: 0 0 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 6px; }
+.pd-act__rail i { flex-shrink: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--pd-navy); }
+.pd-act__rail::after { content: ""; flex: 1; width: 2px; background: #dde1ea; }
+.pd-act__item:last-child .pd-act__rail::after { display: none; }
+.pd-act__item.is-next .pd-act__rail i { border: 2px solid #c4cad6; background: #fff; }
+.pd-act__text { flex: 1; display: flex; flex-direction: column; gap: 2px; padding-bottom: 24px; line-height: 1.5; }
+.pd-act__what { font-weight: 600; font-size: 16px; color: var(--pd-navy); }
+.pd-act__when { font-size: 14px; color: #606878; }
+.is-next .pd-act__what { color: #606878; }
+.pd-act__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 32px 20px; border-top: 1px solid #dde1ea; font-size: 16px; line-height: 1.5; color: #606878; }
+.pd-act__foot a { font-weight: 600; color: #2361c8; }
+.pd-act__foot a:hover { text-decoration: underline; }
+
 /* ---------- smaller screens ---------- */
 @media (max-width: 1180px) {
-  /* one column: status first, then what needs doing, then referees and links */
-  .pd-cols { flex-direction: column; align-items: stretch; gap: 16px; }
-  .pd-col--main { display: contents; }
-  .pd-status { order: 1; }
-  .pd-col--side { order: 2; }
-  .pd-refs { order: 3; }
-  .pd-link { order: 4; }
 }
 @media (max-width: 900px) {
   .pd-app { flex-direction: column; }
@@ -230,28 +243,24 @@
 }
 @media (max-width: 640px) {
   .pd-top .bz-top__actions .bz-btn { display: none; }
-  .pd-status, .pd-note { padding: 20px 18px 22px; }
+  .pd-status { padding: 20px 18px 22px; }
   .pd-status__title { font-size: 24px; }
-  .pd-note__head { flex-direction: column; gap: 4px; }
   .pd-actions { flex-wrap: wrap; }
   .pd-modal .pb-dialog__head, .pd-modal__body, .pd-modal .pb-dialog__foot { padding-inline: 20px; }
   .pf .pb-row { flex-direction: column; }
-  .pd-panel__head, .pd-panel__body, .pd-panel__foot { padding-inline: 20px; }
+  .pd-panel__head, .pd-panel__body, .pd-panel__foot, .pd-act .pd-panel__head, .pd-act .pd-panel__body, .pd-act__foot { padding-inline: 20px; }
+  .pd-track__labels { gap: 8px; white-space: normal; }
+  .pd-track__labels span { max-width: 20%; }
   .pd-panel__foot .pd-btn-lg, .pd-modal .pb-dialog__foot .pb-btn { flex: 1; padding-inline: 12px; }
   .pd-idea__actions { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pd-track__dot, .pd-note, .pd-panel[open], .pd-panel[open]::backdrop { animation: none; }
+  .pd-track__dot, .pd-panel[open], .pd-panel[open]::backdrop { animation: none; }
 }
 /* =========================================================================
    F5 PAY AND GO LIVE on the dashboard: P5-01 approved, pending (filled in),
    P5-05 live and its modal. Figma's 12–13px text is raised to 14px.
    ========================================================================= */
-@media (min-width: 1181px) {
-  /* P5-01: the fee sits under the status while there's something to pay */
-  .pd-status { order: -2; }
-  body:is([data-state="approved"], [data-state="pending"]) .pd-fee { order: -1; }
-}
 .pd-fee:not([data-parked]) .pd-link__copy strong { text-decoration: underline transparent; text-underline-offset: 3px; transition: text-decoration-color 0.2s; }
 .pd-fee:not([data-parked]):hover .pd-link__copy strong { text-decoration-color: currentColor; }
 

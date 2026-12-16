@@ -1,16 +1,18 @@
 /**
- * F2 Build your profile (professional/build.html, "?step=1" to "?step=6").
+ * F2 Build your profile (professional/build.html, "?step=1" to "?step=8").
  *   1 About you (P2-01, 01a crop, 01b errors, 01c not a citizen)
  *   2 Work history (P2-02, 02a, 02b)          build-work.js
  *   3 Profession and credentials (P2-03a/b)  build-creds.js
  *   4 References (P2-04, 04a)
  *   5 Summary (P2-05, 05a)
- *   6 Review and submit (P2-06, 06a)
+ *   6 Your skills (P2-07)                     dash-panels.js, shared with F8
+ *   7 Your preferences (P2-08)                dash-panels.js, shared with F8
+ *   8 Review and submit (P2-06, 06a)
  * Answers are saved as you go (sessionStorage "hilora:pro" -> profile), so
  * "Save and finish later" and coming back via sign-in (P1-05) pick up here.
  */
 import { loadPro, savePro, normalPhone } from "./account.js";
-import { SAMPLE_PROFILE, STEP_LABELS, COUNTRIES, NATIONALITIES, LANGUAGES, KNOW_HOW, NOW, wordCount } from "./profile.js";
+import { SAMPLE_PROFILE, STEP_LABELS, STEPS, COUNTRIES, NATIONALITIES, LANGUAGES, KNOW_HOW, NOW, wordCount } from "./profile.js";
 import { EMAIL_RE, busy, setError } from "../shared/auth-kit.js";
 import { field, select, optionsHtml, dateSelects, chips, report, watchFields, grow, takeFile, viewFile } from "./build-ui.js";
 import { initWork } from "./build-work.js";
@@ -18,6 +20,7 @@ import { initCreds } from "./build-creds.js";
 import { initPhoto } from "./build-photo.js";
 import { renderPreview, avatarHtml } from "./build-preview.js";
 import { startReview } from "./dashboard.js";
+import { skillsEditor, prefsEditor } from "./dash-panels.js";
 
 const STEP1 = ["first", "last", "photo", "photoName", "city", "country", "nationality", "langs", "dob", "citizen", "offshore"];
 const MIN_WORDS = 150;
@@ -255,14 +258,37 @@ export function initBuild() {
     return ok;
   }
 
-  /* ---------- step 6: review and submit ---------- */
+  /* ---------- steps 6 and 7: skills and preferences (saved as `skills`, `prefs`) ---------- */
+  const say = (t) => {
+    const live = document.querySelector("[data-announce]");
+    live.textContent = "";
+    setTimeout(() => (live.textContent = t), 30);
+  };
+  const skills = skillsEditor(form.querySelector("[data-skills]"), {
+    announce: say,
+    level: 2,
+    onChange: (list) => {
+      savePro({ skills: list });
+      preview();
+      blocked();
+    },
+  });
+  const prefs = prefsEditor(form.querySelector("[data-prefs]"), {
+    level: 2,
+    onChange: (d) => {
+      savePro({ prefs: d });
+      blocked();
+    },
+  });
+
+  /* ---------- step 8: review and submit ---------- */
   const declared = el("declared");
   declared.addEventListener("change", () => {
     P.declared = declared.checked;
     ctx.save();
-    if (tried.has(6)) checkStep(6, true);
+    if (tried.has(STEPS)) checkStep(STEPS, true);
   });
-  const checkStep6 = (quiet) => report([[form.querySelector("[data-declare]"), P.declared ? "" : "Tick the box to confirm everything here is true.", "n-declared"]], quiet);
+  const checkReview = (quiet) => report([[form.querySelector("[data-declare]"), P.declared ? "" : "Tick the box to confirm everything here is true.", "n-declared"]], quiet);
 
   const sent = document.querySelector("[data-sent]");
   function submit() {
@@ -275,7 +301,7 @@ export function initBuild() {
       const review = again
         ? { ...before, state: "review", refs: before.refs.map((r) => ({ ...r, status: "replied" })), latest: { at: "Mon 16 Dec, 2:30pm", text: "Thanks for sending your profile back. We’re checking your corrected details now." } }
         : startReview("asked");
-      savePro({ stepsDone: 6, submitted: true, review });
+      savePro({ stepsDone: STEPS, submitted: true, review });
       const names = P.refs.map((r) => (r.name || "").split(/\s+/)[0]).filter(Boolean);
       sent.querySelector("[data-sent-pic]").innerHTML = avatarHtml(P, loadPro(), 120);
       sent.querySelector("[data-sent-text]").textContent = again
@@ -327,7 +353,9 @@ export function initBuild() {
     else if (n === 3) ok = quiet ? true : creds.check();
     else if (n === 4) ok = checkStep4(quiet);
     else if (n === 5) ok = checkStep5(quiet);
-    else if (n === 6) ok = checkStep6(quiet);
+    else if (n === 6) ok = skills.check(quiet);
+    else if (n === 7) ok = prefs.check(quiet);
+    else if (n === STEPS) ok = checkReview(quiet);
     blocked();
     return ok;
   }
@@ -346,9 +374,12 @@ export function initBuild() {
     form.querySelector("[data-step-name]").textContent = STEP_LABELS[n - 1];
     form.querySelectorAll("[data-bar] i").forEach((b, i) => b.classList.toggle("is-on", i < n));
     backBtn.hidden = n === 1;
-    nextBtn.textContent = n === 6 ? "Submit for review" : "Continue";
+    nextBtn.textContent = n === STEPS ? "Submit for review" : "Continue";
     if (n === 2) work.render();
     if (n === 3) creds.render();
+    /* skills and preferences are drawn fresh from what's saved (F8 edits them too) */
+    if (n === 6) skills.set(loadPro().skills || []);
+    if (n === 7) prefs.set(loadPro().prefs || {});
     if (n === 5) {
       grow(summary);
       countWords(tried.has(5));
@@ -366,7 +397,19 @@ export function initBuild() {
     e.preventDefault();
     tried.add(step);
     if (!checkStep(step)) return;
-    if (step === 6) return submit();
+    if (step === STEPS) {
+      /* skills and preferences are saved as you go: send people back to whichever is missing */
+      const saved = loadPro();
+      const gap = !saved.skills?.length ? 6 : !saved.prefs?.salary ? 7 : 0;
+      if (gap) {
+        go(gap);
+        tried.add(gap);
+        checkStep(gap);
+        say(`Finish step ${gap}, ${STEP_LABELS[gap - 1]}, before you submit.`);
+        return;
+      }
+      return submit();
+    }
     savePro({ stepsDone: Math.max(loadPro().stepsDone || 0, step) });
     go(step + 1);
   });
@@ -385,7 +428,7 @@ export function initBuild() {
   declared.checked = !!P.declared;
   savePro({ profile: P });
 
-  const furthest = Math.min((loadPro().stepsDone || 0) + 1, 6);
+  const furthest = Math.min((loadPro().stepsDone || 0) + 1, STEPS);
   const asked = +new URLSearchParams(location.search).get("step") || furthest;
   const first = Math.min(Math.max(asked, 1), furthest);
   history.replaceState({ step: first }, "", `?step=${first}`);

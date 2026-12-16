@@ -1,7 +1,9 @@
 /**
- * "How employers will see you": the résumé preview beside every F2 step.
- * Sections fill in as steps are done; the one being worked on is outlined
- * ("Editing now"). On step 6 every section gets an Edit link.
+ * "How employers will see you": the résumé preview beside every F2 step, in
+ * the Figma "Résumé template" (icon tiles, stacked role details, bullets,
+ * skills). P6-04's résumé (resume.js) draws the same parts from here.
+ * Sections fill in as steps are done; the one being worked on carries an
+ * "Editing now" pill. Step 8 (review) shows the finished card.
  *
  * Updates are patched in place, section by section, so only what changed
  * moves: new rows and first-time content fade up once, the "Editing now"
@@ -13,7 +15,7 @@ import { credentialsFor } from "./credentials.js";
 import { credDone } from "./build-creds.js";
 import { firstName } from "./account.js";
 
-const SECTION_STEP = { header: 1, summary: 5, experience: 2, education: 2, credentials: 3, references: 4 };
+const SECTION_STEP = { header: 1, summary: 5, experience: 2, education: 2, credentials: 3, skills: 6, references: 4 };
 
 export function initials(P, pro) {
   const a = (P.first || firstName(pro.email) || "").trim()[0] || "";
@@ -27,15 +29,73 @@ export function avatarHtml(P, pro, size) {
     : `<span class="pb-avatar pb-avatar--letters" style="--s:${size}px" aria-hidden="true">${esc(initials(P, pro))}</span>`;
 }
 
+/* ---------- the résumé's parts, shared with P6-04 ---------- */
+const tile = (kind) => `<span class="rs-tile rs-tile--${kind}" aria-hidden="true"><img src="/assets/pro/rs/${kind}.svg" width="24" height="24" alt="" /></span>`;
+
+/* "Did X; did Y." or two sentences become one bullet each */
+export function bullets(text) {
+  return String(text || "")
+    .split(/\n+|(?<=[.!?])\s+|;\s+/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .map((t) => t.charAt(0).toUpperCase() + t.slice(1))
+    .map((t) => (/[.!?]$/.test(t) ? t : `${t}.`));
+}
+
+export function roleHtml(r) {
+  const list = bullets(r.resp);
+  return `<div class="pb-pv__role rs-item">${tile("work")}<div class="rs-item__copy">
+    <p class="rs-item__title">${esc(r.title)}</p>
+    <p class="rs-item__org">${esc([r.company, r.industry].filter(Boolean).join(" · "))}</p>
+    <p class="rs-item__text">${monthLabel(r.start)} to ${r.end ? monthLabel(r.end) : "now"}</p>
+    ${list.length ? `<ul class="rs-item__list">${list.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+  </div></div>`;
+}
+
+export function eduHtml(title, school, year) {
+  return `<div class="pb-pv__edu rs-item">${tile("school")}<div class="rs-item__copy">
+    <p class="rs-item__title">${esc(title)}</p>
+    ${school ? `<p class="rs-item__text">${esc(school)}</p>` : ""}
+    ${year ? `<p class="rs-item__text">${esc(year)}</p>` : ""}
+  </div></div>`;
+}
+
+/* the education rows: a graduate's degree, or the qualifications from step 2 */
+export function educationHtml(P, grad) {
+  if (grad) {
+    const g = P.grad || {};
+    if (!g.school && !g.course) return "";
+    return eduHtml([g.course, g.cls ? g.cls.toLowerCase() : ""].filter(Boolean).join(", ") || "Degree", g.school || "", g.year || "");
+  }
+  return (P.quals || []).map((q) => eduHtml([q.name, q.cls ? q.cls.toLowerCase() : ""].filter(Boolean).join(", "), q.school, q.year || "")).join("");
+}
+
+export function credHtml(c, s, status) {
+  const when = !s.date ? "" : c.kind === "member" ? `, ${c.dateLabel === "Member since" ? "member since" : c.dateLabel.toLowerCase()} ${s.date}` : `, expires ${monthLabel({ y: +s.date.slice(0, 4), m: +s.date.slice(5) })}`;
+  return `<div class="pb-pv__cred rs-item">${tile("doc")}<div class="rs-item__copy">
+    <p class="rs-item__title">${esc(c.id)}${esc(when)}</p>
+    ${c.full ? `<p class="rs-item__text">${esc(c.full)}</p>` : ""}
+  </div>${status}</div>`;
+}
+
+export const skillsHtml = (list) => `<ul class="rs-tags" role="list">${list.map((t) => `<li class="rs-tag">${esc(t)}</li>`).join("")}</ul>`;
+
+/* "Lagos, Nigeria · 5 years’ experience" */
+export function metaLine(P, grad) {
+  const role = headlineRole(P.roles);
+  const years = yearsOfExperience(P.roles);
+  const place = [P.city, P.country].filter(Boolean).join(", ");
+  return [place, role ? (years >= 1 ? `${years} ${years === 1 ? "year’s" : "years’"} experience` : "Less than a year’s experience") : grad && P.grad?.year ? `Graduated ${P.grad.year}` : ""].filter(Boolean);
+}
+export const metaHtml = (meta) => (meta.length ? `<p class="pb-pv__meta">${meta.map(esc).join('<span aria-hidden="true">·</span>')}</p>` : "");
+
 export function renderPreview(root, { P, pro, step }) {
   const grad = !!pro.graduate;
   const active = (name) => {
-    if (step === 6) return false;
     if (name === "education") return step === 2 && grad;
     if (name === "experience") return step === 2 && !grad;
     return SECTION_STEP[name] === step;
   };
-  const edit = (name, label) => (step === 6 ? `<button type="button" class="pb-edit" data-goto="${SECTION_STEP[name]}" aria-label="Edit ${label}">Edit</button>` : "");
   const pill = `<span class="pb-pill pb-pill--now">Editing now</span>`;
   const placeholder = (n, name) => `<span class="pb-pv__bar" aria-hidden="true"></span><span class="pb-pv__bar pb-pv__bar--short" aria-hidden="true"></span><p class="pb-pv__later">Added in step ${n}, ${name}</p>`;
 
@@ -43,7 +103,7 @@ export function renderPreview(root, { P, pro, step }) {
     const on = active(name);
     const empty = !body;
     return `<section class="pb-pv__sec${on ? " is-now" : ""}${empty ? " is-empty" : ""}" aria-label="${label}">
-      <div class="pb-pv__sec-head"><h3>${label}</h3>${on ? pill : edit(name, label)}</div>
+      <div class="pb-pv__sec-head"><h3>${label}</h3>${on ? pill : ""}</div>
       ${empty ? placeholder(emptyStep, emptyName) : body}
     </section>`;
   }
@@ -52,43 +112,22 @@ export function renderPreview(root, { P, pro, step }) {
   const name = `${P.first || ""} ${P.last || ""}`.trim();
   const role = headlineRole(P.roles);
   const line = role ? `${role.title} at ${role.company}` : pro.title || "Your job title";
-  const years = yearsOfExperience(P.roles);
-  const place = [P.city, P.country].filter(Boolean).join(", ");
-  const meta = [place, role ? (years >= 1 ? `${years} ${years === 1 ? "year’s" : "years’"} experience` : "Less than a year’s experience") : grad && P.grad?.year ? `Graduated ${P.grad.year}` : ""].filter(Boolean);
   const head = `<header class="pb-pv__header${active("header") ? " is-now" : ""}">
     ${avatarHtml(P, pro, 88)}
-    <div class="pb-pv__who"><p class="pb-pv__name${name ? "" : " is-blank"}">${esc(name || "Your name")}</p><p class="pb-pv__line">${esc(line)}</p>${meta.length ? `<p class="pb-pv__meta">${meta.map(esc).join('<span aria-hidden="true">·</span>')}</p>` : ""}</div>
-    ${step === 6 ? edit("header", "About you") : ""}
+    <div class="pb-pv__who"><p class="pb-pv__name${name ? "" : " is-blank"}">${esc(name || "Your name")}</p><p class="pb-pv__line">${esc(line)}</p>${metaHtml(metaLine(P, grad))}</div>
   </header>`;
 
-  /* summary: shown as written, up to three lines */
+  /* summary: shown in full, as written */
   const summary = P.summary?.trim() ? `<p class="pb-pv__summary">${esc(P.summary.trim())}</p>` : "";
-
-  const roles = sortRoles(P.roles)
-    .map((r) => `<div class="pb-pv__role"><p class="pb-pv__top"><strong>${esc(r.title)}</strong><span>${monthLabel(r.start)} to ${r.end ? monthLabel(r.end) : "now"}</span></p><p class="pb-pv__org">${esc(r.company)} · ${esc(r.industry)}</p>${r.resp ? `<p class="pb-pv__desc">${esc(r.resp)}</p>` : ""}</div>`)
-    .join("");
-
-  let education = "";
-  if (grad) {
-    const g = P.grad || {};
-    if (g.school || g.course) {
-      const title = [g.course, g.cls ? g.cls.toLowerCase() : ""].filter(Boolean).join(", ");
-      education = `<div class="pb-pv__edu"><div><strong>${esc(title || "Degree")}</strong><span>${esc(g.school || "")}</span></div>${g.year ? `<span class="pb-pv__year">${g.year}</span>` : ""}</div>`;
-    }
-  } else {
-    education = (P.quals || [])
-      .map((q) => `<div class="pb-pv__edu"><div><strong>${esc([q.name, q.cls ? q.cls.toLowerCase() : ""].filter(Boolean).join(", "))}</strong><span>${esc(q.school)}</span></div><span class="pb-pv__year">${q.year || ""}</span></div>`)
-      .join("");
-  }
+  const roles = sortRoles(P.roles).map(roleHtml).join("");
+  const education = educationHtml(P, grad);
 
   const creds = credentialsFor(pro.sector || "Accounting and finance")
     .filter((c) => P.creds?.[c.id]?.number)
-    .map((c) => {
-      const s = P.creds[c.id];
-      const when = !s.date ? "" : c.kind === "member" ? `, ${c.dateLabel === "Member since" ? "member since" : c.dateLabel.toLowerCase()} ${s.date}` : `, expires ${monthLabel({ y: +s.date.slice(0, 4), m: +s.date.slice(5) })}`;
-      return `<div class="pb-pv__cred"><div><strong>${esc(c.id)}${esc(when)}</strong>${c.full ? `<span>${esc(c.full)}</span>` : ""}</div><span class="pb-pv__checking">${credDone(s) ? "Being checked" : "Not finished"}</span></div>`;
-    })
+    .map((c) => credHtml(c, P.creds[c.id], `<span class="pb-pv__checking">${credDone(P.creds[c.id]) ? "Being checked" : "Not finished"}</span>`))
     .join("");
+
+  const skills = pro.skills?.length ? skillsHtml(pro.skills) : "";
 
   const refs = (P.refs || []).filter((r) => r?.name && r?.email).length;
   const refsBody = refs ? `<p class="pb-pv__text">${refs === 1 ? "1 referee added." : `${refs} referees added.`} We’ll contact them when you submit.</p>` : "";
@@ -99,19 +138,20 @@ export function renderPreview(root, { P, pro, step }) {
     ${section("experience", "Experience", roles, 2, "Work history")}
     ${section("education", "Education", education, 2, "Work history")}
     ${section("credentials", "Credentials", creds, 3, "Credentials")}
+    ${section("skills", "Skills", skills, 6, "Skills")}
     ${section("references", "References", refsBody, 4, "References")}
     <p class="pb-pv__private"><img src="/assets/pro/i-lock.svg" width="16" height="16" alt="" />Phone, email and salary are shown only after you accept an employer’s request.</p>
   </div>`, step);
 }
 
 /* ---------- patching and keeping the edited part in view ---------- */
-const ITEMS = ".pb-pv__role, .pb-pv__edu, .pb-pv__cred";
+const ITEMS = ".pb-pv__role, .pb-pv__edu, .pb-pv__cred, .rs-tag";
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** what a part says, ignoring its "Editing now" pill or Edit link */
 function content(el) {
   const c = el.cloneNode(true);
-  c.querySelectorAll(".pb-pill--now, .pb-edit").forEach((x) => x.remove());
+  c.querySelectorAll(".pb-pill--now").forEach((x) => x.remove());
   return c.innerHTML;
 }
 
@@ -161,7 +201,7 @@ function patch(root, html, step) {
 /**
  * Desktop only, where the navy panel is its own scroll area: bring the part
  * being edited (or the part that just changed) into view, moving as little
- * as possible. Step 1 and step 6 go back to the top of the résumé.
+ * as possible. Step 1 and the review go back to the top of the résumé.
  */
 function keepInView(root, how, target) {
   const box = root.closest(".pb__brand-inner");

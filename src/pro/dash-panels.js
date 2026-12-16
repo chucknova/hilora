@@ -1,11 +1,14 @@
 /**
- * The two "Finish your profile" side panels on the F3 dashboard.
- *   P3-08  Your skills: search, pick up to 12, suggestions for your profession
- *   P3-08a Suggest a skill that isn't on the list
- *   P3-09  Your preferences: salary, start date, way of working, travel, relocating
- *   P3-09a + offshore work and rotation, for oil and gas roles
- * Each opens on a copy of what's saved; Cancel, the X, Esc or the backdrop
- * drop the changes, Save keeps them (`skills`, `skillIdeas`, `prefs`).
+ * Skills and preferences: two editors, each used in two places.
+ *   F2 steps 6 and 7 (P2-07 Your skills, P2-08 Your preferences) show them
+ *   inline in the build form and save as you pick.
+ *   F8's side panels (P8-06a/06c skills, P8-06b/06d preferences) open on a
+ *   copy of what's saved; Cancel, the X, Esc or the backdrop drop the
+ *   changes, Save keeps them.
+ * Skills: search, pick up to 12, suggestions for your profession, suggest
+ * one that isn't on the list. Preferences: salary, start date, way of
+ * working, travel, relocating, plus offshore work and rotation for oil and
+ * gas roles. Saved as `skills`, `skillIdeas` and `prefs`.
  */
 import { loadPro, savePro } from "./account.js";
 import { esc } from "./profile.js";
@@ -21,36 +24,33 @@ function openPanel(d) {
   d.querySelector(".pd-panel__body").scrollTop = 0;
 }
 
-/* ===================== P3-08 / P3-08a Your skills ===================== */
-export function initSkills({ announce, onSave }) {
-  const panel = document.querySelector("[data-skills-panel]");
-  const form = panel.querySelector("[data-skills-form]");
-  const body = panel.querySelector("[data-skills-body]");
+/* ===================== skills editor ===================== */
+export function skillsEditor(body, { announce, onChange = () => {}, level = 3 }) {
   let picked = [];
   let query = "";
-  let ideaSent = "";
-
+  const h = `h${level}`;
   const pro = () => loadPro();
   const suggestedList = () => SKILLS[groupOf(pro().sector)] || SKILLS.General;
+  const idea = () => body.querySelector('[name="idea"]');
 
   function draw() {
     const title = pro().title || "Accountant";
     body.innerHTML = `
       <section class="pb-section" aria-labelledby="sk-mine">
-        <h3 class="pb-q" id="sk-mine">Your skills</h3>
-        <label class="pd-search"><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /><span class="sr-only">Search skills</span><input type="search" placeholder="Search skills, like budgeting" autocomplete="off" spellcheck="false" aria-describedby="n-skill-search" data-skill-search /></label>
+        <${h} class="pb-q" id="sk-mine">Your skills</${h}>
+        <label class="pd-search"><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /><span class="sr-only">Search skills</span><input type="search" placeholder="Search skills, like budgeting" autocomplete="off" spellcheck="false" aria-describedby="n-skill-search n-skills" data-skill-search /></label>
         <div class="pd-results" data-skill-results hidden></div>
         <p class="au-note" id="n-skill-search" hidden></p>
         <div class="pb-chips pd-chips" role="group" aria-labelledby="sk-mine" data-skill-picked></div>
         <p class="pd-count" id="n-skills" data-skill-count></p>
       </section>
       <section class="pb-section" aria-labelledby="sk-suggest">
-        <h3 class="pb-q" id="sk-suggest">Suggested for ${esc(plural(title))}</h3>
+        <${h} class="pb-q" id="sk-suggest">Suggested for ${esc(plural(title))}</${h}>
         <div class="pb-chips pd-chips" role="group" aria-labelledby="sk-suggest" data-skill-suggested></div>
       </section>
       <p class="pd-suggest-line" data-idea-line>Can’t find a skill? <button type="button" class="pd-textlink" data-idea-open aria-expanded="false" aria-controls="sk-idea">Suggest one</button></p>
       <section class="pd-idea" id="sk-idea" aria-labelledby="sk-idea-title" data-idea-box hidden>
-        <h3 class="pd-idea__title" id="sk-idea-title">Suggest a skill</h3>
+        <${h} class="pd-idea__title" id="sk-idea-title">Suggest a skill</${h}>
         <p class="pd-idea__text">Tell us what’s missing. If our team approves it, we’ll add it to your profile, usually within 2 working days.</p>
         ${field({ name: "idea", label: "Skill", attrs: 'autocomplete="off" maxlength="60"' })}
         <div class="pd-idea__actions"><button type="button" class="pb-btn pb-btn--ghost pd-btn-lg" data-idea-send>Send suggestion</button><button type="button" class="pd-textlink" data-idea-cancel>Cancel</button></div>
@@ -68,6 +68,7 @@ export function initSkills({ announce, onSave }) {
     const count = body.querySelector("[data-skill-count]");
     count.textContent = `${picked.length} of ${MAX_SKILLS} selected`;
     count.classList.remove("is-error");
+    body.querySelector("[data-skill-search]").removeAttribute("aria-invalid");
     drawResults();
   }
 
@@ -93,12 +94,13 @@ export function initSkills({ announce, onSave }) {
     line.innerHTML = ideas.length ? `<img src="/assets/pro/i-ok.svg" width="16" height="16" alt="" />You suggested ${ideas.map((i) => `“${esc(i)}”`).join(", ")}. We’ll let you know within 2 working days.` : "";
   }
 
-  const tooMany = () => {
+  const countError = (text) => {
     const count = body.querySelector("[data-skill-count]");
-    count.textContent = `You can pick up to ${MAX_SKILLS}. Remove one to add another.`;
+    count.textContent = text;
     count.classList.add("is-error");
-    announce(count.textContent);
+    return count;
   };
+  const tooMany = () => announce(countError(`You can pick up to ${MAX_SKILLS}. Remove one to add another.`).textContent);
 
   body.addEventListener("click", (e) => {
     const chip = e.target.closest("[data-chip]");
@@ -111,6 +113,7 @@ export function initSkills({ announce, onSave }) {
       else picked = [...picked, name];
       const fromResults = !!chip.closest("[data-skill-results]");
       drawChips();
+      onChange(picked);
       announce(`${inPicked ? "Removed" : "Added"} ${name}. ${picked.length} of ${MAX_SKILLS} selected.`);
       /* keep focus where people were in the list */
       const where = fromResults ? body.querySelector("[data-skill-results]") : inPicked ? body.querySelector("[data-skill-picked]") : body.querySelector("[data-skill-suggested]");
@@ -123,11 +126,10 @@ export function initSkills({ announce, onSave }) {
       box.hidden = false;
       body.querySelector("[data-idea-line]").hidden = true;
       if (query.trim()) {
-        const input = form.elements.idea;
-        input.value = query.trim();
-        input.closest(".bz-input").classList.add("is-filled");
+        idea().value = query.trim();
+        idea().closest(".bz-input").classList.add("is-filled");
       }
-      form.elements.idea.focus();
+      idea().focus();
       box.scrollIntoView({ block: "nearest" });
     } else if (e.target.closest("[data-idea-cancel]")) closeIdea();
     else if (e.target.closest("[data-idea-send]")) sendIdea();
@@ -137,18 +139,18 @@ export function initSkills({ announce, onSave }) {
     body.querySelector("[data-idea-box]").hidden = true;
     const line = body.querySelector("[data-idea-line]");
     line.hidden = false;
-    form.elements.idea.value = "";
-    form.elements.idea.closest(".bz-input").classList.remove("is-filled");
-    report([[form.elements.idea, ""]], true);
+    idea().value = "";
+    idea().closest(".bz-input").classList.remove("is-filled");
+    report([[idea(), ""]], true);
     line.querySelector("button").focus();
   }
 
   function sendIdea() {
-    const v = form.elements.idea.value.trim().replace(/\s+/g, " ");
+    const v = idea().value.trim().replace(/\s+/g, " ");
     const known = ALL_SKILLS.find((s) => s.toLowerCase() === v.toLowerCase());
     const ideas = pro().skillIdeas || [];
     const problem = !v ? "Enter the skill you’d like us to add" : known ? `“${known}” is already on our list. Search for it above.` : ideas.some((i) => i.toLowerCase() === v.toLowerCase()) ? "You’ve already suggested this one." : "";
-    if (!report([[form.elements.idea, problem]])) return;
+    if (!report([[idea(), problem]])) return;
     savePro({ skillIdeas: [...ideas, v] });
     closeIdea();
     drawIdeaSent();
@@ -172,43 +174,39 @@ export function initSkills({ announce, onSave }) {
       sendIdea();
     }
   });
-  watchFields(form);
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!picked.length) {
-      const count = body.querySelector("[data-skill-count]");
-      count.textContent = "Pick at least one skill to save.";
-      count.classList.add("is-error");
-      body.querySelector("[data-skill-search]").focus();
-      return;
-    }
-    savePro({ skills: picked });
-    panel.close();
-    onSave();
-    announce(`Skills saved. ${picked.length} added.`);
-    document.querySelector("[data-open-skills]")?.focus();
-  });
+  watchFields(body);
 
   return {
-    open() {
-      picked = [...(pro().skills || [])];
+    set(list) {
+      picked = [...(list || [])];
       query = "";
       draw();
-      openPanel(panel);
-      body.querySelector("[data-skill-search]").focus();
     },
+    get picked() {
+      return picked;
+    },
+    /* at least one skill */
+    check(quiet = false) {
+      if (picked.length) return true;
+      if (!quiet) {
+        const search = body.querySelector("[data-skill-search]");
+        countError("Pick at least one skill to continue.");
+        search.setAttribute("aria-invalid", "true");
+        search.focus();
+      }
+      return false;
+    },
+    focus: () => body.querySelector("[data-skill-search]").focus(),
   };
 }
 
-/* ===================== P3-09 / P3-09a Your preferences ===================== */
-export function initPrefs({ announce, onSave }) {
-  const panel = document.querySelector("[data-prefs-panel]");
-  const form = panel.querySelector("[data-prefs-form]");
-  const body = panel.querySelector("[data-prefs-body]");
+/* ===================== preferences editor ===================== */
+export function prefsEditor(body, { onChange = () => {}, level = 3 }) {
   let d = {};
   let tried = false;
-
+  const h = `h${level}`;
+  const form = { get elements() { return { salary: q('[name="salary"]'), start: q('[name="start"]'), offshore: q('[name="offshore"]'), rotation: q('[name="rotation"]') }; } };
+  const q = (sel) => body.querySelector(sel);
   const naira = (n) => (n ? `₦${Number(n).toLocaleString("en-NG")}` : "");
 
   function draw() {
@@ -217,12 +215,12 @@ export function initPrefs({ announce, onSave }) {
     const offshore = groupOf(pro.sector) === "Oil and gas";
     body.innerHTML = `
       <section class="pb-section" aria-labelledby="pf-salary">
-        <h3 class="pb-q" id="pf-salary">Salary expectation</h3>
+        <${h} class="pb-q" id="pf-salary">Salary expectation</${h}>
         ${field({ name: "salary", label: "Per year, before tax", value: naira(d.salary), attrs: 'inputmode="numeric" autocomplete="off"' })}
         <p class="pb-note"><img src="/assets/pro/dash/lock.svg" width="18" height="18" alt="" />Hidden from employers until you accept their request to contact you.</p>
       </section>
       <section class="pb-section" aria-labelledby="pf-start">
-        <h3 class="pb-q" id="pf-start">When can you start?</h3>
+        <${h} class="pb-q" id="pf-start">When can you start?</${h}>
         ${select({ name: "start", label: "Available from", options: optionsHtml(START_OPTIONS, d.start), value: d.start || "" })}
       </section>
       <fieldset class="pb-section" aria-describedby="n-modes">
@@ -231,7 +229,7 @@ export function initPrefs({ announce, onSave }) {
         <p class="au-note" id="n-modes" hidden></p>
       </fieldset>
       <section class="pb-section" aria-labelledby="pf-travel">
-        <h3 class="pb-q" id="pf-travel">Travel and relocation</h3>
+        <${h} class="pb-q" id="pf-travel">Travel and relocation</${h}>
         <fieldset class="pd-sub" aria-describedby="n-travel">
           <legend class="sr-only">Travel for work</legend>
           ${radios("travel", [["yes", "Happy to travel for work"], ["no", "I’d rather not travel"]], d.travel)}
@@ -251,6 +249,7 @@ export function initPrefs({ announce, onSave }) {
         <p class="au-note" id="n-offshore" hidden></p>
         <div data-rotation${d.offshore === "yes" ? "" : " hidden"}>${select({ name: "rotation", label: "Rotation pattern", options: optionsHtml(ROTATIONS, d.rotation), value: d.rotation || "" })}</div>
       </fieldset>` : ""}`;
+    ["n-modes", "n-travel", "n-move", "n-offshore"].forEach((id) => setNote(id, ""));
   }
 
   function check(quiet) {
@@ -259,36 +258,51 @@ export function initPrefs({ announce, onSave }) {
     return report([
       [form.elements.salary, !salary ? "Enter the salary you want each year" : Number(salary) < 100000 ? "Enter the yearly amount in naira, like 10,800,000" : ""],
       [form.elements.start, d.start ? "" : "Choose when you can start"],
-      [body.querySelector("[data-modes]"), d.modes?.length ? "" : "Pick at least one way of working.", "n-modes"],
-      [body.querySelector('[aria-describedby="n-travel"] .pb-radios'), d.travel ? "" : "Choose whether you’re happy to travel.", "n-travel"],
-      [body.querySelector("[data-move]"), d.move ? "" : "Choose whether you’d move for work.", "n-move"],
+      [q("[data-modes]"), d.modes?.length ? "" : "Pick at least one way of working.", "n-modes"],
+      [q('[aria-describedby="n-travel"] .pb-radios'), d.travel ? "" : "Choose whether you’re happy to travel.", "n-travel"],
+      [q("[data-move]"), d.move ? "" : "Choose whether you’d move for work.", "n-move"],
       ...(offshore
         ? [
-            [body.querySelector('[aria-describedby="n-offshore"] .pb-radios'), d.offshore ? "" : "Choose offshore or onshore.", "n-offshore"],
+            [q('[aria-describedby="n-offshore"] .pb-radios'), d.offshore ? "" : "Choose offshore or onshore.", "n-offshore"],
             ...(d.offshore === "yes" ? [[form.elements.rotation, d.rotation ? "" : "Choose a rotation pattern"]] : []),
           ]
         : []),
     ], quiet);
   }
 
+  /* what's kept: no offshore answers unless they apply */
+  function value() {
+    const keep = { ...d };
+    if (!form.elements.offshore) {
+      delete keep.offshore;
+      delete keep.rotation;
+    } else if (keep.offshore !== "yes") delete keep.rotation;
+    return keep;
+  }
+
+  const changed = () => {
+    if (tried) check(true);
+    onChange(value());
+  };
+
   body.addEventListener("input", (e) => {
     if (e.target.name === "salary") {
       const digits = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 12);
       d.salary = digits ? Number(digits) : 0;
       e.target.value = naira(d.salary);
+      changed();
     }
-    if (tried) check(true);
   });
   body.addEventListener("change", (e) => {
     const t = e.target;
     if (t.name === "start") d.start = t.value;
-    if (t.name === "travel") d.travel = t.value;
-    if (t.name === "rotation") d.rotation = t.value;
-    if (t.name === "offshore") {
+    else if (t.name === "travel") d.travel = t.value;
+    else if (t.name === "rotation") d.rotation = t.value;
+    else if (t.name === "offshore") {
       d.offshore = t.value;
-      body.querySelector("[data-rotation]").hidden = t.value !== "yes";
-    }
-    if (tried) check(true);
+      q("[data-rotation]").hidden = t.value !== "yes";
+    } else return;
+    changed();
   });
   body.addEventListener("click", (e) => {
     const chip = e.target.closest("[data-chip]");
@@ -301,21 +315,60 @@ export function initPrefs({ announce, onSave }) {
     } else if (chip.closest("[data-move]")) {
       d.move = name;
       chip.parentElement.querySelectorAll("[data-chip]").forEach((c) => c.setAttribute("aria-pressed", c === chip));
-    }
-    if (tried) check(true);
+    } else return;
+    changed();
   });
-  watchFields(form);
+  watchFields(body);
+
+  return {
+    set(prefs) {
+      d = structuredClone(prefs || {});
+      tried = false;
+      draw();
+    },
+    value,
+    check(quiet = false) {
+      tried = true;
+      return check(quiet);
+    },
+    focus: () => form.elements.salary.focus(),
+  };
+}
+
+/* ===================== F8 side panels (P8-06a/c, P8-06b/d) ===================== */
+export function initSkills({ announce, onSave }) {
+  const panel = document.querySelector("[data-skills-panel]");
+  const form = panel.querySelector("[data-skills-form]");
+  const editor = skillsEditor(panel.querySelector("[data-skills-body]"), { announce });
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    tried = true;
-    if (!check(false)) return;
-    const keep = { ...d };
-    if (!form.elements.offshore) {
-      delete keep.offshore;
-      delete keep.rotation;
-    } else if (keep.offshore !== "yes") delete keep.rotation;
-    savePro({ prefs: keep });
+    if (!editor.check()) return;
+    savePro({ skills: editor.picked });
+    panel.close();
+    onSave();
+    announce(`Skills saved. ${editor.picked.length} added.`);
+    document.querySelector("[data-open-skills]")?.focus();
+  });
+
+  return {
+    open() {
+      editor.set(loadPro().skills || []);
+      openPanel(panel);
+      editor.focus();
+    },
+  };
+}
+
+export function initPrefs({ announce, onSave }) {
+  const panel = document.querySelector("[data-prefs-panel]");
+  const form = panel.querySelector("[data-prefs-form]");
+  const editor = prefsEditor(panel.querySelector("[data-prefs-body]"), {});
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!editor.check()) return;
+    savePro({ prefs: editor.value() });
     panel.close();
     onSave();
     announce("Preferences saved.");
@@ -324,12 +377,9 @@ export function initPrefs({ announce, onSave }) {
 
   return {
     open() {
-      d = structuredClone(loadPro().prefs || {});
-      tried = false;
-      draw();
-      ["n-modes", "n-travel", "n-move", "n-offshore"].forEach((id) => setNote(id, ""));
+      editor.set(loadPro().prefs || {});
       openPanel(panel);
-      form.elements.salary.focus();
+      editor.focus();
     },
   };
 }

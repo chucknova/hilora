@@ -119,12 +119,11 @@
 .pr-cols { display: flex; align-items: flex-start; gap: 24px; }
 .pr-resume { flex: 1; min-width: 0; max-width: none; }
 .pr-resume .pb-pv__card { box-shadow: none; animation: pd-in 0.35s var(--ease-out) both; }
-.pr-resume .pb-pv__summary { display: block; -webkit-line-clamp: none; overflow: visible; white-space: pre-line; }
 .pr-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.pr-verified { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #e6f5ee; font-weight: 600; font-size: 14px; line-height: 1.4; color: #115a3b; }
-.pr-refs-ok { font-weight: 500; font-size: 14px; line-height: 1.4; color: #115a3b; }
-.pr-cred-ok { flex-shrink: 0; align-self: center; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #115a3b; }
-.pr-skills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pr-badges { gap: 12px; margin-top: 4px; }
+.pr-verified { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; border-radius: 999px; background: #e6f5ee; font-weight: 600; font-size: 14px; line-height: 1.4; color: #115a3b; }
+.pr-refs-ok { font-weight: 500; font-size: 16px; line-height: 24px; color: #115a3b; }
+.pr-cred-ok { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 16px; line-height: 24px; color: #115a3b; }
 .pr-side { flex: 0 0 340px; display: flex; flex-direction: column; gap: 24px; }
 .pr-who { display: flex; flex-direction: column; gap: 12px; padding: 22px; border: 1px solid #dde1ea; border-radius: 14px; background: #fff; }
 .pr-who__title { font-weight: 700; font-size: 17px; line-height: 1.3; color: var(--pd-navy); }

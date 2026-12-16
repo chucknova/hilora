@@ -24,7 +24,7 @@ export const PROS = [
   { id: "chidinma", name: "Chidinma Eze", title: "Audit Associate at Pryor Audit Services", years: 3, place: "Victoria Island, Lagos", city: "Lagos",
     blurb: "Three years in external audit across banking and retail, now looking for an in-house finance role.",
     prof: "accountant", level: "mid", avail: "now", industry: "banking", langs: ["english", "igbo"], creds: ["acca"], auth: "citizen", offshore: "no" },
-  { id: "yinka", name: "Yinka Balogun", title: "Financial Controller at Lekki Foods", years: 5, place: "Lagos", city: "Lagos",
+  { id: "yinka", name: "Yinka Balogun", title: "Financial Controller at Lekki Foods", years: 11, place: "Lagos", city: "Lagos",
     blurb: "Hired through Hilora this month.",
     prof: "accountant", level: "mid", avail: "now", industry: "manufacturing", langs: ["english", "yoruba"], creds: ["ican"], auth: "citizen", offshore: "no", placed: true },
   /* filled in */
@@ -102,6 +102,67 @@ export const SAVED = [
 ];
 
 /* E1 frames for the preview picker: [key, label, url] */
+/* E2 profile view: the full profiles drawn in Figma (Amaka matches the
+   professional side's SAMPLE_PROFILE in src/pro/profile.js; Yinka is E2-01b).
+   Everyone else gets a lighter profile built from their card (profileOf). */
+const SKILLS = ["IFRS reporting", "Month-end close", "Financial modelling", "SAP FICO", "Tax compliance", "Budgeting"];
+export const PROFILES = {
+  amaka: {
+    demand: true, note: "Viewed often this week",
+    summary: "Chartered accountant with five years in audit and corporate finance, most recently leading monthly reporting for three business units at Flour Mills of Nigeria. Strong in IFRS reporting and month-end close; cut the close from nine working days to five.",
+    roles: [
+      { title: "Senior Accountant", company: "Flour Mills of Nigeria", industry: "Manufacturing", dates: "March 2022 to now", points: ["Leads month-end reporting for three business units.", "Cut the close from 9 to 5 working days."] },
+      { title: "Accountant", company: "KPMG Nigeria", industry: "Professional services", dates: "September 2019 to February 2022", points: ["Audited manufacturing and consumer goods clients.", "Led fieldwork for teams of three."] },
+    ],
+    quals: [{ name: "BSc Accounting, second class upper", school: "University of Nigeria, Nsukka", year: 2018 }],
+    creds: [{ name: "ICAN, member since 2019", body: "Institute of Chartered Accountants of Nigeria" }],
+    skills: SKILLS,
+    contact: { phone: "0803 555 0117", email: "amaka.obi@gmail.com", salary: "₦450,000 a month" },
+  },
+  yinka: {
+    summary: "Financial controller with eleven years in FMCG and logistics finance. Runs group reporting, treasury and the annual audit for a 1,200-person food distributor.",
+    roles: [
+      { title: "Financial Controller", company: "Lekki Foods", industry: "FMCG", dates: "June 2019 to now", points: ["Owns group reporting, treasury and the audit timetable."] },
+      { title: "Senior Accountant", company: "KPMG Nigeria", industry: "Professional services", dates: "March 2014 to May 2019", points: ["Audited manufacturing and consumer goods clients.", "Led fieldwork for teams of three."] },
+    ],
+    quals: [{ name: "BSc Accounting, second class upper", school: "University of Nigeria, Nsukka", year: 2013 }],
+    creds: [{ name: "ICAN, member since 2015", body: "Institute of Chartered Accountants of Nigeria" }],
+    skills: SKILLS,
+  },
+};
+
+const CRED_NAMES = {
+  ican: ["ICAN", "Institute of Chartered Accountants of Nigeria"],
+  acca: ["ACCA", "Association of Chartered Certified Accountants"],
+  citn: ["CITN", "Chartered Institute of Taxation of Nigeria"],
+};
+const PROF_SKILLS = {
+  accountant: ["Month-end close", "IFRS reporting", "Budgeting"],
+  auditor: ["External audit", "IFRS reporting", "Risk assessment"],
+  analyst: ["Financial modelling", "Cost analysis", "Excel"],
+  tax: ["Tax compliance", "VAT", "PAYE"],
+  engineer: ["Well operations", "Offshore safety", "Production reporting"],
+};
+const TODAY_YEAR = 2026;
+
+/* the profile for E2: the drawn one, or one built from the person's card */
+export function profileOf(p) {
+  if (PROFILES[p.id]) return PROFILES[p.id];
+  const [role, company] = p.title.split(" at ");
+  const industry = PRO_FILTERS.find((g) => g.key === "industry").options.find((o) => o.v === p.industry)?.label;
+  const n = PROS.indexOf(p);
+  const [first, last] = p.name.toLowerCase().split(" ");
+  return {
+    demand: p.demand,
+    summary: p.blurb,
+    roles: [{ title: role, company, industry, dates: `${TODAY_YEAR - Math.min(p.years, 3)} to now`, points: [] }],
+    quals: [],
+    creds: p.creds.map((c) => ({ name: `${CRED_NAMES[c][0]} member`, body: CRED_NAMES[c][1] })),
+    skills: PROF_SKILLS[p.prof] || [],
+    contact: { phone: `0803 555 01${String(20 + n).padStart(2, "0")}`, email: `${first}.${last}@gmail.com`, salary: `₦${(150000 + p.years * 50000).toLocaleString("en-NG")} a month` },
+  };
+}
+
 export const SEARCH_FRAMES = [
   ["e1-01", "E1-01 Search talent", "/employer/search.html"],
   ["e1-02", "E1-02 No results", "/employer/search.html?prof=accountant&level=exec&avail=now&offshore=yes"],
@@ -109,4 +170,11 @@ export const SEARCH_FRAMES = [
   ["e1-04", "E1-04 Signed out", "/employer/search.html?as=guest"],
   ["e1-05", "E1-05 Save this search", "/employer/search.html?ask=save"],
   ["e1-06", "E1-06 Saved searches", "/employer/saved-searches.html"],
+];
+
+/* E2 frames for the preview picker */
+export const PROFILE_FRAMES = [
+  ["e2-01", "E2-01 Profile view", "/employer/profile.html?id=amaka"],
+  ["e2-01a", "E2-01a Contact released", "/employer/profile.html?id=amaka&state=released"],
+  ["e2-01b", "E2-01b Recently placed", "/employer/profile.html?id=yinka"],
 ];

@@ -16,7 +16,7 @@ const PER_PAGE = 20;
 const stem = (w) => w.toLowerCase().replace(/[^a-z]/g, "").slice(0, 6);
 const words = (s) => s.split(/\s+/).map(stem).filter((w) => w.length > 2);
 
-export function initSearch() {
+export function initSearch({ picker = true } = {}) {
   const params = new URLSearchParams(location.search);
   const grads = params.get("for") === "graduates";
   const guest = params.get("as") === "guest" || loadAccount().signedIn === false;
@@ -188,7 +188,7 @@ export function initSearch() {
       ? `<span class="em-pill">Placed through Hilora</span>`
       : guest
         ? `<a class="em-card__btn" href="/employer/sign-in.html">Sign in to view<span class="sr-only"> this profile</span></a>`
-        : `<a class="em-card__btn" href="#" data-parked>View Profile<span class="sr-only">: ${esc(p.name)}</span></a>
+        : `<a class="em-card__btn" href="/employer/profile.html?id=${encodeURIComponent(p.id)}">View Profile<span class="sr-only">: ${esc(p.name)}</span></a>
            <button type="button" class="em-card__btn" data-parked><img src="/assets/employer/s/add.svg" width="18" height="18" alt="" />Shortlist<span class="sr-only"> ${esc(p.name)}</span></button>`;
     return `<li class="em-card${p.placed ? " is-placed" : ""}">
       ${photo}
@@ -317,5 +317,5 @@ export function initSearch() {
   drawGroups();
   update(false);
   if (params.get("ask") === "save") openSave();
-  if (import.meta.env?.DEV || params.has("preview")) addPicker(SEARCH_FRAMES, grads ? "e1-03" : guest ? "e1-04" : params.get("ask") === "save" ? "e1-05" : !cardsEl.children.length ? "e1-02" : "e1-01");
+  if (picker && (import.meta.env?.DEV || params.has("preview"))) addPicker(SEARCH_FRAMES, grads ? "e1-03" : guest ? "e1-04" : params.get("ask") === "save" ? "e1-05" : !cardsEl.children.length ? "e1-02" : "e1-01");
 }

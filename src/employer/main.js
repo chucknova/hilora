@@ -7,6 +7,7 @@
  *   em-signin  E0-03 sign in (auth.js)
  *   em-search  E1-01 to E1-05 search talent, graduates, signed out, save search (search.js)
  *   em-saved   E1-06 saved searches (saved.js)
+ *   em-profile E2-01, E2-01a, E2-01b profile view, a panel over the search results (profile.js)
  * The signed-in shell (sidebar, top bar) reuses the professional side's
  * pd-app styles from dash.css; employer pages add em.css.
  */
@@ -20,11 +21,16 @@ import { initAuth } from "./auth.js";
 import { initShell } from "./shell.js";
 import { initSearch } from "./search.js";
 import { initSaved } from "./saved.js";
+import { initProfile } from "./profile.js";
 
 const page = document.body.dataset.page;
 if (page === "em-search") {
   initShell("search");
   initSearch();
+} else if (page === "em-profile") {
+  initShell("search");
+  initSearch({ picker: false });
+  initProfile();
 } else if (page === "em-saved") {
   initShell("search");
   initSaved();

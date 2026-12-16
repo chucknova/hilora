@@ -2,6 +2,10 @@
  * The employer's account in this browser (sessionStorage "hilora:employer").
  * Sample data is Okafor Logistics, signed up by Folake; the E9 emails and later
  * flows use the same names.
+ *
+ * Keys added by later flows:
+ *   released  ids of people whose contact details the employer can see (E2-01a;
+ *             set by the unlock flow, E4-06, once built)
  */
 const KEY = "hilora:employer";
 

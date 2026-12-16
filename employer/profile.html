@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Profile · Hilora</title>
+    <meta name="description" content="A verified professional's profile: experience, education, credentials and references." />
+  </head>
+  <body data-page="em-profile">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E2 VIEW A PROFILE: E2-01, E2-01a, E2-01b ============ -->
+    <!-- the profile opens as a side panel over the search results (E1) -->
+    <div class="pd-app" data-app>
+      <!-- @include partials/em-sidebar.html -->
+
+      <!-- @include partials/em-search-main.html -->
+    </div>
+
+    <dialog class="em-pf" aria-labelledby="em-pf-name" data-profile>
+      <div class="em-pf__banner">
+        <button type="button" class="em-pf__close" aria-label="Close profile" data-profile-close><img src="/assets/employer/p/close.svg" width="40" height="40" alt="" /></button>
+      </div>
+      <div data-profile-body></div>
+    </dialog>
+
+    <div class="em-toast" role="status" aria-live="polite" data-toast hidden></div>
+  </body>
+</html>

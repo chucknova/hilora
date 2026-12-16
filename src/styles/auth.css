@@ -57,7 +57,7 @@
 .au-card--code { padding: 36px; border-color: transparent; box-shadow: none; text-align: center; }
 .au-card--code .au-card__title { font-size: 28px; line-height: 32px; letter-spacing: 0; }
 .au-card--code .au-card__sub { margin: 8px 20px 0; font-size: 17px; line-height: 24px; color: var(--bz-text); }
-.au-card__art { display: block; width: 134px; height: 134px; margin: 0 auto 16px; border-radius: 50%; }
+.au-card__art { display: block; width: 134px; height: 134px; margin: 0 auto 16px; border-radius: 50%; background: #eef0fa; }
 .au-code { display: flex; justify-content: center; gap: 10px; margin-top: 44px; }
 .au-code input {
   width: 64px; height: 64px; border: 1px solid #000023; border-radius: 8px; background: var(--neutral-0);

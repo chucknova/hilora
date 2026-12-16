@@ -49,6 +49,7 @@ export default defineConfig({
         "employer/search": resolve(__dirname, "employer/search.html"),
         "employer/saved-searches": resolve(__dirname, "employer/saved-searches.html"),
         "employer/profile": resolve(__dirname, "employer/profile.html"),
+        "employer/verify-company": resolve(__dirname, "employer/verify-company.html"),
         "professional/start": resolve(__dirname, "professional/start.html"),
         "professional/verify": resolve(__dirname, "professional/verify.html"),
         "professional/sign-in": resolve(__dirname, "professional/sign-in.html"),

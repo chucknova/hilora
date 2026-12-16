@@ -1,0 +1,23 @@
+<!-- E3-01 verify prompt: opens when someone without a verified company tries to message or shortlist (company.js) -->
+    <dialog class="em-vp" aria-labelledby="em-vp-title" aria-describedby="em-vp-text" data-verify-prompt>
+      <div class="em-vp__choose">
+        <div class="em-vp__head">
+          <h2 id="em-vp-title" data-verify-prompt-title>Verify your company to message Amaka</h2>
+          <p id="em-vp-text">We check every company before it contacts a professional. It takes a few minutes, and you can keep browsing while we review it.</p>
+        </div>
+        <div class="em-vp__actions">
+          <a class="em-btn em-vp__go" href="/employer/verify-company.html">Verify my company</a>
+          <button type="button" class="em-btn em-btn--ghost em-vp__not" data-verify-prompt-close>Not now</button>
+        </div>
+      </div>
+      <div class="em-vp__aside">
+        <div class="em-vp__card">
+          <h3>Steps to verify</h3>
+          <ol class="em-vp__steps">
+            <li><span class="em-vp__disc" aria-hidden="true">1</span><div><strong>Confirm your company details</strong><span>Company name and work email.</span></div></li>
+            <li><span class="em-vp__disc" aria-hidden="true">2</span><div><strong>We review</strong><span>A few minutes. Keep browsing meanwhile.</span></div></li>
+            <li><span class="em-vp__disc" aria-hidden="true">3</span><div><strong>Verified!</strong><span>Opens as soon as you are verified.</span></div></li>
+          </ol>
+        </div>
+      </div>
+    </dialog>

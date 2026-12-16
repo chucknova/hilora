@@ -11,6 +11,7 @@
 import { loadAccount, saveAccount } from "./account.js";
 import { PROS, GRADS, PRO_FILTERS, GRAD_FILTERS, DEFAULTS, SEARCH_FRAMES } from "./talent.js";
 import { addPicker, esc, toast } from "./shell.js";
+import { VERIFY_FRAMES, isVerifyPreview, verifyPickerKey } from "./company.js";
 
 const PER_PAGE = 20;
 const stem = (w) => w.toLowerCase().replace(/[^a-z]/g, "").slice(0, 6);
@@ -189,7 +190,7 @@ export function initSearch({ picker = true } = {}) {
       : guest
         ? `<a class="em-card__btn" href="/employer/sign-in.html">Sign in to view<span class="sr-only"> this profile</span></a>`
         : `<a class="em-card__btn" href="/employer/profile.html?id=${encodeURIComponent(p.id)}">View Profile<span class="sr-only">: ${esc(p.name)}</span></a>
-           <button type="button" class="em-card__btn" data-parked><img src="/assets/employer/s/add.svg" width="18" height="18" alt="" />Shortlist<span class="sr-only"> ${esc(p.name)}</span></button>`;
+           <button type="button" class="em-card__btn" data-parked data-needs-verify="shortlist" data-person="${esc(p.name.split(" ")[0])}"><img src="/assets/employer/s/add.svg" width="18" height="18" alt="" />Shortlist<span class="sr-only"> ${esc(p.name)}</span></button>`;
     return `<li class="em-card${p.placed ? " is-placed" : ""}">
       ${photo}
       <div class="em-card__info">
@@ -317,5 +318,6 @@ export function initSearch({ picker = true } = {}) {
   drawGroups();
   update(false);
   if (params.get("ask") === "save") openSave();
-  if (picker && (import.meta.env?.DEV || params.has("preview"))) addPicker(SEARCH_FRAMES, grads ? "e1-03" : guest ? "e1-04" : params.get("ask") === "save" ? "e1-05" : !cardsEl.children.length ? "e1-02" : "e1-01");
+  if (picker && (import.meta.env?.DEV || params.has("preview")) && isVerifyPreview()) addPicker(VERIFY_FRAMES, verifyPickerKey());
+  else if (picker && (import.meta.env?.DEV || params.has("preview"))) addPicker(SEARCH_FRAMES, grads ? "e1-03" : guest ? "e1-04" : params.get("ask") === "save" ? "e1-05" : !cardsEl.children.length ? "e1-02" : "e1-01");
 }

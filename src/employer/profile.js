@@ -8,11 +8,14 @@
  *   E2-01b  recently placed: someone placed through Hilora (Yinka), or ?state=placed
  *
  * Closing the panel goes back to the search the employer came from, or shows
- * the default search underneath. Message (E5) and Shortlist (E4) are parked.
+ * the default search underneath. Message and Shortlist open the verify prompt
+ * (E3-01, company.js) until the company is verified; after that they're parked
+ * until E5 (messaging) and E4 (shortlists) are built.
  */
 import { loadAccount } from "./account.js";
 import { PROS, PRO_FILTERS, PROFILE_FRAMES, profileOf } from "./talent.js";
 import { addPicker, esc } from "./shell.js";
+import { VERIFY_FRAMES, isVerifyPreview, verifyPickerKey } from "./company.js";
 
 export function initProfile() {
   const params = new URLSearchParams(location.search);
@@ -40,8 +43,8 @@ export function initProfile() {
         <div class="em-pf__actions"><a class="em-btn em-btn--ghost em-pf__wide" href="${similar}">Find similar professionals instead</a></div>
       </div>`
     : `<div class="em-pf__actions">
-        <button type="button" class="em-btn" data-parked>Message ${esc(first)}</button>
-        <button type="button" class="em-btn em-btn--ghost em-pf__wide" data-parked>Shortlist<span class="sr-only"> ${esc(p.name)}</span></button>
+        <button type="button" class="em-btn" data-parked data-needs-verify="message" data-person="${esc(first)}">Message ${esc(first)}</button>
+        <button type="button" class="em-btn em-btn--ghost em-pf__wide" data-parked data-needs-verify="shortlist" data-person="${esc(first)}">Shortlist<span class="sr-only"> ${esc(p.name)}</span></button>
       </div>`;
 
   const c = pf.contact || {};
@@ -120,7 +123,8 @@ export function initProfile() {
   dlg.scrollTop = 0;
 
   if (import.meta.env?.DEV || params.has("preview")) {
-    addPicker(PROFILE_FRAMES, placed ? "e2-01b" : released ? "e2-01a" : "e2-01");
+    if (isVerifyPreview()) addPicker(VERIFY_FRAMES, verifyPickerKey());
+    else addPicker(PROFILE_FRAMES, placed ? "e2-01b" : released ? "e2-01a" : "e2-01");
     /* the rest of the page is inert while the panel is open, so the picker lives in it */
     dlg.append(document.querySelector(".bz-picker"));
   }

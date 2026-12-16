@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Verify your company · Hilora</title>
+    <meta name="description" content="Verify your company before you message, shortlist or invite professionals." />
+  </head>
+  <body data-page="em-verify-company">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E3 VERIFY YOUR COMPANY: E3-02 (registered in Nigeria), E3-02a (international) ============ -->
+    <div class="pd-app">
+      <!-- @include partials/em-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <p class="bz-top__title">Search talent</p>
+          </div>
+          <div class="bz-top__actions">
+            <a href="#" class="em-top-btn" data-parked>Choose a plan</a>
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="em-vc-body">
+          <form class="em-vc" novalidate data-verify-form>
+            <div class="em-vc__titles">
+              <h1>Verify your company</h1>
+              <p>Needed before you message, shortlist or invite someone. You can keep browsing while we check.</p>
+            </div>
+
+            <!-- E3-05: why the last check failed -->
+            <div class="em-vc__declined" role="alert" data-declined hidden>
+              <span class="em-vc__declined-icon" aria-hidden="true">!</span>
+              <p><strong>We couldn’t verify your company.</strong> <span data-declined-reason></span></p>
+            </div>
+
+            <fieldset class="em-vc__group">
+              <legend>Company</legend>
+              <div class="em-field is-locked">
+                <label class="em-field__box">
+                  <span class="em-field__label">Company name</span>
+                  <input name="company" readonly aria-describedby="em-vc-company-note" data-company />
+                </label>
+                <p class="sr-only" id="em-vc-company-note">From your employer account</p>
+              </div>
+
+              <!-- E3-02 registered in Nigeria -->
+              <div class="em-field" data-only="ng">
+                <label class="em-field__box">
+                  <span class="em-field__label">CAC registration number</span>
+                  <input name="cac" autocomplete="off" inputmode="text" aria-describedby="em-vc-cac-err" />
+                </label>
+                <p class="au-note is-error" id="em-vc-cac-err" hidden></p>
+              </div>
+
+              <!-- E3-02a international: certificate + country -->
+              <div class="em-vc__doc" data-only="intl" hidden>
+                <p class="em-vc__sub" id="em-vc-doc-title">Certificate of incorporation</p>
+                <div class="em-file is-empty" role="group" aria-labelledby="em-vc-doc-title" aria-describedby="em-vc-doc-help em-vc-doc-err" data-file>
+                  <span class="em-file__icon" aria-hidden="true"><img src="/assets/employer/v/pdf.svg" width="22" height="22" alt="" /></span>
+                  <span class="em-file__info" aria-live="polite">
+                    <strong data-file-name>No file chosen</strong>
+                    <span class="em-file__meta" data-file-meta><span id="em-vc-doc-help">PDF, JPG or PNG, up to 10 MB</span></span>
+                  </span>
+                  <span class="em-file__actions">
+                    <a href="#" class="em-file__btn" data-file-view hidden>View<span class="sr-only"> certificate</span></a>
+                    <label class="em-file__btn"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr-only" name="certificate" data-file-input /><span data-file-label>Choose file</span></label>
+                  </span>
+                  <span class="em-file__bar" aria-hidden="true"><i></i></span>
+                </div>
+                <p class="au-note is-error" id="em-vc-doc-err" hidden></p>
+              </div>
+              <div class="em-field em-field--select" data-only="intl" hidden>
+                <label class="em-field__box">
+                  <span class="em-field__label">Country of incorporation</span>
+                  <select name="country" aria-describedby="em-vc-country-err" data-options="countries"></select>
+                  <img class="em-field__chev" src="/assets/employer/v/chevron.svg" width="20" height="20" alt="" />
+                </label>
+                <p class="au-note is-error" id="em-vc-country-err" hidden></p>
+              </div>
+
+              <div class="em-vc__row">
+                <div class="em-field em-field--select">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Industry</span>
+                    <select name="industry" aria-describedby="em-vc-industry-err" data-options="industries"></select>
+                    <img class="em-field__chev" src="/assets/employer/v/chevron.svg" width="20" height="20" alt="" />
+                  </label>
+                  <p class="au-note is-error" id="em-vc-industry-err" hidden></p>
+                </div>
+                <div class="em-field em-field--select">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Company size</span>
+                    <select name="size" aria-describedby="em-vc-size-err" data-options="sizes"></select>
+                    <img class="em-field__chev" src="/assets/employer/v/chevron.svg" width="20" height="20" alt="" />
+                  </label>
+                  <p class="au-note is-error" id="em-vc-size-err" hidden></p>
+                </div>
+              </div>
+              <div class="em-field">
+                <label class="em-field__box">
+                  <span class="em-field__label">Registered address</span>
+                  <input name="address" autocomplete="street-address" aria-describedby="em-vc-address-err" />
+                </label>
+                <p class="au-note is-error" id="em-vc-address-err" hidden></p>
+              </div>
+            </fieldset>
+
+            <!-- E3-02a international: who represents you in Nigeria -->
+            <fieldset class="em-vc__group" data-only="intl" hidden>
+              <legend>Your Nigerian entity or agent</legend>
+              <div class="em-vc__row">
+                <div class="em-field">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Entity or agent name</span>
+                    <input name="agent" autocomplete="off" aria-describedby="em-vc-agent-err" />
+                  </label>
+                  <p class="au-note is-error" id="em-vc-agent-err" hidden></p>
+                </div>
+                <div class="em-field">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Agent’s email</span>
+                    <input name="agentEmail" type="email" autocomplete="off" aria-describedby="em-vc-agentEmail-err" />
+                  </label>
+                  <p class="au-note is-error" id="em-vc-agentEmail-err" hidden></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="em-vc__group">
+              <legend>Contact person</legend>
+              <div class="em-vc__row">
+                <div class="em-field">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Full name</span>
+                    <input name="contact" autocomplete="name" aria-describedby="em-vc-contact-err" />
+                  </label>
+                  <p class="au-note is-error" id="em-vc-contact-err" hidden></p>
+                </div>
+                <div class="em-field">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Phone number</span>
+                    <input name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="em-vc-phone-err" />
+                  </label>
+                  <p class="au-note is-error" id="em-vc-phone-err" hidden></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <p><a class="em-vc__switch" href="/employer/verify-company.html?type=intl" data-switch>Not registered in Nigeria? Use a certificate of incorporation</a></p>
+
+            <div class="em-vc__actions">
+              <button type="submit" class="em-btn">Submit for review</button>
+              <button type="button" class="em-link em-vc__later" data-later>Save and finish later</button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <div class="em-toast" role="status" aria-live="polite" data-toast hidden></div>
+  </body>
+</html>

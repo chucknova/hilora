@@ -106,3 +106,9 @@ export const CHINEDU = {
 };
 /* where bounties are paid (S4-06) */
 export const BANK = "Access Bank •••• 5432";
+/* S6: people another scout referred first. Bisola can't see these anywhere; the refer form only
+   checks new referrals against them (email or full name, same mandate). */
+export const OTHER_SCOUTS_REFERRALS = [
+  { mandate: "treasury", name: "Samuel Eke", pron: "he", email: "samuel.eke@yahoo.com" },
+  { mandate: "nurse-icu", name: "Rita Okoye", pron: "she", email: "rita.okoye@gmail.com" },
+];

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/bk-head.html -->
+    <title>Your brief · HILORA BLACK</title>
+    <meta name="description" content="Where your search stands: the five stages, the seven-day clock, and the latest from your search lead." />
+  </head>
+  <body data-page="bk-brief" class="bk">
+    <a href="#main" class="bk-skip">Skip to main content</a>
+    <!-- ============ J15-06 brief, 06a to 06e states, 06g all updates ============ -->
+    <div class="bk-app">
+      <!-- @include partials/bk-sidebar.html -->
+
+      <main class="bk-main" id="main" tabindex="-1">
+        <header class="bk-top">
+          <div class="bk-top__left">
+            <a href="/black/briefs.html" class="bk-back" data-back-link aria-label="Back to your briefs"><img src="/assets/black/f2/back.svg" width="20" height="20" alt="" /></a>
+            <div>
+              <h1 data-title>Your brief</h1>
+              <p class="bk-top__sub" data-sub hidden></p>
+            </div>
+          </div>
+          <div class="bk-top__actions">
+            <button type="button" class="bk-iconbtn" aria-label="Search" data-parked><img src="/assets/black/f1/search.svg" alt="" /></button>
+            <button type="button" class="bk-iconbtn bk-iconbtn--bell" aria-label="Notifications, you have new ones" data-parked><img src="/assets/black/f1/bell.svg" alt="" /></button>
+          </div>
+        </header>
+
+        <div class="bk-body bk-body--col">
+          <div class="bk-col">
+            <div data-banner></div>
+            <section class="bk-card bk-status" aria-live="polite" data-status></section>
+            <section class="bk-card bk-updates" data-latest></section>
+            <div class="bk-more" data-more></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- J15-06g all updates side panel -->
+    <dialog class="bk-dlg bk-dlg--panel" id="bk-updates" aria-labelledby="up-h">
+      <div class="bk-panel">
+        <header class="bk-panel__head">
+          <div><h2 id="up-h" data-panel-title>Updates</h2><p data-panel-sub></p></div>
+          <button type="button" class="bk-x" data-close-panel aria-label="Close updates"><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button>
+        </header>
+        <div class="bk-panel__list" data-panel-list></div>
+        <div class="bk-panel__reply" data-panel-reply></div>
+      </div>
+    </dialog>
+  </body>
+</html>

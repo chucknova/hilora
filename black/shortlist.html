@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/bk-head.html -->
+    <title>Shortlist · HILORA BLACK</title>
+    <meta name="description" content="Review the candidates your search lead has shortlisted, ask for interviews, or ask for more candidates." />
+  </head>
+  <body data-page="bk-shortlist" class="bk">
+    <a href="#main" class="bk-skip">Skip to main content</a>
+    <!-- ============ J15-07 shortlist, 07a request interview, 07b agreed, 07c decline, 07d withdrew, 07e ask for more ============ -->
+    <div class="bk-app">
+      <!-- @include partials/bk-sidebar.html -->
+
+      <main class="bk-main" id="main" tabindex="-1">
+        <header class="bk-top">
+          <div class="bk-top__left">
+            <a href="/black/shortlists.html" class="bk-back" aria-label="Back to your shortlists"><img src="/assets/black/f2/back.svg" width="20" height="20" alt="" /></a>
+            <div><h1 data-title>Shortlist</h1></div>
+          </div>
+          <div class="bk-top__actions">
+            <button type="button" class="bk-iconbtn" aria-label="Search" data-parked><img src="/assets/black/f1/search.svg" alt="" /></button>
+            <button type="button" class="bk-iconbtn bk-iconbtn--bell" aria-label="Notifications, you have new ones" data-parked><img src="/assets/black/f1/bell.svg" alt="" /></button>
+          </div>
+        </header>
+
+        <div class="bk-body">
+          <div class="bk-sl">
+            <section class="bk-sl__list" aria-labelledby="sl-h">
+              <div class="bk-sl__head">
+                <h2 id="sl-h">Shortlisted Candidates</h2>
+                <div class="bk-sl__tools">
+                  <label class="bk-sl__search"><span class="sr-only">Search candidates</span><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="search" placeholder="Search candidates" data-search autocomplete="off" /></label>
+                  <label class="bk-sl__sort"><span class="sr-only">Sort candidates</span>
+                    <select data-sort><option value="order">Sort: Shortlist</option><option value="yoe">Sort: YoE</option></select>
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </label>
+                </div>
+              </div>
+              <ul class="bk-sl__rows" role="list" data-rows></ul>
+              <p class="bk-sl__none" data-none hidden>No candidates match that.</p>
+              <p class="bk-sl__more">Not the right fit? <button type="button" data-open-more>Ask for more candidates</button></p>
+            </section>
+
+            <div class="bk-sl__detail">
+              <section class="bk-card bk-prof" aria-live="polite" data-profile></section>
+              <p class="bk-note"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M5 8V6a4 4 0 118 0v2h1v7H4V8h1zm2 0h4V6a2 2 0 10-4 0v2z" fill="currentColor"/></svg>View only and watermarked with your name. Contact details are shared once you and the candidate agree to an interview.</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 07a request an interview -->
+    <dialog class="bk-dlg bk-dlg--modal bk-dlg--ivw" id="bk-interview" aria-labelledby="ivw-t">
+      <form novalidate data-interview-form>
+        <button type="button" class="bk-x bk-x--corner" aria-label="Close" data-close><img src="/assets/black/f1/close.svg" width="20" height="20" alt="" /></button>
+        <div class="bk-ivw__body">
+          <span class="bk-ivw__av" aria-hidden="true" data-ivw-init></span>
+          <h2 id="ivw-t" data-ivw-title></h2>
+          <div class="bk-field">
+            <label for="ivw-who" data-ivw-who-label></label>
+            <input class="bk-input bk-input--navy" id="ivw-who" name="who" type="text" placeholder="Enter details" autocomplete="off" aria-describedby="ivw-who-err" />
+            <p class="bk-err" id="ivw-who-err" hidden></p>
+          </div>
+          <div class="bk-field">
+            <label for="ivw-date-btn">Preferred dates</label>
+            <div class="bk-date">
+              <button type="button" class="bk-input bk-input--navy is-empty" id="ivw-date-btn" data-date-btn aria-describedby="ivw-hint">Select Date</button>
+              <input type="date" name="date" tabindex="-1" aria-hidden="true" data-date />
+              <img src="/assets/black/f1/cal.svg" alt="" />
+            </div>
+            <p class="bk-ivw__hint" id="ivw-hint" data-ivw-hint></p>
+          </div>
+        </div>
+        <div class="bk-ivw__foot"><button type="button" class="bk-btn bk-btn--line" data-close>Cancel</button><button type="submit" class="bk-btn">Request interview</button></div>
+      </form>
+    </dialog>
+
+    <!-- 07c decline a candidate -->
+    <dialog class="bk-dlg bk-dlg--modal" id="bk-decline-c" aria-labelledby="dc-t">
+      <form novalidate data-decline-form>
+        <div class="bk-dlg__head"><h2 id="dc-t" data-dc-title></h2><button type="button" class="bk-x" aria-label="Close" data-close><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button></div>
+        <div class="bk-dlg__body">
+          <fieldset class="bk-conf" aria-describedby="dc-err">
+            <legend class="bk-q bk-q--sm" data-dc-q></legend>
+            <div class="bk-conf" style="gap:8px">
+              <label class="bk-opt bk-opt--line"><input type="radio" name="why" value="Not enough experience in our sector" /><span class="bk-opt__radio" aria-hidden="true"></span><span class="bk-opt__t">Not enough experience in our sector</span></label>
+              <label class="bk-opt bk-opt--line"><input type="radio" name="why" value="Salary expectation is too high" /><span class="bk-opt__radio" aria-hidden="true"></span><span class="bk-opt__t">Salary expectation is too high</span></label>
+              <label class="bk-opt bk-opt--line"><input type="radio" name="why" value="Not the right fit for the team" /><span class="bk-opt__radio" aria-hidden="true"></span><span class="bk-opt__t">Not the right fit for the team</span></label>
+              <label class="bk-opt bk-opt--line"><input type="radio" name="why" value="Something else" /><span class="bk-opt__radio" aria-hidden="true"></span><span class="bk-opt__t">Something else</span></label>
+            </div>
+          </fieldset>
+          <p class="bk-err" id="dc-err" hidden>Choose a reason so we can refine the search</p>
+          <p class="bk-hint" data-dc-hint></p>
+        </div>
+        <div class="bk-dlg__foot"><button type="button" class="bk-btn bk-btn--line" data-close>Cancel</button><button type="submit" class="bk-btn bk-btn--danger">Decline candidate</button></div>
+      </form>
+    </dialog>
+
+    <!-- 07e ask for more candidates -->
+    <dialog class="bk-dlg bk-dlg--modal" id="bk-more" aria-labelledby="mo-t">
+      <form novalidate data-more-form>
+        <div class="bk-dlg__head"><h2 id="mo-t">Ask for more candidates</h2><button type="button" class="bk-x" aria-label="Close" data-close><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button></div>
+        <div class="bk-dlg__body">
+          <p class="bk-hint bk-hint--top" data-mo-intro></p>
+          <div class="bk-field">
+            <label for="mo-text">What should the next candidates have?</label>
+            <textarea class="bk-input" id="mo-text" rows="4" aria-describedby="mo-err"></textarea>
+            <p class="bk-err" id="mo-err" hidden></p>
+          </div>
+        </div>
+        <div class="bk-dlg__foot"><button type="button" class="bk-btn bk-btn--line" data-close>Cancel</button><button type="submit" class="bk-btn" data-mo-send>Send</button></div>
+      </form>
+    </dialog>
+  </body>
+</html>

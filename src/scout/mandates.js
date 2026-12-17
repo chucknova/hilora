@@ -15,7 +15,7 @@
  */
 import { nowTime } from "./referral-model.js";
 import { loadAccount, saveAccount, referrals, isApproved, status } from "./account.js";
-import { TODAY } from "./data.js";
+import { TODAY, OTHER_SCOUTS_REFERRALS } from "./data.js";
 import { esc, addPicker, showPicker, fmt, naira, first, timeLeft, elapsed, mandates, reduce } from "./shell.js";
 
 export const MANDATE_FRAMES = [
@@ -27,6 +27,7 @@ export const MANDATE_FRAMES = [
   ["s3-01", "S3-01 Refer a candidate", "/scout/mandates.html?scout=active&id=treasury&refer"],
   ["s3-03", "S3-03 Refer · contact details blocked", "/scout/mandates.html?scout=active&id=treasury&refer"],
   ["s3-02", "S3-02 Referral sent (toast)", "/scout/mandates.html?scout=referred&id=treasury&sent=chinedu"],
+  ["s6-01", "S6-01 Duplicate referral", "/scout/mandates.html?scout=active&id=treasury&refer&dup"],
 ];
 
 const params = new URLSearchParams(location.search);
@@ -179,7 +180,10 @@ export function initMandates() {
     const yours = refs.length
       ? `<ul class="sc-brief__yours" role="list">${(latest ? [latest] : refs).map((r) => `<li><strong>Your referral: ${esc(r.name)}</strong> · ${STATUS[r.status](r)} <a href="/scout/referral.html?id=${r.id}">View referral<span class="sr-only">: ${esc(r.name)}</span></a></li>`).join("")}</ul>`
       : "";
-    const action = m.closed
+    const susp = ["suspended", "appealed", "denied"].includes(loadAccount().suspension); /* S7: no new referrals (no frame) */
+    const action = susp
+      ? `<button type="button" class="sc-brief__refer" disabled>${ADD}Referrals are paused</button><p class="sc-brief__note">You can’t refer anyone while your account is suspended.</p>`
+      : m.closed
       ? `<button type="button" class="sc-brief__refer" disabled>${ADD}Closed to new referrals</button><p class="sc-brief__note">Referrals you already sent still count.</p>`
       : `<button type="button" class="sc-brief__refer" data-refer-open>${ADD}${refs.length ? "Refer another candidate" : `Refer a candidate &amp; earn ${naira(m.bounty)}`}</button>`;
     briefEl.innerHTML = `<header class="sc-brief__hero">
@@ -215,6 +219,10 @@ export function initMandates() {
   const form = $("[data-refer-form]");
   const send = $("[data-refer-send]");
   const noteErr = $("[data-note-err]");
+  const dupErr = $("[data-dup-err]");
+  let noteBad = false;
+  let dupBad = false;
+  const ALERT = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#b42318" /><path d="M10 5.5v5.5M10 13.5v1" stroke="#fff" stroke-width="2" stroke-linecap="round" /></svg>';
   let opener = null;
   let target = null;
   const PHONE = /(\+?234|0)[\s-]?[789][01]\d([\s-]?\d){7}/;
@@ -230,11 +238,38 @@ export function initMandates() {
     const bad = PHONE.test(v) ? "phone number" : EMAIL.test(v) ? "email address" : "";
     const name = first(form.name.value) || "the candidate";
     noteErr.hidden = !bad;
-    noteErr.innerHTML = bad ? `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#b42318" /><path d="M10 5.5v5.5M10 13.5v1" stroke="#fff" stroke-width="2" stroke-linecap="round" /></svg>Remove the ${bad} to send. We share ${esc(name)}’s contact details only after they agree.` : "";
+    noteErr.innerHTML = bad ? `${ALERT}Remove the ${bad} to send. We share ${esc(name)}’s contact details only after they agree.` : "";
     form.note.closest(".sc-field").classList.toggle("is-invalid", !!bad);
     form.note.toggleAttribute("aria-invalid", !!bad);
-    send.disabled = !!bad;
+    noteBad = !!bad;
+    send.disabled = noteBad || dupBad;
     return !bad;
+  }
+  /* S6: the same person already referred for this role, by another scout (theirs counts) or by you */
+  function checkDup() {
+    const email = form.email.value.trim().toLowerCase();
+    const nm = form.name.value.trim().replace(/\s+/g, " ").toLowerCase();
+    const same = (o) => o.mandate === target?.id && ((email && String(o.email || "").toLowerCase() === email) || (nm && o.name.toLowerCase() === nm));
+    const other = OTHER_SCOUTS_REFERRALS.find(same);
+    const mine = !other && referrals().find((r) => same(r) && r.status !== "withdrawn" && r.status !== "declined" && r.status !== "expired");
+    const hit = other || mine;
+    const viaEmail = hit && email && String(hit.email || "").toLowerCase() === email;
+    dupBad = !!hit;
+    dupErr.hidden = !hit;
+    if (hit) {
+      const p = PRON[hit.pron] || PRON.they;
+      dupErr.innerHTML = other
+        ? `${ALERT}${esc(hit.name)} has already been referred for this role. Another scout referred ${p.him} first, so their referral counts.`
+        : `${ALERT}<span>You already referred ${esc(hit.name)} for this role. <a href="/scout/referral.html?id=${hit.id}">View referral</a></span>`;
+    } else dupErr.innerHTML = "";
+    [form.email, form.name].forEach((i) => {
+      const on = !!hit && (i === form.email ? viaEmail : !viaEmail);
+      i.closest(".sc-field").classList.toggle("is-invalid", on);
+      i.toggleAttribute("aria-invalid", on);
+      if (on) i.setAttribute("aria-describedby", "sc-dup-err"); else i.removeAttribute("aria-describedby");
+    });
+    send.disabled = noteBad || dupBad;
+    return !hit;
   }
   function openRefer(m, from) {
     target = m;
@@ -246,6 +281,8 @@ export function initMandates() {
     $("[data-refer-sub]").textContent = `${m.role} · ${m.seenAs} · ${naira(m.bounty)} bounty`;
     $("[data-refer-bounty]").textContent = `${naira(m.bounty)} bounty`;
     noteErr.hidden = true;
+    dupErr.hidden = true;
+    noteBad = dupBad = false;
     send.disabled = false;
     personal();
     dlg.showModal();
@@ -276,10 +313,12 @@ export function initMandates() {
       e.target.removeAttribute("aria-invalid");
     }
     if (e.target === form.consent) form.consent.closest(".sc-consent").classList.remove("is-invalid");
+    if (e.target === form.name || e.target === form.email) checkDup();
   });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!checkNote()) return form.note.focus();
+    if (!checkDup()) return (dupErr.closest("fieldset").querySelector(".is-invalid input") || form.email).focus();
     const bad = [];
     form.querySelectorAll("input[required]:not([type=checkbox])").forEach((i) => {
       const ok = i.type === "email" ? EMAIL.test(i.value.trim()) : i.value.trim() !== "";
@@ -326,9 +365,17 @@ export function initMandates() {
   }
 
   draw();
-  if (params.has("refer") && isApproved()) {
+  if (params.has("refer") && isApproved() && !["suspended", "appealed", "denied"].includes(loadAccount().suspension)) {
     const m = mandates().find((x) => x.id === current);
     if (m && !m.closed) openRefer(m, $("[data-refer-open]"));
+    /* S6-01 preview only: Figma's sample candidate is already filled in. Nothing is prefilled otherwise. */
+    if (params.has("dup") && showPicker() && dlg.open) {
+      Object.entries({ name: "Samuel Eke", email: "samuel.eke@yahoo.com", phone: "0803 117 2290", current: "Treasury Analyst, commercial bank", link: "linkedin.com/in/samuel-eke", note: "Treasury analyst, 6 years. Strong on FX." }).forEach(([k, v]) => (form[k].value = v));
+      form.consent.checked = true;
+      personal();
+      checkNote();
+      checkDup();
+    }
   }
   const sentId = params.get("sent");
   if (sentId) {
@@ -337,7 +384,7 @@ export function initMandates() {
   }
   if (showPicker()) {
     const acc = loadAccount();
-    const now = params.has("refer") ? "s3-01" : sentId ? "s3-02" : full ? "s2-01a" : { referred: "s2-01b", closed: "s2-02", empty: "s2-03" }[acc.frame] || (status() === "approved" ? "s2-01" : "");
+    const now = params.has("dup") ? "s6-01" : params.has("refer") ? "s3-01" : sentId ? "s3-02" : full ? "s2-01a" : { referred: "s2-01b", closed: "s2-02", empty: "s2-03" }[acc.frame] || (status() === "approved" ? "s2-01" : "");
     addPicker(MANDATE_FRAMES, now);
   }
 }

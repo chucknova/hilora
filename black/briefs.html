@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/bk-head.html -->
+    <title>Your briefs · HILORA BLACK</title>
+    <meta name="description" content="Your confidential searches with HILORA BLACK: brief, quote, payment, search and shortlist." />
+  </head>
+  <body data-page="bk-briefs" class="bk">
+    <a href="#main" class="bk-skip">Skip to main content</a>
+    <!-- ============ J15-05 your briefs (05a empty, 05b with a draft), J15-01 request a briefing, J15-01a missing details, success modal ============ -->
+    <div class="bk-app">
+      <!-- @include partials/bk-sidebar.html -->
+
+      <main class="bk-main" id="main" tabindex="-1">
+        <header class="bk-top">
+          <h1>Your briefs</h1>
+          <div class="bk-top__actions">
+            <button type="button" class="bk-btn" data-new data-top-new>Request a briefing</button>
+            <button type="button" class="bk-iconbtn" aria-label="Search" data-parked><img src="/assets/black/f1/search.svg" alt="" /></button>
+            <button type="button" class="bk-iconbtn bk-iconbtn--bell" aria-label="Notifications, you have new ones" data-parked><img src="/assets/black/f1/bell.svg" alt="" /></button>
+          </div>
+        </header>
+
+        <div class="bk-tabs" data-tabs>
+          <div class="bk-tabs__list" role="tablist" aria-label="Briefs"></div>
+          <label class="bk-sort"><span class="sr-only">Sort briefs</span>
+            <select data-sort>
+              <option value="latest">Sort: Latest</option>
+              <option value="oldest">Sort: Oldest</option>
+              <option value="needs">Sort: Needs you first</option>
+            </select>
+            <img src="/assets/black/f1/chev-down.svg" alt="" />
+          </label>
+        </div>
+
+        <div class="bk-body">
+          <ul class="bk-list" data-list role="list"></ul>
+          <section class="bk-empty" data-empty hidden aria-labelledby="bk-empty-t">
+            <div class="bk-empty__tile" aria-hidden="true"><img src="/assets/black/f1/brief.svg" alt="" /></div>
+            <h2 id="bk-empty-t">No briefs yet</h2>
+            <p>Tell us about a senior role. Your search lead calls you within a working day.</p>
+            <button type="button" class="bk-btn" data-new>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12" /></svg>
+              Request a briefing
+            </button>
+          </section>
+          <p class="bk-foot" data-foot>Briefs are only visible to you and the Hilora team working on them.</p>
+        </div>
+      </main>
+    </div>
+
+    <!-- J15-01 / J15-01a: Request a briefing -->
+    <dialog class="bk-dlg bk-dlg--drawer" id="bk-brief" aria-labelledby="bk-brief-t">
+      <form novalidate data-form>
+        <div class="bk-dlg__head">
+          <h2 id="bk-brief-t">Request a briefing</h2>
+          <button type="button" class="bk-x" aria-label="Close" data-close><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="bk-dlg__body">
+          <div class="bk-form">
+            <div class="bk-form__fields">
+              <div class="bk-row">
+                <div class="bk-field">
+                  <label for="f-title">Role title</label>
+                  <input class="bk-input" id="f-title" name="title" autocomplete="off" placeholder="e.g. Chief Financial Officer" aria-describedby="e-title" />
+                  <p class="bk-err" id="e-title" hidden>Add the role title</p>
+                </div>
+                <div class="bk-field">
+                  <label for="f-seniority">Seniority</label>
+                  <div class="bk-select">
+                    <select class="bk-input" id="f-seniority" name="seniority" aria-describedby="e-seniority"></select>
+                    <img src="/assets/black/f1/chevd.svg" alt="" />
+                  </div>
+                  <p class="bk-err" id="e-seniority" hidden>Choose a seniority</p>
+                </div>
+              </div>
+              <div class="bk-row">
+                <div class="bk-field">
+                  <label for="f-reports">Reports to <span>(optional)</span></label>
+                  <input class="bk-input" id="f-reports" name="reportsTo" autocomplete="off" />
+                </div>
+                <div class="bk-field">
+                  <label for="f-location">Location</label>
+                  <input class="bk-input" id="f-location" name="location" autocomplete="off" placeholder="e.g. Ikoyi, Lagos" aria-describedby="e-location" />
+                  <p class="bk-err" id="e-location" hidden>Add the location</p>
+                </div>
+              </div>
+              <div class="bk-row">
+                <div class="bk-field">
+                  <label for="f-salary">Salary band (annual)</label>
+                  <input class="bk-input" id="f-salary" name="salary" autocomplete="off" placeholder="e.g. ₦120m to ₦160m" aria-describedby="e-salary" />
+                  <p class="bk-err" id="e-salary" hidden>Add a salary band. A rough range is fine.</p>
+                </div>
+                <div class="bk-field">
+                  <label for="f-deadline-btn">Deadline <span>(optional)</span></label>
+                  <div class="bk-date">
+                    <button type="button" class="bk-input is-empty" id="f-deadline-btn" data-date-btn>Choose a date</button>
+                    <input type="date" name="deadline" tabindex="-1" aria-hidden="true" data-date />
+                    <img src="/assets/black/f1/cal.svg" alt="" />
+                  </div>
+                </div>
+              </div>
+              <div class="bk-field">
+                <label for="f-bring">What this person must bring</label>
+                <textarea class="bk-input" id="f-bring" name="bring" rows="3" aria-describedby="e-bring"></textarea>
+                <p class="bk-err" id="e-bring" hidden>Say what this person must bring</p>
+              </div>
+            </div>
+
+            <fieldset class="bk-conf" aria-describedby="e-conf">
+              <legend class="bk-q">How confidential is this search?</legend>
+              <div data-conf class="bk-conf" style="gap:10px"></div>
+              <p class="bk-err" id="e-conf" hidden>Choose how confidential this search is</p>
+            </fieldset>
+
+            <div class="bk-jd" role="group" aria-labelledby="bk-jd-t">
+              <p class="bk-q" id="bk-jd-t">Job description <span>(optional, PDF)</span></p>
+              <div data-jd></div>
+              <input type="file" accept="application/pdf,.pdf" hidden data-jd-input />
+              <p class="bk-err" id="e-jd" hidden>Upload a PDF under 10 MB</p>
+            </div>
+
+            <fieldset class="bk-repl">
+              <legend class="bk-q">Is this a replacement for someone in the role now?</legend>
+              <div class="bk-seg">
+                <label><input type="radio" name="replacement" value="no" />No</label>
+                <label><input type="radio" name="replacement" value="yes" />Yes</label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+        <div class="bk-dlg__foot">
+          <button type="button" class="bk-btn bk-btn--line" data-save-draft>Save draft</button>
+          <button type="submit" class="bk-btn"><img src="/assets/black/f1/send.svg" width="18" height="18" alt="" />Send confidential brief</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- success: the brief is with the search lead -->
+    <dialog class="bk-dlg bk-dlg--sent" id="bk-sent" aria-labelledby="bk-sent-t">
+      <button type="button" class="bk-x" aria-label="Close" data-close-sent><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button>
+      <div class="bk-lead"><img src="/assets/black/f1/lead-damilola.jpg" width="120" height="120" alt="" /><img class="bk-lead__v" src="/assets/black/f1/verified.svg" alt="" /></div>
+      <div>
+        <h2 id="bk-sent-t">Your brief is with Damilola, your search lead</h2>
+        <p data-sent-text></p>
+      </div>
+      <div class="bk-dlg__acts">
+        <a class="bk-btn" data-sent-view href="/black/briefs.html" style="background:#12141c">View Brief</a>
+        <button type="button" class="bk-btn bk-btn--line" data-close-sent style="color:#0d0d5e;border-color:#c4cad6">Back to my briefs</button>
+      </div>
+    </dialog>
+  </body>
+</html>

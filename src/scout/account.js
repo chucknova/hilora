@@ -13,11 +13,15 @@
  *   referrals  list of referrals (see data.js REFERRALS); missing = the sample
  *   closedNow  mandate ids closed to new referrals in a preview (S2-02)
  *   noMandates true in the S2-03 preview: no open mandates
+ *   payout     the payout account saved on S5: { bank, short, last4, name }. Missing = Access Bank •••• 5432 when the checklist's payout step is done, else none
+ *   payoutState S5-05 preview: "failed" (a payout came back), "retrying" after the account is changed
+ *   suspension S7: "suspended" | "appealed" (appeal sent) | "upheld" (appeal won, banner shows until closed) | "denied" (appeal lost). Missing = not suspended
+ *   appeal     { text, file, sent } kept when an appeal is sent
  *   frame      the last preview preset picked (for the Preview state picker)
  *
  * A fresh session counts as Bisola Adebayo, an approved scout with the sample
  * referrals in data.js (two in progress, three hired, five closed).
- * Preview flag ?scout=review|approved|ready|declined|active|referred|none|empty|closed
+ * Preview flag ?scout=review|approved|ready|declined|active|referred|none|empty|closed|suspended|appealed|upheld|notupheld
  * puts that state in first, then drops the flag from the address.
  */
 import { REFERRALS, CHINEDU } from "./data.js";
@@ -38,6 +42,7 @@ export function saveAccount(patch) {
 }
 
 export const status = () => loadAccount().status || "approved";
+export const suspension = () => loadAccount().suspension;
 export const isApproved = () => status() === "approved";
 export const referrals = () => structuredClone(loadAccount().referrals || REFERRALS);
 /* change one referral (withdraw, resend a link) and keep the rest as they are */
@@ -63,6 +68,10 @@ const PRESETS = {
   declined: { status: "declined", sent: "2026-12-11", reason: "Your CIPM membership number doesn’t match our records. Check it and send it again.", checklist: { payout: false, rules: false }, referrals: [], welcomed: false, closedNow: [] },
   active: { status: "approved", checklist: null, referrals: null, welcomed: true, closedNow: [] },
   referred: { status: "approved", checklist: null, referrals: [...REFERRALS, CHINEDU], welcomed: true, closedNow: [] },
+  suspended: { status: "approved", checklist: null, referrals: null, welcomed: true, closedNow: [], suspension: "suspended" },
+  appealed: { status: "approved", checklist: null, referrals: null, welcomed: true, closedNow: [], suspension: "appealed", appeal: { text: "I didn’t name the company.", sent: "2026-12-16" } },
+  upheld: { status: "approved", checklist: null, referrals: [...REFERRALS, CHINEDU], welcomed: true, closedNow: [], suspension: "upheld" },
+  notupheld: { status: "approved", checklist: null, referrals: null, welcomed: true, closedNow: [], suspension: "denied" },
   closed: { status: "approved", checklist: null, referrals: null, welcomed: true, closedNow: ["treasury"] },
   none: { status: "approved", checklist: null, referrals: [], welcomed: true, closedNow: [] },
   empty: { status: "approved", checklist: null, referrals: [], welcomed: true, closedNow: [], noMandates: true },
@@ -80,6 +89,10 @@ export function applyPreview() {
   const acc = { ...loadAccount(), ...patch };
   Object.keys(acc).forEach((k) => acc[k] === undefined && delete acc[k]);
   if (preset.checklist === null) delete acc.checklist;
+  delete acc.payout; /* a preset starts the payout account fresh (S5) */
+  delete acc.payoutState;
+  if (!preset.suspension) delete acc.suspension; /* S7 */
+  if (!preset.appeal) delete acc.appeal;
   try { sessionStorage.setItem(KEY, JSON.stringify(acc)); } catch {}
   params.delete("scout");
   const q = params.toString();

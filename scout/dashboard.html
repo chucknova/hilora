@@ -29,5 +29,44 @@
         </div>
       </main>
     </div>
+
+    <!-- S7-02 / S7-02a appeal your suspension -->
+    <dialog class="em-modal sc-appeal" aria-labelledby="sc-ap-h" aria-describedby="sc-ap-t" data-appeal>
+      <form novalidate data-appeal-form>
+        <div class="em-modal__head">
+          <h2 id="sc-ap-h">Appeal your suspension</h2>
+          <button type="button" class="em-modal__close" aria-label="Close" data-appeal-close><img src="/assets/scout/s4/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="em-modal__body sc-appeal__body">
+          <p class="sc-appeal__intro" id="sc-ap-t">Tell us what happened. We’ll look again and email you our decision.</p>
+          <label class="sc-appeal__field"><span>What happened</span><textarea name="what" rows="3" placeholder="Add anything that helps, like messages you sent." data-appeal-text></textarea></label>
+          <input id="sc-ap-file" type="file" accept="application/pdf,image/jpeg,image/png" class="sr-only" data-appeal-input />
+          <div class="sc-drop" data-drop>
+            <span class="sc-drop__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0d0d5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V5M8 8.5l4-4 4 4M5 15v3.5h14V15" /></svg></span>
+            <p class="sc-drop__title">Upload evidence</p>
+            <p class="sc-drop__or">or choose a file from your device</p>
+            <p class="sc-drop__hint">PDF, JPG or PNG, up to 10 MB</p>
+            <label for="sc-ap-file" class="em-btn em-btn--ghost">Choose file</label>
+          </div>
+          <div class="bz-file" hidden data-appeal-file>
+            <span class="bz-file__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3.5" width="13" height="13" rx="1.5" /><path d="M4 7v12a1.5 1.5 0 0 0 1.5 1.5H17" /><path d="M10 12V8h1.6a1.3 1.3 0 0 1 0 2.6H10M14.5 12V8h2.5M14.5 10h2" /></svg></span>
+            <span class="bz-file__text" aria-live="polite">
+              <strong data-file-name></strong>
+              <span class="bz-file__meta"><span data-file-size></span><span class="bz-file__ok is-drawn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Uploaded</span></span>
+            </span>
+            <span class="bz-file__actions">
+              <a href="#" class="bz-btn bz-btn--ghost bz-btn--sm" data-file-view>View</a>
+              <label for="sc-ap-file" class="bz-btn bz-btn--ghost bz-btn--sm">Replace</label>
+            </span>
+            <span class="bz-file__bar" aria-hidden="true"><i></i></span>
+          </div>
+          <p class="sc-appeal__err" role="alert" data-appeal-err hidden></p>
+        </div>
+        <div class="em-modal__foot">
+          <button type="button" class="em-btn em-btn--ghost" data-appeal-close>Cancel</button>
+          <button type="submit" class="em-btn" disabled data-appeal-send>Send appeal</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>

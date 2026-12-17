@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/bk-head.html -->
+    <title>Pay for your search · HILORA BLACK</title>
+    <meta name="description" content="Pay for your HILORA BLACK search by bank transfer, card or USD wire. The seven-day clock starts when payment clears." />
+  </head>
+  <body data-page="bk-pay" class="bk">
+    <a href="#main" class="bk-skip">Skip to main content</a>
+    <!-- ============ J15-04 pay, 04a card, 04b USD wire, 04c confirming transfer, 04d card declined, 04f account credit ============ -->
+    <header class="bk-pay-head">
+      <a href="/black/briefs.html" class="bk-pay-head__logo" aria-label="Hilora BLACK, back to your briefs"><img src="/assets/black/f2/logo-dark.svg" width="130" height="42" alt="" /><span class="bk-tag bk-tag--dark">BLACK</span></a>
+      <p class="bk-pay-head__secure"><img src="/assets/black/f2/lock.svg" width="16" height="16" alt="" />Secure checkout</p>
+    </header>
+
+    <main class="bk-pay" id="main" tabindex="-1">
+      <div class="bk-checkout">
+        <section class="bk-sum" aria-label="Summary">
+          <p class="bk-sum__due">DUE TODAY</p>
+          <p class="bk-sum__amt" data-amt></p>
+          <p class="bk-sum__what" data-what></p>
+          <dl class="bk-sum__rows" data-sum-rows></dl>
+          <p class="bk-sum__clock"><img src="/assets/black/f2/dot-coral.svg" width="8" height="8" alt="" /><span>Shortlist due 7 working days after your payment clears</span></p>
+        </section>
+
+        <section class="bk-payin" data-view="pay" aria-labelledby="pay-h">
+          <h1 id="pay-h">How would you like to pay?</h1>
+
+          <label class="bk-credit" data-credit hidden>
+            <input type="checkbox" data-use-credit />
+            <span class="bk-credit__box" aria-hidden="true"><img src="/assets/black/f2/box-tick.svg" width="14" height="14" alt="" /></span>
+            <span class="bk-credit__t"><strong>Use your account credit</strong><small data-credit-note></small></span>
+            <span class="bk-credit__amt" data-credit-amt></span>
+          </label>
+
+          <div class="bk-alert bk-alert--sm" data-declined role="alert" hidden>
+            <span class="bk-alert__icon" aria-hidden="true">!</span>
+            <div><h2>Your card was declined</h2><p>You weren’t charged. Try another card, or pay by bank transfer.</p></div>
+          </div>
+
+          <fieldset class="bk-methods">
+            <legend class="sr-only">Payment method</legend>
+            <label class="bk-method"><input type="radio" name="method" value="bank" /><span><img src="/assets/black/f2/m-bank.svg" width="18" height="18" alt="" />Bank transfer</span></label>
+            <label class="bk-method"><input type="radio" name="method" value="card" /><span><img src="/assets/black/f2/m-card.svg" width="18" height="18" alt="" />Card</span></label>
+            <label class="bk-method"><input type="radio" name="method" value="wire" /><span><img src="/assets/black/f2/m-globe.svg" width="18" height="18" alt="" />USD wire</span></label>
+          </fieldset>
+          <p class="bk-err" id="m-err" hidden>Choose how you would like to pay</p>
+
+          <div data-panel="bank" hidden>
+            <dl class="bk-bank" data-bank-rows></dl>
+            <button type="button" class="bk-btn bk-btn--block" data-sent="bank">I’ve made the transfer</button>
+          </div>
+          <div data-panel="card" hidden>
+            <div class="bk-cardbox"><img src="/assets/black/f2/m-card.svg" width="18" height="18" alt="" /><div><strong>Pay with your card in Paystack’s secure window</strong><p>Visa, Mastercard and Verve. Your search starts as soon as the payment goes through.</p></div></div>
+            <button type="button" class="bk-btn bk-btn--block" data-card-go>Continue to pay</button>
+            <p class="bk-secure"><img src="/assets/black/f2/lock.svg" width="14" height="14" alt="" />Opens Paystack’s secure window. Hilora never sees your card details.</p>
+          </div>
+          <div data-panel="wire" hidden>
+            <dl class="bk-bank" data-wire-rows></dl>
+            <p class="bk-wirenote">Wire fees are paid by the sender. Funds usually arrive in 2 to 3 working days.</p>
+            <button type="button" class="bk-btn bk-btn--block" data-sent="wire">I’ve sent the wire</button>
+          </div>
+          <p class="bk-invoice" data-invoice hidden><button type="button" data-parked><img src="/assets/black/f2/download.svg" width="18" height="18" alt="" /><span>Download invoice</span></button></p>
+        </section>
+
+        <section class="bk-payin" data-view="pending" aria-labelledby="pend-h" hidden>
+          <p><span class="bk-pill bk-pill--warn">Payment pending</span></p>
+          <h1 id="pend-h" data-pend-title>We’re confirming your transfer</h1>
+          <p class="bk-pend__text" data-pend-text></p>
+          <dl class="bk-bank bk-bank--sum" data-pend-rows></dl>
+          <a class="bk-btn bk-btn--block" data-back href="/black/briefs.html">Back to your brief</a>
+          <p class="bk-pend__help">Something wrong? <a href="/black/messages.html" data-msg>Message Damilola</a></p>
+        </section>
+      </div>
+    </main>
+
+    <dialog class="bk-dlg bk-dlg--modal" id="bk-paystack" aria-labelledby="bk-paystack-t">
+      <div class="bk-dlg__head"><h2 id="bk-paystack-t">Paystack’s secure window</h2><button type="button" class="bk-x" aria-label="Close" data-close><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button></div>
+      <div class="bk-dlg__body"><p class="bk-hint" style="margin:0">This stands in for Paystack in the prototype. In the live product Paystack asks for the card, and Hilora never sees it. Pick what happens next.</p></div>
+      <div class="bk-dlg__foot"><button type="button" class="bk-btn bk-btn--line" data-card-fail>Card is declined</button><button type="button" class="bk-btn" data-card-ok>Card is approved</button></div>
+    </dialog>
+  </body>
+</html>

@@ -128,7 +128,7 @@ export function initReferral() {
       </div>
     </section>
 
-    <a href="#" class="sc-lcard" data-parked><span><strong>${esc(bt)}</strong><span>${esc(bs)}</span></span>${chev("chev-right")}</a>
+    <a href="/scout/payouts.html" class="sc-lcard"><span><strong>${esc(bt)}</strong><span>${esc(bs)}</span></span>${chev("chev-right")}</a>
     ${help}`;
 
   /* ---------- Referral details (S4-02d) ---------- */

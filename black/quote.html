@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/bk-head.html -->
+    <title>Your quote · HILORA BLACK</title>
+    <meta name="description" content="Your fixed quote for the search: what it includes, the seven-day promise, and how to accept it." />
+  </head>
+  <body data-page="bk-quote" class="bk">
+    <a href="#main" class="bk-skip">Skip to main content</a>
+    <!-- ============ J15-03 quote, 03a request changes, 03b decline, 03c expired ============ -->
+    <div class="bk-app">
+      <!-- @include partials/bk-sidebar.html -->
+
+      <main class="bk-main" id="main" tabindex="-1">
+        <header class="bk-top">
+          <div class="bk-top__left">
+            <a href="/black/briefs.html" class="bk-back" aria-label="Back to your briefs"><img src="/assets/black/f2/back.svg" width="20" height="20" alt="" /></a>
+            <div>
+              <h1>Your quote</h1>
+              <p class="bk-top__sub" data-sub></p>
+            </div>
+          </div>
+          <div class="bk-top__actions">
+            <button type="button" class="bk-iconbtn" aria-label="Search" data-parked><img src="/assets/black/f1/search.svg" alt="" /></button>
+            <button type="button" class="bk-iconbtn bk-iconbtn--bell" aria-label="Notifications, you have new ones" data-parked><img src="/assets/black/f1/bell.svg" alt="" /></button>
+          </div>
+        </header>
+
+        <div class="bk-body">
+          <div class="bk-alert" data-expired-alert role="alert" hidden>
+            <span class="bk-alert__icon" aria-hidden="true">!</span>
+            <div><h2 data-expired-title></h2><p>Ask <span data-lead-first>Damilola</span> for a new one. The fee may change.</p></div>
+          </div>
+          <div class="bk-info" data-changes-note hidden>
+            <p><strong>You asked for changes.</strong> <span data-lead-first2>Damilola</span> will reply within a working day, usually with a revised quote.</p>
+          </div>
+
+          <div class="bk-cols">
+            <section class="bk-card bk-qsum" aria-labelledby="q-name" data-summary>
+              <div class="bk-qsum__name"><h2 id="q-name">Executive search</h2><span class="bk-pill bk-pill--ok" data-state-pill>Quote ready</span></div>
+              <div class="bk-cur" role="group" aria-label="Show the quote in">
+                <button type="button" data-cur="NGN" aria-pressed="true">₦ NGN</button>
+                <button type="button" data-cur="USD" aria-pressed="false">$ USD</button>
+              </div>
+              <div class="bk-price"><p class="bk-price__n" data-price aria-live="polite"></p><p class="bk-price__c" data-price-cap></p></div>
+              <p class="bk-valid" data-valid><span class="bk-valid__dot" aria-hidden="true"></span><span data-valid-text></span></p>
+              <ul class="bk-incl" role="list">
+                <li>Market mapping and direct approach</li>
+                <li>Credential checks and 2 references each</li>
+                <li>3 to 5 consenting candidates by day 7</li>
+                <li>Interview scheduling until you make an offer</li>
+              </ul>
+              <div data-live-only>
+                <label class="bk-check"><input type="checkbox" data-terms aria-describedby="q-terms-err" /><span class="bk-check__box" aria-hidden="true"><img src="/assets/black/f2/box-tick.svg" width="14" height="14" alt="" /></span><span>I accept the search terms</span></label>
+                <p class="bk-err" id="q-terms-err" hidden>Accept the search terms to continue</p>
+                <div class="bk-qsum__acts">
+                  <button type="button" class="bk-btn" data-accept>Accept and pay</button>
+                  <button type="button" class="bk-btn bk-btn--line" data-open-changes>Request changes</button>
+                </div>
+              </div>
+              <div data-expired-only hidden>
+                <button type="button" class="bk-btn" data-new-quote style="width:100%">Request a new quote</button>
+              </div>
+            </section>
+
+            <section class="bk-card bk-qdet" aria-label="Quote and brief details">
+              <h2>Quote details</h2>
+              <dl class="bk-rows" data-quote-rows></dl>
+              <h2>Your brief</h2>
+              <dl class="bk-rows bk-rows--brief" data-brief-rows></dl>
+              <p class="bk-decline" data-live-only2>Not going ahead? <button type="button" data-open-decline>Decline quote</button></p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 03a request changes -->
+    <dialog class="bk-dlg bk-dlg--modal" id="bk-changes" aria-labelledby="bk-changes-t">
+      <form novalidate data-changes-form>
+        <div class="bk-dlg__head"><h2 id="bk-changes-t">Request changes to the quote</h2><button type="button" class="bk-x" aria-label="Close" data-close><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button></div>
+        <div class="bk-dlg__body">
+          <div class="bk-field">
+            <label for="chg-text">What would you like to change?</label>
+            <textarea class="bk-input" id="chg-text" rows="4" aria-describedby="chg-hint chg-err"></textarea>
+            <p class="bk-err" id="chg-err" hidden>Tell us what you would like to change</p>
+          </div>
+          <p class="bk-hint" id="chg-hint">Damilola will reply within a working day, usually with a revised quote.</p>
+        </div>
+        <div class="bk-dlg__foot"><button type="button" class="bk-btn bk-btn--line" data-close>Cancel</button><button type="submit" class="bk-btn">Send request</button></div>
+      </form>
+    </dialog>
+
+    <!-- 03b decline -->
+    <dialog class="bk-dlg bk-dlg--modal" id="bk-decline" aria-labelledby="bk-decline-t">
+      <form novalidate data-decline-form>
+        <div class="bk-dlg__head bk-dlg__head--sub">
+          <div><h2 id="bk-decline-t">Decline this quote?</h2><p>You won’t be charged, and <span data-lead-first3>Damilola</span> won’t start the search.</p></div>
+          <button type="button" class="bk-x" aria-label="Close" data-close><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="bk-dlg__body">
+          <fieldset class="bk-conf">
+            <legend class="bk-q bk-q--sm">Why are you declining? (optional)</legend>
+            <div class="bk-conf" style="gap:8px">
+              <label class="bk-opt bk-opt--line"><input type="radio" name="why" value="The budget changed" /><span class="bk-opt__radio" aria-hidden="true"></span><span class="bk-opt__t">The budget changed</span></label>
+              <label class="bk-opt bk-opt--line"><input type="radio" name="why" value="We’ll fill the role another way" /><span class="bk-opt__radio" aria-hidden="true"></span><span class="bk-opt__t">We’ll fill the role another way</span></label>
+              <label class="bk-opt bk-opt--line"><input type="radio" name="why" value="The fee is too high" /><span class="bk-opt__radio" aria-hidden="true"></span><span class="bk-opt__t">The fee is too high</span></label>
+              <label class="bk-opt bk-opt--line"><input type="radio" name="why" value="Something else" /><span class="bk-opt__radio" aria-hidden="true"></span><span class="bk-opt__t">Something else</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="bk-dlg__foot"><button type="button" class="bk-btn bk-btn--line" data-close>Keep quote</button><button type="submit" class="bk-btn bk-btn--danger">Decline quote</button></div>
+      </form>
+    </dialog>
+  </body>
+</html>

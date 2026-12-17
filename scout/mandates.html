@@ -41,7 +41,7 @@
       </main>
     </div>
 
-    <!-- ============ S3-01 / S3-03 REFER A CANDIDATE (side panel) ============ -->
+    <!-- ============ S3-01 / S3-03 / S6-01 REFER A CANDIDATE (side panel; S6 = already referred) ============ -->
     <dialog class="sc-refer" aria-labelledby="sc-refer-h" data-refer>
       <form class="sc-refer__form" novalidate data-refer-form>
         <div class="sc-refer__head">
@@ -59,6 +59,7 @@
               <label class="sc-field"><span class="sc-field__label">Email</span><input name="email" type="email" autocomplete="off" required /><span class="sc-field__err" data-err hidden>Enter an email address like name@example.com.</span></label>
               <label class="sc-field"><span class="sc-field__label">Phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="off" required /><span class="sc-field__err" data-err hidden>Enter their phone number.</span></label>
             </div>
+            <p class="sc-refer__block" id="sc-dup-err" role="alert" data-dup-err hidden></p>
             <label class="sc-field"><span class="sc-field__label">Current role</span><input name="current" autocomplete="off" required /><span class="sc-field__err" data-err hidden>Enter their current role.</span></label>
             <label class="sc-field"><span class="sc-field__label">CV or profile link</span><input name="link" autocomplete="off" required /><span class="sc-field__err" data-err hidden>Add a link to their CV or profile.</span></label>
             <label class="sc-field"><span class="sc-field__label">Why they fit (optional)</span><textarea name="note" rows="3" aria-describedby="sc-note-err" data-note></textarea></label>

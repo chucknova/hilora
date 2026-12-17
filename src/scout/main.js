@@ -7,6 +7,10 @@
  *   sc-dashboard  S0-01 to S0-04 dashboard (dashboard.js)
  *   sc-mandates   S2-01 to S2-03 mandates, S3-01 to S3-03 refer a candidate (mandates.js)
  *   sc-referrals  S4-01 to S4-01b, S4-07 your referrals (referrals.js)
+ *   sc-settings   S10-01 settings (settings.js)
+ *   sc-profile    S10-02 your profile (profile.js)
+ *   sc-rules      S10-03 scout rules (rules.js)
+ *   sc-payouts    S5-01 to S5-05 payouts and the payout account (payouts.js)
  *   sc-referral   S4-02 to S4-10 one referral: status, details, activity, withdraw (referral.js)
  * The signed-in shell reuses dash.css (pd-app) and the employer sidebar
  * styles (em.css); the application reuses the contractor's (business.css).
@@ -20,6 +24,7 @@ import "../styles/dash.css";
 import "../styles/em.css";
 import "../styles/em-home.css";
 import "../styles/em-mandates.css";
+import "../styles/settings.css";
 import "../styles/scout.css";
 import { applyPreview } from "./account.js";
 import { initShell } from "./shell.js";
@@ -28,6 +33,10 @@ import { initDashboard } from "./dashboard.js";
 import { initMandates } from "./mandates.js";
 import { initReferrals } from "./referrals.js";
 import { initReferral } from "./referral.js";
+import { initPayouts } from "./payouts.js";
+import { initSettings } from "./settings.js";
+import { initProfile } from "./profile.js";
+import { initRules } from "./rules.js";
 
 const page = document.body.dataset.page;
 applyPreview();
@@ -46,4 +55,16 @@ if (page === "sc-apply") {
 } else if (page === "sc-referral") {
   initShell("referrals");
   initReferral();
+} else if (page === "sc-payouts") {
+  initShell("payouts");
+  initPayouts();
+} else if (page === "sc-settings") {
+  initShell("settings");
+  initSettings();
+} else if (page === "sc-profile") {
+  initShell("profile");
+  initProfile();
+} else if (page === "sc-rules") {
+  initShell("profile");
+  initRules();
 }

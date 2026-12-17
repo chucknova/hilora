@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/sc-head.html -->
+    <title>Settings · Hilora Scouts</title>
+    <meta name="description" content="Your scout account, notifications and data." />
+  </head>
+  <body data-page="sc-settings">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ S10-01 SETTINGS ============ -->
+    <div class="pd-app">
+      <!-- @include partials/sc-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title">Settings</h1>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="ps-body">
+          <section class="ps-card" aria-labelledby="ps-account-title">
+            <h2 class="ps-card__title" id="ps-account-title">Account</h2>
+            <dl class="ps-fields">
+              <div class="ps-field"><dt>Email address</dt><dd data-account-email>bisola@talentbridge.ng</dd></div>
+              <div class="ps-field"><dt>Mobile number</dt><dd>+234 805 210 3398</dd></div>
+            </dl>
+            <div class="ps-line">
+              <div class="ps-line__copy">
+                <p class="ps-line__title">Password</p>
+                <p class="ps-line__sub">Last changed 10 December</p>
+              </div>
+              <button type="button" class="ps-btn" data-parked>Change password</button>
+            </div>
+          </section>
+
+          <section class="ps-card ps-card--list" aria-labelledby="ps-notify-title">
+            <h2 class="ps-card__title ps-card__title--bar" id="ps-notify-title">Notifications</h2>
+            <ul class="ps-prefs" role="list" data-prefs></ul>
+          </section>
+
+          <section class="ps-card" aria-labelledby="ps-data-title">
+            <h2 class="ps-card__title" id="ps-data-title">Your data</h2>
+            <div class="ps-line">
+              <div class="ps-line__copy">
+                <p class="ps-line__title">Download your data</p>
+                <p class="ps-line__sub" id="ps-download-sub">Your application, referrals and payouts, as a file. We email you a link.</p>
+              </div>
+              <button type="button" class="ps-btn" aria-describedby="ps-download-sub" data-download>Request download</button>
+            </div>
+            <div class="ps-line ps-line--rule">
+              <div class="ps-line__copy">
+                <p class="ps-line__title ps-line__title--danger">Delete your account</p>
+                <p class="ps-line__sub" id="ps-delete-sub">Closes your scout account. Bounties already due are still paid.</p>
+              </div>
+              <button type="button" class="ps-btn" aria-describedby="ps-delete-sub" data-delete-open>Delete account</button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- delete your account (no frame: same pattern as the professional side's P10-03) -->
+    <dialog class="em-modal sc-del" aria-labelledby="sc-del-h" aria-describedby="sc-del-t" data-delete-dialog>
+      <form novalidate data-delete-form>
+        <div class="em-modal__head">
+          <h2 id="sc-del-h">Delete your account?</h2>
+          <button type="button" class="em-modal__close" aria-label="Close" data-delete-close><img src="/assets/scout/s4/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="em-modal__body sc-appeal__body">
+          <p class="sc-appeal__intro" id="sc-del-t">This closes your scout account and withdraws your open referrals. Bounties already due are still paid. You can’t undo it.</p>
+          <label class="sc-appeal__field"><span>Type DELETE to confirm</span><input name="confirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="sc-del-err" /></label>
+          <p class="sc-appeal__err" id="sc-del-err" role="alert" hidden></p>
+        </div>
+        <div class="em-modal__foot">
+          <button type="button" class="em-btn em-btn--ghost" data-delete-close>Cancel</button>
+          <button type="submit" class="em-btn sc-del__yes">Delete my account</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

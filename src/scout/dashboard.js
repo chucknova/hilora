@@ -7,11 +7,14 @@
  *   S0-03  not approved    ?scout=declined  red banner, "Fix and resubmit"
  *   S0-04  dashboard       ?scout=referred  needs your attention, coming up
  *                          (?scout=active: the same without Chinedu's referral)
- * Nothing is stored here except closing the S0-02 banner (account key `welcomed`).
+ *   S7-01  suspended       ?scout=suspended   S7-02/02a add &appeal (&fill)  appealed (no frame): ?scout=appealed
+ *   S7-03  upheld          ?scout=upheld      S7-04 not upheld: ?scout=notupheld
+ * Stored here: closing the S0-02 banner (`welcomed`) and closing the S7-03 banner (`suspension`). The appeal is appeal.js.
  */
 import { loadAccount, saveAccount, status, referrals, checklist } from "./account.js";
 import { MANDATES, TODAY } from "./data.js";
 import { isLive, bountyOf, roleOf, linkEnds, started } from "./referral-model.js";
+import { initAppeal, decisionBy } from "./appeal.js";
 import { esc, addPicker, showPicker, fmt, addDays, addWorkingDays, naira, first, monthOf, dayOf, mandates } from "./shell.js";
 
 export const DASH_FRAMES = [
@@ -21,6 +24,12 @@ export const DASH_FRAMES = [
   ["declined", "S0-03 Dashboard · not approved", "/scout/dashboard.html?scout=declined"],
   ["referred", "S0-04 Dashboard", "/scout/dashboard.html?scout=referred"],
   ["active", "S0-04 Dashboard · before Chinedu", "/scout/dashboard.html?scout=active"],
+  ["suspended", "S7-01 Dashboard · suspended", "/scout/dashboard.html?scout=suspended"],
+  ["s7-02", "S7-02 Appeal", "/scout/dashboard.html?scout=suspended&appeal"],
+  ["s7-02a", "S7-02a Appeal · ready to send", "/scout/dashboard.html?scout=suspended&appeal&fill"],
+  ["appealed", "Appeal sent (no frame)", "/scout/dashboard.html?scout=appealed"],
+  ["upheld", "S7-03 Appeal upheld", "/scout/dashboard.html?scout=upheld"],
+  ["notupheld", "S7-04 Appeal not upheld", "/scout/dashboard.html?scout=notupheld"],
 ];
 
 const ICON = {
@@ -38,8 +47,21 @@ const ICON = {
 };
 
 export function initDashboard() {
+  render();
+  initAppeal(render);
+  if (showPicker()) {
+    const q = new URLSearchParams(location.search);
+    const acc = loadAccount();
+    const frame = q.has("appeal") && acc.suspension === "suspended" ? (q.has("fill") ? "s7-02a" : "s7-02") : acc.frame || (status() === "approved" && referrals().length ? "active" : status());
+    addPicker(DASH_FRAMES, frame);
+  }
+}
+
+function render() {
   const acc = loadAccount();
   const st = status();
+  const susp = acc.suspension; // S7: suspended | appealed | upheld | denied
+  const held = susp === "suspended" || susp === "appealed" || susp === "denied";
   const refs = referrals();
   const list = mandates();
   const open = list.filter((m) => !m.closed);
@@ -55,7 +77,21 @@ export function initDashboard() {
 
   /* ---------- banner ---------- */
   const banner = document.querySelector("[data-banner]");
-  if (st === "review") {
+  banner.innerHTML = "";
+  if (susp === "suspended") {
+    banner.innerHTML = `<div class="em-vb em-vb--declined sc-banner"><span class="em-vb__icon em-vb__icon--bad" aria-hidden="true">!</span><p class="em-vb__text"><span class="em-vb__title">Your scout account is suspended.</span><span class="em-vb__reason">You told a candidate which company a mandate was for. That breaks the scout rules.</span></p><button type="button" class="em-vb__fix" data-appeal-open>Appeal</button></div>`;
+  } else if (susp === "appealed") {
+    banner.innerHTML = `<div class="em-vb em-vb--review sc-banner"><span class="em-vb__icon sc-banner__clock">${ICON.clock}</span><p class="em-vb__text"><span class="em-vb__title">We’re reviewing your appeal. We’ll email you by ${fmt(decisionBy(acc))}.</span>Your account stays suspended until then. Your open referrals are on hold.</p></div>`;
+  } else if (susp === "upheld") {
+    banner.innerHTML = `<div class="em-vb em-vb--ok sc-banner"><span class="em-vb__icon em-vb__icon--ok">${ICON.tick}</span><p class="em-vb__text"><span class="em-vb__title">Your appeal was upheld. Your account is active again.</span>Your referrals are back in review. Thanks for sending the messages.</p><button type="button" class="em-vb__close" aria-label="Close this message" data-close-banner>${ICON.close}</button></div>`;
+    banner.querySelector("[data-close-banner]").addEventListener("click", () => {
+      saveAccount({ suspension: undefined });
+      banner.innerHTML = "";
+      document.querySelector("[data-hello]").closest("main").focus({ preventScroll: true });
+    });
+  } else if (susp === "denied") {
+    banner.innerHTML = `<div class="em-vb em-vb--declined sc-banner"><span class="em-vb__icon em-vb__icon--bad" aria-hidden="true">!</span><p class="em-vb__text"><span class="em-vb__title">We reviewed your appeal. Your account stays suspended.</span><span class="em-vb__reason">The candidate’s messages show the company was named. Bounties already paid aren’t affected.</span></p><a class="em-vb__fix" href="/scout/rules.html">Read the scout rules</a></div>`;
+  } else if (st === "review") {
     const by = addWorkingDays(acc.sent || TODAY, 3);
     banner.innerHTML = `<div class="em-vb em-vb--review sc-banner"><span class="em-vb__icon sc-banner__clock">${ICON.clock}</span><p class="em-vb__text"><span class="em-vb__title">Your scout application is in review. We’ll email you by ${fmt(by)}.</span>We’re checking your CIPM membership, ID and references, usually within 3 working days.</p><a class="em-vb__link" href="/scout/apply.html">View application</a></div>`;
   } else if (st === "declined") {
@@ -75,17 +111,33 @@ export function initDashboard() {
   const live = refs.filter(isLive);
   const stat = (icon, label, value, link, href, parked) =>
     `<li class="sc-stat"><p class="sc-stat__head"><span class="sc-stat__icon">${ICON[icon]}</span>${label}</p><p class="sc-stat__value">${value}</p><a class="sc-stat__link" href="${href}"${parked ? " data-parked" : ""}>${link}</a></li>`;
+  /* S7: while suspended each figure carries a line saying what happened to it instead of a link */
+  const note = (icon, label, value, text) =>
+    `<li class="sc-stat"><p class="sc-stat__head"><span class="sc-stat__icon">${ICON[icon]}</span>${label}</p><p class="sc-stat__value">${value}</p><p class="sc-stat__note">${text}</p></li>`;
   const sum = (rs) => rs.reduce((n, r) => n + bountyOf(r), 0);
-  document.querySelector("[data-stats]").innerHTML = [
-    stat("brief", "New mandates", open.length, "View mandates", "/scout/mandates.html"),
-    stat("referral", "Active referrals", live.length, "View referrals", "/scout/referrals.html"),
-    stat("earn", "Pending bounties", naira(sum(pending)), "View payouts", "#", true),
-    stat("done", "Paid to date", naira(sum(paid)), "View payouts", "#", true),
-  ].join("");
+  document.querySelector("[data-stats]").innerHTML = held
+    ? [
+        note("brief", "New mandates", '<span aria-hidden="true">–</span><span class="sr-only">None</span>', "Paused while suspended"),
+        note("referral", "Active referrals", live.length, susp === "denied" ? "Withdrawn from client review" : "On hold"),
+        note("earn", "Pending bounties", naira(susp === "denied" ? 0 : sum(pending)), susp === "denied" ? "Forfeited under the scout rules" : "Held until we decide your appeal"),
+        note("done", "Paid to date", naira(sum(paid)), "Not affected"),
+      ].join("")
+    : [
+        stat("brief", "New mandates", open.length, "View mandates", "/scout/mandates.html"),
+        stat("referral", "Active referrals", live.length, "View referrals", "/scout/referrals.html"),
+        stat("earn", "Pending bounties", naira(sum(pending)), "View payouts", "/scout/payouts.html"),
+        stat("done", "Paid to date", naira(sum(paid)), "View payouts", "/scout/payouts.html"),
+      ].join("");
 
   /* ---------- columns ---------- */
   const cols = document.querySelector("[data-cols]");
-  if (active) {
+  cols.classList.toggle("sc-cols--one", held);
+  if (held) {
+    const empty = susp === "denied"
+      ? ["Referrals are closed", "You can’t refer anyone from this account. Your open referrals were withdrawn from client review."]
+      : ["Referrals are paused", "You can’t refer anyone while your account is suspended. Your open referrals are on hold until we decide your appeal."];
+    cols.innerHTML = `<section class="sc-card sc-empty" aria-labelledby="sc-refs-h"><h2 class="sc-card__head" id="sc-refs-h">Your referrals</h2><div class="sc-empty__body"><span class="sc-empty__icon">${ICON.inbox}</span><p class="sc-empty__title">${empty[0]}</p><p class="sc-empty__text">${empty[1]}</p></div></section>`;
+  } else if (active) {
     cols.innerHTML = needsCard(refs, open, byId) + comingUp(refs, byId);
   } else {
     const empty = st === "declined"
@@ -95,8 +147,6 @@ export function initDashboard() {
         : ["No referrals yet", "Once you’re approved, pick a mandate and refer someone you know. Their progress shows here."];
     cols.innerHTML = `<section class="sc-card sc-empty" aria-labelledby="sc-refs-h"><h2 class="sc-card__head" id="sc-refs-h">Your referrals</h2><div class="sc-empty__body"><span class="sc-empty__icon">${ICON.inbox}</span><p class="sc-empty__title">${empty[0]}</p><p class="sc-empty__text">${empty[1]}</p></div></section>${setupCard(st, check)}`;
   }
-
-  if (showPicker()) addPicker(DASH_FRAMES, acc.frame || (active ? "active" : st));
 }
 
 /* "Get ready to scout" (S0-01/02/03) and "You're ready to scout" (S0-02a) */
@@ -104,17 +154,17 @@ function setupCard(st, check) {
   const approved = st === "approved";
   const done = 1 + (check.payout ? 1 : 0) + (check.rules ? 1 : 0);
   const all = approved && done === 3;
-  const item = (ok, title, sub) => ok
-    ? `<li class="sc-step is-done"><span class="sc-step__dot">${ICON.tick}</span><span class="sc-step__copy"><span class="sc-step__title">${title}</span><span class="sr-only">, done</span></span></li>`
-    : `<li><a class="sc-step" href="#" data-parked><span class="sc-step__dot"></span><span class="sc-step__copy"><span class="sc-step__title">${title}</span><span class="sc-step__sub">${sub}</span></span><span class="sc-step__chev">${ICON.chev}</span></a></li>`;
+  const item = (ok, title, sub, href) => ok
+    ? `<li class="sc-todo is-done"><span class="sc-todo__dot">${ICON.tick}</span><span class="sc-todo__copy"><span class="sc-todo__title">${title}</span><span class="sr-only">, done</span></span></li>`
+    : `<li><a class="sc-todo" href="${href || "#"}"${href ? "" : " data-parked"}><span class="sc-todo__dot"></span><span class="sc-todo__copy"><span class="sc-todo__title">${title}</span><span class="sc-todo__sub">${sub}</span></span><span class="sc-todo__chev">${ICON.chev}</span></a></li>`;
   return `<section class="sc-card sc-setup${all ? " is-all" : ""}" aria-labelledby="sc-setup-h">
     <div class="sc-setup__head"><h2 class="sc-setup__title" id="sc-setup-h">${all ? "You’re ready to scout" : "Get ready to scout"}</h2>
     <p class="sc-setup__sub">${all ? "All three done. Pick a mandate and refer someone you know." : "Two quick steps before your first referral."}</p>
     <div class="sc-setup__progress"><span class="sc-setup__track" aria-hidden="true"><i style="width:${(done / 3) * 100}%"></i></span><span class="sc-setup__count">${done} of 3 done</span></div></div>
     <ul class="sc-setup__list" role="list">
       ${item(true, approved ? "Application approved" : "Application submitted")}
-      ${item(check.payout, check.payout ? "Payout account added" : "Add your payout account", "So we can pay your bounties")}
-      ${item(check.rules, check.rules ? "Scout rules read" : "Read the scout rules", "Four short rules")}
+      ${item(check.payout, check.payout ? "Payout account added" : "Add your payout account", "So we can pay your bounties", "/scout/payouts.html?add")}
+      ${item(check.rules, check.rules ? "Scout rules read" : "Read the scout rules", "Four short rules", "/scout/rules.html")}
     </ul>
     ${all ? '<a class="em-btn sc-setup__go" href="/scout/mandates.html">Browse mandates</a>' : ""}
   </section>`;

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/sc-head.html -->
+    <title>Mandates · Hilora Scouts</title>
+    <meta name="description" content="Confidential roles you can refer candidates to, and the bounty for each." />
+  </head>
+  <body data-page="sc-mandates">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ S2 MANDATES: S2-01 list and brief, S2-01a full brief, S2-01b you referred, S2-02 closed, S2-03 empty; S3 refer a candidate ============ -->
+    <div class="pd-app">
+      <!-- @include partials/sc-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title">Mandates</h1>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="sc-tabsbar">
+          <div class="sc-tabs" role="tablist" aria-label="Mandates" data-tabs></div>
+          <label class="sc-sort"><span class="sr-only">Sort mandates</span>
+            <select data-sort>
+              <option value="closing">Sort: Closing soonest</option>
+              <option value="bounty">Sort: Highest bounty</option>
+              <option value="newest">Sort: Newest</option>
+            </select>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4" /></svg>
+          </label>
+        </div>
+
+        <div class="sc-md" role="tabpanel" data-panel>
+          <ul class="sc-md__list" role="list" data-list></ul>
+          <article class="sc-brief" data-brief aria-live="polite"></article>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============ S3-01 / S3-03 REFER A CANDIDATE (side panel) ============ -->
+    <dialog class="sc-refer" aria-labelledby="sc-refer-h" data-refer>
+      <form class="sc-refer__form" novalidate data-refer-form>
+        <div class="sc-refer__head">
+          <div>
+            <h2 class="sc-refer__title" id="sc-refer-h">Refer a candidate</h2>
+            <p class="sc-refer__sub" data-refer-sub></p>
+          </div>
+          <button type="button" class="sc-refer__close" aria-label="Close" data-refer-close><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </div>
+        <div class="sc-refer__body">
+          <fieldset class="sc-refer__group">
+            <legend class="sc-refer__legend">Their details</legend>
+            <label class="sc-field"><span class="sc-field__label">Candidate’s full name</span><input name="name" autocomplete="off" required data-name /><span class="sc-field__err" data-err hidden>Enter their full name.</span></label>
+            <div class="sc-field-row">
+              <label class="sc-field"><span class="sc-field__label">Email</span><input name="email" type="email" autocomplete="off" required /><span class="sc-field__err" data-err hidden>Enter an email address like name@example.com.</span></label>
+              <label class="sc-field"><span class="sc-field__label">Phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="off" required /><span class="sc-field__err" data-err hidden>Enter their phone number.</span></label>
+            </div>
+            <label class="sc-field"><span class="sc-field__label">Current role</span><input name="current" autocomplete="off" required /><span class="sc-field__err" data-err hidden>Enter their current role.</span></label>
+            <label class="sc-field"><span class="sc-field__label">CV or profile link</span><input name="link" autocomplete="off" required /><span class="sc-field__err" data-err hidden>Add a link to their CV or profile.</span></label>
+            <label class="sc-field"><span class="sc-field__label">Why they fit (optional)</span><textarea name="note" rows="3" aria-describedby="sc-note-err" data-note></textarea></label>
+            <p class="sc-refer__block" id="sc-note-err" role="alert" data-note-err hidden></p>
+          </fieldset>
+          <label class="sc-consent">
+            <input type="checkbox" name="consent" required data-consent />
+            <span class="sc-consent__box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg></span>
+            <span class="sc-consent__copy"><strong data-consent-line>I confirm that the candidate has agreed to be referred for this role.</strong><span>We email them to confirm. Nothing goes to the client until they do.</span></span>
+          </label>
+        </div>
+        <div class="sc-refer__foot">
+          <p class="sc-refer__bounty"><strong data-refer-bounty></strong><span data-refer-if>if they’re hired</span></p>
+          <button type="button" class="em-btn em-btn--ghost" data-refer-close>Cancel</button>
+          <button type="submit" class="em-btn sc-refer__send" data-refer-send>Submit referral<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 16.5v-13L18.5 10zm1.7-2.6L14 10 4.7 6v2.9L9.7 10l-5 1.2z" fill="currentColor" /></svg></button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- S3-02 toast -->
+    <div class="sc-toast" role="status" aria-live="polite" data-sc-toast hidden></div>
+  </body>
+</html>

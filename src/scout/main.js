@@ -1,0 +1,39 @@
+/**
+ * SCOUT SIDE (HR Scouts) — entry point (Figma file Hra6KtMeScsHpwKLPYlD3m)
+ *
+ * Per page (body[data-page]):
+ *   sc-apply      S1-02 to S1-05 the scout application (apply.js); S1-01 is the
+ *                 shared /business/join.html?as=scout
+ *   sc-dashboard  S0-01 to S0-04 dashboard (dashboard.js)
+ *   sc-mandates   S2-01 to S2-03 mandates, S3-01 to S3-03 refer a candidate (mandates.js)
+ * The signed-in shell reuses dash.css (pd-app) and the employer sidebar
+ * styles (em.css); the application reuses the contractor's (business.css).
+ * State: sessionStorage "hilora:scout" (account.js). "Today" is Wed 16 Dec 2026.
+ */
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/business.css";
+import "../styles/auth.css";
+import "../styles/dash.css";
+import "../styles/em.css";
+import "../styles/em-home.css";
+import "../styles/em-mandates.css";
+import "../styles/scout.css";
+import { applyPreview } from "./account.js";
+import { initShell } from "./shell.js";
+import { initApply } from "./apply.js";
+import { initDashboard } from "./dashboard.js";
+import { initMandates } from "./mandates.js";
+
+const page = document.body.dataset.page;
+applyPreview();
+if (page === "sc-apply") {
+  document.addEventListener("click", (e) => e.target.closest("[data-parked]") && e.preventDefault());
+  initApply();
+} else if (page === "sc-dashboard") {
+  initShell("dashboard");
+  initDashboard();
+} else if (page === "sc-mandates") {
+  initShell("mandates");
+  initMandates();
+}

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/sc-head.html -->
+    <title>HR scout application · Hilora</title>
+    <meta name="description" content="Apply to be a Hilora HR scout and refer people you know to confidential roles." />
+  </head>
+  <body data-page="sc-apply" class="bz-apply-page">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ S1-02 to S1-05 HR SCOUT APPLICATION (S1-01 is /business/join.html?as=scout) ============ -->
+    <div class="bz-apply">
+      <aside class="bz-panel" aria-label="Your application">
+        <a href="/" class="bz-panel__logo" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
+        <p class="bz-panel__eyebrow">HR scout application</p>
+        <p class="bz-panel__title">Refer people you know to confidential roles</p>
+        <ol class="bz-steps">
+          <li class="bz-step is-now" data-step-nav="1">
+            <span class="bz-step__dot" aria-hidden="true"><span>1</span><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>
+            <span class="bz-step__text"><strong>About you</strong><span>Your HR experience</span></span>
+          </li>
+          <li class="bz-step" data-step-nav="2">
+            <span class="bz-step__dot" aria-hidden="true"><span>2</span><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>
+            <span class="bz-step__text"><strong>HR credentials</strong><span>CIPM membership and ID</span></span>
+          </li>
+          <li class="bz-step" data-step-nav="3">
+            <span class="bz-step__dot" aria-hidden="true"><span>3</span><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>
+            <span class="bz-step__text"><strong>References</strong><span>Two people who know your work</span></span>
+          </li>
+        </ol>
+        <div class="bz-panel__foot">
+          <p>Signed in as bisola@talentbridge.ng</p>
+          <p class="bz-panel__links"><a href="/scout/dashboard.html" class="bz-panel__save" data-save-later>Save and finish later</a><a href="/business/join.html?as=scout">Sign out</a></p>
+        </div>
+      </aside>
+
+      <main class="bz-form-wrap" id="main" tabindex="-1">
+        <form class="bz-form" id="apply-form" novalidate>
+          <div class="bz-progress">
+            <p class="bz-progress__label" aria-live="polite">Step <span data-step-num>1</span> of 3</p>
+            <div class="bz-progress__bar" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
+          </div>
+
+          <!-- ---------- S1-02 about you ---------- -->
+          <section class="bz-pane" data-pane="1" aria-labelledby="h-1">
+            <h1 class="bz-pane__title" id="h-1" tabindex="-1">Tell us about you</h1>
+            <p class="bz-pane__sub">We check every scout before they can see any mandate.</p>
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">Who are you?</legend>
+              <div class="bz-stack">
+                <label class="bz-input"><span class="bz-input__label">Full name</span><input name="fullName" required autocomplete="name" /></label>
+                <label class="bz-input"><span class="bz-input__label">Work email</span><input name="email" required type="email" autocomplete="email" /></label>
+              </div>
+            </fieldset>
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">Your HR experience</legend>
+              <div class="bz-stack">
+                <label class="bz-input"><span class="bz-input__label">Current role</span><input name="role" required autocomplete="organization-title" /></label>
+                <label class="bz-input bz-input--select"><span class="bz-input__label">Years in HR or recruitment</span><select name="years" required><option value="" selected></option><option>Less than 1 year</option><option>1 year</option><option>2 years</option><option>3 years</option><option>4 years</option><option>5 years</option><option>6 years</option><option>7 years</option><option>8 years</option><option>9 years</option><option>10 years</option><option>11 years</option><option>12 years</option><option>13 years</option><option>14 years</option><option>15 years</option><option>More than 15 years</option></select><svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg></label>
+              </div>
+            </fieldset>
+            <label class="bz-check">
+              <input type="checkbox" name="rules" required />
+              <span class="bz-check__box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg></span>
+              <span>I’ve read and accept the <a href="#" class="bz-link" data-parked>scout rules</a>.</span>
+            </label>
+          </section>
+
+          <!-- ---------- S1-03 HR credentials ---------- -->
+          <section class="bz-pane" data-pane="2" aria-labelledby="h-2" hidden>
+            <h1 class="bz-pane__title" id="h-2" tabindex="-1">Add your HR credentials</h1>
+            <p class="bz-pane__sub">We check your CIPM membership and ID before you can refer anyone.</p>
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">CIPM membership</legend>
+              <div class="bz-row">
+                <label class="bz-input"><span class="bz-input__label">Membership number</span><input name="cipmNo" required autocomplete="off" /></label>
+                <label class="bz-input bz-input--select"><span class="bz-input__label">Membership grade</span><select name="cipmGrade" required><option value="" selected></option><option>Student member</option><option>Graduate member</option><option>Associate member</option><option>Full member</option><option>Fellow</option></select><svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg></label>
+              </div>
+            </fieldset>
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">Membership certificate</legend>
+              <div class="bz-file is-empty" data-required-file data-file-row="certificate">
+                <span class="bz-file__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3.5" width="13" height="13" rx="1.5" /><path d="M4 7v12a1.5 1.5 0 0 0 1.5 1.5H17" /><path d="M10 12V8h1.6a1.3 1.3 0 0 1 0 2.6H10M14.5 12V8h2.5M14.5 10h2" /></svg></span>
+                <span class="bz-file__text" aria-live="polite">
+                  <strong data-file-name></strong>
+                  <span class="bz-file__meta"><span data-file-size></span><span class="bz-file__ok is-drawn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Uploaded</span></span>
+                </span>
+                <span class="bz-file__actions">
+                  <a href="#" class="bz-btn bz-btn--ghost bz-btn--sm" data-file-view>View</a>
+                  <label class="bz-btn bz-btn--ghost bz-btn--sm"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr-only" name="certificate" aria-label="Upload your membership certificate" data-file /><span data-file-label>Upload file</span></label>
+                </span>
+                <span class="bz-file__bar" aria-hidden="true"><i></i></span>
+              </div>
+              <p class="bz-apply__err" role="alert" data-file-err hidden></p>
+            </fieldset>
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">Government ID</legend>
+              <div class="bz-file is-empty" data-required-file data-file-row="govId">
+                <span class="bz-file__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3.5" width="13" height="13" rx="1.5" /><path d="M4 7v12a1.5 1.5 0 0 0 1.5 1.5H17" /><path d="M10 12V8h1.6a1.3 1.3 0 0 1 0 2.6H10M14.5 12V8h2.5M14.5 10h2" /></svg></span>
+                <span class="bz-file__text" aria-live="polite">
+                  <strong data-file-name></strong>
+                  <span class="bz-file__meta"><span data-file-size></span><span class="bz-file__ok is-drawn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>Uploaded</span></span>
+                </span>
+                <span class="bz-file__actions">
+                  <a href="#" class="bz-btn bz-btn--ghost bz-btn--sm" data-file-view>View</a>
+                  <label class="bz-btn bz-btn--ghost bz-btn--sm"><input type="file" accept="application/pdf,image/jpeg,image/png" class="sr-only" name="govId" aria-label="Upload your government ID" data-file /><span data-file-label>Upload file</span></label>
+                </span>
+                <span class="bz-file__bar" aria-hidden="true"><i></i></span>
+              </div>
+              <p class="bz-apply__err" role="alert" data-file-err hidden></p>
+            </fieldset>
+          </section>
+
+          <!-- ---------- S1-04 references ---------- -->
+          <section class="bz-pane" data-pane="3" aria-labelledby="h-3" hidden>
+            <h1 class="bz-pane__title" id="h-3" tabindex="-1">Add two references</h1>
+            <p class="bz-pane__sub">We email them a short form. Pick people who know your HR work.</p>
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">First reference</legend>
+              <div class="bz-stack">
+                <div class="bz-row">
+                  <label class="bz-input"><span class="bz-input__label">Full name</span><input name="ref1Name" required autocomplete="off" /></label>
+                  <label class="bz-input"><span class="bz-input__label">Email</span><input name="ref1Email" required type="email" autocomplete="off" /></label>
+                </div>
+                <label class="bz-input bz-input--select"><span class="bz-input__label">How they know you</span><select name="ref1Knows" required><option value="" selected></option><option>Current line manager</option><option>Former line manager</option><option>Colleague</option><option>Client I recruited for</option><option>Other</option></select><svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg></label>
+              </div>
+            </fieldset>
+            <fieldset class="bz-group">
+              <legend class="bz-group__title">Second reference</legend>
+              <div class="bz-stack">
+                <div class="bz-row">
+                  <label class="bz-input"><span class="bz-input__label">Full name</span><input name="ref2Name" required autocomplete="off" /></label>
+                  <label class="bz-input"><span class="bz-input__label">Email</span><input name="ref2Email" required type="email" autocomplete="off" /></label>
+                </div>
+                <label class="bz-input bz-input--select"><span class="bz-input__label">How they know you</span><select name="ref2Knows" required><option value="" selected></option><option>Current line manager</option><option>Former line manager</option><option>Colleague</option><option>Client I recruited for</option><option>Other</option></select><svg class="bz-input__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg></label>
+              </div>
+            </fieldset>
+          </section>
+
+          <div class="bz-bar">
+            <div class="bz-bar__inner">
+              <button type="button" class="bz-btn bz-btn--ghost" data-back>Back</button>
+              <p class="bz-bar__saved">Progress saved</p>
+              <button type="submit" class="bz-btn bz-btn--primary" data-next>Continue</button>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <!-- ============ S1-05 APPLICATION IN REVIEW ============ -->
+    <dialog class="bz-modal bz-modal--sent" id="sent-dialog" aria-labelledby="sent-title">
+      <form method="dialog"><button class="bz-modal__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></form>
+      <img class="bz-modal__art" src="/assets/business/review-phone.png" width="134" height="134" alt="" />
+      <h2 class="bz-modal__title" id="sent-title" tabindex="-1" data-autofocus>Thanks! Your application is in review</h2>
+      <p class="bz-modal__text">We’ll email you at <strong data-sent-email></strong> when it’s done, usually within 3 working days.</p>
+      <ol class="bz-timeline">
+        <li><span class="bz-timeline__dot is-done" aria-hidden="true"></span><strong>Application sent</strong><span class="is-green" data-sent-on></span></li>
+        <li><span class="bz-timeline__dot is-done" aria-hidden="true"></span><strong>Application under review</strong><span class="is-green" data-sent-due></span></li>
+        <li><span class="bz-timeline__dot" aria-hidden="true"></span><strong>Profile live</strong><span>Pending</span></li>
+      </ol>
+      <a href="/scout/dashboard.html" class="bz-btn bz-btn--primary bz-btn--block">Go to your dashboard</a>
+      <p class="bz-modal__help">Questions? <a href="#" class="bz-link" data-parked>Contact Hilora</a></p>
+    </dialog>
+  </body>
+</html>

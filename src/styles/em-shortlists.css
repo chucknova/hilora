@@ -204,3 +204,18 @@
   .em-menu { animation: none; }
   .em-pp__btn img, .em-ss__box, .em-sl__row, .em-tab { transition: none; }
 }
+
+/* E4-05 panel: key dates (moved here from under the row's status chip) */
+.em-cp__dates { padding: 20px 28px 4px 32px; }
+.em-cp__dates-h { font-weight: 700; font-size: 16px; line-height: 1.3; color: var(--em-navy); }
+.em-cp__dates dl { display: flex; flex-direction: column; margin: 10px 0 0; }
+.em-cp__dates dl > div { display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--em-line); font-size: 16px; line-height: 1.4; }
+.em-cp__dates dl > div:last-child { border-bottom: 0; }
+.em-cp__dates dt { flex: 0 0 150px; color: var(--em-body); }
+.em-cp__dates dd { flex: 1; min-width: 0; margin: 0; color: var(--em-navy); font-weight: 500; }
+.em-cp__dates .is-overdue { font-weight: 600; color: #a51f3c; }
+@media (max-width: 640px) {
+  .em-cp__dates { padding: 16px 20px 0; }
+  .em-cp__dates dl > div { flex-direction: column; gap: 2px; }
+  .em-cp__dates dt { flex-basis: auto; }
+}

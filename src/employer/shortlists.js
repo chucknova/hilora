@@ -21,6 +21,7 @@ import { loadAccount, saveAccount } from "./account.js";
 import { SHORTLISTS, personOf, roleOf } from "./talent.js";
 import { addPicker, esc, toast } from "./shell.js";
 import { openOutOfUnlocks, unlocksLeft as planUnlocksLeft } from "./billing.js";
+import { interviews, range, FORMATS } from "./messages.js"; /* E5: interview times for the panel (used only inside functions, so the import cycle is safe) */
 import { scoutTag, referralLink, scoutHireNote, recordScoutHire, MANDATE_FRAMES } from "./mandates.js"; /* E11 */
 
 export const SHORTLIST_FRAMES = [
@@ -499,6 +500,7 @@ export function initShortlist() {
       dlg.querySelector("#em-cp-name").textContent = p.name;
       dlg.querySelector("[data-cp-role]").textContent = p.title;
       dlg.querySelector("[data-cp-where]").innerHTML = `${esc(p.city)}, Nigeria<span aria-hidden="true">·</span><span class="sr-only">, </span>${p.years ? `${p.years} years’ experience` : `Class of ${p.year}`}`;
+      drawDates(e);
       stageEl.value = e.stage;
       noteEl.value = e.note || "";
       noteEl.closest(".em-field").classList.toggle("is-filled", !!noteEl.value);
@@ -516,6 +518,22 @@ export function initShortlist() {
         view.removeAttribute("data-parked");
         view.innerHTML = `View referral<span class="sr-only"> of ${esc(p.name)}</span>`;
       }
+    }
+    /* the dates that used to sit under the status chip on the row */
+    function drawDates(e) {
+      const rows = [];
+      if (e.sent && e.stage !== "shortlisted") rows.push(["Contact requested", fmt(e.sent, true)]);
+      const iv = interviews()[e.id];
+      if (iv?.state === "booked" && iv.date) rows.push(["Interview", `${fmt(iv.date, true)}, ${range(iv.start, iv.length)} · ${FORMATS[iv.format] || "Video call"}`]);
+      else if (iv?.state === "proposed") rows.push(["Interview", `Times sent ${fmt(iv.sent, true)}, waiting for a reply`]);
+      else if (e.interview) rows.push(["Interview", fmt(e.interview, true)]);
+      if (e.starts) rows.push(["Starts", fmt(e.starts, true)]);
+      if (e.reminder && e.stage !== "notfit") rows.push(["Reminder", overdue(e) ? `<span class="is-overdue">Overdue since ${fmt(e.reminder, true)}</span>` : fmt(e.reminder, true)]);
+      const others = lists.filter((l) => l.id !== list.id && l.people.some((x) => x.id === e.id && x.stage !== "notfit"));
+      if (others.length) rows.push(["Also on", others.map((l) => esc(l.name)).join(", ")]);
+      const box = dlg.querySelector("[data-cp-dates]");
+      box.hidden = !rows.length;
+      box.querySelector("[data-cp-dates-list]").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
     }
     function open(pid, from, focusStage = false) {
       if (!entry(pid)) return;

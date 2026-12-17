@@ -15,7 +15,7 @@
         <header class="bk-top">
           <div class="bk-top__left">
             <a href="/black/shortlists.html" class="bk-back" aria-label="Back to your shortlists"><img src="/assets/black/f2/back.svg" width="20" height="20" alt="" /></a>
-            <div><h1 data-title>Shortlist</h1></div>
+            <div><h1 data-title>Shortlist</h1><p class="bk-top__sub" data-sub hidden></p></div>
           </div>
           <div class="bk-top__actions">
             <button type="button" class="bk-iconbtn" aria-label="Search" data-parked><img src="/assets/black/f1/search.svg" alt="" /></button>
@@ -24,6 +24,7 @@
         </header>
 
         <div class="bk-body">
+          <div class="bk-late bk-late--link" data-late hidden></div>
           <div class="bk-sl">
             <section class="bk-sl__list" aria-labelledby="sl-h">
               <div class="bk-sl__head">
@@ -73,6 +74,22 @@
           </div>
         </div>
         <div class="bk-ivw__foot"><button type="button" class="bk-btn bk-btn--line" data-close>Cancel</button><button type="submit" class="bk-btn">Request interview</button></div>
+      </form>
+    </dialog>
+
+    <!-- J15-11a mark a candidate as hired -->
+    <dialog class="bk-dlg bk-dlg--modal" id="bk-hire" aria-labelledby="hire-t">
+      <form novalidate data-hire-form>
+        <div class="bk-dlg__head"><h2 id="hire-t" data-hire-title></h2><button type="button" class="bk-x" aria-label="Close" data-close><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button></div>
+        <div class="bk-dlg__body">
+          <div class="bk-field">
+            <label for="hire-date">Start date</label>
+            <div class="bk-sel"><select class="bk-input" id="hire-date" name="start" aria-describedby="hire-err"></select><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M4.5 7l4.5 4.5L13.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <p class="bk-err" id="hire-err" hidden>Choose a start date</p>
+          </div>
+          <p class="bk-hint bk-hint--top">This closes the search. Other candidates are told the role is filled, without naming your company.</p>
+        </div>
+        <div class="bk-dlg__foot"><button type="button" class="bk-btn bk-btn--line" data-close>Cancel</button><button type="submit" class="bk-btn">Mark as hired</button></div>
       </form>
     </dialog>
 

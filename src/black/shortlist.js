@@ -25,6 +25,7 @@ const PILL = {
   new: ["New", "new"], requested: ["Interview requested", "ok"], agreed: ["Interview agreed", "ok"],
   declined: ["Declined by you", "grey"], withdrew: ["Withdrew", "grey"], hired: ["Hired", "ok"], closed: ["Not selected", "grey"],
 };
+const longDay = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${fmtLong(new Date(y, m - 1, d))} ${y}`; };
 const dayShort = (d) => `${d.getDate()} ${MON[d.getMonth()]}`;
 
 export function initShortlist() {
@@ -39,8 +40,19 @@ export function initShortlist() {
   let filter = "";
   let sort = "order";
 
+  /* J15-09a: the CFO shortlist arrived late (account.late, or ?late in a preview) */
+  const late = id === "BLK-2611-007" && (acc.late || q.has("late"));
   document.title = `${sl.title} shortlist · HILORA BLACK`;
   $("[data-title]").textContent = `${sl.title} shortlist`;
+  const subEl = $("[data-sub]");
+  subEl.textContent = `Delivered ${late ? "Monday 14 December" : sl.delivered}  ·  ${sl.candidates.length} candidates`;
+  subEl.hidden = false;
+  if (late) {
+    const el = $("[data-late]");
+    el.hidden = false;
+    el.setAttribute("role", "status");
+    el.innerHTML = `<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#0d0d5e" stroke-width="3"/><path d="M18 9v9.5l6 3.5" fill="none" stroke="#0d0d5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><p><strong>This shortlist arrived 3 working days late</strong><span>₦2,900,000 (20% of the fee) was credited to your account on Thursday 10 December.</span></p><a href="/black/invoices.html?black=late">View credit</a>`;
+  }
 
   const cs = (c) => {
     acc = loadAccount();
@@ -83,7 +95,7 @@ export function initShortlist() {
     } else if (st === "declined") {
       box = `<div class="bk-box bk-box--grey" role="status">${ICON.info}<div><strong>You declined ${esc(first(c))}</strong><span>Reason: ${esc((s.reason || c.declinedWhy || "").replace(/^./, (m) => m.toLowerCase()))}. ${esc(lead.first)} has been told.</span></div></div>`;
     } else if (st === "hired") {
-      box = `<div class="bk-box bk-box--ok" role="status"><strong>You hired ${esc(c.name)}</strong><span class="bk-box__s">${sl.closed ? `${esc(first(c))} started on Monday 2 November 2026.` : `${esc(lead.first)} will be in touch about the offer and the start date.`}</span></div>`;
+      box = `<div class="bk-box bk-box--ok" role="status"><strong>You hired ${esc(c.name)}</strong><span class="bk-box__s">${hiredStart(c)} ${sl.closed ? `${esc(first(c))} started on Monday 2 November 2026.` : `${esc(lead.first)} will be in touch about the offer and the start date.`}</span></div>`;
     } else if (st === "closed") {
       box = `<div class="bk-box bk-box--grey" role="status">${ICON.info}<div><strong>This search is closed</strong><span>${esc(c.name)} wasn’t selected.</span></div></div>`;
     }
@@ -119,6 +131,7 @@ export function initShortlist() {
   document.querySelectorAll("dialog [data-close]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
   document.querySelectorAll("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
 
+  const hiredStart = (c) => { const h = loadAccount().hire?.[id]; return h?.start && h.cid === c.id ? `${esc(subj(c))} starts on ${esc(longDay(h.start))}.` : ""; };
   const cur = () => sl.candidates.find((x) => x.id === sel);
 
   /* ---------- 07a request an interview ---------- */
@@ -184,15 +197,36 @@ export function initShortlist() {
   });
   dec.addEventListener("change", () => ($("#dc-err").hidden = true));
 
-  /* ---------- mark as hired ---------- */
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest("[data-hire]")) return;
+  /* ---------- J15-11a mark as hired ---------- */
+  const hireDlg = $("#bk-hire");
+  const startOptions = () => {
+    const out = [];
+    const d = new Date(2027, 0, 4); // Mondays, from 4 Jan to 29 Mar 2027
+    while (d <= new Date(2027, 2, 29)) { out.push(isoOf(d)); d.setDate(d.getDate() + 7); }
+    return out;
+  };
+  function openHire(fill) {
+    const c = cur();
+    $("[data-hire-title]", hireDlg).textContent = `Mark ${first(c)} as hired?`;
+    const sel = $("#hire-date");
+    sel.innerHTML = `<option value="">Select a start date</option>` + startOptions().map((iso) => { const [y, m, dd] = iso.split("-").map(Number); return `<option value="${iso}">${fmtLong(new Date(y, m - 1, dd))} ${y}</option>`; }).join("");
+    sel.value = fill ? "2027-02-01" : "";
+    $("#hire-err").hidden = true; sel.removeAttribute("aria-invalid");
+    hireDlg.showModal(); sel.focus();
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-hire]")) openHire(false); });
+  $("#hire-date").addEventListener("change", (e) => { if (e.target.value) { $("#hire-err").hidden = true; e.target.removeAttribute("aria-invalid"); } });
+  $("[data-hire-form]").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const start = $("#hire-date").value;
+    if (!start) { $("#hire-err").hidden = false; $("#hire-date").setAttribute("aria-invalid", "true"); $("#hire-date").focus(); return; }
     const c = cur();
     const a = loadAccount();
-    saveAccount({ hire: { ...(a.hire || {}), [id]: { cid: c.id, name: c.name } } });
-    sendMessage(id, `We’d like to hire ${c.name}.`);
-    repaint(true);
-    toast({ title: `${c.name} marked as hired`, text: `${lead.first} will be in touch about the offer.` });
+    saveAccount({ hire: { ...(a.hire || {}), [id]: { cid: c.id, name: c.name, who: subj(c), start } } });
+    sendMessage(id, `We’d like to hire ${c.name}, starting ${$("#hire-date").selectedOptions[0].textContent}.`);
+    hireDlg.close();
+    /* the search is closed: go to the brief, which asks how it went */
+    location.href = `/black/brief.html?id=${encodeURIComponent(id)}&rate`;
   });
 
   /* ---------- 07e ask for more ---------- */
@@ -222,12 +256,15 @@ export function initShortlist() {
   if (m === "interview") openInterview(q.has("fill"));
   if (m === "decline") openDecline(q.has("fill"));
   if (m === "more") openMore(q.has("fill"));
+  if (m === "hire") openHire(q.has("fill"));
 
   const b = `/black/shortlist.html?black=default&id=BLK-2611-007`;
   addPicker([
     ["list", "J15-07 Shortlist", b],
     ["interview", "J15-07a Request an interview", `${b}&modal=interview`],
+    ["late", "J15-09a Shortlist delivered late · credit applied", `${b}&late`],
     ["agreed", "J15-07b Interview agreed", `${b}&state=agreed`],
+    ["hire", "J15-11a Mark a candidate as hired", `${b}&state=agreed&modal=hire&fill`],
     ["decline", "J15-07c Decline a candidate", `${b}&modal=decline&fill`],
     ["withdrew", "J15-07d Candidate withdrew", `${b}&state=withdrew`],
     ["more", "J15-07e Ask for more candidates", `${b}&modal=more&fill`],

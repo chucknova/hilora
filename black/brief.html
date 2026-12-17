@@ -27,6 +27,7 @@
         </header>
 
         <div class="bk-body bk-body--col">
+          <div class="bk-wide" data-wide></div>
           <div class="bk-col">
             <div data-banner></div>
             <section class="bk-card bk-status" aria-live="polite" data-status></section>
@@ -36,6 +37,30 @@
         </div>
       </main>
     </div>
+
+    <!-- J15-11b rate the search -->
+    <dialog class="bk-dlg bk-dlg--modal bk-dlg--rate" id="bk-rate" aria-labelledby="rate-t">
+      <form novalidate data-rate-form>
+        <div class="bk-dlg__head"><h2 id="rate-t">How did we do?</h2><button type="button" class="bk-x" aria-label="Close" data-close><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button></div>
+        <div class="bk-dlg__body">
+          <p class="bk-rate__intro" data-rate-intro></p>
+          <fieldset class="bk-stars" aria-describedby="rate-err">
+            <legend class="sr-only">Your rating, from 1 to 5 stars</legend>
+            <label class="bk-star"><input type="radio" name="stars" value="1" /><span class="sr-only">1 star</span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3.5l4.4 9.4 10.2 1.2-7.6 7 2.1 10.1L18 26l-9.1 5.2 2.1-10.1-7.6-7 10.2-1.2L18 3.5z"/></svg></label>
+            <label class="bk-star"><input type="radio" name="stars" value="2" /><span class="sr-only">2 stars</span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3.5l4.4 9.4 10.2 1.2-7.6 7 2.1 10.1L18 26l-9.1 5.2 2.1-10.1-7.6-7 10.2-1.2L18 3.5z"/></svg></label>
+            <label class="bk-star"><input type="radio" name="stars" value="3" /><span class="sr-only">3 stars</span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3.5l4.4 9.4 10.2 1.2-7.6 7 2.1 10.1L18 26l-9.1 5.2 2.1-10.1-7.6-7 10.2-1.2L18 3.5z"/></svg></label>
+            <label class="bk-star"><input type="radio" name="stars" value="4" /><span class="sr-only">4 stars</span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3.5l4.4 9.4 10.2 1.2-7.6 7 2.1 10.1L18 26l-9.1 5.2 2.1-10.1-7.6-7 10.2-1.2L18 3.5z"/></svg></label>
+            <label class="bk-star"><input type="radio" name="stars" value="5" /><span class="sr-only">5 stars</span><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3.5l4.4 9.4 10.2 1.2-7.6 7 2.1 10.1L18 26l-9.1 5.2 2.1-10.1-7.6-7 10.2-1.2L18 3.5z"/></svg></label>
+          </fieldset>
+          <p class="bk-err" id="rate-err" hidden>Choose a star rating, or skip</p>
+          <div class="bk-field">
+            <label for="rate-text">Anything we could do better? <span>(optional)</span></label>
+            <textarea class="bk-input" id="rate-text" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="bk-dlg__foot"><button type="button" class="bk-btn bk-btn--line" data-skip-rate>Skip</button><button type="submit" class="bk-btn">Send feedback</button></div>
+      </form>
+    </dialog>
 
     <!-- J15-06g all updates side panel -->
     <dialog class="bk-dlg bk-dlg--panel" id="bk-updates" aria-labelledby="up-h">

@@ -77,6 +77,8 @@ export default defineConfig({
         "black/messages": resolve(__dirname, "black/messages.html"),
         "black/shortlist": resolve(__dirname, "black/shortlist.html"),
         "black/shortlists": resolve(__dirname, "black/shortlists.html"),
+        "black/invoices": resolve(__dirname, "black/invoices.html"),
+        "black/emails": resolve(__dirname, "black/emails.html"),
         "scout/settings": resolve(__dirname, "scout/settings.html"),
         "scout/profile": resolve(__dirname, "scout/profile.html"),
         "scout/rules": resolve(__dirname, "scout/rules.html"),

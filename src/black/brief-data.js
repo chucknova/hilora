@@ -26,7 +26,7 @@ export const addDays = (iso, n) => { const d = fmtDate(iso); d.setDate(d.getDate
 
 /** A message from the search lead. st = the states in which it is visible. at "@pay" = when the client paid. */
 const u = (at, text, st, chip) => ({ at, text, st, chip });
-const ALL_PAID = ["searching", "delivered", "hired"];
+const ALL_PAID = ["searching", "day5", "overdue", "delivered", "hired"];
 
 export const DETAIL = {
   "BLK-2611-007": {
@@ -34,7 +34,7 @@ export const DETAIL = {
     acceptedOn: "Tue 1 Dec",
     rows: [["Location", "Apapa, Lagos"], ["Salary band", "₦120m to ₦160m"], ["Confidentiality", "Discreet"], ["Replacement", "Yes"], ["Needed by", "1 March 2027"]],
     summary: "Apapa, Lagos · ₦120m to ₦160m · Discreet",
-    money: { amount: "₦15,587,500", invoice: "INV-BLK-2611-007", paidOn: "Mon 30 Nov", paidStamp: "Mon 30 Nov, 11:02am" },
+    money: { amount: "₦15,587,500", invoice: "INV-BLK-2611-007", paidOn: "Mon 30 Nov", paidStamp: "Mon 30 Nov, 11:02am", invoiceDate: "2026-12-01" },
     day: 3, due: "2026-12-09", stats: "11 approached · 4 interested · 3 being referenced",
     candidates: 4, deliveredDay: "6 of 7",
     hire: { name: "Olumide Bakare", starts: "Monday 1 February 2027", who: "He" },
@@ -50,6 +50,8 @@ export const DETAIL = {
       u("2026-12-01T18:02", "Market map done. I’ve approached 11 people so far, without naming Okafor Logistics.", ALL_PAID, { kind: "map", label: "Market map · 38 profiles" }),
       u("2026-12-02T11:10", "Understood, Kemi. If the budget changes, I can re-quote within a day.", ["declined"]),
       u("2026-12-02T16:10", "Strong interest from two candidates currently at listed manufacturers. Both are comfortable with the band.", ALL_PAID),
+      u("2026-12-04T12:05", "Three candidates fully referenced and keen. I’m finishing checks on a fourth, a CFO at a listed logistics group.", ["day5", "overdue"]),
+      u("2026-12-09T17:40", "I’m sorry we missed day 7. One candidate withdrew after a counter-offer. Two replacements are being referenced, and your shortlist is now due Monday 14 December.", ["overdue"]),
       u("2026-12-07T11:00", "Referencing is done on all four candidates. I’m writing up the shortlist now.", ["delivered", "hired"]),
       u("2026-12-08T15:30", "Your shortlist is ready. I’d start with Olumide and Ngozi: both have led refinancing at listed companies.", ["delivered", "hired"], { kind: "list", label: "Shortlist · 4 candidates" }),
       u("2026-12-18T11:00", "Congratulations on hiring Olumide. I’ll check in with you both after his first month.", ["hired"]),
@@ -74,7 +76,7 @@ export const DETAIL = {
     dates: { brief: "2026-10-12", quote: "2026-10-13", pay: "2026-10-15", search: "2026-10-16", delivered: "2026-10-22" },
     rows: [["Location", "Lagos"], ["Salary band", "₦45m to ₦60m"], ["Confidentiality", "Discreet"], ["Replacement", "No"], ["Needed by", "1 December 2026"]],
     summary: "Lagos · ₦45m to ₦60m · Discreet",
-    money: { amount: "₦12,900,000", invoice: "INV-BLK-2610-019", paidOn: "Thu 15 Oct" },
+    money: { amount: "₦11,825,000", invoice: "INV-BLK-2610-019", paidOn: "Thu 15 Oct", invoiceDate: "2026-10-12" },
     candidates: 4, deliveredDay: "7 of 7",
     updates: [
       u("2026-10-16T10:00", "Payment’s through, so we’re on day 1. I’m mapping the market today.", ALL_PAID),
@@ -86,7 +88,7 @@ export const DETAIL = {
     dates: { brief: "2026-09-07", quote: "2026-09-08", pay: "2026-09-09", search: "2026-09-10", delivered: "2026-09-17", closed: "2026-10-01" },
     rows: [["Location", "Lagos"], ["Salary band", "₦60m to ₦80m"], ["Confidentiality", "Standard"], ["Replacement", "Yes"], ["Needed by", "1 November 2026"]],
     summary: "Lagos · ₦60m to ₦80m · Standard",
-    money: { amount: "₦9,675,000", invoice: "INV-BLK-2608-004", paidOn: "Wed 9 Sep" },
+    money: { amount: "₦9,675,000", invoice: "INV-BLK-2608-004", paidOn: "Wed 9 Sep", invoiceDate: "2026-09-08" },
     candidates: 5, deliveredDay: "7 of 7",
     hire: { name: "Toyin Alade", starts: "Monday 2 November 2026", who: "Toyin", past: true },
     updates: [

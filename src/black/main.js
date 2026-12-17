@@ -9,6 +9,8 @@
  *   bk-messages J15-06f messages (messages.js)
  *   bk-shortlist J15-07, 07a to 07e shortlist and its dialogs (shortlist.js)
  *   bk-shortlists J15-07f, 07g the list of shortlists (shortlists.js)
+ *   bk-invoices J15-12a to 12e invoices, credit and refund (invoices.js)
+ *   bk-emails J15-10a, 10b the day 5 and deadline-missed emails (static)
  * State: sessionStorage "hilora:black" (account.js). "Today" is Wed 2 Dec 2026.
  */
 import "../styles/tokens.css";
@@ -28,8 +30,10 @@ const pages = {
   "bk-messages": () => import("./messages.js").then((m) => m.initMessages()),
   "bk-shortlist": () => import("./shortlist.js").then((m) => m.initShortlist()),
   "bk-shortlists": () => import("./shortlists.js").then((m) => m.initShortlists()),
+  "bk-invoices": () => import("./invoices.js").then((m) => m.initInvoices()),
+  "bk-emails": () => Promise.resolve(),
 };
 if (pages[page]) {
   pages[page]().catch((e) => console.error(e));
-  initShell({ "bk-briefs": "briefs", "bk-quote": "briefs", "bk-pay": "briefs", "bk-brief": "briefs", "bk-messages": "messages", "bk-shortlist": "shortlists", "bk-shortlists": "shortlists" }[page]);
+  initShell({ "bk-briefs": "briefs", "bk-quote": "briefs", "bk-pay": "briefs", "bk-brief": "briefs", "bk-messages": "messages", "bk-shortlist": "shortlists", "bk-shortlists": "shortlists", "bk-invoices": "invoices" }[page]);
 }

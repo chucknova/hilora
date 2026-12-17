@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/bk-head.html -->
+    <title>Invoices · HILORA BLACK</title>
+    <meta name="description" content="Your HILORA BLACK invoices, account credit and refunds." />
+  </head>
+  <body data-page="bk-invoices" class="bk">
+    <a href="#main" class="bk-skip">Skip to main content</a>
+    <!-- ============ J15-12a invoices, 12b none yet, 12c all paid, 12d refund, 12d1 confirm the account, 12e refund requested ============ -->
+    <div class="bk-app">
+      <!-- @include partials/bk-sidebar.html -->
+
+      <main class="bk-main" id="main" tabindex="-1">
+        <header class="bk-top">
+          <div class="bk-top__left"><h1>Invoices</h1></div>
+          <div class="bk-top__actions">
+            <button type="button" class="bk-iconbtn" aria-label="Search" data-parked><img src="/assets/black/f1/search.svg" alt="" /></button>
+            <button type="button" class="bk-iconbtn bk-iconbtn--bell" aria-label="Notifications, you have new ones" data-parked><img src="/assets/black/f1/bell.svg" alt="" /></button>
+          </div>
+        </header>
+        <div class="bk-body bk-inv" data-inv></div>
+      </main>
+    </div>
+
+    <!-- 12d request a refund -->
+    <dialog class="bk-dlg bk-dlg--modal bk-dlg--refund" id="bk-refund" aria-labelledby="rf-t">
+      <form novalidate data-refund-form>
+        <div class="bk-dlg__head"><h2 id="rf-t">Request a refund</h2><button type="button" class="bk-x" aria-label="Close" data-close><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button></div>
+        <div class="bk-dlg__body">
+          <p class="bk-rf__ask">Where should we send your ₦2,900,000 credit?</p>
+          <div class="bk-box-in bk-box-in--sel">
+            <label for="rf-bank">Bank</label>
+            <select id="rf-bank" name="bank"></select>
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="bk-box-in">
+            <label for="rf-num">Account number</label>
+            <input id="rf-num" name="number" type="text" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="rf-name" />
+          </div>
+          <div class="bk-rf__name" id="rf-name" role="status" aria-live="polite" hidden>
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#137a4b"/><path d="M6 10.3l2.8 2.8L14 7.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><small>Account name</small><strong data-rf-name></strong></span>
+          </div>
+          <p class="bk-hint bk-rf__help" data-rf-help>Choose a bank and enter your 10-digit account number. We’ll show the account name so you can check it.</p>
+        </div>
+        <div class="bk-dlg__foot"><button type="button" class="bk-btn bk-btn--line" data-close>Cancel</button><button type="submit" class="bk-btn" data-rf-continue disabled>Continue</button></div>
+      </form>
+    </dialog>
+
+    <!-- 12d1 confirm the account -->
+    <dialog class="bk-dlg bk-dlg--modal" id="bk-confirm" aria-labelledby="cf-t">
+      <form novalidate data-confirm-form>
+        <div class="bk-dlg__head"><h2 id="cf-t">Is this the right account?</h2><button type="button" class="bk-x" aria-label="Close" data-close><img src="/assets/black/f1/close.svg" width="24" height="24" alt="" /></button></div>
+        <div class="bk-dlg__body">
+          <dl class="bk-cf__rows" data-cf-rows></dl>
+          <p class="bk-rf__ask bk-cf__warn">Refunds can’t be reversed once sent, so check every digit.</p>
+        </div>
+        <div class="bk-dlg__foot"><button type="button" class="bk-btn bk-btn--line" data-go-back>Go back</button><button type="submit" class="bk-btn">Yes, send refund</button></div>
+      </form>
+    </dialog>
+  </body>
+</html>

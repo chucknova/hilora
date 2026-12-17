@@ -20,6 +20,34 @@ export function initShell(current) {
   /* the unread badge goes once Messages has been opened */
   if (loadAccount().msgRead) side.querySelector("[data-msg-count]")?.setAttribute("hidden", "");
 
+  /* wider screens: the sidebar collapses to an icon rail; the choice is remembered */
+  const fold = side.querySelector("[data-side-fold]");
+  if (fold) {
+    const KEY = "hilora:bk-side-collapsed";
+    const links = side.querySelectorAll(".bk-side__nav a, .bk-side__me");
+    const setFolded = (folded) => {
+      side.classList.toggle("is-collapsed", folded);
+      fold.setAttribute("aria-expanded", String(!folded));
+      fold.querySelector("[data-fold-label]").textContent = folded ? "Expand menu" : "Collapse menu";
+      fold.title = folded ? "Expand menu" : "Collapse menu";
+      /* a hover hint for each icon while the labels are hidden */
+      links.forEach((a) => {
+        const label = a.querySelector("[data-me-name]")?.textContent.trim() || a.querySelector("span")?.textContent.trim();
+        if (folded && label) a.title = label;
+        else a.removeAttribute("title");
+      });
+    };
+    let folded = false;
+    try { folded = localStorage.getItem(KEY) === "1"; } catch {}
+    setFolded(folded);
+    requestAnimationFrame(() => side.classList.add("is-ready")); /* no width animation on page load */
+    fold.addEventListener("click", () => {
+      folded = !side.classList.contains("is-collapsed");
+      setFolded(folded);
+      try { localStorage.setItem(KEY, folded ? "1" : "0"); } catch {}
+    });
+  }
+
   /* phones: the sidebar folds into a Menu button */
   const menu = side.querySelector("[data-side-menu]");
   menu.addEventListener("click", () => {

@@ -736,8 +736,35 @@ body.bk-mails { background: #e9e9ee; }
 .bk-mail__fine { font-size: 14px; color: var(--bk-muted); }
 @media (max-width: 640px) { .bk-mail__stage { padding: 16px 8px; } .bk-mail__card { padding: 24px 20px; } }
 
+/* ---------- collapsible sidebar (wider screens) ---------- */
+.bk-side__head { justify-content: space-between; gap: 8px; }
+.bk-side__fold { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--bk-side-muted); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.bk-side__fold:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.bk-side__fold svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s var(--ease-out, ease-out); }
+.bk-side.is-ready { transition: flex-basis 0.25s var(--ease-out, ease-out), padding 0.25s var(--ease-out, ease-out); }
+.bk-side.is-collapsed { flex-basis: 80px; padding-inline: 12px; }
+.bk-side.is-collapsed .bk-side__head { flex-direction: column; gap: 14px; padding-inline: 0; }
+.bk-side.is-collapsed .bk-side__logo { width: 34px; overflow: hidden; } /* only the H mark shows */
+.bk-side.is-collapsed .bk-side__logo .bk-tag { display: none; }
+.bk-side.is-collapsed .bk-side__logo img { max-width: none; flex: none; }
+.bk-side.is-collapsed .bk-side__fold svg { transform: scaleX(-1); }
+.bk-side.is-collapsed .bk-side__nav a { position: relative; justify-content: center; padding-inline: 0; }
+.bk-side.is-collapsed .bk-side__nav a > span:not(.bk-badge), .bk-side.is-collapsed .bk-side__who, .bk-side.is-collapsed .bk-side__me > img { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bk-side.is-collapsed .bk-badge { position: absolute; top: 2px; right: 8px; }
+.bk-side.is-collapsed .bk-side__me { justify-content: center; padding-inline: 0; }
+@media (prefers-reduced-motion: reduce) { .bk-side.is-ready, .bk-side__fold svg { transition: none; } }
+
 /* ---------- phones ---------- */
 @media (max-width: 900px) {
+  .bk-side__fold { display: none; }
+  .bk-side.is-collapsed { flex-basis: auto; padding-inline: 16px; }
+  .bk-side.is-collapsed .bk-side__head { flex-direction: row; padding-inline: 0; }
+  .bk-side.is-collapsed .bk-side__logo { width: auto; overflow: visible; }
+  .bk-side.is-collapsed .bk-side__logo .bk-tag { display: inline; }
+  .bk-side.is-collapsed .bk-side__nav a { justify-content: flex-start; padding-inline: 12px; }
+  .bk-side.is-collapsed .bk-side__nav a > span:not(.bk-badge), .bk-side.is-collapsed .bk-side__who, .bk-side.is-collapsed .bk-side__me > img { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .bk-side.is-collapsed .bk-badge { position: static; }
+  .bk-side.is-collapsed .bk-side__me { justify-content: flex-start; padding-inline: 8px; }
   .bk-inv__top { flex-direction: column; }
   .bk-inv__credit { flex-basis: auto; }
   .bk-inv__big { font-size: 28px; }

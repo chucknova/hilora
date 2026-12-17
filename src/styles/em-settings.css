@@ -12,7 +12,7 @@
 .em-acct[hidden] { display: none; }
 .em-acct__form { display: flex; flex-direction: column; gap: 28px; }
 .em-acct__head { display: flex; align-items: center; gap: 12px; }
-.em-acct__title { flex: 1; min-width: 0; font-weight: 700; font-size: 22px; line-height: 1.3; color: var(--em-navy); }
+.em-acct__title { flex: 1; min-width: 0; font-weight: 700; font-size: 20px; line-height: 1.3; color: var(--em-navy); }
 .em-acct__title:focus { outline: none; }
 .em-acct__titles { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
 .em-acct__lead { font-size: 16px; line-height: 1.5; color: #4a4e5a; }
@@ -62,7 +62,7 @@
   .em-acct__row { flex-direction: column; }
   .em-acct__close { flex-wrap: wrap; }
   .em-acct-close .em-modal__head { padding: 20px 20px 16px; }
-  .em-acct-close .em-acct-close__title { font-size: 21px; }
+  .em-acct-close .em-acct-close__title { font-size: 20px; }
   .em-acct-close__body { padding: 20px; }
   .em-acct-close .em-modal__foot { padding: 16px 20px; }
 }

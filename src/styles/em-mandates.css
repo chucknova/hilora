@@ -18,7 +18,7 @@
 
 .em-md-body { min-height: calc(100vh - 88px); padding: 40px 40px 64px; background: var(--em-page); }
 .em-md-card { border: 1px solid var(--em-line); border-radius: 16px; background: #fff; }
-.em-md-h { padding: 0; font-weight: 700; font-size: 18px; line-height: 1.3; color: var(--em-navy); }
+.em-md-h { padding: 0; font-weight: 700; font-size: 17px; line-height: 1.3; color: var(--em-navy); }
 .em-md-help { font-size: 14px; line-height: 1.45; color: var(--em-muted); }
 .em-md-help--lg { font-size: 16px; line-height: 1.4; }
 
@@ -41,13 +41,13 @@
 .em-md-item + .em-md-item { border-top: 1px solid var(--em-line); }
 .em-md-item:hover { background: #f7f8fc; }
 .em-md-item__copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.em-md-item__name { font-weight: 700; font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; color: var(--em-navy); }
+.em-md-item__name { font-weight: 700; font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; color: var(--em-navy); }
 .em-md-item__name a::after { content: ""; position: absolute; inset: 0; }
 .em-md-item__name a:focus-visible { outline: none; }
 .em-md-item__name a:focus-visible::after { outline: 2px solid var(--em-navy); outline-offset: -3px; border-radius: 16px; }
 .em-md-item__meta { font-size: 16px; line-height: 1.4; color: #000; }
 .em-md-item__status { display: flex; align-items: center; gap: 16px; flex-shrink: 0; min-width: 237px; }
-.em-md-item__bounty { font-weight: 700; font-size: 18px; line-height: 1.3; color: var(--em-coral); white-space: nowrap; }
+.em-md-item__bounty { font-weight: 700; font-size: 17px; line-height: 1.3; color: var(--em-coral); white-space: nowrap; }
 .em-md-item__chev { flex-shrink: 0; }
 
 /* E11-01 empty (Figma "Dashboard / Empty state") */
@@ -55,7 +55,7 @@
 .em-md-empty__head { padding: 18px 22px 16px; border-bottom: 1px solid var(--em-line); font-weight: 700; font-size: 16px; line-height: 1.3; color: var(--em-navy); }
 .em-md-empty__body { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 56px 48px 64px; text-align: center; }
 .em-md-empty__icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--em-tint); }
-.em-md-empty__title { margin-bottom: -10px; font-weight: 700; font-size: 20px; line-height: 1.3; color: var(--em-navy); }
+.em-md-empty__title { margin-bottom: -10px; font-weight: 700; font-size: 18px; line-height: 1.3; color: var(--em-navy); }
 .em-md-empty__text { max-width: 440px; font-size: 16px; line-height: 1.5; color: #000; }
 
 /* E11-04 / E11-04a banners (the Figma "Dashboard / Verification banner") */
@@ -102,9 +102,9 @@
 .em-md-seen { display: flex; flex-direction: column; gap: 12px; }
 .em-md-seen .em-md-h { line-height: 1.5; }
 .em-md-preview { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 12px; }
-.em-md-preview__bounty { font-weight: 700; font-size: 24px; line-height: 1.25; color: var(--em-navy); }
+.em-md-preview__bounty { font-weight: 700; font-size: 20px; line-height: 1.25; color: var(--em-navy); }
 .em-md-preview__copy { display: flex; flex-direction: column; gap: 4px; }
-.em-md-preview__role { font-weight: 700; font-size: 18px; line-height: 1.25; color: var(--em-navy); overflow-wrap: anywhere; }
+.em-md-preview__role { font-weight: 700; font-size: 16px; line-height: 1.25; color: var(--em-navy); overflow-wrap: anywhere; }
 .em-md-preview__who { font-size: 16px; line-height: 1.3; color: #000; }
 .em-md-preview__time { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .em-md-preview__labels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 14px; line-height: 1.3; color: var(--em-muted); }
@@ -156,7 +156,7 @@
 .em-md-panel__close:hover { background: var(--em-tint); }
 .em-md-panel__head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .em-md-panel__name { font-weight: 700; font-size: 28px; line-height: 1.2; color: var(--em-navy); }
-.em-md-panel__role { font-size: 18px; line-height: 1.3; color: #000; }
+.em-md-panel__role { font-size: 16px; line-height: 1.3; color: #000; }
 .em-md-panel__agreed, .em-md-panel__private { font-size: 16px; line-height: 1.35; color: var(--em-muted); }
 .em-md-panel__rows { margin: 0; }
 .em-md-panel__rows div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--em-line); font-size: 16px; line-height: 1.3; }
@@ -166,7 +166,7 @@
 .em-md-panel__rows a:hover { text-decoration-color: currentColor; }
 .em-md-panel__rows .em-md-cv { font-weight: 600; color: #2361c8; text-decoration-color: currentColor; }
 .em-md-panel__note { display: flex; flex-direction: column; gap: 8px; }
-.em-md-panel__note h3 { font-weight: 700; font-size: 18px; line-height: 1.25; color: var(--em-navy); }
+.em-md-panel__note h3 { font-weight: 700; font-size: 17px; line-height: 1.25; color: var(--em-navy); }
 .em-md-panel__note p { font-size: 16px; line-height: 1.35; color: #000; }
 .em-md-panel__actions { display: flex; gap: 12px; }
 .em-md-panel__actions[hidden] { display: none; }
@@ -193,7 +193,7 @@
   .em-md-body { padding: 20px 16px 40px; }
   .em-md-item { flex-wrap: wrap; gap: 10px 12px; padding: 18px 16px; }
   .em-md-item__copy { flex-basis: calc(100% - 40px); }
-  .em-md-item__name { font-size: 18px; }
+  .em-md-item__name { font-size: 17px; }
   .em-md-item__status { order: 3; flex-basis: 100%; gap: 12px; }
   .em-md-item__bounty { font-size: 16px; }
   .em-md-item__chev { position: absolute; top: 20px; right: 12px; }

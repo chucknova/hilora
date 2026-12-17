@@ -304,18 +304,13 @@ export function initShortlist() {
   };
   document.title = `${list.name} · Hilora`;
 
+  /* the status chip stands alone (no line under it). An overdue reminder only adds a
+     small red dot, so the header's "N reminders overdue" can still be traced to rows;
+     dates live in the candidate panel and the reminder dialog. */
   function sub(e) {
-    if (overdue(e)) return `<p class="em-pp__sub is-overdue">Overdue · ${fmt(e.reminder)}</p>`;
-    let t = "";
-    if (e.stage === "requested" && e.sent) t = `Sent ${fmt(e.sent)}`;
-    else if (e.stage === "interviewing" && e.interview) t = `Interview · ${fmt(e.interview, true)}`;
-    else if (e.stage === "hired" && e.starts) t = `Starts ${fmt(e.starts)}`;
-    else if (e.reminder && e.stage !== "notfit") t = `Reminder · ${fmt(e.reminder)}`;
-    else if (e.stage === "shortlisted") {
-      const other = lists.find((l) => l.id !== list.id && l.people.some((x) => x.id === e.id && x.stage !== "notfit"));
-      if (other) t = `Also on ${esc(other.name)}`;
-    }
-    return t ? `<p class="em-pp__sub">${t}</p>` : "";
+    if (!overdue(e)) return "";
+    const t = `Reminder overdue since ${fmt(e.reminder)}`;
+    return `<span class="em-pp__due" title="${t}"><span class="sr-only">${t}</span></span>`;
   }
 
   function menu(e, p) {

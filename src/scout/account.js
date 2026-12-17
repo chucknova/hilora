@@ -16,8 +16,8 @@
  *   frame      the last preview preset picked (for the Preview state picker)
  *
  * A fresh session counts as Bisola Adebayo, an approved scout with the sample
- * referrals (Halima Yusuf hired, Tolu Adeniran not taken forward).
- * Preview flag ?scout=review|approved|ready|declined|active|referred|empty|closed
+ * referrals in data.js (two in progress, three hired, five closed).
+ * Preview flag ?scout=review|approved|ready|declined|active|referred|none|empty|closed
  * puts that state in first, then drops the flag from the address.
  */
 import { REFERRALS, CHINEDU } from "./data.js";
@@ -40,6 +40,15 @@ export function saveAccount(patch) {
 export const status = () => loadAccount().status || "approved";
 export const isApproved = () => status() === "approved";
 export const referrals = () => structuredClone(loadAccount().referrals || REFERRALS);
+/* change one referral (withdraw, resend a link) and keep the rest as they are */
+export function updateReferral(id, patch) {
+  const list = referrals();
+  const i = list.findIndex((r) => r.id === id);
+  if (i < 0) return null;
+  list[i] = { ...list[i], ...patch };
+  saveAccount({ referrals: list });
+  return list[i];
+}
 export function checklist() {
   const acc = loadAccount();
   if (acc.checklist) return acc.checklist;
@@ -55,6 +64,7 @@ const PRESETS = {
   active: { status: "approved", checklist: null, referrals: null, welcomed: true, closedNow: [] },
   referred: { status: "approved", checklist: null, referrals: [...REFERRALS, CHINEDU], welcomed: true, closedNow: [] },
   closed: { status: "approved", checklist: null, referrals: null, welcomed: true, closedNow: ["treasury"] },
+  none: { status: "approved", checklist: null, referrals: [], welcomed: true, closedNow: [] },
   empty: { status: "approved", checklist: null, referrals: [], welcomed: true, closedNow: [], noMandates: true },
 };
 

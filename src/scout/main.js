@@ -6,6 +6,8 @@
  *                 shared /business/join.html?as=scout
  *   sc-dashboard  S0-01 to S0-04 dashboard (dashboard.js)
  *   sc-mandates   S2-01 to S2-03 mandates, S3-01 to S3-03 refer a candidate (mandates.js)
+ *   sc-referrals  S4-01 to S4-01b, S4-07 your referrals (referrals.js)
+ *   sc-referral   S4-02 to S4-10 one referral: status, details, activity, withdraw (referral.js)
  * The signed-in shell reuses dash.css (pd-app) and the employer sidebar
  * styles (em.css); the application reuses the contractor's (business.css).
  * State: sessionStorage "hilora:scout" (account.js). "Today" is Wed 16 Dec 2026.
@@ -24,6 +26,8 @@ import { initShell } from "./shell.js";
 import { initApply } from "./apply.js";
 import { initDashboard } from "./dashboard.js";
 import { initMandates } from "./mandates.js";
+import { initReferrals } from "./referrals.js";
+import { initReferral } from "./referral.js";
 
 const page = document.body.dataset.page;
 applyPreview();
@@ -36,4 +40,10 @@ if (page === "sc-apply") {
 } else if (page === "sc-mandates") {
   initShell("mandates");
   initMandates();
+} else if (page === "sc-referrals") {
+  initShell("referrals");
+  initReferrals();
+} else if (page === "sc-referral") {
+  initShell("referrals");
+  initReferral();
 }

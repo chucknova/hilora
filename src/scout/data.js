@@ -48,14 +48,61 @@ export const MANDATES = [
   },
 ];
 
-/* Bisola's referrals. status: consent (waiting for the candidate) | review | hired | notfit */
+/**
+ * Bisola's referrals (S4). Today is Wed 16 Dec 2026.
+ *
+ * status: consent (waiting for the candidate) | review (Hilora checks) | presented (with the client)
+ *   | interviewing | hired | declined | expired | withdrawn | notselected (the client chose someone else)
+ *   | notfit (Hilora didn't put them forward).
+ * In progress = the first four; Hired = hired; Closed = the rest. See referral-model.js.
+ *
+ * Step dates are the day each step was reached: sent, consent (they agreed, declined or
+ * withdrew), review (checks done), presented, interviewing (the interview), hired, closed.
+ * `updated` is the last change (the "Latest" sort). `mandate` is set only when the referral is for a
+ * mandate that is still on the Mandates page; the others were for earlier postings of the same
+ * kind of role, so each keeps its own role and bounty (Figma's S4 frames).
+ * Most of the names and numbers are Figma's S4; the Figma dates were moved where they would
+ * contradict "today" (Adaeze's interview, Tunde's and Chinedu's send dates, Kelechi's start tense).
+ * Halima and Tolu are the employer side's Finance Director referrals (src/employer/mandates.js).
+ */
 export const REFERRALS = [
-  { id: "halima", mandate: "finance-director", name: "Halima Yusuf", pron: "she", sent: "2026-12-02", status: "hired", starts: "2027-01-05", due: "2027-02-04" },
-  { id: "tolu", mandate: "finance-director", name: "Tolu Adeniran", pron: "they", sent: "2026-12-04", status: "notfit" },
+  { id: "adaeze", name: "Adaeze Obi", pron: "she", role: "Clinical Nurse Manager, ICU", bounty: 280000, ref: "RF-2611-0322", status: "interviewing",
+    sent: "2026-11-09", consent: "2026-11-10", review: "2026-11-13", presented: "2026-11-20", interviewing: "2026-12-17", updated: "2026-12-16",
+    email: "adaeze.obi@gmail.com", phone: "0802 614 7730" },
+  { id: "tunde", name: "Tunde Bello", pron: "he", role: "Plant Maintenance Manager", bounty: 500000, ref: "RF-2611-0360", status: "review",
+    sent: "2026-12-11", consent: "2026-12-12", updated: "2026-12-15",
+    email: "tunde.bello@gmail.com", phone: "0805 330 4182" },
+  { id: "halima", mandate: "finance-director", name: "Halima Yusuf", pron: "she", role: "Finance Director", bounty: 600000, ref: "RF-2611-0398", status: "hired",
+    sent: "2026-11-25", consent: "2026-11-26", review: "2026-11-27", presented: "2026-12-02", interviewing: "2026-12-08", hired: "2026-12-14", starts: "2027-01-05", due: "2027-02-04", updated: "2026-12-14",
+    email: "halima.yusuf@gmail.com", phone: "0803 552 1904" },
+  { id: "kelechi", name: "Kelechi Umeh", pron: "he", role: "Treasury Manager", bounty: 280000, ref: "RF-2610-0291", status: "hired",
+    sent: "2026-10-19", consent: "2026-10-20", review: "2026-10-23", presented: "2026-10-28", interviewing: "2026-11-12", hired: "2026-12-10", starts: "2026-12-14", due: "2027-01-13", updated: "2026-12-10",
+    email: "kelechi.umeh@gmail.com", phone: "0807 129 6603" },
+  { id: "amaka", name: "Amaka Eze", pron: "she", role: "Head of Credit Risk", bounty: 600000, ref: "RF-2609-0114", status: "hired",
+    sent: "2026-08-24", consent: "2026-08-25", review: "2026-08-28", presented: "2026-09-01", interviewing: "2026-09-08", hired: "2026-09-14", starts: "2026-09-14", due: "2026-10-14", paid: "2026-10-14", updated: "2026-10-14",
+    email: "amaka.eze@gmail.com", phone: "0803 448 2059" },
+  { id: "tolu", mandate: "finance-director", name: "Tolu Adeniran", pron: "they", role: "Finance Director", bounty: 600000, ref: "RF-2611-0402", status: "notselected",
+    sent: "2026-11-26", consent: "2026-11-27", review: "2026-11-30", presented: "2026-12-04", interviewing: "2026-12-09", closed: "2026-12-14", updated: "2026-12-14",
+    email: "tolu.adeniran@gmail.com", phone: "0803 552 2217" },
+  { id: "ifeoma", name: "Ifeoma Chukwu", pron: "she", role: "Head of Internal Audit", bounty: 550000, ref: "RF-2611-0344", status: "notselected",
+    sent: "2026-11-16", consent: "2026-11-17", review: "2026-11-19", presented: "2026-11-23", interviewing: "2026-12-02", closed: "2026-12-09", updated: "2026-12-09",
+    email: "ifeoma.chukwu@gmail.com", phone: "0809 217 5546" },
+  { id: "bayo", name: "Bayo Adewale", pron: "he", role: "Plant Maintenance Manager", bounty: 450000, ref: "RF-2611-0329", status: "notfit",
+    sent: "2026-11-12", consent: "2026-11-13", review: "2026-11-17", closed: "2026-11-17", updated: "2026-11-17",
+    email: "bayo.adewale@gmail.com", phone: "0806 903 2214" },
+  { id: "ngozi", name: "Ngozi Eze", pron: "she", role: "Clinical Nurse Manager, ICU", bounty: 1500000, ref: "RF-2611-0315", status: "declined",
+    sent: "2026-11-09", consent: "2026-11-10", closed: "2026-11-10", updated: "2026-11-10",
+    email: "ngozi.eze@gmail.com", phone: "0802 771 4038" },
+  { id: "femi", name: "Femi Adeyemi", pron: "he", role: "Senior Treasury Analyst", bounty: 350000, ref: "RF-2611-0302", status: "withdrawn",
+    sent: "2026-11-04", consent: "2026-11-05", closed: "2026-11-05", updated: "2026-11-05",
+    email: "femi.adeyemi@gmail.com", phone: "0805 664 1927" },
 ];
-/* S2-01b / S0-04: Chinedu, referred to the Senior Treasury Analyst role today (S3-01's sample) */
+/* S2-01b / S0-04 / S4-01: Chinedu, referred to the Senior Treasury Analyst role on Mon 14 Dec (S3-01's sample) */
 export const CHINEDU = {
-  id: "chinedu", mandate: "treasury", name: "Chinedu Okafor", pron: "he", sent: TODAY, status: "consent",
+  id: "chinedu", mandate: "treasury", name: "Chinedu Okafor", pron: "he", role: "Senior Treasury Analyst", bounty: 350000, ref: "RF-2611-0381", status: "consent",
+  sent: "2026-12-14", updated: "2026-12-14",
   email: "chinedu.okafor@gmail.com", phone: "0806 225 4416", current: "Treasury Analyst, commercial bank", link: "linkedin.com/in/chinedu-okafor",
   note: "Seven years in treasury, ACI Dealing Certificate. Runs the daily liquidity report and presents at ALCO.",
 };
+/* where bounties are paid (S4-06) */
+export const BANK = "Access Bank •••• 5432";

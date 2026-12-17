@@ -11,6 +11,7 @@
  */
 import { loadAccount, saveAccount, status, referrals, checklist } from "./account.js";
 import { MANDATES, TODAY } from "./data.js";
+import { isLive, bountyOf, roleOf, linkEnds, started } from "./referral-model.js";
 import { esc, addPicker, showPicker, fmt, addDays, addWorkingDays, naira, first, monthOf, dayOf, mandates } from "./shell.js";
 
 export const DASH_FRAMES = [
@@ -71,13 +72,13 @@ export function initDashboard() {
   /* ---------- stats ---------- */
   const pending = refs.filter((r) => r.status === "hired" && !r.paid);
   const paid = refs.filter((r) => r.paid);
-  const live = refs.filter((r) => r.status === "consent" || r.status === "review" || (r.status === "hired" && !r.paid));
+  const live = refs.filter(isLive);
   const stat = (icon, label, value, link, href, parked) =>
     `<li class="sc-stat"><p class="sc-stat__head"><span class="sc-stat__icon">${ICON[icon]}</span>${label}</p><p class="sc-stat__value">${value}</p><a class="sc-stat__link" href="${href}"${parked ? " data-parked" : ""}>${link}</a></li>`;
-  const sum = (rs) => rs.reduce((n, r) => n + (byId(r.mandate)?.bounty || 0), 0);
+  const sum = (rs) => rs.reduce((n, r) => n + bountyOf(r), 0);
   document.querySelector("[data-stats]").innerHTML = [
     stat("brief", "New mandates", open.length, "View mandates", "/scout/mandates.html"),
-    stat("referral", "Active referrals", live.length, "View referrals", "#", true),
+    stat("referral", "Active referrals", live.length, "View referrals", "/scout/referrals.html"),
     stat("earn", "Pending bounties", naira(sum(pending)), "View payouts", "#", true),
     stat("done", "Paid to date", naira(sum(paid)), "View payouts", "#", true),
   ].join("");
@@ -122,11 +123,15 @@ function setupCard(st, check) {
 /* S0-04: Needs your attention */
 function needsCard(refs, open, byId) {
   const rows = [];
+  const to = (r) => `/scout/referral.html?id=${r.id}`;
   refs.filter((r) => r.status === "consent").forEach((r) => {
-    rows.push({ icon: "reply", title: `Resend ${esc(first(r.name))}’s consent link`, sub: `${esc(byId(r.mandate).role)} · link expires ${fmt(addDays(r.sent, 3))}`, warn: true, href: "#", parked: true });
+    rows.push({ icon: "reply", title: `Resend ${esc(first(r.name))}’s consent link`, sub: `${esc(roleOf(r))} · link expires ${fmt(linkEnds(r))}`, warn: true, href: to(r) });
   });
-  refs.filter((r) => r.status === "hired" && !r.paid).forEach((r) => {
-    rows.push({ icon: "hired", title: `${esc(r.name)} was hired`, sub: `${esc(byId(r.mandate).role)} · starts ${fmt(r.starts)}`, href: "#", parked: true });
+  refs.filter((r) => r.status === "expired").forEach((r) => {
+    rows.push({ icon: "reply", title: `${esc(first(r.name))}’s consent link expired`, sub: `${esc(roleOf(r))} · refer again if still interested`, warn: true, href: to(r) });
+  });
+  refs.filter((r) => r.status === "hired" && !r.paid && !started(r)).forEach((r) => {
+    rows.push({ icon: "hired", title: `${esc(r.name)} was hired`, sub: `${esc(roleOf(r))} · starts ${fmt(r.starts)}`, href: to(r) });
   });
   open.filter((m) => m.isNew).sort((a, b) => b.posted.localeCompare(a.posted)).forEach((m) => {
     rows.push({ icon: "done", title: `New mandate: ${esc(m.role)}`, sub: `${naira(m.bounty)} bounty · closes ${fmt(m.closes.slice(0, 10))}`, href: `/scout/mandates.html?id=${m.id}` });
@@ -138,10 +143,11 @@ function needsCard(refs, open, byId) {
 /* S0-04: Coming up (the employer dashboard's date blocks) */
 function comingUp(refs, byId) {
   const items = [];
-  refs.filter((r) => r.status === "consent").forEach((r) => items.push({ date: addDays(r.sent, 3), title: `${esc(first(r.name))}’s consent link expires`, sub: esc(byId(r.mandate).role) }));
+  refs.filter((r) => r.status === "consent").forEach((r) => items.push({ date: linkEnds(r), title: `${esc(first(r.name))}’s consent link expires`, sub: esc(roleOf(r)) }));
+  refs.filter((r) => r.status === "interviewing" && r.interviewing >= TODAY).forEach((r) => items.push({ date: r.interviewing, title: `${esc(first(r.name))} interviews with the client`, sub: esc(roleOf(r)) }));
   refs.filter((r) => r.status === "hired" && !r.paid).forEach((r) => {
-    items.push({ date: r.starts, title: `${esc(r.name)} starts`, sub: esc(byId(r.mandate).role) });
-    items.push({ date: r.due, title: `Bounty due for ${esc(r.name)}`, sub: `${naira(byId(r.mandate).bounty)} to your bank` });
+    if (!started(r)) items.push({ date: r.starts, title: `${esc(r.name)} starts`, sub: esc(roleOf(r)) });
+    items.push({ date: r.due, title: `Bounty due for ${esc(r.name)}`, sub: `${naira(bountyOf(r))} to your bank` });
   });
   items.sort((a, b) => a.date.localeCompare(b.date));
   return `<section class="em-dh-up sc-up" aria-labelledby="sc-up-h"><div class="em-dh-up__head"><h2 class="em-dh-up__title" id="sc-up-h">Coming up</h2><a class="em-dh-up__all" href="#" data-parked>See all</a></div>

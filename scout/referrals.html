@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/sc-head.html -->
+    <title>Referrals · Hilora Scouts</title>
+    <meta name="description" content="Everyone you've referred, and where each referral has got to." />
+  </head>
+  <body data-page="sc-referrals">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ S4 REFERRALS: S4-01 in progress, S4-01a hired, S4-01b closed, S4-07 empty ============ -->
+    <div class="pd-app">
+      <!-- @include partials/sc-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title">Referrals</h1>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="sc-tabsbar">
+          <div class="sc-tabs" role="tablist" aria-label="Referrals" data-tabs></div>
+          <label class="sc-sort"><span class="sr-only">Sort referrals</span>
+            <select data-sort>
+              <option value="latest">Sort: Latest</option>
+              <option value="oldest">Sort: Oldest</option>
+              <option value="bounty">Sort: Highest bounty</option>
+            </select>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4" /></svg>
+          </label>
+        </div>
+
+        <div class="sc-refs" role="tabpanel" data-panel></div>
+      </main>
+    </div>
+  </body>
+</html>

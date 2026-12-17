@@ -13,6 +13,7 @@
  * Referrals are saved in the account (key `referrals`); the employer only sees
  * a referral after the candidate agrees, so nothing goes to the employer side.
  */
+import { nowTime } from "./referral-model.js";
 import { loadAccount, saveAccount, referrals, isApproved, status } from "./account.js";
 import { TODAY } from "./data.js";
 import { esc, addPicker, showPicker, fmt, naira, first, timeLeft, elapsed, mandates, reduce } from "./shell.js";
@@ -38,9 +39,15 @@ const PRON = {
 const pr = (r) => PRON[r?.pron] || PRON.they;
 const STATUS = {
   consent: (r) => `Waiting for ${pr(r).his} consent`,
-  review: () => "With the client",
+  review: () => "We’re checking details",
+  presented: () => "With the client",
+  interviewing: () => "Interviewing",
   hired: (r) => `Hired, starts ${fmt(r.starts)}`,
+  notselected: () => "Not selected",
   notfit: () => "Not taken forward",
+  declined: () => "Declined",
+  expired: () => "Consent link expired",
+  withdrawn: () => "Withdrawn",
 };
 const ADD = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M15 11.7V9.2h-2.5V7.5H15V5h1.7v2.5h2.5v1.7h-2.5v2.5zM7.5 10a3.2 3.2 0 0 1-2.4-1 3.2 3.2 0 0 1-1-2.4c0-.9.4-1.7 1-2.3a3.2 3.2 0 0 1 2.4-1c.9 0 1.7.3 2.3 1 .7.6 1 1.4 1 2.3 0 1-.3 1.8-1 2.4a3.2 3.2 0 0 1-2.3 1zM.8 16.7v-2.4c0-.4.1-.9.4-1.3.2-.4.6-.7 1-.9a12.4 12.4 0 0 1 10.6 0c.4.2.8.5 1 .9.3.4.4.9.4 1.3v2.4zm1.7-1.7h10v-.7l-.1-.4-.3-.3a10.7 10.7 0 0 0-9.2 0l-.3.3-.1.4zm5-6.7c.4 0 .8-.1 1.1-.5.4-.3.5-.7.5-1.2s-.1-.8-.5-1.1a1.6 1.6 0 0 0-1.1-.5c-.5 0-.9.1-1.2.5-.3.3-.5.7-.5 1.1 0 .5.2.9.5 1.2.3.4.7.5 1.2.5z" fill="currentColor" /></svg>';
 const INBOX = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5" /><path d="M4 13.5h4.5l1 2h5l1-2H20" /></svg>';
@@ -161,7 +168,7 @@ export function initMandates() {
     if (!m) { briefEl.innerHTML = ""; briefEl.hidden = true; return; }
     briefEl.hidden = false;
     const refs = mine(m);
-    const latest = refs.filter((r) => r.status === "consent" || r.status === "review").at(-1);
+    const latest = refs.filter((r) => ["consent", "review", "presented", "interviewing"].includes(r.status)).at(-1);
     const total = m.referrals + refs.filter((r) => r.added).length;
     const right = m.closed
       ? `${total} referrals in${m.id === "treasury" ? ", still in review" : ""}${refs.length ? ` · ${refs.length} from you` : ""}`
@@ -170,7 +177,7 @@ export function initMandates() {
     const shown = full ? sections : sections.slice(0, 2);
     const hidden = sections.length - 2;
     const yours = refs.length
-      ? `<ul class="sc-brief__yours" role="list">${(latest ? [latest] : refs).map((r) => `<li><strong>Your referral: ${esc(r.name)}</strong> · ${STATUS[r.status](r)} <a href="#" data-parked>View referral<span class="sr-only">: ${esc(r.name)}</span></a></li>`).join("")}</ul>`
+      ? `<ul class="sc-brief__yours" role="list">${(latest ? [latest] : refs).map((r) => `<li><strong>Your referral: ${esc(r.name)}</strong> · ${STATUS[r.status](r)} <a href="/scout/referral.html?id=${r.id}">View referral<span class="sr-only">: ${esc(r.name)}</span></a></li>`).join("")}</ul>`
       : "";
     const action = m.closed
       ? `<button type="button" class="sc-brief__refer" disabled>${ADD}Closed to new referrals</button><p class="sc-brief__note">Referrals you already sent still count.</p>`
@@ -289,7 +296,8 @@ export function initMandates() {
     if (bad.length) return bad[0].focus();
     const name = form.name.value.trim().replace(/\s+/g, " ");
     const ref = {
-      id: `r${Date.now()}`, mandate: target.id, name, pron: "they", sent: TODAY, status: "consent", added: true,
+      id: `r${Date.now()}`, mandate: target.id, name, pron: "they", sent: TODAY, updated: TODAY, status: "consent", added: true,
+      role: target.role, bounty: target.bounty, ref: `RF-2612-${String(400 + referrals().length).padStart(4, "0")}`, sentAt: nowTime(),
       email: form.email.value.trim(), phone: form.phone.value.trim(), current: form.current.value.trim(), link: form.link.value.trim(), note: form.note.value.trim(),
     };
     send.classList.add("is-busy");
@@ -310,7 +318,7 @@ export function initMandates() {
   const toastEl = $("[data-sc-toast]");
   let toastTimer;
   function sentToast(r) {
-    toastEl.innerHTML = `<svg class="sc-toast__icon" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><circle cx="10" cy="10" r="8.3" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M6.5 10.2l2.3 2.3 4.7-4.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg><span class="sc-toast__copy"><strong>Sent to ${esc(first(r.name))} for consent</strong><span>We’ll tell you when ${pr(r).he} confirm${pr(r).he === "they" ? "" : "s"}.</span></span><a href="#" class="sc-toast__link" data-parked>View referral</a><button type="button" class="sc-toast__close" aria-label="Dismiss"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>`;
+    toastEl.innerHTML = `<svg class="sc-toast__icon" viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><circle cx="10" cy="10" r="8.3" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M6.5 10.2l2.3 2.3 4.7-4.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg><span class="sc-toast__copy"><strong>Sent to ${esc(first(r.name))} for consent</strong><span>We’ll tell you when ${pr(r).he} confirm${pr(r).he === "they" ? "" : "s"}.</span></span><a href="/scout/referral.html?id=${r.id}" class="sc-toast__link">View referral</a><button type="button" class="sc-toast__close" aria-label="Dismiss"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>`;
     toastEl.hidden = false;
     toastEl.querySelector(".sc-toast__close").addEventListener("click", () => (toastEl.hidden = true));
     clearTimeout(toastTimer);

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/sc-head.html -->
+    <title>Referral · Hilora Scouts</title>
+    <meta name="description" content="Where one of your referrals has got to." />
+  </head>
+  <body data-page="sc-referral">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ S4 REFERRAL: S4-02 to S4-06, S4-08, S4-10 states, S4-02d details, S4-02e activity, S4-09 withdraw ============ -->
+    <div class="pd-app">
+      <!-- @include partials/sc-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div class="bz-top__left">
+            <a href="/scout/referrals.html" class="bz-back" aria-label="Back to referrals" data-back><img src="/assets/scout/s4/back.svg" width="20" height="20" alt="" /></a>
+            <h1 class="bz-top__title" data-title>Referral</h1>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="sc-detail" data-detail></div>
+      </main>
+    </div>
+
+    <!-- S4-02e activity (a right-hand panel, like the refer form) -->
+    <dialog class="sc-refer sc-act" aria-labelledby="sc-act-h" data-act>
+      <div class="sc-refer__form">
+        <div class="sc-refer__head">
+          <div>
+            <h2 class="sc-refer__title" id="sc-act-h">Activity</h2>
+            <p class="sc-refer__sub" data-act-sub></p>
+          </div>
+          <button type="button" class="sc-refer__close" aria-label="Close" data-act-close><img src="/assets/scout/s4/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="sc-refer__body">
+          <ol class="sc-tl" role="list" data-act-list></ol>
+        </div>
+        <div class="sc-act__foot">
+          <p>Questions about this referral?</p>
+          <a href="#" class="sc-link" data-parked>Contact Hilora</a>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- S4-09 withdraw -->
+    <dialog class="em-modal sc-wd" aria-labelledby="sc-wd-h" aria-describedby="sc-wd-t" data-wd>
+      <div class="em-modal__head">
+        <h2 id="sc-wd-h" data-wd-title>Withdraw the referral?</h2>
+        <button type="button" class="em-modal__close" aria-label="Close" data-wd-cancel><img src="/assets/scout/s4/close.svg" width="24" height="24" alt="" /></button>
+      </div>
+      <div class="em-modal__body"><p id="sc-wd-t" data-wd-text></p></div>
+      <div class="em-modal__foot">
+        <button type="button" class="em-btn em-btn--ghost" data-wd-cancel>Cancel</button>
+        <button type="button" class="em-btn" data-wd-go>Withdraw referral</button>
+      </div>
+    </dialog>
+  </body>
+</html>

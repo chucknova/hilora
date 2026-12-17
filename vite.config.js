@@ -67,6 +67,8 @@ export default defineConfig({
         "scout/apply": resolve(__dirname, "scout/apply.html"),
         "scout/dashboard": resolve(__dirname, "scout/dashboard.html"),
         "scout/mandates": resolve(__dirname, "scout/mandates.html"),
+        "scout/referrals": resolve(__dirname, "scout/referrals.html"),
+        "scout/referral": resolve(__dirname, "scout/referral.html"),
         "professional/start": resolve(__dirname, "professional/start.html"),
         "professional/verify": resolve(__dirname, "professional/verify.html"),
         "professional/sign-in": resolve(__dirname, "professional/sign-in.html"),

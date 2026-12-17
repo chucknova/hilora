@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Join your team · Hilora</title>
+    <meta name="description" content="Accept your invite and join your company's Hilora employer account." />
+  </head>
+  <body data-page="em-accept-invite" class="au-page">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E7-05 ACCEPT AN INVITE (the link in the invite email) ============ -->
+    <header class="au-header">
+      <a href="/" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
+      <a href="/employer/sign-in.html" class="bz-link">Already have an account? Sign in</a>
+    </header>
+
+    <main class="au-auth" id="main" tabindex="-1">
+      <div class="au-card" data-accept-card>
+        <h1 class="au-card__title">Join <span data-accept-company>Okafor Logistics</span></h1>
+        <p class="au-card__sub" data-accept-sub>Folake Okafor invited you to join as a recruiter.</p>
+
+        <form class="au-form" novalidate data-accept>
+          <label class="bz-input is-filled em-tm-locked">
+            <span class="bz-input__label">Work email</span>
+            <input name="email" type="email" autocomplete="username" readonly aria-describedby="accept-email-note" />
+            <span class="sr-only" id="accept-email-note">From your invite</span>
+          </label>
+
+          <label class="bz-input">
+            <span class="bz-input__label">Password</span>
+            <input name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="accept-password-note" />
+          </label>
+          <p class="au-note" id="accept-password-note" data-hint="At least 8 characters">At least 8 characters</p>
+
+          <button type="submit" class="bz-btn bz-btn--primary au-form__submit" data-accept-join>Join Okafor Logistics</button>
+        </form>
+
+        <p class="au-card__terms">By continuing you agree to the Terms and Privacy Policy.</p>
+      </div>
+
+      <!-- the invite was cancelled or already used (not drawn in Figma) -->
+      <div class="au-card" data-accept-gone hidden>
+        <h1 class="au-card__title">This invite has ended</h1>
+        <p class="au-card__sub">It was cancelled or has already been used. Ask the person who invited you to send a new one.</p>
+        <p class="au-card__alt em-tm-gone"><a href="/employer/sign-in.html" class="bz-link">Sign in instead</a></p>
+      </div>
+    </main>
+  </body>
+</html>

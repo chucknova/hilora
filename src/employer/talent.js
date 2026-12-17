@@ -12,38 +12,38 @@
  */
 
 export const PROS = [
-  { id: "amaka", name: "Amaka Obi", title: "Senior Accountant at Flour Mills of Nigeria", years: 5, place: "Ikoyi, Lagos", city: "Lagos", photo: "/assets/pro/amaka.webp",
+  { id: "amaka", pron: "she", name: "Amaka Obi", title: "Senior Accountant at Flour Mills of Nigeria", years: 5, place: "Ikoyi, Lagos", city: "Lagos", photo: "/assets/pro/amaka.webp",
     blurb: "Chartered accountant with five years in audit and corporate finance. Led the year-end close for a ₦4bn manufacturer.",
     prof: "accountant", level: "mid", avail: "now", industry: "manufacturing", langs: ["english", "igbo"], creds: ["ican"], auth: "citizen", offshore: "no", boosted: true },
-  { id: "ngozi", name: "Ngozi Adeyemi", title: "Finance Manager at Kestrel Logistics", years: 5, place: "Lagos", city: "Lagos",
+  { id: "ngozi", pron: "she", name: "Ngozi Adeyemi", title: "Finance Manager at Kestrel Logistics", years: 5, place: "Lagos", city: "Lagos",
     blurb: "Runs month-end reporting, budgets and payroll for a 300-person logistics group. Cut the close from 12 days to 6.",
     prof: "accountant", level: "mid", avail: "now", industry: "logistics", langs: ["english", "yoruba"], creds: ["ican"], auth: "citizen", offshore: "no", demand: true },
-  { id: "ibrahim", name: "Ibrahim Sule", title: "Tax Accountant at Adewale and Co", years: 4, place: "Ikeja, Lagos", city: "Lagos",
+  { id: "ibrahim", pron: "he", name: "Ibrahim Sule", title: "Tax Accountant at Adewale and Co", years: 4, place: "Ikeja, Lagos", city: "Lagos",
     blurb: "Handles VAT, company income tax and FIRS filings for mid-size firms. Calm under deadline.",
     prof: "accountant", level: "mid", avail: "now", industry: "services", langs: ["english", "hausa"], creds: ["ican", "citn"], auth: "citizen", offshore: "no" },
-  { id: "chidinma", name: "Chidinma Eze", title: "Audit Associate at Pryor Audit Services", years: 3, place: "Victoria Island, Lagos", city: "Lagos",
+  { id: "chidinma", pron: "she", name: "Chidinma Eze", title: "Audit Associate at Pryor Audit Services", years: 3, place: "Victoria Island, Lagos", city: "Lagos",
     blurb: "Three years in external audit across banking and retail, now looking for an in-house finance role.",
     prof: "accountant", level: "mid", avail: "now", industry: "banking", langs: ["english", "igbo"], creds: ["acca"], auth: "citizen", offshore: "no" },
-  { id: "yinka", name: "Yinka Balogun", title: "Financial Controller at Lekki Foods", years: 11, place: "Lagos", city: "Lagos",
+  { id: "yinka", pron: "he", name: "Yinka Balogun", title: "Financial Controller at Lekki Foods", years: 11, place: "Lagos", city: "Lagos",
     blurb: "Hired through Hilora this month.",
     prof: "accountant", level: "mid", avail: "now", industry: "manufacturing", langs: ["english", "yoruba"], creds: ["ican"], auth: "citizen", offshore: "no", placed: true },
   /* filled in */
-  { id: "tunde", name: "Tunde Bakare", title: "Head of Finance at Coral Retail", years: 12, place: "Lekki, Lagos", city: "Lagos",
+  { id: "tunde", pron: "he", name: "Tunde Bakare", title: "Head of Finance at Coral Retail", years: 12, place: "Lekki, Lagos", city: "Lagos",
     blurb: "Twelve years leading finance teams in retail. Took a 40-store chain through its first external audit.",
     prof: "accountant", level: "exec", avail: "month", industry: "retail", langs: ["english", "yoruba"], creds: ["ican", "acca"], auth: "citizen", offshore: "no" },
-  { id: "funmi", name: "Funmilayo Ade", title: "Senior Auditor at Pryor Audit Services", years: 7, place: "Yaba, Lagos", city: "Lagos",
+  { id: "funmi", pron: "she", name: "Funmilayo Ade", title: "Senior Auditor at Pryor Audit Services", years: 7, place: "Yaba, Lagos", city: "Lagos",
     blurb: "Leads audit fieldwork for banks and insurers. Trains new associates on sampling and working papers.",
     prof: "auditor", level: "senior", avail: "offers", industry: "banking", langs: ["english", "yoruba"], creds: ["ican"], auth: "citizen", offshore: "no" },
-  { id: "emeka", name: "Emeka Nwosu", title: "Financial Analyst at Harbour Energy", years: 4, place: "Port Harcourt", city: "Port Harcourt",
+  { id: "emeka", pron: "he", name: "Emeka Nwosu", title: "Financial Analyst at Harbour Energy", years: 4, place: "Port Harcourt", city: "Port Harcourt",
     blurb: "Builds cost models for offshore projects. Has done two-week rotations on platform during audits.",
     prof: "analyst", level: "mid", avail: "month", industry: "energy", langs: ["english", "igbo"], creds: ["acca"], auth: "citizen", offshore: "yes" },
-  { id: "aisha", name: "Aisha Bello", title: "Tax Adviser at Bello and Partners", years: 2, place: "Abuja", city: "Abuja",
+  { id: "aisha", pron: "she", name: "Aisha Bello", title: "Tax Adviser at Bello and Partners", years: 2, place: "Abuja", city: "Abuja",
     blurb: "Advises small firms on PAYE, VAT and tax incentives. Two years with a mid-size Abuja practice.",
     prof: "tax", level: "entry", avail: "now", industry: "services", langs: ["english", "hausa"], creds: ["citn"], auth: "citizen", offshore: "no" },
-  { id: "kunle", name: "Kunle Adebayo", title: "Accountant at Kestrel Logistics", years: 8, place: "Apapa, Lagos", city: "Lagos",
+  { id: "kunle", pron: "he", name: "Kunle Adebayo", title: "Accountant at Kestrel Logistics", years: 8, place: "Apapa, Lagos", city: "Lagos",
     blurb: "Looks after accounts payable and fleet costs for a busy port business. Moved the team onto cloud accounting.",
     prof: "accountant", level: "senior", avail: "now", industry: "logistics", langs: ["english", "yoruba"], creds: ["ican"], auth: "work-permit", offshore: "no" },
-  { id: "bayo", name: "Bayo Ibe", title: "Petroleum Engineer at Harbour Energy", years: 6, place: "Port Harcourt", city: "Port Harcourt",
+  { id: "bayo", pron: "he", name: "Bayo Ibe", title: "Petroleum Engineer at Harbour Energy", years: 6, place: "Port Harcourt", city: "Port Harcourt",
     blurb: "Six years in well operations on offshore platforms. Comfortable on 28-day rotations.",
     prof: "engineer", level: "senior", avail: "month", industry: "energy", langs: ["english", "igbo"], creds: [], auth: "citizen", offshore: "yes" },
 ];
@@ -150,7 +150,7 @@ export function profileOf(p) {
   if (PROFILES[p.id]) return PROFILES[p.id];
   const [role, company] = p.title.split(" at ");
   const industry = PRO_FILTERS.find((g) => g.key === "industry").options.find((o) => o.v === p.industry)?.label;
-  const n = PROS.indexOf(p);
+  const n = PEOPLE.indexOf(p);
   const [first, last] = p.name.toLowerCase().split(" ");
   return {
     demand: p.demand,
@@ -177,4 +177,73 @@ export const PROFILE_FRAMES = [
   ["e2-01", "E2-01 Profile view", "/employer/profile.html?id=amaka"],
   ["e2-01a", "E2-01a Contact released", "/employer/profile.html?id=amaka&state=released"],
   ["e2-01b", "E2-01b Recently placed", "/employer/profile.html?id=yinka"],
+];
+
+/* E4 shortlists: people who are on Okafor Logistics' shortlists but aren't
+   among the search sample (so E1's results stay as drawn). Names and roles
+   are Figma's (E4-01a, E4-05, E4-07); "role" is the short line under the
+   name in the pipeline when it differs from the job title. Offshore
+   engineers are filled in to make up that list's 9. */
+const x = (id, name, title, years, city, prof, level, industry, creds, pron, blurb, more = {}) =>
+  ({ id, name, title, years, place: city, city, prof, level, avail: "now", industry, langs: ["english"], creds, auth: "citizen", offshore: prof === "engineer" ? "yes" : "no", pron, blurb, ...more });
+export const SHORTLISTED = [
+  x("kunle-a", "Kunle Ajayi", "Head of Finance at Marlow Shipping", 10, "Lagos", "accountant", "exec", "logistics", ["ican"], "he", "Ten years in shipping finance. Runs treasury, budgeting and the group audit for a port operator."),
+  x("zainab", "Zainab Bello", "Financial Controller at Coral Retail", 8, "Lagos", "accountant", "senior", "retail", ["ican", "acca"], "she", "Eight years in retail and audit. Owns the monthly close and the external audit for a 40-store chain."),
+  x("femi", "Femi Otun", "Finance Manager at Kestrel Logistics", 6, "Lagos", "accountant", "senior", "logistics", ["ican"], "he", "Runs management accounts and fleet costing for a haulage business with 200 trucks."),
+  x("ada", "Ada Nwosu", "Head of Finance at Bright Pharma", 11, "Lagos", "accountant", "exec", "manufacturing", ["acca"], "she", "Eleven years in manufacturing finance. Took a drug maker through its first IFRS 16 adoption."),
+  x("tunde-o", "Tunde Okoro", "Chief Financial Officer at Bazaar Retail Group", 15, "Lagos", "accountant", "exec", "retail", ["ican", "acca"], "he", "Fifteen years in retail finance, the last five as CFO of a 60-store group.", { role: "CFO, retail group" }),
+  x("ola", "Ola Hassan", "Finance Director at Westgate Freight", 13, "Lagos", "accountant", "exec", "logistics", ["ican"], "he", "Finance director for a freight forwarder with offices in Lagos, Accra and Abidjan."),
+  x("ifeoma", "Ifeoma Obi", "Financial Controller at Delta Agro Foods", 9, "Lagos", "accountant", "senior", "manufacturing", ["ican"], "she", "Nine years in FMCG. Leads reporting, tax and the audit timetable for a food processor."),
+  x("segun", "Segun Adebayo", "Group Finance Manager at Atlas Haulage", 8, "Lagos", "accountant", "senior", "logistics", ["ican"], "he", "Consolidates five subsidiaries every month and runs the group budget for a haulage group."),
+  x("hauwa-m", "Hauwa Musa", "Finance Director at Northern Cargo", 14, "Abuja", "accountant", "exec", "logistics", ["ican", "citn"], "she", "Fourteen years in logistics and tax. Finance director of a cargo airline's ground business."),
+  x("bola", "Bola Fashola", "Financial Controller at Flour Mills of Nigeria", 5, "Lagos", "accountant", "mid", "manufacturing", ["ican"], "he", "Five years in manufacturing finance and audit. Runs the monthly close for two mills.", { photo: "/assets/employer/sl/bola.jpg" }),
+  x("ifeanyi", "Ifeanyi Eze", "Offshore Production Engineer at Harbour Energy", 7, "Port Harcourt", "engineer", "senior", "energy", [], "he", "Seven years on production platforms. Leads shift handovers on 28-day rotations."),
+  x("dapo", "Dapo Ogundipe", "Drilling Engineer at Delta Marine", 9, "Port Harcourt", "engineer", "senior", "energy", [], "he", "Plans and supervises offshore wells. Nine years across shallow and deep water."),
+  x("musa", "Musa Abdullahi", "Subsea Engineer at Harbour Energy", 6, "Port Harcourt", "engineer", "senior", "energy", [], "he", "Six years on subsea installation and inspection campaigns."),
+  x("efe", "Efe Omoregie", "Process Engineer at Warri Refining", 5, "Warri", "engineer", "mid", "energy", [], "she", "Five years in process safety and plant optimisation. Open to offshore rotations."),
+  x("nnamdi", "Nnamdi Uche", "Petroleum Engineer at Delta Marine", 4, "Port Harcourt", "engineer", "mid", "energy", [], "he", "Four years in well testing and production reporting offshore."),
+  x("rotimi", "Rotimi Alade", "Instrumentation Engineer at Harbour Energy", 8, "Port Harcourt", "engineer", "senior", "energy", [], "he", "Eight years maintaining control systems on offshore platforms."),
+  x("sani", "Sani Garba", "Reservoir Engineer at Delta Marine", 10, "Port Harcourt", "engineer", "exec", "energy", [], "he", "Ten years in reservoir modelling and field development plans."),
+  x("ebere", "Ebere Nnaji", "HSE Engineer at Harbour Energy", 6, "Port Harcourt", "engineer", "senior", "energy", [], "she", "Six years running offshore safety audits and permit-to-work systems."),
+  /* E11: referred by a scout for the Finance Director mandate. Not on Hilora,
+     so no profile; "referred" is the mandate id (mandates.js has the rest) */
+  x("halima", "Halima Yusuf", "Finance Director, FMCG group", 12, "Lagos", "accountant", "exec", "manufacturing", ["acca"], "she", "Twelve years in finance, six as FD of a listed FMCG group.", { referred: "finance-director" }),
+  x("tolu", "Tolu Adeniran", "Group Financial Controller", 10, "Lagos", "accountant", "senior", "logistics", ["ican"], "they", "Ten years in group reporting for a logistics holding company.", { referred: "finance-director" }),
+];
+
+/* everyone an employer can meet: the search sample, the shortlisted, graduates */
+export const PEOPLE = [...PROS, ...SHORTLISTED];
+export const personOf = (id) => PEOPLE.find((p) => p.id === id) || GRADS.find((p) => p.id === id);
+/* the short line under a name in the pipeline: "Finance Manager" */
+export const roleOf = (p) => p.role || p.title.split(" at ")[0];
+
+/* E4-01 Okafor Logistics' shortlists, as drawn. Each person has a stage:
+   shortlisted | requested | conversation | interviewing | hired | notfit,
+   and dates as "YYYY-MM-DD": sent (contact requested), reminder,
+   interview, starts (hired). "note" is the employer's private note (E4-05). */
+export const SHORTLISTS = [
+  { id: "finance-director", name: "Finance Director", people: [
+    { id: "halima", stage: "shortlisted" }, /* E11-06: referred by a scout */
+    { id: "tolu", stage: "shortlisted" },
+    { id: "ngozi", stage: "shortlisted", reminder: "2026-12-18" },
+    { id: "kunle-a", stage: "shortlisted", reminder: "2026-12-08" },
+    { id: "zainab", stage: "shortlisted" },
+    { id: "femi", stage: "shortlisted" },
+    { id: "ada", stage: "shortlisted" },
+    { id: "tunde-o", stage: "requested", sent: "2026-12-09" },
+    { id: "ola", stage: "requested", sent: "2026-12-08" },
+    { id: "ifeoma", stage: "requested", sent: "2026-12-05" },
+    { id: "segun", stage: "conversation", reminder: "2026-12-12" },
+    { id: "hauwa-m", stage: "conversation" },
+    { id: "bola", stage: "interviewing", interview: "2026-12-18", note: "Strong on audit. Asked about relocation support. Second round with the CFO." },
+    { id: "emeka", stage: "hired", starts: "2027-01-05" },
+    { id: "ibrahim", stage: "notfit" },
+  ] },
+  { id: "audit-seniors", name: "Audit seniors", people: [
+    { id: "amaka", stage: "shortlisted" },
+    { id: "zainab", stage: "shortlisted" },
+    { id: "funmi", stage: "shortlisted" },
+  ] },
+  { id: "offshore-engineers", name: "Offshore engineers", people: ["bayo", "ifeanyi", "dapo", "musa", "efe", "nnamdi", "rotimi", "sani", "ebere"].map((id) => ({ id, stage: "shortlisted" })) },
+  { id: "graduates", name: "Graduates to watch", people: ["tobi", "kelechi", "hauwa-d"].map((id) => ({ id, stage: "shortlisted" })) },
 ];

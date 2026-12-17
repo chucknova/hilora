@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Scout mandates · Hilora</title>
+    <meta name="description" content="Confidential roles that approved HR scouts refer people for. You pay the bounty only if you hire." />
+  </head>
+  <body data-page="em-mandates">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E11 SCOUT MANDATES: E11-01 empty, E11-03 list, E11-04 / 04a banners,
+         E11-02 post or edit, E11-05 detail, E11-05a referred candidate panel ============ -->
+    <div class="pd-app">
+      <!-- @include partials/em-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div class="em-md-top">
+            <a class="em-md-top__back" href="/employer/mandates.html" data-back hidden><img src="/assets/employer/md/back.svg" width="20" height="20" alt="" /><span class="sr-only">Back to scout mandates</span></a>
+            <h1 class="bz-top__title" data-title>Scout mandates</h1>
+          </div>
+          <div class="bz-top__actions">
+            <a class="em-top-btn em-md-top__btn" href="/employer/mandates.html?view=new" data-top-btn>Post a mandate</a>
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="em-md-body">
+          <!-- E11-01 / E11-03 / E11-04 / E11-04a the list -->
+          <section class="em-md-list" aria-label="Your mandates" data-list-view hidden>
+            <div data-banner></div>
+            <ul class="em-md-rows" role="list" data-rows></ul>
+            <div class="em-md-empty" data-empty hidden>
+              <h2 class="em-md-empty__head">Your mandates</h2>
+              <div class="em-md-empty__body">
+                <span class="em-md-empty__icon" aria-hidden="true"><img src="/assets/employer/md/inbox.svg" width="28" height="28" alt="" /></span>
+                <p class="em-md-empty__title">Post your first mandate</p>
+                <p class="em-md-empty__text">Approved HR scouts refer people they know. They see the role, they don’t see your company name. You pay the bounty only if you hire someone they referred, 30 days after they start.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- E11-02 post a confidential mandate (also edits one) -->
+          <div class="em-md-cols" data-form-view hidden>
+            <form class="em-md-main" novalidate data-form>
+              <div class="em-md-alert" role="note" data-form-note hidden>
+                <span class="em-md-alert__icon" aria-hidden="true">!</span>
+                <p><strong>We sent this back</strong> <span data-form-reason></span></p>
+              </div>
+              <div class="em-md-card em-md-form">
+                <fieldset class="em-md-group">
+                  <legend class="em-md-h">The role</legend>
+                  <div class="em-md-row">
+                    <div class="em-field">
+                      <label class="em-field__box">
+                        <span class="em-field__label">Role</span>
+                        <input name="role" autocomplete="off" maxlength="80" aria-describedby="em-md-role-err" />
+                      </label>
+                      <p class="au-note is-error" id="em-md-role-err" hidden></p>
+                    </div>
+                    <div class="em-field em-field--select">
+                      <label class="em-field__box">
+                        <span class="em-field__label">Location</span>
+                        <select name="location" aria-describedby="em-md-location-err" data-options="locations"></select>
+                        <img class="em-field__chev" src="/assets/employer/md/chevron.svg" width="20" height="20" alt="" />
+                      </label>
+                      <p class="au-note is-error" id="em-md-location-err" hidden></p>
+                    </div>
+                  </div>
+                  <div class="em-md-row">
+                    <div class="em-field em-field--select">
+                      <label class="em-field__box">
+                        <span class="em-field__label">Seniority</span>
+                        <select name="seniority" aria-describedby="em-md-seniority-err" data-options="seniority"></select>
+                        <img class="em-field__chev" src="/assets/employer/md/chevron.svg" width="20" height="20" alt="" />
+                      </label>
+                      <p class="au-note is-error" id="em-md-seniority-err" hidden></p>
+                    </div>
+                    <div class="em-field">
+                      <label class="em-field__box">
+                        <span class="em-field__label">Salary band</span>
+                        <input name="salary" autocomplete="off" maxlength="60" aria-describedby="em-md-salary-help em-md-salary-err" />
+                      </label>
+                      <p class="em-md-help em-md-help--lg" id="em-md-salary-help">Scouts see this. Candidates ask for it first.</p>
+                      <p class="au-note is-error" id="em-md-salary-err" hidden></p>
+                    </div>
+                  </div>
+                  <div class="em-md-row">
+                    <div class="em-field em-field--select">
+                      <label class="em-field__box">
+                        <span class="em-field__label">How scouts will see you</span>
+                        <select name="seenAs" aria-describedby="em-md-seenAs-help em-md-seenAs-err" data-options="seenAs"></select>
+                        <img class="em-field__chev" src="/assets/employer/md/chevron.svg" width="20" height="20" alt="" />
+                      </label>
+                      <p class="em-md-help" id="em-md-seenAs-help">Shown instead of your company name.</p>
+                      <p class="au-note is-error" id="em-md-seenAs-err" hidden></p>
+                    </div>
+                    <div class="em-field">
+                      <label class="em-field__box">
+                        <span class="em-field__label">Reports to</span>
+                        <input name="reportsTo" autocomplete="off" maxlength="60" aria-describedby="em-md-reportsTo-help" />
+                      </label>
+                      <p class="em-md-help em-md-help--lg" id="em-md-reportsTo-help">Optional</p>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="em-md-group">
+                  <legend class="em-md-h">The brief</legend>
+                  <p class="em-md-lead">Scouts see this as headed sections. Be specific, and leave out anything that could identify you.</p>
+                  <div class="em-field em-md-area">
+                    <label class="em-field__box">
+                      <span class="em-field__label">About the role</span>
+                      <textarea name="about" rows="4" maxlength="1200" aria-describedby="em-md-about-err"></textarea>
+                    </label>
+                    <p class="au-note is-error" id="em-md-about-err" hidden></p>
+                  </div>
+                  <div class="em-field em-md-area">
+                    <label class="em-field__box">
+                      <span class="em-field__label">Must have</span>
+                      <textarea name="must" rows="4" maxlength="1200" aria-describedby="em-md-must-help em-md-must-err"></textarea>
+                    </label>
+                    <p class="em-md-help" id="em-md-must-help">One per line. Scouts see these as a list.</p>
+                    <p class="au-note is-error" id="em-md-must-err" hidden></p>
+                  </div>
+                  <div data-extras></div>
+                  <p class="em-md-more" data-more><span>Add more, optional:</span></p>
+                </fieldset>
+
+                <fieldset class="em-md-group">
+                  <legend class="em-md-h">Bounty</legend>
+                  <div class="em-md-row">
+                    <div class="em-field">
+                      <label class="em-field__box">
+                        <span class="em-field__label">Bounty on hire</span>
+                        <input name="bounty" inputmode="numeric" autocomplete="off" maxlength="14" aria-describedby="em-md-bounty-err" />
+                      </label>
+                      <p class="au-note is-error" id="em-md-bounty-err" hidden></p>
+                    </div>
+                    <div class="em-field em-field--select">
+                      <label class="em-field__box">
+                        <span class="em-field__label">Closes</span>
+                        <select name="closes" aria-describedby="em-md-closes-err" data-options="closes"></select>
+                        <img class="em-field__chev" src="/assets/employer/md/chevron.svg" width="20" height="20" alt="" />
+                      </label>
+                      <p class="au-note is-error" id="em-md-closes-err" hidden></p>
+                    </div>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="em-md-actions">
+                <button type="submit" class="em-btn" data-publish>Publish mandate</button>
+                <button type="button" class="em-btn em-btn--ghost" data-draft>Save draft</button>
+              </div>
+              <p class="sr-only" role="status" data-form-live></p>
+            </form>
+
+            <aside class="em-md-side" aria-label="Before you publish">
+              <section class="em-md-seen" aria-labelledby="em-md-seen-h">
+                <h2 class="em-md-h" id="em-md-seen-h">What scouts see</h2>
+                <div class="em-md-card em-md-preview" data-preview>
+                  <p class="em-md-preview__bounty" data-pv-bounty></p>
+                  <div class="em-md-preview__copy">
+                    <p class="em-md-preview__role" data-pv-role></p>
+                    <p class="em-md-preview__who" data-pv-who></p>
+                  </div>
+                  <div class="em-md-preview__time">
+                    <p class="em-md-preview__labels"><span data-pv-closes></span><span data-pv-salary></span></p>
+                    <span class="em-md-preview__track" aria-hidden="true"><i data-pv-fill></i></span>
+                  </div>
+                </div>
+                <p class="em-md-help">Scouts read the full brief when they open it.</p>
+              </section>
+              <section class="em-md-card em-md-how" aria-labelledby="em-md-how-h">
+                <h2 class="em-md-h" id="em-md-how-h">How it works</h2>
+                <p>Approved HR Scouts see the role and your description, never your company name.</p>
+                <p>We check the wording before it goes live.</p>
+                <p>You pay the bounty only if you hire someone a scout referred, 30 days after they start.</p>
+              </section>
+            </aside>
+          </div>
+
+          <!-- E11-05 mandate detail -->
+          <div class="em-md-cols em-md-cols--detail" data-detail-view hidden>
+            <div class="em-md-main" data-detail-main></div>
+            <aside class="em-md-side em-md-side--detail" aria-label="About this mandate" data-detail-side></aside>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- E11-05a referred candidate (side panel) -->
+    <dialog class="em-pf em-md-panel" aria-labelledby="em-md-p-name" data-panel>
+      <div class="em-md-panel__top">
+        <p class="em-md-panel__kicker" data-p-kicker></p>
+        <button type="button" class="em-md-panel__close" aria-label="Close" data-p-close><img src="/assets/employer/md/close.svg" width="40" height="40" alt="" /></button>
+      </div>
+      <div class="em-md-panel__head">
+        <span class="em-md-av em-md-av--lg" aria-hidden="true" data-p-initials></span>
+        <h2 class="em-md-panel__name" id="em-md-p-name"></h2>
+        <p class="em-md-panel__role" data-p-role></p>
+        <span class="em-md-tag">Referred by a scout</span>
+        <p class="em-md-panel__agreed" data-p-agreed></p>
+      </div>
+      <dl class="em-md-panel__rows" data-p-rows></dl>
+      <section class="em-md-panel__note" aria-labelledby="em-md-p-why">
+        <h3 id="em-md-p-why" data-p-why></h3>
+        <p data-p-note></p>
+      </section>
+      <p class="em-md-panel__private" data-p-private></p>
+      <div class="em-md-panel__actions" data-p-actions>
+        <button type="button" class="em-btn" data-parked data-p-schedule>Schedule interview</button>
+        <button type="button" class="em-btn em-btn--ghost" data-p-notfit>Not a fit</button>
+      </div>
+      <p class="em-md-panel__stage" data-p-stage hidden></p>
+    </dialog>
+
+    <!-- Close mandate (not drawn in Figma) -->
+    <dialog class="em-modal" aria-labelledby="em-md-close-title" aria-describedby="em-md-close-text" data-close-dlg>
+      <div class="em-modal__head">
+        <h2 id="em-md-close-title">Close this mandate?</h2>
+        <button type="button" class="em-modal__close" aria-label="Close" data-close-cancel><img src="/assets/employer/sl/close.svg" width="24" height="24" alt="" /></button>
+      </div>
+      <div class="em-modal__body">
+        <p class="em-md-modal-text" id="em-md-close-text"></p>
+      </div>
+      <div class="em-modal__foot">
+        <button type="button" class="em-btn em-btn--ghost" data-close-cancel>Keep it open</button>
+        <button type="button" class="em-btn em-md-danger" data-close-go>Close mandate</button>
+      </div>
+    </dialog>
+
+    <div class="em-toast" role="status" aria-live="polite" data-toast hidden></div>
+  </body>
+</html>

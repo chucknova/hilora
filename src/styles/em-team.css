@@ -1,0 +1,75 @@
+/* E7 TEAM (employer/team.html, accept-invite.html), Figma 851:12350.
+   Builds on em.css (em-btn, em-modal, em-field, em-toast). */
+.em-tm-body { padding: 32px 40px 64px; }
+.em-tm { display: flex; flex-direction: column; gap: 8px; padding: 32px; border: 1px solid var(--em-line); border-radius: 16px; background: #fff; animation: pd-in 0.35s var(--ease-out) both; }
+.em-tm__head { display: flex; align-items: center; gap: 12px; }
+.em-tm__seats { flex: 1; min-width: 0; font-weight: 600; font-size: 18px; line-height: 1.4; color: var(--em-navy); }
+.em-tm__list { margin: 0; padding: 0; list-style: none; }
+.em-tm__row { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+.em-tm__row + .em-tm__row { border-top: 1px solid var(--em-line); }
+.em-tm__row.is-new { animation: em-tm-new 1.6s var(--ease-out); }
+@keyframes em-tm-new { from { background: var(--em-tint); } }
+.em-tm__face { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--em-tint); }
+.em-tm__who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.4; }
+.em-tm__name { font-weight: 600; font-size: 16px; color: var(--em-navy); overflow-wrap: anywhere; }
+.em-tm__sub { font-size: 14px; color: var(--em-muted); overflow-wrap: anywhere; }
+.em-tm__role { flex-shrink: 0; padding-right: 12px; font-weight: 500; font-size: 16px; line-height: 1.4; color: var(--em-navy); white-space: nowrap; }
+.em-tm__role--pick { position: relative; display: inline-flex; align-items: center; }
+.em-tm__role--pick select { appearance: none; field-sizing: content; padding: 6px 22px 6px 6px; margin: -6px 0 -6px -6px; border: 0; border-radius: 6px; background: none; font: inherit; color: inherit; cursor: pointer; }
+.em-tm__role--pick select:hover { background: var(--em-tint); }
+.em-tm__role--pick select:focus-visible { outline: 2px solid var(--em-navy); outline-offset: 1px; }
+.em-tm__role--pick img { position: absolute; right: 12px; top: 50%; margin-top: -8px; pointer-events: none; }
+.em-tm__acts { flex-shrink: 0; display: flex; justify-content: flex-end; gap: 16px; width: 150px; }
+.em-tm__act { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--em-navy); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; white-space: nowrap; }
+.em-tm__act--danger { color: #a51f3c; }
+.em-tm__act:hover { text-decoration-thickness: 2px; }
+.em-tm__act:focus-visible { outline: 2px solid var(--em-navy); outline-offset: 2px; border-radius: 2px; }
+
+/* E7-02 invite */
+.em-tm-invite .em-modal__head { padding: 28px 32px 22px; }
+.em-tm-invite .em-modal__head h2 { font-size: 24px; }
+.em-tm-invite__body { display: flex; flex-direction: column; gap: 20px; padding: 24px 32px 28px; }
+.em-tm-invite .em-modal__foot { padding: 18px 32px 20px; }
+.em-tm-invite .au-note { margin-top: 6px; }
+
+/* E7-03 / E7-04: the centred question with faces on top */
+.em-tm-ask { width: min(480px, calc(100vw - 32px)); padding: 40px 32px 28px; text-align: center; }
+.em-tm-ask[open] { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.em-tm-ask__x { position: absolute; top: 11px; right: 11px; margin: 0; }
+.em-tm-ask__faces { display: flex; align-items: center; }
+.em-tm-ask__face { display: grid; place-items: center; width: 64px; height: 64px; border: 3.765px solid #fff; border-radius: 50%; background: #dce0f4; font-weight: 700; font-size: 25px; line-height: 1.3; letter-spacing: -0.01em; color: #fff; }
+.em-tm-ask__face + .em-tm-ask__face { margin-left: -18.8px; }
+.em-tm-ask__face[hidden] { display: none; }
+.em-tm-ask__face--more { background: #1f2579; }
+.em-tm-ask__title { font-weight: 700; font-size: 24px; line-height: 1.25; color: var(--em-navy); }
+.em-tm-ask__title--danger { color: #a51f3c; }
+.em-tm-ask__text { margin-top: -12px; font-size: 16px; line-height: 1.5; color: var(--em-navy); }
+.em-tm-ask__text--narrow { max-width: 320px; }
+.em-tm-ask__actions { display: flex; gap: 12px; width: 100%; padding-top: 24px; }
+.em-tm-ask__actions .em-btn { flex: 1; min-width: 0; min-height: 49px; padding: 14px 20px; font-weight: 700; }
+.em-tm-ask__danger { border-color: #a51f3c; background: #a51f3c; }
+.em-tm-ask__danger:hover { border-color: #8c1932; background: #8c1932; }
+
+/* E7-05 accept an invite: the email comes from the invite */
+.au-form .em-tm-locked { border-color: var(--em-line); background: #f7f8fb; }
+.au-form .em-tm-locked input { color: var(--em-navy); cursor: default; }
+.em-tm-gone { margin-top: 20px; text-align: left; }
+
+@media (max-width: 760px) {
+  .em-tm-body { padding: 16px 16px 48px; }
+  .em-tm { padding: 20px 16px; }
+  .em-tm__head { flex-wrap: wrap; }
+  .em-tm__head .em-btn { width: 100%; }
+  .em-tm__row { flex-wrap: wrap; row-gap: 8px; }
+  .em-tm__who { flex-basis: calc(100% - 52px); }
+  .em-tm__role { margin-left: 52px; }
+  .em-tm__acts { flex: 1; width: auto; }
+  .em-tm-invite .em-modal__head { padding: 20px 20px 16px; }
+  .em-tm-invite__body { padding: 20px; }
+  .em-tm-invite .em-modal__foot { padding: 16px 20px; }
+  .em-tm-ask { padding: 36px 20px 20px; }
+  .em-tm-ask__title { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .em-tm, .em-tm__row.is-new { animation: none; }
+}

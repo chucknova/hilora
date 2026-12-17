@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Settings · Hilora</title>
+    <meta name="description" content="Your company profile, email notifications and security." />
+  </head>
+  <body data-page="em-settings">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E8 COMPANY ACCOUNT: E8-01 company profile, E8-02 notifications, E8-03 security, E8-04 close account ============ -->
+    <div class="pd-app">
+      <!-- @include partials/em-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title">Settings</h1>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="em-acct-body">
+          <nav class="em-acct-menu" aria-label="Settings">
+            <a href="/employer/settings.html" data-tab="profile">Company profile</a>
+            <a href="/employer/settings.html?tab=notifications" data-tab="notifications">Notifications</a>
+            <a href="/employer/settings.html?tab=security" data-tab="security">Security</a>
+          </nav>
+
+          <!-- E8-01 company profile -->
+          <section class="em-acct" aria-labelledby="em-acct-profile-title" data-panel="profile">
+            <form class="em-acct__form" novalidate data-profile-form>
+              <div class="em-acct__head">
+                <h2 class="em-acct__title" id="em-acct-profile-title" tabindex="-1">Company profile</h2>
+                <span class="em-acct__pill" data-verify-pill>Verified</span>
+              </div>
+              <div class="em-field is-locked">
+                <label class="em-field__box">
+                  <span class="em-field__label">Company name</span>
+                  <input name="legalName" readonly aria-describedby="em-acct-locked-note" />
+                </label>
+              </div>
+              <div class="em-acct__row">
+                <div class="em-field is-locked">
+                  <label class="em-field__box">
+                    <span class="em-field__label" data-reg-label>CAC number</span>
+                    <input name="reg" readonly aria-describedby="em-acct-locked-note" />
+                  </label>
+                </div>
+                <div class="em-field em-field--select">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Industry</span>
+                    <select name="industry" aria-describedby="em-acct-industry-err" data-options="industries"></select>
+                    <img class="em-field__chev" src="/assets/employer/v/chevron.svg" width="20" height="20" alt="" />
+                  </label>
+                  <p class="au-note is-error" id="em-acct-industry-err" hidden></p>
+                </div>
+              </div>
+              <div class="em-acct__row">
+                <div class="em-field em-field--select">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Company size</span>
+                    <select name="size" aria-describedby="em-acct-size-err" data-options="sizes"></select>
+                    <img class="em-field__chev" src="/assets/employer/v/chevron.svg" width="20" height="20" alt="" />
+                  </label>
+                  <p class="au-note is-error" id="em-acct-size-err" hidden></p>
+                </div>
+                <div class="em-field">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Website</span>
+                    <input name="website" type="text" inputmode="url" autocomplete="url" aria-describedby="em-acct-website-err" />
+                  </label>
+                  <p class="au-note is-error" id="em-acct-website-err" hidden></p>
+                </div>
+              </div>
+              <div class="em-field">
+                <label class="em-field__box">
+                  <span class="em-field__label">Registered address</span>
+                  <input name="address" autocomplete="street-address" aria-describedby="em-acct-address-err" />
+                </label>
+                <p class="au-note is-error" id="em-acct-address-err" hidden></p>
+              </div>
+              <div class="em-acct__row">
+                <div class="em-field">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Contact person</span>
+                    <input name="contact" autocomplete="name" aria-describedby="em-acct-contact-err" />
+                  </label>
+                  <p class="au-note is-error" id="em-acct-contact-err" hidden></p>
+                </div>
+                <div class="em-field">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Phone</span>
+                    <input name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="em-acct-phone-err" />
+                  </label>
+                  <p class="au-note is-error" id="em-acct-phone-err" hidden></p>
+                </div>
+              </div>
+              <p class="em-acct__note" id="em-acct-locked-note">To change your company name or CAC number, contact support. We’ll check it again.</p>
+              <div><button type="submit" class="em-btn">Save changes</button></div>
+            </form>
+          </section>
+
+          <!-- E8-02 notifications -->
+          <section class="em-acct" aria-labelledby="em-acct-notify-title" data-panel="notifications" hidden>
+            <div class="em-acct__titles">
+              <h2 class="em-acct__title" id="em-acct-notify-title" tabindex="-1">Notifications</h2>
+              <p class="em-acct__lead">Choose what we email you about.</p>
+            </div>
+            <ul class="em-acct__prefs" role="list" data-prefs></ul>
+          </section>
+
+          <!-- E8-03 security -->
+          <section class="em-acct" aria-labelledby="em-acct-security-title" data-panel="security" hidden>
+            <form class="em-acct__form" novalidate data-password-form>
+              <h2 class="em-acct__title" id="em-acct-security-title" tabindex="-1">Security</h2>
+              <div class="em-field">
+                <label class="em-field__box">
+                  <span class="em-field__label">Current password</span>
+                  <input name="current" type="password" autocomplete="current-password" aria-describedby="em-acct-current-err" />
+                </label>
+                <p class="au-note is-error" id="em-acct-current-err" hidden></p>
+              </div>
+              <div class="em-acct__row">
+                <div class="em-field em-field--hint">
+                  <label class="em-field__box">
+                    <span class="em-field__label">New password</span>
+                    <input name="next" type="password" autocomplete="new-password" placeholder="At least 8 characters" aria-describedby="em-acct-next-err" />
+                  </label>
+                  <p class="au-note is-error" id="em-acct-next-err" hidden></p>
+                </div>
+                <div class="em-field em-field--hint">
+                  <label class="em-field__box">
+                    <span class="em-field__label">Confirm new password</span>
+                    <input name="again" type="password" autocomplete="new-password" placeholder="Repeat it" aria-describedby="em-acct-again-err" />
+                  </label>
+                  <p class="au-note is-error" id="em-acct-again-err" hidden></p>
+                </div>
+              </div>
+              <div><button type="submit" class="em-btn">Update password</button></div>
+            </form>
+            <div class="em-acct__close">
+              <div class="em-acct__pref-copy">
+                <p class="em-acct__pref-title">Close company account</p>
+                <p class="em-acct__pref-sub" id="em-acct-close-sub">Cancels your plan and removes shortlists, notes and hiring projects.</p>
+              </div>
+              <button type="button" class="em-acct__danger-link" aria-describedby="em-acct-close-sub" data-close-open>Close account</button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- E8-04 close company account -->
+    <dialog class="em-modal em-acct-close" aria-labelledby="em-acct-close-title" aria-describedby="em-acct-close-text" data-close-dlg>
+      <form novalidate data-close-form>
+        <div class="em-modal__head">
+          <h2 class="em-acct-close__title" id="em-acct-close-title">Close your company account?</h2>
+          <button type="button" class="em-modal__close" aria-label="Close" data-close-x><img src="/assets/employer/team/close.svg" width="16" height="16" alt="" /></button>
+        </div>
+        <div class="em-modal__body em-acct-close__body">
+          <p class="em-acct-close__text" id="em-acct-close-text" data-close-text>This cancels your Growth plan and removes your shortlists, notes and hiring projects. You can’t undo it.</p>
+          <div class="em-field">
+            <label class="em-field__box">
+              <span class="em-field__label">Type your company name to confirm</span>
+              <input name="confirm" autocomplete="off" spellcheck="false" aria-describedby="em-acct-confirm-err" />
+            </label>
+            <p class="au-note is-error" id="em-acct-confirm-err" hidden></p>
+          </div>
+        </div>
+        <div class="em-modal__foot">
+          <button type="button" class="em-btn em-btn--ghost" data-close-x>Cancel</button>
+          <button type="submit" class="em-btn em-acct-close__yes">Close account</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="em-toast" role="status" aria-live="polite" data-toast hidden></div>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Confirm your plan · Hilora</title>
+    <meta name="description" content="Pay for your Hilora plan through Paystack's secure window." />
+  </head>
+  <!-- E6-02 confirm your plan (naira), E6-02b (US dollars), E6-03a payment didn't go through -->
+  <body data-page="em-confirm-plan" class="bz-co-page">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <header class="bz-co-head">
+      <a href="/employer/billing.html" aria-label="Hilora, back to billing"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="" /></a>
+      <p class="bz-co-head__secure"><img src="/assets/pro/pay/lock.svg" width="16" height="16" alt="" />Secure checkout</p>
+    </header>
+
+    <main class="bz-co" id="main" tabindex="-1">
+      <h1 class="sr-only" data-co-h1>Confirm your plan</h1>
+      <div class="bz-co__card pc-card eb-co">
+        <section class="pc-sum" aria-labelledby="eb-due">
+          <h2 class="pc-sum__label" id="eb-due">Due today</h2>
+          <p class="pc-sum__amount eb-co__amount" data-co-amount></p>
+          <p class="pc-sum__what eb-co__what" data-co-what></p>
+          <dl class="pc-sum__rows eb-co__rows">
+            <div><dt>Billed</dt><dd>Monthly</dd></div>
+            <div><dt>Starts</dt><dd data-co-starts></dd></div>
+            <div><dt>Next renewal</dt><dd data-co-renews></dd></div>
+          </dl>
+          <p class="pc-sum__note eb-co__note"><img src="/assets/pro/pay/dot.svg" width="8" height="8" alt="" /><span data-co-note></span></p>
+        </section>
+
+        <section class="bz-co__pay pc-pay eb-co__pay" aria-labelledby="eb-pay-title">
+          <h2 class="bz-co__pay-title" id="eb-pay-title">How would you like to pay?</h2>
+          <form class="bz-co__form" data-pay-form novalidate>
+            <div class="bz-co__methods eb-co__methods" role="radiogroup" aria-labelledby="eb-pay-title" data-methods></div>
+            <div class="eb-co__alert" role="alert" data-declined hidden>
+              <span class="eb-co__alert-icon" aria-hidden="true">!</span>
+              <p><strong>Your payment didn’t go through</strong> You haven’t been charged. Try again, or use another card.</p>
+            </div>
+            <div class="bz-co__next pc-next" data-next>
+              <span class="bz-co__icon bz-co__icon--40"><span class="bz-co__nicon" data-next-icon style="--icon: url(/assets/pro/pay/card-lg.svg)"></span></span>
+              <div>
+                <p class="bz-co__next-title" data-next-title></p>
+                <p class="bz-co__next-text" data-next-text></p>
+              </div>
+            </div>
+            <button type="submit" class="bz-btn bz-btn--primary bz-co__go" data-go></button>
+            <p class="bz-co__secured eb-co__secured"><img src="/assets/pro/pay/lock-sm.svg" width="14" height="14" alt="" /><span data-secured></span></p>
+            <a class="eb-co__change" href="/employer/plans.html" data-change>Change plan</a>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <p class="sr-only" role="status" data-announce></p>
+  </body>
+</html>

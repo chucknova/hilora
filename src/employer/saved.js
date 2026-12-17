@@ -7,7 +7,7 @@ import { SAVED, SEARCH_FRAMES } from "./talent.js";
 import { addPicker, esc } from "./shell.js";
 
 export function initSaved() {
-  const list = [...(loadAccount().saved || []), ...SAVED];
+  const list = [...(loadAccount().saved || []), ...(loadAccount().fresh ? [] : SAVED)]; /* "fresh": a new account (E10-02) */
   document.querySelector("[data-saved]").innerHTML = list
     .map(
       (s) => `<li class="em-saved__row">

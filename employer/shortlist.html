@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Shortlist · Hilora</title>
+    <meta name="description" content="Everyone on a shortlist, by hiring stage." />
+  </head>
+  <body data-page="em-shortlist">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E4-01a ONE SHORTLIST, E4-01b actions menu ============ -->
+    <div class="pd-app">
+      <!-- @include partials/em-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <p class="bz-top__title">Shortlists</p>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="em-pp-body">
+          <a class="em-pp__back" href="/employer/shortlists.html"><img src="/assets/employer/sl/back.svg" width="20" height="20" alt="" />All shortlists</a>
+
+          <div class="em-pp__head">
+            <div class="em-pp__titles">
+              <div class="em-pp__titlerow">
+                <h1 data-list-title>Finance Director</h1>
+                <p class="em-pp__flag" data-list-flag hidden><img src="/assets/employer/sl/dot.svg" width="8" height="8" alt="" /><span>2 reminders overdue</span></p>
+              </div>
+              <p class="em-pp__count" data-list-count>12 people</p>
+            </div>
+            <button type="button" class="em-btn em-btn--ghost em-pp__hbtn" aria-pressed="false" data-notfit>Not a fit (1)</button>
+            <a class="em-btn em-pp__hbtn" href="/employer/search.html">Add people</a>
+          </div>
+
+          <section class="em-pp" aria-labelledby="em-pp-heading">
+            <h2 class="sr-only" id="em-pp-heading" data-rows-heading>Everyone on this shortlist</h2>
+            <div class="em-pp__tabs">
+              <ul class="em-tabs" role="list" aria-label="Show by stage" data-tabs></ul>
+            </div>
+            <ul class="em-pp__rows" role="list" data-rows></ul>
+            <div class="em-pp__empty" data-rows-empty hidden>
+              <p data-empty-text>No one at this stage right now.</p>
+              <a class="em-btn em-btn--ghost" href="/employer/search.html">Find people</a>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- E4-05 candidate panel -->
+    <dialog class="em-pf em-cp" aria-labelledby="em-cp-name" data-cp>
+      <div class="em-cp__main">
+        <div class="em-pf__banner em-cp__banner">
+          <button type="button" class="em-pf__close" aria-label="Close" data-cp-close><img src="/assets/employer/p/close.svg" width="40" height="40" alt="" /></button>
+        </div>
+        <div class="em-cp__hero">
+          <span class="em-cp__photo" aria-hidden="true" data-cp-photo></span>
+          <h2 class="em-cp__name" id="em-cp-name">Bola Fashola</h2>
+          <p class="em-cp__role" data-cp-role></p>
+          <p class="em-cp__where" data-cp-where></p>
+        </div>
+        <div class="em-cp__fields">
+          <div class="em-field em-field--select is-filled">
+            <label class="em-field__box">
+              <span class="em-field__label">Stage</span>
+              <select data-cp-stage></select>
+              <img class="em-field__chev" src="/assets/employer/sl/chevron.svg" width="20" height="20" alt="" />
+            </label>
+          </div>
+          <div class="em-field em-cp__notes">
+            <label class="em-field__box">
+              <span class="em-field__label">Private notes</span>
+              <textarea rows="3" maxlength="1000" aria-describedby="em-cp-note-help" data-cp-note></textarea>
+            </label>
+            <p class="em-cp__help" id="em-cp-note-help">Only your team sees these.</p>
+          </div>
+          <p class="sr-only" aria-live="polite" data-cp-live></p>
+        </div>
+      </div>
+      <div class="em-cp__foot">
+        <button type="button" class="em-btn em-btn--ghost" data-cp-message>Message Bola</button>
+        <a class="em-btn" href="#" data-cp-view>View profile</a>
+      </div>
+    </dialog>
+
+    <!-- E4-06 use a contact unlock -->
+    <dialog class="em-modal em-ul" aria-labelledby="em-ul-title" aria-describedby="em-ul-text" data-ul>
+      <div class="em-ul__band">
+        <div class="em-ul__copy">
+          <p class="em-ul__left" data-ul-left><strong>37</strong> Contact Requests left</p>
+          <h2 id="em-ul-title">Request Ngozi Adeyemi?</h2>
+          <p id="em-ul-text">Request Ngozi Adeyemi’s contact details?</p>
+        </div>
+        <button type="button" class="em-ul__close" aria-label="Close" data-ul-close><img src="/assets/employer/sl/close-white.svg" width="26" height="26" alt="" /></button>
+      </div>
+      <div class="em-ul__foot">
+        <button type="button" class="em-btn em-btn--ghost" data-ul-close>Cancel</button>
+        <button type="button" class="em-btn" data-ul-go>Use 1 unlock</button>
+        <a class="em-btn" href="#" data-parked data-ul-plan hidden>Choose a plan</a>
+      </div>
+    </dialog>
+
+    <!-- E4-07 mark as hired -->
+    <dialog class="em-modal em-hire" aria-labelledby="em-hire-title" data-hire>
+      <form novalidate>
+        <div class="em-hire__top">
+          <button type="button" class="em-modal__close" aria-label="Close" data-hire-close><img src="/assets/employer/sl/hired-close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="em-hire__body">
+          <div class="em-hire__pic" aria-hidden="true">
+            <span class="em-hire__check"><img src="/assets/employer/sl/hired-check.svg" width="36" height="36" alt="" /></span>
+            <span class="em-hire__photo" data-hire-photo hidden></span>
+          </div>
+          <div class="em-hire__titles">
+            <h2 id="em-hire-title">Mark Bola Fashola as hired</h2>
+            <p data-hire-role>Financial Controller</p>
+          </div>
+          <div class="em-hire__field">
+            <label for="em-hire-date">Start date</label>
+            <div class="em-date">
+              <input type="date" id="em-hire-date" name="starts" aria-describedby="em-hire-err" />
+              <button type="button" class="em-date__cal" tabindex="-1" aria-hidden="true" data-cal><img src="/assets/employer/sl/cal.svg" width="22" height="22" alt="" /></button>
+            </div>
+            <p class="au-note is-error" id="em-hire-err" hidden></p>
+          </div>
+        </div>
+        <div class="em-modal__foot em-e4-foot">
+          <button type="button" class="em-btn em-btn--ghost" data-hire-close>Cancel</button>
+          <button type="submit" class="em-btn">Mark as hired</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Set a reminder (not drawn in Figma) -->
+    <dialog class="em-modal" aria-labelledby="em-rm-title" data-rm>
+      <form class="em-modal__form" novalidate>
+        <div class="em-modal__head">
+          <h2 id="em-rm-title">Remind me about Ngozi</h2>
+          <button type="button" class="em-modal__close" aria-label="Close" data-rm-close><img src="/assets/employer/sl/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="em-modal__body">
+          <div class="em-hire__field">
+            <label for="em-rm-date">Remind me on</label>
+            <div class="em-date">
+              <input type="date" id="em-rm-date" name="reminder" aria-describedby="em-rm-help em-rm-err" />
+              <button type="button" class="em-date__cal" tabindex="-1" aria-hidden="true" data-cal><img src="/assets/employer/sl/cal.svg" width="22" height="22" alt="" /></button>
+            </div>
+            <p class="au-note is-error" id="em-rm-err" hidden></p>
+            <p class="em-cp__help" id="em-rm-help"><span data-rm-now></span> We’ll flag it on this shortlist on the day.</p>
+          </div>
+        </div>
+        <div class="em-modal__foot">
+          <button type="button" class="em-link em-rm__clear" data-rm-clear hidden>Remove reminder</button>
+          <button type="button" class="em-btn em-btn--ghost" data-rm-close>Cancel</button>
+          <button type="submit" class="em-btn">Save reminder</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="em-toast" role="status" aria-live="polite" data-toast hidden></div>
+  </body>
+</html>

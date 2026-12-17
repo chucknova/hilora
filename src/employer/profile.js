@@ -9,17 +9,18 @@
  *
  * Closing the panel goes back to the search the employer came from, or shows
  * the default search underneath. Message and Shortlist open the verify prompt
- * (E3-01, company.js) until the company is verified; after that they're parked
- * until E5 (messaging) and E4 (shortlists) are built.
+ * (E3-01, company.js) until the company is verified; after that Shortlist
+ * opens E4-02 (shortlists.js) and Message opens E5-01 (messages.js).
  */
 import { loadAccount } from "./account.js";
-import { PROS, PRO_FILTERS, PROFILE_FRAMES, profileOf } from "./talent.js";
+import { PEOPLE, PRO_FILTERS, PROFILE_FRAMES, profileOf } from "./talent.js";
 import { addPicker, esc } from "./shell.js";
 import { VERIFY_FRAMES, isVerifyPreview, verifyPickerKey } from "./company.js";
+import { SHORTLIST_FRAMES } from "./shortlists.js";
 
 export function initProfile() {
   const params = new URLSearchParams(location.search);
-  const p = PROS.find((x) => x.id === params.get("id")) || PROS[0];
+  const p = PEOPLE.find((x) => x.id === params.get("id")) || PEOPLE[0];
   const pf = profileOf(p);
   const state = params.get("state");
   const placed = p.placed || state === "placed";
@@ -43,8 +44,8 @@ export function initProfile() {
         <div class="em-pf__actions"><a class="em-btn em-btn--ghost em-pf__wide" href="${similar}">Find similar professionals instead</a></div>
       </div>`
     : `<div class="em-pf__actions">
-        <button type="button" class="em-btn" data-parked data-needs-verify="message" data-person="${esc(first)}">Message ${esc(first)}</button>
-        <button type="button" class="em-btn em-btn--ghost em-pf__wide" data-parked data-needs-verify="shortlist" data-person="${esc(first)}">Shortlist<span class="sr-only"> ${esc(p.name)}</span></button>
+        <button type="button" class="em-btn" data-needs-verify="message" data-person="${esc(first)}" data-message="${esc(p.id)}">Message ${esc(first)}</button>
+        <button type="button" class="em-btn em-btn--ghost em-pf__wide" data-needs-verify="shortlist" data-person="${esc(first)}" data-shortlist="${esc(p.id)}">Shortlist<span class="sr-only"> ${esc(p.name)}</span></button>
       </div>`;
 
   const c = pf.contact || {};
@@ -123,7 +124,8 @@ export function initProfile() {
   dlg.scrollTop = 0;
 
   if (import.meta.env?.DEV || params.has("preview")) {
-    if (isVerifyPreview()) addPicker(VERIFY_FRAMES, verifyPickerKey());
+    if (params.get("ask") === "shortlist") addPicker(SHORTLIST_FRAMES, "e4-02");
+    else if (isVerifyPreview()) addPicker(VERIFY_FRAMES, verifyPickerKey());
     else addPicker(PROFILE_FRAMES, placed ? "e2-01b" : released ? "e2-01a" : "e2-01");
     /* the rest of the page is inert while the panel is open, so the picker lives in it */
     dlg.append(document.querySelector(".bz-picker"));

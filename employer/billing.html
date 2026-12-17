@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Billing · Hilora</title>
+    <meta name="description" content="Your Hilora plan, contact unlocks, payment method and invoices." />
+  </head>
+  <body data-page="em-billing">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E6-04 BILLING; E6-03 plan active opens over it after paying ============ -->
+    <div class="pd-app">
+      <!-- @include partials/em-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title">Billing</h1>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="eb-bill-body">
+          <div class="eb-bill" data-billing></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- E6-03 plan active -->
+    <dialog class="eb-done" aria-labelledby="eb-done-title" data-done>
+      <div class="eb-done__main">
+        <span class="eb-done__check" aria-hidden="true"><img src="/assets/employer/bill/tick-white.svg" width="22" height="22" alt="" /></span>
+        <h2 class="eb-done__title" id="eb-done-title" data-done-title>You’re on Growth</h2>
+        <p class="eb-done__lead" data-done-lead></p>
+        <section class="eb-done__next" aria-labelledby="eb-done-next">
+          <p class="eb-done__kicker">Next up</p>
+          <h3 class="eb-done__next-title" id="eb-done-next" data-done-next>Your 40 contact unlocks are ready</h3>
+          <ul class="eb-done__items" role="list" data-done-items></ul>
+          <div class="eb-done__actions">
+            <a href="/employer/search.html" class="eb-pill eb-pill--primary">Start browsing</a>
+            <button type="button" class="eb-pill" data-done-close>View billing</button>
+          </div>
+        </section>
+      </div>
+      <section class="eb-done__sum" aria-labelledby="eb-done-sum">
+        <h2 class="eb-done__sum-title" id="eb-done-sum">Order summary</h2>
+        <p class="eb-done__sent">We’ve emailed a receipt to <span data-done-email>folake@okaforlogistics.ng</span>.</p>
+        <p class="eb-done__ref" data-done-ref>Receipt HL-SUB-2612-4081</p>
+        <div class="eb-receipt">
+          <div class="eb-receipt__plan"><strong data-done-plan>Growth plan</strong><span data-done-allow>40 contact unlocks a month</span></div>
+          <dl class="eb-receipt__rows" data-done-rows></dl>
+        </div>
+        <a href="#" class="eb-done__dl" data-parked>Download receipt</a>
+        <p class="eb-done__foot">Cancel any time in Billing. You keep access to the end of the month.</p>
+      </section>
+    </dialog>
+
+    <div class="em-toast" role="status" aria-live="polite" data-toast hidden></div>
+  </body>
+</html>

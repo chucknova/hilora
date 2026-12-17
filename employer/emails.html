@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Email · Hilora</title>
+    <meta name="description" content="The emails Hilora sends to employers." />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body data-page="em-emails">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E9-01 to E9-12, E11-08 to E11-10: the emails to the employer (a mock of the inbox view, like professional/emails.html) ============ -->
+    <nav class="em-mailnav" aria-label="Emails">
+      <a class="em-mailnav__step" href="#" data-mail-prev>Previous email</a>
+      <p class="em-mailnav__count" data-mail-count>Email 1 of 15</p>
+      <a class="em-mailnav__step" href="#" data-mail-next>Next email</a>
+    </nav>
+    <main class="em-mail" id="main" tabindex="-1">
+      <header class="em-mail__meta">
+        <h1 class="em-mail__subject" data-mail-subject>Subject: Your Hilora code</h1>
+        <p class="em-mail__to" data-mail-to></p>
+      </header>
+      <div class="em-mail__body">
+        <article class="em-mail__card" data-mail-card></article>
+      </div>
+    </main>
+  </body>
+</html>

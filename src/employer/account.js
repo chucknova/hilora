@@ -5,7 +5,15 @@
  *
  * Keys added by later flows:
  *   released  ids of people whose contact details the employer can see (E2-01a;
- *             set by the unlock flow, E4-06, once built)
+ *             E4-06 "Use 1 unlock" adds the person)
+ *   shortlists  the employer's shortlists and hiring pipeline (E4, shortlists.js):
+ *             [{ id, name, people: [{ id, stage, sent, reminder, interview,
+ *                                    starts, note }] }]
+ *             stage: "shortlisted" | "requested" | "conversation" |
+ *             "interviewing" | "hired" | "notfit"; dates are "YYYY-MM-DD".
+ *             Missing means Okafor Logistics' sample (SHORTLISTS in talent.js).
+ *   unlocks   contact requests left on the plan (E4-06); missing means 37.
+ *             At 0 the modal points to plans (E6, parked).
  *   verification  the company check (E3, company.js; "company" is already the
  *             company's name, so it lives here):
  *             { state: "none" | "draft" | "review" | "verified" | "declined",
@@ -18,6 +26,65 @@
  *             and "declined" are set by Hilora's check (the preview picker here).
  *             Message, Shortlist and invite need "verified": use
  *             isVerified() / gate() from company.js.
+ *   plan      the employer's plan (E6, billing.js):
+ *             { id: "starter" | "growth" | "enterprise", currency: "ngn" | "usd",
+ *               state: "active" | "ended", method: "card" | "transfer" | "ussd",
+ *               card (last 4), started, renews, ended ("YYYY-MM-DD"),
+ *               receipt, paid (last amount), celebrate (show E6-03 once),
+ *               invoices: [{ plan, date, amount, currency }] }
+ *             Missing means Okafor Logistics' sample: Growth in naira, renews
+ *             10 Jan 2027. Unlocks left are NOT stored here: they stay in
+ *             "unlocks" above (paying sets it to the plan's allowance). Read
+ *             both through planNow() / unlocksLeft() from billing.js; at 0,
+ *             call openOutOfUnlocks(button) from billing.js (E6-05).
+ *             E10: state "none" = signed up, never paid ({ state: "none",
+ *             currency, invoices: [] }, with unlocks 0); billing.html then
+ *             sends people to plans.html.
+ *   fresh     true for a brand-new account (E10-02 preview): talent.js's
+ *             sample saved searches (SAVED) don't apply.
+ *   title     the signed-in person's job title, shown on the dashboard hero
+ *             (E10); missing means "Head of HR" (Folake).
+ *   team      members and pending invites (E7, team.js):
+ *             { members: [{ id, name, email, role: "admin" | "recruiter" | "viewer",
+ *                           owner (Folake, can't be removed), pronoun, joined }],
+ *               invites: [{ id, email, role, sent ("YYYY-MM-DD"), from (member id) }] }
+ *             Missing means Okafor Logistics' sample (SAMPLE_TEAM in team.js).
+ *             Seats come from plan.id (starter 1, growth 5, enterprise 25);
+ *             pending invites take a seat. Read with team() / plan() from team.js.
+ *   companyProfile  E8-01's editable details (settings.js): { industry, size,
+ *             website, address, contact, phone }; missing fields fall back to
+ *             verification.fields, then the sample. Read with companyProfile().
+ *   notify    E8-02 email switches: { messages, requests, interviews, reminders,
+ *             news } (booleans; plan and receipt emails are always on).
+ *   threads   conversations with professionals (E5, messages.js), newest first:
+ *             [{ id (person id), list (shortlist id: the role),
+ *                state: "requested" | "accepted" | "declined",
+ *                items: [{ t: "msg", me, text, at } | { t: "accepted" | "declined", at }
+ *                        | { t: "times", at, slots: [[date, "HH:MM"]], length, format }
+ *                        | { t: "booked", at, date, start, length, format }] }]
+ *             at = "YYYY-MM-DDTHH:MM". Missing means the sample (SAMPLE_THREADS).
+ *             Read with threads() / threadOf(id) (threadOf also covers people a
+ *             shortlist moved to Contact requested or later without a message).
+ *             Sending a request takes an unlock and sets the shortlist stage to
+ *             "requested"; accepted sets "conversation" (and adds to "released");
+ *             a booked interview sets "interviewing" and the entry's interview.
+ *   interviews  { [person id]: { state: "proposed" | "booked", sent, slots,
+ *             date, start ("HH:MM"), length (minutes), format: "video" | "phone"
+ *             | "person", link } } (E5-05, E5-08). Missing means the sample
+ *             (SAMPLE_INTERVIEWS: Bola Fri 18 Dec 10:00, Segun Thu 17 Dec 11:00,
+ *             Hauwa's times, Kemi past). Read with interviews() from messages.js.
+ *   mandates  confidential roles for HR scouts (E11, mandates.js), newest first:
+ *             [{ id, role, location, seniority, salary, seenAs (shown instead of
+ *                the company name), reportsTo, about, must (one per line),
+ *                extras: { nice, do, package, notfit }, bounty (naira), closes,
+ *                state: "draft" | "review" | "changes" | "live" | "closed",
+ *                posted, saved, sentBack, reason (why it was sent back), closed,
+ *                shortlist (id of the shortlist referrals land in), sent (referrals
+ *                scouts sent), presented: [{ id, presented, email, phone, cv, note }],
+ *                hire: { person, starts, due (starts + 30 days), paid, receipt } }]
+ *             Dates "YYYY-MM-DD". Missing means the sample (MANDATES in
+ *             mandates.js). Referred people are in talent.js with
+ *             `referred: <mandate id>`; their stage is their shortlist entry's.
  */
 const KEY = "hilora:employer";
 

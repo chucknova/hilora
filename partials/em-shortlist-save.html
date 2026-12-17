@@ -1,0 +1,29 @@
+<!-- E4-02 save to a shortlist: Shortlist on a search card or profile, once the company is verified (shortlists.js) -->
+    <dialog class="em-modal em-ss" aria-labelledby="em-ss-title" aria-describedby="em-ss-note" data-ss>
+      <form class="em-modal__form" novalidate data-ss-form>
+        <div class="em-modal__head em-ss__head">
+          <h2 id="em-ss-title" data-ss-title>Save Amaka Obi</h2>
+          <button type="button" class="em-modal__close" aria-label="Close" data-ss-close><img src="/assets/employer/sl/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="em-ss__body">
+          <fieldset class="em-ss__lists">
+            <legend class="sr-only">Shortlists</legend>
+            <div data-ss-lists></div>
+          </fieldset>
+          <button type="button" class="em-ss__new" data-ss-new><img src="/assets/employer/sl/add.svg" width="22" height="22" alt="" />New shortlist</button>
+          <div class="em-ss__newbox" data-ss-newbox hidden>
+            <label class="bz-input">
+              <span class="bz-input__label">Shortlist name</span>
+              <input name="newName" autocomplete="off" maxlength="60" aria-describedby="em-ss-new-err" />
+            </label>
+            <button type="button" class="em-btn em-btn--ghost" data-ss-add>Add</button>
+          </div>
+          <p class="au-note is-error" id="em-ss-new-err" hidden></p>
+          <p class="em-ss__note" id="em-ss-note" data-ss-note>One contact request covers every shortlist she is on.</p>
+        </div>
+        <div class="em-modal__foot em-e4-foot">
+          <button type="button" class="em-btn em-btn--ghost" data-ss-close>Cancel</button>
+          <button type="submit" class="em-btn">Save</button>
+        </div>
+      </form>
+    </dialog>

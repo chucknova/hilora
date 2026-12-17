@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Choose a plan · Hilora</title>
+    <meta name="description" content="Hilora plans for employers: contact unlocks a month, in naira or US dollars." />
+  </head>
+  <body data-page="em-plans">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E6-01 CHOOSE A PLAN (naira), E6-01b (US dollars) ============ -->
+    <div class="pd-app">
+      <!-- @include partials/em-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <p class="bz-top__title">Billing</p>
+          </div>
+          <div class="bz-top__actions">
+            <a href="/employer/plans.html" class="em-top-btn" aria-current="page">Choose a plan</a>
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="eb-plans-body" data-plans-body>
+          <section class="eb-plans" aria-labelledby="eb-plans-title">
+            <div class="eb-plans__head">
+              <h1 class="eb-plans__title" id="eb-plans-title">Choose a plan</h1>
+              <p class="eb-plans__sub" data-plans-sub>Pay monthly. Cancel any time.</p>
+              <div class="eb-cur" role="group" aria-label="Currency">
+                <button type="button" class="eb-cur__opt" aria-pressed="true" data-cur="ngn"><span aria-hidden="true">₦ NGN</span><span class="sr-only">Prices in naira</span></button>
+                <button type="button" class="eb-cur__opt" aria-pressed="false" data-cur="usd"><span aria-hidden="true">$ USD</span><span class="sr-only">Prices in US dollars</span></button>
+              </div>
+            </div>
+            <ul class="eb-plans__cards" role="list" aria-live="polite" data-plan-cards></ul>
+            <p class="eb-plans__note">Each message request to a new professional uses 1 contact unlock.</p>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

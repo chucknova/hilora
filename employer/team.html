@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Team · Hilora</title>
+    <meta name="description" content="Invite teammates to your employer account and choose what they can do." />
+  </head>
+  <body data-page="em-team">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E7 TEAM: E7-01 team, E7-02 invite, E7-03 remove, E7-04 no seats left ============ -->
+    <div class="pd-app">
+      <!-- @include partials/em-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title">Team</h1>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="em-tm-body">
+          <section class="em-tm" aria-labelledby="em-tm-seats">
+            <div class="em-tm__head">
+              <h2 class="em-tm__seats" id="em-tm-seats" data-seats>3 of 5 seats used on Growth</h2>
+              <button type="button" class="em-btn" data-invite-open>Invite teammate</button>
+            </div>
+            <ul class="em-tm__list" role="list" aria-label="Team members and invites" data-team></ul>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- E7-02 invite a teammate -->
+    <dialog class="em-modal em-tm-dlg em-tm-invite" aria-labelledby="em-tm-invite-title" data-invite>
+      <form novalidate data-invite-form>
+        <div class="em-modal__head">
+          <h2 id="em-tm-invite-title">Invite a teammate</h2>
+          <button type="button" class="em-modal__close" aria-label="Close" data-dlg-close><img src="/assets/employer/team/close.svg" width="16" height="16" alt="" /></button>
+        </div>
+        <div class="em-modal__body em-tm-invite__body">
+          <div class="em-field">
+            <label class="em-field__box">
+              <span class="em-field__label">Work email</span>
+              <input name="email" type="email" autocomplete="off" aria-describedby="em-tm-email-err" />
+            </label>
+            <p class="au-note is-error" id="em-tm-email-err" hidden></p>
+          </div>
+          <div class="em-field em-field--select">
+            <label class="em-field__box">
+              <span class="em-field__label">Select Role</span>
+              <select name="role" aria-describedby="em-tm-role-err em-tm-role-help">
+                <option value=""></option>
+                <option value="recruiter">Recruiter</option>
+                <option value="viewer">Viewer</option>
+              </select>
+              <img class="em-field__chev" src="/assets/employer/v/chevron.svg" width="20" height="20" alt="" />
+            </label>
+            <p class="au-note is-error" id="em-tm-role-err" hidden></p>
+            <p class="sr-only" id="em-tm-role-help">Recruiters can search, shortlist and contact people. Viewers can look but not contact anyone.</p>
+          </div>
+        </div>
+        <div class="em-modal__foot">
+          <button type="button" class="em-btn em-btn--ghost" data-dlg-close>Cancel</button>
+          <button type="submit" class="em-btn">Send invite</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- E7-03 remove from team -->
+    <dialog class="em-modal em-tm-dlg em-tm-ask" aria-labelledby="em-tm-remove-title" aria-describedby="em-tm-remove-text" data-remove-dlg>
+      <button type="button" class="em-modal__close em-tm-ask__x" aria-label="Close" data-dlg-close><img src="/assets/employer/team/close.svg" width="16" height="16" alt="" /></button>
+      <div class="em-tm-ask__faces" aria-hidden="true">
+        <span class="em-tm-ask__face"><img src="/assets/employer/team/person32.svg" width="32" height="32" alt="" /></span>
+      </div>
+      <h2 class="em-tm-ask__title em-tm-ask__title--danger" id="em-tm-remove-title" data-remove-title>Remove Ngozi Eze?</h2>
+      <p class="em-tm-ask__text" id="em-tm-remove-text" data-remove-text></p>
+      <div class="em-tm-ask__actions">
+        <button type="button" class="em-btn em-btn--ghost" data-dlg-close>Cancel</button>
+        <button type="button" class="em-btn em-tm-ask__danger" data-remove-yes>Remove</button>
+      </div>
+    </dialog>
+
+    <!-- E7-04 no seats left -->
+    <dialog class="em-modal em-tm-dlg em-tm-ask" aria-labelledby="em-tm-seats-title" aria-describedby="em-tm-seats-text" data-seats-full>
+      <button type="button" class="em-modal__close em-tm-ask__x" aria-label="Close" data-dlg-close><img src="/assets/employer/team/close.svg" width="16" height="16" alt="" /></button>
+      <div class="em-tm-ask__faces" aria-hidden="true">
+        <span class="em-tm-ask__face" data-seats-face><img src="/assets/employer/team/person32.svg" width="32" height="32" alt="" /></span>
+        <span class="em-tm-ask__face" data-seats-face><img src="/assets/employer/team/person32.svg" width="32" height="32" alt="" /></span>
+        <span class="em-tm-ask__face" data-seats-face><img src="/assets/employer/team/person32.svg" width="32" height="32" alt="" /></span>
+        <span class="em-tm-ask__face em-tm-ask__face--more" data-seats-more>+2</span>
+      </div>
+      <h2 class="em-tm-ask__title" id="em-tm-seats-title" data-seats-title>Oops, All 5 seats are in use</h2>
+      <p class="em-tm-ask__text em-tm-ask__text--narrow" id="em-tm-seats-text">Remove someone from the team, or move to Enterprise to add more teammates.</p>
+      <div class="em-tm-ask__actions">
+        <button type="button" class="em-btn em-btn--ghost" data-dlg-close>Cancel</button>
+        <a class="em-btn" href="/employer/plans.html">See plans</a>
+      </div>
+    </dialog>
+
+    <div class="em-toast" role="status" aria-live="polite" data-toast hidden></div>
+  </body>
+</html>

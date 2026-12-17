@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Dashboard · Hilora</title>
+    <meta name="description" content="What needs you, what’s coming up and your shortlists." />
+  </head>
+  <body data-page="em-dashboard">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E10 HOME: E10-01 dashboard, E10-02 first visit, E10-03 plan ended and company not verified ============ -->
+    <div class="pd-app">
+      <!-- @include partials/em-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title">Dashboard</h1>
+          </div>
+          <div class="bz-top__actions">
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="em-dh-body">
+          <!-- E10-03: company not verified (E3-05), then plan ended (E6-06, initPlanBanner adds it before the slot) -->
+          <div class="em-dh-banners" data-home-banners>
+            <div data-home-verify></div>
+            <div data-verify-banner hidden></div>
+          </div>
+
+          <section class="em-dh-hero" aria-labelledby="em-dh-name" data-home-hero></section>
+
+          <div class="em-dh-cols" data-home-cols>
+            <h2 class="em-dh-h em-dh-cols__needs-h" id="em-dh-needs">Needs you</h2>
+            <div class="em-dh-cols__needs" data-home-needs></div>
+            <section class="em-dh-cols__side em-dh-up" aria-labelledby="em-dh-up" data-home-up></section>
+            <div class="em-dh-cols__lists" data-home-lists></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="em-toast" role="status" aria-live="polite" data-toast hidden></div>
+  </body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include partials/em-head.html -->
+    <title>Messages · Hilora</title>
+    <meta name="description" content="Your contact requests and conversations with professionals." />
+  </head>
+  <body data-page="em-messages">
+    <a href="#main" class="bz-skip">Skip to main content</a>
+    <!-- ============ E5-02, E5-03, E5-04, E5-06, E5-07 MESSAGES; E5-05 propose interview ============ -->
+    <div class="pd-app">
+      <!-- @include partials/em-sidebar.html -->
+
+      <main class="pd-main" id="main" tabindex="-1">
+        <header class="bz-top pd-top">
+          <div>
+            <h1 class="bz-top__title">Messages</h1>
+          </div>
+          <div class="bz-top__actions">
+            <p class="em5-pill" data-unlocks-pill></p>
+            <button type="button" class="bz-iconbtn" aria-label="Search" data-parked><img src="/assets/pro/dash/s-search.svg" width="20" height="20" alt="" /></button>
+            <button type="button" class="bz-iconbtn" aria-label="Notifications" data-parked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" /><path d="M10 20.5h4" /></svg><span class="bz-iconbtn__dot"></span></button>
+          </div>
+        </header>
+
+        <div class="em5-body">
+          <div class="em5-msgs">
+            <nav class="em5-threads" aria-label="Conversations"><ul class="em5-threads__list" role="list" data-threads></ul></nav>
+            <section class="em5-convo" aria-labelledby="em5-convo-name" data-convo></section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- E5-05 propose interview times -->
+    <dialog class="em-modal em5-pi" aria-labelledby="em5-pi-title" data-pi>
+      <form class="em5-pi__form" novalidate>
+        <div class="em-modal__head em5-pi__head">
+          <h2 id="em5-pi-title">Propose interview times</h2>
+          <button type="button" class="em-modal__close" aria-label="Close" data-pi-close><img src="/assets/employer/sl/close.svg" width="24" height="24" alt="" /></button>
+        </div>
+        <div class="em5-pi__body">
+          <p class="em5-pi__intro" id="em5-pi-intro">Offer up to three times. <span data-pi-who>Amaka</span> picks one, and we send you both a calendar invite.</p>
+          <div class="em5-pi__slots" data-pi-slots></div>
+          <div class="em5-pi__row">
+            <div class="em5-pi__cell">
+              <div class="em-field em-field--select">
+                <label class="em-field__box">
+                  <span class="em-field__label">Length</span>
+                  <select name="length" aria-describedby="em5-pi-length-err">
+                    <option value=""></option>
+                    <option value="30">30 minutes</option>
+                    <option value="45">45 minutes</option>
+                    <option value="60">1 hour</option>
+                    <option value="90">1 hour 30 minutes</option>
+                  </select>
+                  <img class="em-field__chev" src="/assets/employer/sl/chevron.svg" width="20" height="20" alt="" />
+                </label>
+              </div>
+              <p class="au-note is-error" id="em5-pi-length-err" hidden></p>
+            </div>
+            <div class="em5-pi__cell">
+              <div class="em-field em-field--select">
+                <label class="em-field__box">
+                  <span class="em-field__label">Format</span>
+                  <select name="format" aria-describedby="em5-pi-format-err">
+                    <option value=""></option>
+                    <option value="video">Video call</option>
+                    <option value="phone">Phone call</option>
+                    <option value="person">In person</option>
+                  </select>
+                  <img class="em-field__chev" src="/assets/employer/sl/chevron.svg" width="20" height="20" alt="" />
+                </label>
+              </div>
+              <p class="au-note is-error" id="em5-pi-format-err" hidden></p>
+            </div>
+          </div>
+          <div class="em5-pi__cell" data-pi-linkwrap>
+            <div class="em-field">
+              <label class="em-field__box">
+                <span class="em-field__label" data-pi-linklabel>Video link</span>
+                <input type="text" name="link" autocomplete="off" spellcheck="false" aria-describedby="em5-pi-link-err" />
+              </label>
+            </div>
+            <p class="au-note is-error" id="em5-pi-link-err" hidden></p>
+          </div>
+        </div>
+        <div class="em-modal__foot em5-pi__foot">
+          <button type="button" class="em-btn em-btn--ghost" data-pi-close>Cancel</button>
+          <button type="submit" class="em-btn">Send times</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="em-toast" role="status" aria-live="polite" data-toast hidden></div>
+    <p class="sr-only" role="status" data-announce></p>
+  </body>
+</html>

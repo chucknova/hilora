@@ -75,7 +75,7 @@ export function initVerifyBanner() {
   else if (v.state === "verified" && !v.dismissed)
     html = `<div class="em-vb em-vb--ok">
       <span class="em-vb__icon em-vb__icon--ok" aria-hidden="true"><img src="/assets/employer/v/tick.svg" width="20" height="20" alt="" /></span>
-      <div class="em-vb__text"><p class="em-vb__title">Your Business, ${esc(acc.company)} is verified.</p><p><a href="#" data-parked>Go to shortlists</a></p></div>
+      <div class="em-vb__text"><p class="em-vb__title">Your Business, ${esc(acc.company)} is verified.</p><p><a href="/employer/shortlists.html">Go to shortlists</a></p></div>
       <button type="button" class="em-vb__close" aria-label="Dismiss" data-verify-dismiss><img src="/assets/employer/v/dismiss.svg" width="20" height="20" alt="" /></button>
     </div>`;
   else if (v.state === "declined")
@@ -96,8 +96,8 @@ export function initVerifyBanner() {
 
 /* ---------- E3-01 verify prompt ---------- */
 /* Anything marked data-needs-verify="message|shortlist" (with data-person="<first name>")
-   opens the prompt until the company is verified. Once verified the control is
-   still parked until its own flow (E4 shortlists, E5 messaging) is built. */
+   opens the prompt until the company is verified. Once verified, Shortlist
+   opens E4-02 (shortlists.js); Message is parked until E5 is built. */
 export function initVerifyPrompt() {
   const dlg = document.querySelector("[data-verify-prompt]");
   if (!dlg) return;
@@ -118,7 +118,7 @@ export function initVerifyPrompt() {
     const btn = e.target.closest("[data-needs-verify]");
     if (!btn) return;
     const { state } = verification();
-    if (state === "verified") return; /* parked until E4 / E5 */
+    if (state === "verified") return; /* Shortlist opens E4-02 (shortlists.js); Message waits for E5 */
     e.preventDefault();
     e.stopPropagation();
     if (state === "review") return toast("Your company is in review. Messaging and shortlists open once we’ve approved it.");

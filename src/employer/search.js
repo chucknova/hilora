@@ -190,7 +190,7 @@ export function initSearch({ picker = true } = {}) {
       : guest
         ? `<a class="em-card__btn" href="/employer/sign-in.html">Sign in to view<span class="sr-only"> this profile</span></a>`
         : `<a class="em-card__btn" href="/employer/profile.html?id=${encodeURIComponent(p.id)}">View Profile<span class="sr-only">: ${esc(p.name)}</span></a>
-           <button type="button" class="em-card__btn" data-parked data-needs-verify="shortlist" data-person="${esc(p.name.split(" ")[0])}"><img src="/assets/employer/s/add.svg" width="18" height="18" alt="" />Shortlist<span class="sr-only"> ${esc(p.name)}</span></button>`;
+           <button type="button" class="em-card__btn" data-needs-verify="shortlist" data-person="${esc(p.name.split(" ")[0])}" data-shortlist="${esc(p.id)}"><img src="/assets/employer/s/add.svg" width="18" height="18" alt="" />Shortlist<span class="sr-only"> ${esc(p.name)}</span></button>`;
     return `<li class="em-card${p.placed ? " is-placed" : ""}">
       ${photo}
       <div class="em-card__info">

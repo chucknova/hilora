@@ -1,0 +1,226 @@
+/* =========================================================================
+   E6 PLAN AND BILLING (employer/plans.html, confirm-plan.html, billing.html;
+   the E6-05 dialog and the E6-06 search banner). Prefix eb-. The checkout
+   builds on the professional checkout (pay.css: pc-sum, methods) and the
+   contractor one in business.css (bz-co). Figma 12px text is raised to 14px;
+   Figma's #3f74d8 links are darkened to #2c5cc0 for AA contrast.
+   ========================================================================= */
+@import "./pay.css";
+
+:root { --eb-link: #2c5cc0; --eb-grad: linear-gradient(146deg, #f1f3ff 0%, #fff2ee 43%, #fff6dd 71%); }
+
+/* ---------- E6-01 / E6-01b choose a plan ---------- */
+.eb-plans-body { padding: 0; background: var(--em-page); min-height: calc(100vh - 88px); }
+.eb-plans { display: flex; flex-direction: column; align-items: center; gap: 48px; min-height: calc(100vh - 88px); padding: 52px 40px; border-radius: 24px 0 0 0; background: var(--eb-grad); }
+.eb-plans__head { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.eb-plans__title { font-weight: 700; font-size: 36px; line-height: 1.25; letter-spacing: -0.02em; color: var(--em-navy); }
+.eb-plans__sub { font-size: 17px; line-height: 1.4; color: var(--em-body); }
+.eb-cur { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--em-page); }
+.eb-cur__opt { padding: 8px 18px; border: 0; border-radius: 999px; background: none; font: inherit; font-weight: 500; font-size: 16px; line-height: 1.3; color: var(--em-muted); cursor: pointer; transition: background-color 0.2s, color 0.2s, box-shadow 0.2s; }
+.eb-cur__opt:hover { color: var(--em-navy); }
+.eb-cur__opt[aria-pressed="true"] { background: #fff; font-weight: 600; color: var(--em-navy); box-shadow: 0 1px 3px rgba(13, 13, 94, 0.12); }
+.eb-cur__opt:focus-visible { outline: 2px solid var(--em-navy); outline-offset: 2px; }
+.eb-plans__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.eb-plans__note { font-size: 16px; line-height: 1.4; color: var(--em-muted); text-align: center; }
+
+/* USD (E6-01b): grey page, the gradient sits behind the cards only */
+.eb-plans-body.is-usd .eb-plans { gap: 24px; background: none; padding-top: 40px; }
+.eb-plans-body.is-usd .eb-plans__cards { padding: 32px 28px; border-radius: 20px; background: var(--eb-grad); margin-top: 12px; }
+.eb-plans-body.is-usd .eb-cur { background: none; }
+
+.eb-plan { display: flex; flex-direction: column; gap: 18px; padding: 32px 28px; border: 1px solid var(--em-line); border-radius: 20px; background: #fff; color: var(--em-navy); }
+.eb-plan__name { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.eb-plan__name h2 { font-weight: 700; font-size: 20px; line-height: 1.3; }
+.eb-plan__badge { padding: 4px 10px; border-radius: 999px; background: #ff6b4a; font-weight: 700; font-size: 14px; line-height: 1.3; color: #0d0d5e; white-space: nowrap; }
+.eb-plan__price { display: flex; flex-direction: column; gap: 6px; }
+.eb-plan__price strong { display: inline-block; font-weight: 700; font-size: 36px; line-height: 1.2; }
+.eb-plan__price span { font-size: 16px; line-height: 1.4; color: var(--em-muted); }
+.eb-plan__blurb { font-size: 16px; line-height: 1.45; color: var(--em-body); }
+.eb-plan__rule { width: 100%; height: 1px; margin: 0; border: 0; background: var(--em-line); }
+.eb-plan__unlocks { display: flex; align-items: center; gap: 12px; font-size: 16px; color: #000; }
+.eb-plan__unlocks strong { font-weight: 700; font-size: 32px; line-height: 1.2; color: var(--em-navy); }
+.eb-plan__features { flex: 1; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.eb-plan__features li { display: flex; align-items: flex-start; gap: 8px; font-size: 16px; line-height: 1.4; color: #000; }
+.eb-plan__features li::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 3px; background: url(/assets/employer/bill/check.svg) center / 16px 16px no-repeat; }
+.eb-plan__btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 14px 28px; border: 1px solid var(--em-strong); border-radius: 10px; background: #fff; font-weight: 600; font-size: 16px; line-height: 1.2; color: var(--em-navy); transition: border-color 0.2s, background-color 0.2s; }
+.eb-plan__btn:hover { border-color: var(--em-navy); }
+.eb-plan__btn:focus-visible { outline: 2px solid var(--em-navy); outline-offset: 2px; }
+
+.eb-plan--feature { border-color: var(--em-navy); background: var(--em-navy); color: #fff; filter: drop-shadow(0 14px 16px rgba(13, 13, 94, 0.28)); }
+.eb-plan--feature .eb-plan__price span, .eb-plan--feature .eb-plan__blurb, .eb-plan--feature .eb-plan__unlocks { color: #b9c0e8; }
+.eb-plan--feature .eb-plan__unlocks strong { color: #fff; }
+.eb-plan--feature .eb-plan__rule { background: #1f2579; }
+.eb-plan--feature .eb-plan__features { gap: 12px; }
+.eb-plan--feature .eb-plan__features li { gap: 10px; font-weight: 500; line-height: 1.45; color: #fff; }
+.eb-plan--feature .eb-plan__features li::before { width: 18px; height: 18px; margin-top: 2px; background-image: url(/assets/employer/bill/check-coral.svg); background-size: 18px 18px; }
+.eb-plan--feature .eb-plan__btn { border-color: #fff; }
+.eb-plan--feature .eb-plan__btn:hover { background: var(--em-tint); }
+.eb-plan--feature .eb-plan__btn:focus-visible { outline-color: #fff; }
+
+/* ---------- E6-02 / E6-02b / E6-03a confirm your plan ---------- */
+.eb-co.bz-co__card { grid-template-columns: 400px minmax(0, 1fr); width: min(980px, 100%); }
+.eb-co .pc-sum { gap: 14px; }
+.eb-co__amount { font-size: 44px; }
+.eb-co__what { font-size: 16px; }
+.eb-co__rows { font-size: 16px; }
+.eb-co__rows div { padding: 11px 0; }
+.eb-co__rows dt { color: #b9c0e8; }
+.eb-co__note { align-items: flex-start; font-size: 16px; line-height: 1.45; }
+.eb-co__note img { margin-top: 8px; }
+.eb-co__methods.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.eb-co__methods .bz-co__method { font-size: 16px; }
+.eb-co__pay .bz-co__next-text { font-size: 16px; }
+.eb-co__secured { display: flex; align-items: flex-start; gap: 6px; text-align: left; text-wrap: wrap; font-size: 16px; line-height: 1.4; }
+.eb-co__secured span { flex: 1; }
+.eb-co__secured img { margin: 3px 0 0; }
+.eb-co__change { align-self: center; padding: 6px 8px; border-radius: 6px; font-weight: 600; font-size: 16px; line-height: 1.2; color: #000; }
+.eb-co__change:hover { text-decoration: underline; text-underline-offset: 2px; }
+.eb-co__change:focus-visible { outline: 2px solid var(--em-navy); outline-offset: 2px; }
+.eb-co__alert { display: flex; align-items: center; gap: 16px; padding: 18px 24px; border: 1px solid #c42a4a; border-radius: 6px; background: #fce8ec; animation: pc-in 0.3s var(--ease-out) both; }
+.eb-co__alert[hidden] { display: none; }
+.eb-co__alert-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #a51f3c; font-weight: 700; font-size: 17px; line-height: 1; color: #fff; }
+.eb-co__alert p { font-size: 16px; line-height: 1.45; color: #a51f3c; }
+.eb-co__alert strong { display: block; font-weight: 600; }
+
+/* ---------- E6-04 billing ---------- */
+.eb-bill-body { padding: 32px 40px 64px; background: var(--em-page); min-height: calc(100vh - 88px); }
+.eb-bill { display: flex; align-items: flex-start; gap: 32px; color: var(--em-navy); }
+.eb-sum { flex: 0 0 380px; display: flex; flex-direction: column; gap: 18px; padding: 28px; border: 1px solid var(--em-line); border-radius: 14px; background: #fff; }
+.eb-sum__name { display: flex; align-items: center; gap: 10px; }
+.eb-sum__name h2 { font-weight: 700; font-size: 22px; line-height: 1.25; }
+.eb-status { padding: 4px 10px; border-radius: 999px; background: #e6f5ee; font-weight: 700; font-size: 14px; line-height: 1.3; color: #115a3b; }
+.eb-status--ended { background: #fff6dd; color: #7a5200; }
+.eb-sum__price strong { font-weight: 700; font-size: 40px; line-height: 1.1; }
+.eb-sum__price span { font-weight: 600; font-size: 16px; line-height: 1.3; color: var(--em-muted); }
+.eb-sum__when { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; line-height: 1.45; color: #000; }
+.eb-sum__when.is-ended img { filter: hue-rotate(180deg) saturate(0); }
+.eb-sum__incl { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.eb-sum__incl li { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 1.4; color: #000; }
+.eb-sum__incl li::before { content: ""; flex: none; width: 16px; height: 16px; background: url(/assets/employer/bill/check.svg) center / 16px 16px no-repeat; }
+.eb-meter { display: flex; flex-direction: column; gap: 10px; }
+.eb-meter__label { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; }
+.eb-meter__label span:first-child { font-weight: 600; }
+.eb-meter__label span:last-child { font-weight: 500; }
+.eb-meter__track { height: 8px; border-radius: 4px; background: var(--em-line); overflow: hidden; }
+.eb-meter__track i { display: block; height: 100%; background: var(--em-navy); transform-origin: left; animation: eb-grow 0.6s var(--ease-out) both; }
+@keyframes eb-grow { from { transform: scaleX(0); } }
+.eb-sum__btn { width: 100%; }
+
+.eb-details { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 32px; padding: 28px; border: 1px solid var(--em-line); border-radius: 14px; background: #fff; }
+.eb-details section { display: flex; flex-direction: column; gap: 4px; }
+.eb-details section + section { margin-top: -14px; }
+.eb-details__h { font-weight: 700; font-size: 22px; line-height: 1.25; }
+.eb-row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--em-line); font-size: 16px; }
+.eb-details section:first-child .eb-row:last-child { border-bottom: 0; }
+.eb-row__label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.eb-row__title { font-weight: 600; line-height: 1.3; }
+.eb-row__sub { line-height: 1.4; color: var(--em-muted); }
+.eb-row__value { font-weight: 500; line-height: 1.3; text-align: right; overflow-wrap: anywhere; }
+.eb-row__value--bold { font-weight: 700; }
+.eb-row__value--ok { font-weight: 700; color: #115a3b; }
+.eb-row__value--ok.is-none { color: #a51f3c; }
+.eb-act { flex: none; font-weight: 700; font-size: 16px; line-height: 1.3; color: var(--eb-link); border-radius: 4px; }
+.eb-act:hover { text-decoration: underline; text-underline-offset: 2px; }
+.eb-act:focus-visible, .eb-cancel a:focus-visible { outline: 2px solid var(--em-navy); outline-offset: 2px; }
+.eb-cancel { font-size: 16px; line-height: 1.4; color: #000; text-align: center; }
+.eb-cancel a { font-weight: 700; color: #a51f3c; border-radius: 4px; }
+.eb-cancel a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- E6-03 plan active (dialog over billing) ---------- */
+.eb-done, .eb-out { padding: 0; border: 0; border-radius: 20px; background: #fff; color: var(--em-navy); box-shadow: 0 24px 56px rgba(8, 8, 64, 0.25); max-height: calc(100vh - 32px); overflow: auto; }
+.eb-done[open], .eb-out[open] { display: flex; animation: em-pop 0.25s var(--ease-out); }
+.eb-done::backdrop, .eb-out::backdrop { background: rgba(13, 13, 94, 0.55); }
+.eb-done { width: min(940px, calc(100vw - 32px)); }
+.eb-done__main { flex: 0 0 540px; display: flex; flex-direction: column; gap: 12px; padding: 40px; background: linear-gradient(133deg, #fff2ee 0%, #eef0fa 39%, #fff6dd 71%); }
+.eb-done__check { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--em-navy); }
+.eb-done__title { font-weight: 700; font-size: 32px; line-height: 1.15; }
+.eb-done__lead { margin-bottom: 12px; font-weight: 500; font-size: 16px; line-height: 1.5; }
+.eb-done__next { display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 14px; background: #fff; box-shadow: 0 4px 16px rgba(13, 13, 94, 0.08); }
+.eb-done__kicker { margin-bottom: -12px; font-weight: 500; font-size: 16px; line-height: 1.3; color: #000; }
+.eb-done__next-title { font-weight: 700; font-size: 20px; line-height: 1.25; }
+.eb-done__items { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.eb-done__items li { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; font-size: 16px; line-height: 1.4; }
+.eb-done__items li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 2px; background: url(/assets/employer/bill/check-navy.svg) center / 18px 18px no-repeat; }
+.eb-done__actions { display: flex; flex-direction: column; gap: 10px; }
+.eb-pill { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 14px 24px; border: 1.5px solid var(--em-strong); border-radius: 999px; background: #fff; font: inherit; font-weight: 700; font-size: 16px; line-height: 1.2; color: var(--em-navy); cursor: pointer; transition: background-color 0.2s, border-color 0.2s; }
+.eb-pill:hover { border-color: var(--em-navy); }
+.eb-pill--primary { border-color: var(--em-navy); background: var(--em-navy); color: #fff; }
+.eb-pill--primary:hover { background: #1f2579; }
+.eb-pill:focus-visible, .eb-done__dl:focus-visible, .eb-out__later:focus-visible { outline: 2px solid var(--em-navy); outline-offset: 2px; }
+.eb-done__sum { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 48px 36px 40px; }
+.eb-done__sum-title { font-weight: 700; font-size: 22px; line-height: 1.25; }
+.eb-done__sent { font-size: 16px; line-height: 1.5; color: #000; overflow-wrap: anywhere; }
+.eb-done__ref { font-weight: 500; font-size: 16px; line-height: 1.4; color: var(--em-muted); }
+.eb-receipt { border: 1px solid var(--em-strong); border-radius: 12px; }
+.eb-receipt__plan { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border-bottom: 1px solid var(--em-line); font-size: 16px; }
+.eb-receipt__plan strong { font-weight: 700; line-height: 1.3; }
+.eb-receipt__plan span { line-height: 1.4; color: var(--em-muted); }
+.eb-receipt__rows { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 16px 18px; line-height: 1.4; }
+.eb-receipt__rows div { display: flex; justify-content: space-between; gap: 12px; }
+.eb-receipt__rows dt { font-size: 14px; color: #000; }
+.eb-receipt__rows dd { margin: 0; font-weight: 600; font-size: 16px; text-align: right; }
+.eb-receipt__rows dd.is-bold { font-weight: 700; }
+.eb-done__dl { align-self: flex-start; font-weight: 600; font-size: 16px; line-height: 1.3; color: var(--em-navy); text-decoration: underline; text-underline-offset: 2px; border-radius: 4px; }
+.eb-done__foot { font-size: 16px; line-height: 1.5; color: var(--em-muted); }
+
+/* ---------- E6-05 out of contact unlocks ---------- */
+.eb-out { width: min(846px, calc(100vw - 32px)); }
+.eb-out__main { flex: 0 0 406px; display: flex; flex-direction: column; gap: 8px; padding: 40px 40px 32px; }
+.eb-out__used { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #ff6b4a; font-weight: 700; font-size: 14px; line-height: 1.3; color: #0d0d5e; }
+.eb-out__title { font-weight: 700; font-size: 26px; line-height: 1.25; }
+.eb-out__text { font-size: 16px; line-height: 1.5; color: #000; }
+.eb-out__actions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 32px; }
+.eb-out__go { width: 100%; }
+.eb-out__later { padding: 14px 8px; border: 0; border-radius: 10px; background: none; font: inherit; font-weight: 600; font-size: 16px; line-height: 1.2; color: #000; cursor: pointer; }
+.eb-out__later:hover { text-decoration: underline; text-underline-offset: 2px; }
+.eb-out__side { flex: 1; min-width: 0; display: flex; align-items: center; padding: 40px; background: linear-gradient(138deg, #f1f3ff 0%, #fff2ee 43%, #fff6dd 71%); }
+.eb-out__plan { width: 100%; display: flex; flex-direction: column; gap: 18px; padding: 28px; border-radius: 18px; background: var(--em-navy); color: #fff; }
+.eb-out__plan-name { font-weight: 700; font-size: 17px; line-height: 1.3; }
+.eb-out__plan-price strong { font-weight: 700; font-size: 40px; line-height: 1.1; }
+.eb-out__plan-price span { font-weight: 500; font-size: 16px; color: #b9c0e8; }
+.eb-out__plan-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.eb-out__plan-list li { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; font-size: 16px; line-height: 1.45; }
+.eb-out__plan-list li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 2px; background: url(/assets/employer/bill/check-coral.svg) center / 18px 18px no-repeat; }
+
+/* ---------- E6-06 plan ended (search banner, builds on em-vb) ---------- */
+.eb-ended { border-color: #c98a06; background: #fff6dd; }
+.eb-ended__icon { background: #7a5200; font-weight: 700; font-size: 17px; line-height: 1; color: #fff; }
+.eb-ended__text { color: #7a5200; }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1180px) {
+  .eb-plans__cards { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+  .eb-bill { flex-direction: column; align-items: stretch; }
+  .eb-sum { flex-basis: auto; }
+  .eb-done__main { flex-basis: 50%; }
+}
+@media (max-width: 940px) {
+  .eb-co.bz-co__card { grid-template-columns: minmax(0, 1fr); }
+  .eb-done[open], .eb-out[open] { flex-direction: column; }
+  .eb-done__main, .eb-out__main { flex-basis: auto; }
+}
+@media (max-width: 640px) {
+  .eb-plans { padding: 32px 16px 40px; border-radius: 0; gap: 32px; }
+  .eb-plans-body.is-usd .eb-plans__cards { padding: 16px; }
+  .eb-plans__title { font-size: 30px; }
+  .eb-plan { padding: 24px 20px; }
+  .eb-plan__price strong { font-size: 32px; }
+  .eb-bill-body { padding: 20px 16px 48px; }
+  .eb-sum, .eb-details { padding: 20px; }
+  .eb-sum__price strong { font-size: 34px; }
+  .eb-row { flex-wrap: wrap; gap: 4px 12px; }
+  .eb-row__label { flex-basis: 100%; }
+  .eb-row__value { text-align: left; }
+  .eb-done__main, .eb-out__main { padding: 28px 20px; }
+  .eb-done__sum { padding: 24px 20px 28px; }
+  .eb-done__title { font-size: 28px; }
+  .eb-out__side { padding: 20px; }
+  .eb-out__plan { padding: 20px; }
+  .eb-out__plan-price strong { font-size: 32px; }
+  .eb-co__methods .bz-co__method { font-size: 14px; }
+  .eb-co__alert { padding: 14px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eb-meter__track i, .eb-done[open], .eb-out[open], .eb-co__alert { animation: none; }
+  .eb-cur__opt, .eb-plan__btn, .eb-pill { transition: none; }
+}

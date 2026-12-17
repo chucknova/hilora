@@ -1,0 +1,55 @@
+/* E9 EMAILS (employer/emails.html), Figma "Employer · E9" 851:13313.
+   The same inbox mock as the professional side's emails (rf-mail in
+   reference.css + emails.css), copied here under em-mail so the employer
+   bundle doesn't need the professional styles. */
+body[data-page="em-emails"] { background: #e4e7ef; }
+.em-mailnav { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 760px; margin: 24px auto -16px; padding: 0 4px; font-size: 15px; line-height: 1.4; }
+.em-mailnav__count { margin: 0; color: #4a4e5a; }
+.em-mailnav__step { font-weight: 600; color: var(--bz-text); text-decoration: underline; text-underline-offset: 3px; }
+.em-mailnav__step[hidden] { display: block; visibility: hidden; }
+.em-mailnav__step:last-child { text-align: right; }
+
+.em-mail { display: block; max-width: 760px; margin: 40px auto; overflow: hidden; border: 1px solid #dde1ea; border-radius: 12px; background: var(--neutral-0); }
+.em-mail:focus { outline: none; }
+.em-mail__meta { display: flex; flex-direction: column; gap: 4px; padding: 16px 28px; border-bottom: 1px solid #dde1ea; line-height: 1.3; overflow-wrap: anywhere; }
+.em-mail__subject { margin: 0; font-weight: 700; font-size: 16px; color: var(--bz-text); }
+.em-mail__to { margin: 0; font-size: 14px; color: #5f6678; white-space: pre-wrap; }
+.em-mail__body { padding: 36px 60px; background: #eef0f5; }
+.em-mail__card { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 32px 36px; border-radius: 12px; background: var(--neutral-0); font-size: 16px; line-height: 1.55; color: #4a4e5a; }
+.em-mail__card p { margin: 0; }
+.em-mail__logo { display: block; transform: scaleY(-1); } /* the logo file is stored upside down */
+.em-mail__title { margin: 0; font-weight: 700; font-size: 26px; line-height: 1.25; color: var(--bz-text); }
+.em-mail__btn { display: inline-flex; padding: 18px 32px; border-radius: 10px; background: var(--navy-800); font-weight: 600; font-size: 16px; line-height: 1.2; color: #fff; text-decoration: none; transition: background-color 0.2s; }
+.em-mail__btn:hover { background: var(--navy-600); }
+.em-mail__btn:focus-visible { outline: 2px solid var(--navy-800); outline-offset: 3px; }
+.em-mail__card hr { align-self: stretch; height: 1px; margin: 0; border: 0; background: #dde1ea; }
+.em-mail__card .em-mail__foot { font-size: 14px; line-height: 1.45; color: #5f6678; }
+
+/* E9-01 the code */
+.em-mail__card .em-mail__code { align-self: stretch; padding: 14px 24px; border-radius: 10px; background: #eef0fa; font-weight: 700; font-size: 32px; line-height: 1.1; text-align: center; color: var(--bz-text); }
+/* detail rows (E9-02, 04, 06 to 12, E11-08, E11-10) */
+.em-mail__rows { align-self: stretch; margin: 0; padding: 6px 20px; border-radius: 10px; background: #f7f8fb; font-size: 16px; line-height: 1.4; }
+.em-mail__rows div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.em-mail__rows div + div { border-top: 1px solid #dde1ea; }
+.em-mail__rows dt { color: #5f6678; }
+.em-mail__rows dd { margin: 0; font-weight: 600; text-align: right; color: var(--bz-text); }
+
+@media (prefers-reduced-motion: reduce) { .em-mail__btn { transition: none; } }
+
+@media (max-width: 640px) {
+  .em-mailnav { margin: 12px 16px; }
+  .em-mail { margin: 0; border: 0; border-radius: 0; }
+  .em-mail__meta { padding: 14px 20px; }
+  .em-mail__body { padding: 20px 12px; }
+  .em-mail__card { padding: 24px 20px; }
+  .em-mail__title { font-size: 24px; }
+  .em-mail__btn { align-self: stretch; justify-content: center; }
+  .em-mail__card .em-mail__code { font-size: 28px; }
+  .em-mail__rows { padding: 4px 14px; }
+  .em-mail__rows div { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .em-mail__rows dd { text-align: left; }
+}
+
+/* the dev preview picker: long subjects shouldn't push it off a phone screen */
+body[data-page="em-emails"] .bz-picker { max-width: calc(100vw - 32px); }
+body[data-page="em-emails"] .bz-picker select { max-width: 100%; }

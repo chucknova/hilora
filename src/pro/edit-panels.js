@@ -126,7 +126,7 @@ export function initEditPanel({ onDone }) {
     const list = credentialsFor(draft.sector);
     const held = list.filter((c) => draft.creds?.[c.id]);
     box("credentials").innerHTML = `
-      ${select({ name: "profession", label: "Profession", options: titleOptions(draft.title, draft.discipline), value: draft.title || "", hint: "Changing this changes the credentials below." })}
+      ${select({ name: "profession", label: "Profession", options: titleOptions(draft.title, draft.discipline), value: draft.title || "", hint: list.some((c) => c.kind === "expiry") ? "Changing this changes the credentials below." : "" })}
       ${alsoHtml({ P: draft, title: draft.title, discipline: draft.discipline, prefix: "pe-" }, addingRole, "h3")}
       ${list.length
         ? holdHtml(list, draft.creds, { noteId: "pe-n-creds" }) + heldHtml(held, draft, { prefix: "pe-", noteId: (id) => `pe-n-file-${id}`, h: "h3", renewing: (id) => id === "ICAN" && renewalDue() })

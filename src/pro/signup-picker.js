@@ -6,7 +6,7 @@
  * then puts itself in that state.
  */
 import { savePro, SAMPLE } from "./account.js";
-import { SAMPLE_PROFILE } from "./profile.js";
+import { SAMPLE_PROFILE, OFFSHORE } from "./profile.js";
 import { SAMPLE_REFS } from "./dash-data.js";
 import { SAMPLE_SUMMARY, SAMPLE_SKILLS, SAMPLE_CREDS } from "./home-data.js";
 import { findTitle, titleRecord } from "./disciplines.js";
@@ -40,14 +40,6 @@ const OPERATIONS = {
     { ...SAMPLE_PROFILE.roles[1], title: "Operations Analyst", resp: "Reviewed processes for manufacturing clients. Led site reviews for teams of three.", ach: "" },
   ],
   quals: [{ ...SAMPLE_PROFILE.quals[0], name: "BSc Business Administration" }],
-};
-const OFFSHORE = {
-  roles: [
-    { ...SAMPLE_PROFILE.roles[0], title: "Offshore Engineer", company: "Seplat Energy", industry: "Oil and gas", resp: "Plans maintenance on two production platforms. Cut unplanned downtime by a fifth in a year." },
-    { ...SAMPLE_PROFILE.roles[1], title: "Graduate Engineer", company: "Oando", industry: "Oil and gas", resp: "Inspected topside equipment. Wrote shutdown reports for the maintenance team.", ach: "" },
-  ],
-  quals: [{ ...SAMPLE_PROFILE.quals[0], name: "BEng Mechanical Engineering" }],
-  offshore: "yes",
 };
 const file = (name) => ({ name, size: 1258291 });
 const PREFS = { pay: "year", salary: 10800000, start: "After 1 month’s notice", modes: ["Hybrid"], travel: "yes", move: "No, Lagos only" };

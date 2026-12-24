@@ -40,10 +40,10 @@ import { EDIT_FRAMES } from "./edit-data.js";
 const KNOWN = FRAMES.map(([s]) => s);
 const LIVE_FRAMES = [...HOME_FRAMES, ...TALK_FRAMES, ...EDIT_FRAMES, ...BOOST_FRAMES, ...SETTINGS_FRAMES];
 const HOME_KNOWN = LIVE_FRAMES.map(([s]) => s);
+const OPENS = { "expired-add": ["expired", "referee"], "review-activity": ["review", "activity"] };
+const SAMPLE_NEW_REF = { name: "Ifeanyi Okafor", title: "Finance Director", company: "Flour Mills of Nigeria", how: "Senior manager", email: "ifeanyi.okafor@fmnplc.com", phone: "0803 555 0190" };
 const $ = (s, root = document) => root.querySelector(s);
 const first = (name = "") => name.trim().split(/\s+/)[0];
-/* Figma says "her" for Chioma; anyone added later gets "their" */
-const her = (r) => (/^chioma\b/i.test(r?.name || "") ? "her" : "their");
 /* in "one referee replied" states: who has, and who we're still waiting on */
 const waiting = (refs) => refs.find((r) => r.status !== "replied") || refs[1];
 const replied = (refs) => refs.find((r) => r.status === "replied") || refs[0];
@@ -58,14 +58,22 @@ export function startReview(state, pro = loadPro()) {
 export function initDashboard() {
   const params = new URLSearchParams(location.search);
   let pro = loadPro();
-  const asked = params.get("state");
+  /* two frames are a state with something open on top */
+  const frame = params.get("state");
+  const asked = OPENS[frame]?.[0] || frame;
+  /* a frame that borrowed another role gives the account back first */
+  if (asked && pro.lent) pro = savePro({ ...pro.lent, lent: undefined });
   if (KNOWN.includes(asked)) {
     pro = savePro({ review: startReview(asked, pro), pay: PAY_FOR[asked] || null, home: null });
   } else if (HOME_KNOWN.includes(asked)) {
-    const [, , home, goTo] = LIVE_FRAMES.find(([s]) => s === asked);
+    const [, , home, goTo, lend] = LIVE_FRAMES.find(([s]) => s === asked);
     /* frames that share a page (the Boost states) tell that page's picker which one this is */
     sessionStorage.setItem("hilora:pick", asked);
     pro = savePro({ review: startReview("live", pro), pay: { ...PAY_FOR.live, celebrate: false }, home: { ...home } });
+    if (lend) {
+      const patch = lend(pro);
+      pro = savePro({ ...patch, lent: Object.fromEntries(Object.keys(patch).map((k) => [k, pro[k] ?? null])) });
+    }
     /* the F7 and F8 frames are on their own pages */
     if (goTo) {
       location.replace(`${goTo}${location.search.includes("preview") ? `${goTo.includes("?") ? "&" : "?"}preview` : ""}`);
@@ -124,6 +132,8 @@ export function initDashboard() {
   }
 
   function drawRefs(refs, compact) {
+    const n = refs.filter((r) => r.status === "replied").length;
+    $("[data-refs-title]").textContent = n === refs.length ? "Both referees replied" : `Your referees: ${n} of ${refs.length} replied`;
     $("[data-refs]").classList.toggle("is-compact", !!compact);
     $("[data-refs-sub]").hidden = !!compact;
     $("[data-refs-private]").hidden = !compact;
@@ -166,46 +176,51 @@ export function initDashboard() {
   }
 
   const STATE = {
-    asked: () => ({
-      title: "Checking your references",
-      sub: "Day 1 of 3. Most referees reply within 3 days. Nothing for you to do.",
-    }),
+    /* headings say what's happening, or what to do (the user's wording rule, 24 Dec) */
+    asked: (refs) => {
+      const left = refs.filter((r) => r.status !== "replied");
+      const who = left.map((r) => esc(first(r.name)));
+      return {
+        title: left.length === 1 ? `Waiting for ${who[0]} to reply` : "Waiting for your referees to reply",
+        sub: `We emailed ${who.join(" and ")} on ${esc((left[0] || refs[0]).sent || SENT)}. Most referees reply within 3 days. You don’t need to do anything.`,
+      };
+    },
     one: (refs) => ({
-      title: "Checking your references",
-      sub: `${esc(first(replied(refs).name))} has replied. ${esc(first(waiting(refs).name))} has until Tue 17 Dec.`,
+      title: `${esc(first(replied(refs).name))} replied. Waiting for ${esc(first(waiting(refs).name))}`,
+      sub: `${esc(first(waiting(refs).name))} has until Tue 17 Dec to reply. You don’t need to do anything yet.`,
       more: `<div class="pd-actions"><p class="pd-actions__q">${esc(first(waiting(refs).name))} can’t reply?</p><button type="button" class="pd-pill" data-open-ref>Change referee</button></div>`,
     }),
     expired: (refs) => ({
       flag: true,
-      title: "Waiting on a referee",
-      sub: `${esc(first(waiting(refs).name))} didn’t reply within 7 days, so ${her(waiting(refs))} link expired. Add someone else and we’ll carry on.`,
-      top: "Your profile isn’t live yet. One thing needs you.",
+      title: "Add another referee to continue",
+      sub: `${esc(first(waiting(refs).name))} didn’t reply within 7 days, so the link expired. We need two replies to review your profile.`,
+      top: "Your profile isn’t live yet. You have one thing to do.",
       fee: true,
       more: `<div class="pd-actions"><button type="button" class="pd-pill is-primary" data-open-ref>Add another referee</button></div>`,
     }),
     review: () => ({
-      title: "In our review",
-      sub: "About 2 working days. We’ll email you when it’s done.",
+      title: "We’re reviewing your profile",
+      sub: "This takes about 2 working days. We’ll email you the result. You don’t need to do anything.",
     }),
     more: () => ({
       flag: true,
-      title: "We need one more thing",
+      title: `Upload a clearer copy of your ${credId ? esc(credId) : "degree"} certificate`,
       sub: "Your review is paused until you send it.",
-      top: "Your profile isn’t live yet. One thing needs you.",
+      top: "Your profile isn’t live yet. You have one thing to do.",
       more: `${quote(`“Your ${credId ? `${esc(credId)} certificate is hard to read. Please upload a clearer copy or a current membership letter.` : "degree certificate is hard to read. Please upload a clearer copy or a statement of result."}”`, "Fri 13 Dec, 11:30am")}
         <div data-upload-box>${uploadBox()}</div><p class="au-note" id="n-upload" hidden></p>
         <div class="pd-actions"><button type="button" class="pd-pill is-primary" data-send-upload>Send to our team</button></div>`,
     }),
     closer: () => ({
-      title: "Taking a closer look",
-      sub: "Up to 5 working days. One reference needs a second check, which is routine.",
+      title: "We’re checking one reference again",
+      sub: "This is routine and takes up to 5 working days. We’ll email you the result. You don’t need to do anything.",
     }),
     declined: () => ({
       flag: true,
       error: true,
-      title: "Not approved",
+      title: `Not approved. Correct your ${credId ? esc(credId) : "degree"} details and resubmit`,
       sub: `${credId ? `${esc(credId)} couldn’t confirm your membership.` : "We couldn’t confirm your degree."} You haven’t been charged.`,
-      top: "Your profile isn’t live yet. One thing needs fixing.",
+      top: "Your profile isn’t live yet. You have one thing to do.",
       more: `${quote(credId ? `${esc(credId)} couldn’t confirm membership number ${esc(credNumber)}. It may have been entered wrongly, or the membership may have lapsed. Correct it or upload proof it’s current, then send your profile back.` : "Your school couldn’t find your degree under this name and year. Correct the details or upload a clearer certificate, then send your profile back.", "Mon 16 Dec, 10:00am")}
         <div class="pd-actions"><a class="pd-pill is-primary" href="/professional/build.html?step=${credId ? 3 : 2}">Fix and resubmit</a></div>
         <p class="pd-status__line">Think this is a mistake? <a href="#" data-parked>Contact our team</a></p>`,
@@ -256,7 +271,7 @@ export function initDashboard() {
     const ok = [["You’re verified and approved", `Hilora · ${APPROVED_AT}`], ...bothIn];
     const L = {
       asked: [[`Next: ${first(a.name)} and ${first(b.name)} reply`, "Most referees reply within 3 days"], base],
-      one: [[`Next: ${first(wait.name)} replies`, `${her(wait) === "her" ? "Her" : "Their"} link is open until Tue 17 Dec`], oneIn],
+      one: [[`Next: ${first(wait.name)} replies`, "The link is open until Tue 17 Dec"], oneIn],
       expired: [["Next: add another referee", "We need two replies before our team can review your profile"], [[`${first(wait.name)}’s link expired`, "Hilora · Tue 17 Dec, 9:00am"], ...oneIn]],
       review: [["Next: our team finishes the review", "About 2 working days"], bothIn],
       more: [["Next: send our team a clearer copy", "Your review is paused until then"], [[`Our team asked for a clearer ${credId || "degree"} certificate`, "Our team · Fri 13 Dec, 11:30am"], ...bothIn]],
@@ -320,7 +335,7 @@ export function initDashboard() {
     const link = $("[data-fee]");
     link.hidden = !fee;
     if (!fee) return;
-    if (fee === true) fee = { title: `${FEE} registration fee`, text: "Paid once, after we approve you" };
+    if (fee === true) fee = { title: `${FEE} registration fee`, text: "Nothing to pay now. You pay once, after we approve you." };
     $("[data-fee-title]").textContent = fee.title;
     $("[data-fee-text]").textContent = fee.text;
     link.href = fee.href || "#";
@@ -411,6 +426,7 @@ export function initDashboard() {
     const out = r.refs.findIndex((x) => x.status !== "replied");
     const gone = r.refs[out];
     refDialog.dataset.out = out;
+    $("[data-ref-title]").textContent = r.state === "expired" ? "Add another referee" : `Replace ${first(gone.name)} with another referee`;
     $("[data-ref-text]").textContent = `They’ll replace ${first(gone.name)}. We’ll email them a new link straight away.`;
     $("[data-ref-fields]").innerHTML = `
       <div class="pb-row">${field({ name: "nr-name", label: "Full name", attrs: 'autocomplete="off"' })}${field({ name: "nr-title", label: "Their job title", attrs: 'autocomplete="off"' })}</div>
@@ -491,16 +507,24 @@ export function initDashboard() {
 
   draw();
   celebrate();
-  if (import.meta.env?.DEV || params.has("preview")) addPicker();
+  if (OPENS[frame]?.[1] === "activity") openActivity();
+  if (OPENS[frame]?.[1] === "referee") {
+    openRef();
+    for (const [k, v] of Object.entries(SAMPLE_NEW_REF)) {
+      rf(k).value = v;
+      rf(k).closest(".bz-input").classList.add("is-filled");
+    }
+  }
+  if (import.meta.env?.DEV || params.has("preview")) addPicker(OPENS[frame] ? frame : "");
 }
 
 /* the dashboard's own states: F3 and F5 (verification, paying), P6 home and
    the paused profile; the other pages' states sit in their own pickers */
-function addPicker() {
+function addPicker(opened) {
   const box = document.createElement("label");
   box.className = "bz-picker";
   const p = loadPro();
-  const now = p.review?.state === "live" && p.home ? (p.home.paused && !p.home.proof && !p.home.pending && !p.home.answers ? "paused" : !p.home.answers && !p.home.msgs && p.home.slot === undefined && !p.home.pending && !p.home.paused && !p.home.renewal && !p.home.boost && HOME_FRAMES.find(([, , h]) => h.stage === p.home.stage && h.open === p.home.open)?.[0]) || "" : p.review?.state;
+  const now = opened || (p.review?.state === "live" && p.home ? (p.home.paused && !p.home.proof && !p.home.pending && !p.home.answers ? "paused" : !p.home.answers && !p.home.msgs && p.home.slot === undefined && !p.home.pending && !p.home.paused && !p.home.renewal && !p.home.boost && HOME_FRAMES.find(([, , h]) => h.stage === p.home.stage && h.open === p.home.open)?.[0]) || "" : p.review?.state);
   const refs = loadPro().review?.refs || [];
   const next = Math.max(0, refs.findIndex((r) => r.status !== "replied"));
   const mine = [...FRAMES, ...LIVE_FRAMES.filter(([, , , to]) => !to)];

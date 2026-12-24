@@ -161,6 +161,7 @@
 
 /* ---------- side panels (F8 skills and preferences, P3-04a activity) ---------- */
 .pd-panel { position: fixed; inset: 0 0 0 auto; width: min(560px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: var(--pd-navy); box-shadow: -16px 0 40px rgba(13, 13, 51, 0.12); }
+.pf.pd-panel:not(.ph-panel) { width: min(600px, 100vw); }
 .pd-panel::backdrop { background: rgba(13, 13, 94, 0.5); }
 .pd-panel[open] { animation: pd-slide 0.32s var(--ease-out); }
 .pd-panel[open]::backdrop { animation: pd-fade 0.32s ease-out; }
@@ -170,7 +171,7 @@
 .pd-panel__head { display: flex; align-items: flex-start; gap: 12px; padding: 24px 28px 20px; border-bottom: 1px solid #dde1ea; }
 .pd-panel__head > div { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .pd-panel__title { font-weight: 700; font-size: 24px; line-height: 1.25; }
-.pd-panel__sub { font-size: 15px; line-height: 1.45; color: var(--pb-muted); }
+.pd-panel__sub { font-size: 16px; line-height: 1.45; color: var(--pb-muted); }
 .pd-panel__body { flex: 1; display: flex; flex-direction: column; gap: 28px; padding: 24px 28px; overflow-y: auto; overscroll-behavior: contain; }
 .pd-panel__foot { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 28px 20px; border-top: 1px solid #dde1ea; }
 .pd-panel__foot .pd-btn-lg { padding-inline: 28px; font-weight: 600; }
@@ -204,7 +205,7 @@
 .pd-idea-sent img { margin-top: 3px; }
 .pd-sub { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .pd-sub + .pd-sub { margin-top: 8px; }
-.pd-sub__q { margin-bottom: 10px; padding: 0; font-weight: 600; font-size: 15px; line-height: 1.3; }
+.pd-sub__q { margin-bottom: 10px; padding: 0; font-weight: 600; font-size: 16px; line-height: 1.3; }
 
 /* ---------- P3-04a activity (a right-hand panel) ---------- */
 .pd-act .pd-panel__head { padding: 24px 24px 22px 32px; }

@@ -13,13 +13,25 @@
  * Approving a change, and pausing, happen on Hilora's side, so the picker
  * frames below stand in for them.
  */
-import { SAMPLE_PROFILE } from "./profile.js";
+import { SAMPLE_PROFILE, OFFSHORE } from "./profile.js";
 import { SAMPLE_REFS } from "./dash-data.js";
 import { sampleSkills, SAMPLE_CREDS, sampleSummary, person, mainCred, icanEnds } from "./home-data.js";
 import { certsOf, certWords, noLicence } from "./credentials.js";
-import { findTitle } from "./disciplines.js";
+import { findTitle, titleRecord } from "./disciplines.js";
 
-/* [value, label, home record, page]; the record is LIVE plus these */
+/* what two frames borrow while they're open; dashboard.js gives the account back on the next frame */
+const alsoAnalyst = (pro) => {
+  const P = current(pro);
+  return P.sector === "Accounting and finance" && !P.also?.length ? { profile: { ...P, also: ["Financial analyst"] } } : {};
+};
+const oilAndGas = (pro) => ({
+  ...titleRecord(findTitle("Offshore engineer")),
+  skills: [],
+  profile: { ...current(pro), ...structuredClone(OFFSHORE), summary: "", also: ["Subsea engineer"], creds: { BOSIET: { number: "OPITO 7782-114", date: "2027-08" } }, files: { ...SAMPLE_PROFILE.files, "cred-BOSIET": { name: "bosiet-2023.pdf", size: 1258291 } } },
+  prefs: { pay: "year", salary: 18000000, start: "Immediately", modes: ["On-site"], travel: "yes", move: "Within Nigeria", offshore: "yes", rotation: "28 days on, 28 days off" },
+});
+
+/* [value, label, home record, page, borrow]; the record is LIVE plus these */
 const LIVE = { stage: "requests", open: true };
 const DONE = { ...LIVE, renewal: "done" };
 const CHECKING = { ...DONE, pending: { experience: { on: "15 Dec" } } };
@@ -29,7 +41,7 @@ export const EDIT_FRAMES = [
   ["edit-experience", "P8-02 Edit experience", DONE, `${P}?edit=experience`],
   ["edit-personal", "P8-02b Edit personal details", DONE, `${P}?edit=personal`],
   ["edit-education", "P8-02c Edit education", DONE, `${P}?edit=education`],
-  ["edit-credentials", "P8-02d Edit credentials", DONE, `${P}?edit=credentials`],
+  ["edit-credentials", "P8-02d Edit credentials", DONE, `${P}?edit=credentials`, alsoAnalyst],
   ["edit-auth", "P8-02e Edit work authorisation", DONE, `${P}?edit=auth`],
   ["edit-references", "P8-02f Edit references", DONE, `${P}?edit=references`],
   ["edit-checking", "P8-03 A change being checked", CHECKING, P],
@@ -39,6 +51,7 @@ export const EDIT_FRAMES = [
   ["edit-summary", "P8-06 Edit summary", DONE, `${P}?edit=summary`],
   ["edit-skills", "P8-06a Edit skills", DONE, `${P}?edit=skills`],
   ["edit-prefs", "P8-06b Edit preferences", DONE, `${P}?edit=prefs`],
+  ["edit-prefs-oil", "P8-06d Edit preferences · oil and gas", DONE, `${P}?edit=prefs`, oilAndGas],
 ];
 
 /* the rows on P8-01; verified ones are checked again before they show */

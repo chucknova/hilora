@@ -45,6 +45,16 @@ export const SAMPLE_PROFILE = {
   files: { "qual-q1": { name: "unn-bsc-certificate.pdf", size: 1258291 } },
 };
 
+/* the same person as an offshore engineer, for the oil and gas frames (P2-03a, P8-06d) */
+export const OFFSHORE = {
+  roles: [
+    { ...SAMPLE_PROFILE.roles[0], title: "Offshore Engineer", company: "Seplat Energy", industry: "Oil and gas", resp: "Plans maintenance on two production platforms. Cut unplanned downtime by a fifth in a year." },
+    { ...SAMPLE_PROFILE.roles[1], title: "Graduate Engineer", company: "Oando", industry: "Oil and gas", resp: "Inspected topside equipment. Wrote shutdown reports for the maintenance team.", ach: "" },
+  ],
+  quals: [{ ...SAMPLE_PROFILE.quals[0], name: "BEng Mechanical Engineering" }],
+  offshore: "yes",
+};
+
 export const COUNTRIES = {
   Nigeria: ["Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano", "Benin City", "Enugu", "Kaduna", "Warri", "Calabar", "Uyo", "Owerri", "Abeokuta", "Ilorin", "Jos", "Asaba"],
   Ghana: ["Accra", "Kumasi", "Takoradi", "Tema"],

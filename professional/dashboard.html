@@ -28,8 +28,8 @@
               <!-- status and tracker (P3-01 to P3-07, P5-01, P5-05); what needs doing sits inside it -->
               <section class="pd-card pd-status" aria-labelledby="pd-status-title">
                 <div class="pd-status__titles" aria-live="polite">
-                  <p class="pd-flag" data-status-flag hidden><i aria-hidden="true"></i>Needs you</p>
-                  <h2 class="pd-status__title" id="pd-status-title" data-status-title>Checking your references</h2>
+                  <p class="pd-flag" data-status-flag hidden><i aria-hidden="true"></i>Action needed</p>
+                  <h2 class="pd-status__title" id="pd-status-title" data-status-title>Waiting for your referees to reply</h2>
                   <p class="pd-status__sub" data-status-sub>Day 1 of 3. Most referees reply within 3 days. Nothing for you to do.</p>
                 </div>
                 <ol class="pd-track" role="list" data-track aria-label="Where you are"></ol>
@@ -43,7 +43,7 @@
 
               <section class="pd-card pd-refs" aria-labelledby="pd-refs-title">
                 <div>
-                  <h2 class="pd-refs__title" id="pd-refs-title">Your referees</h2>
+                  <h2 class="pd-refs__title" id="pd-refs-title" data-refs-title>Your referees</h2>
                   <p class="pd-refs__sub" data-refs-sub>You won’t see what they write. Their answers go only to our team.</p>
                 </div>
                 <ul class="pd-refs__list" role="list" data-refs></ul>
@@ -56,7 +56,7 @@
                 <img src="/assets/pro/dash/chev.svg" width="22" height="22" alt="" />
               </a>
               <a href="#" class="pd-card pd-link" data-parked>
-                <span class="pd-link__copy"><strong>Need help with something?</strong><span data-help-text>Change a referee or contact Hilora</span></span>
+                <span class="pd-link__copy"><strong>Get help from our team</strong><span data-help-text>Change a referee or contact Hilora</span></span>
                 <img src="/assets/pro/dash/chev.svg" width="22" height="22" alt="" />
               </a>
           </div>
@@ -101,7 +101,7 @@
     <dialog class="pb-dialog pf pd-modal" aria-labelledby="ref-dialog-title" data-ref-dialog>
       <form novalidate data-ref-form>
         <div class="pb-dialog__head">
-          <h2 class="pb-dialog__title" id="ref-dialog-title">Add another referee</h2>
+          <h2 class="pb-dialog__title" id="ref-dialog-title" data-ref-title>Add another referee</h2>
           <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/dash/close.svg" width="24" height="24" alt="" /></button>
         </div>
         <div class="pb-dialog__body pd-modal__body">
@@ -120,8 +120,8 @@
       <div class="pd-panel__form">
         <div class="pd-panel__head">
           <div>
-            <h2 class="pd-panel__title" id="act-title">Activity</h2>
-            <p class="pd-panel__sub" id="act-sub">Your verification</p>
+            <h2 class="pd-panel__title" id="act-title">What’s happened so far</h2>
+            <p class="pd-panel__sub" id="act-sub">Your profile check, newest first. The next step is at the top.</p>
           </div>
           <button type="button" class="pb-dialog__x" aria-label="Close" data-close><img src="/assets/pro/dash/close.svg" width="24" height="24" alt="" /></button>
         </div>

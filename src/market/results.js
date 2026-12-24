@@ -10,11 +10,15 @@
  *               the area is inside their travel radius
  *   Available   today / this week / urgent (within 3 hours)
  *   Work type   any of the ticked types
- *   Badges      all ticked (Top rated = 4.8 and up)
+ *   Badges      all ticked (Top rated = 4.8 and up). For nannies this chip is
+ *               "Children's ages": any of the ticked ages
  *   Verification all ticked
  *   Rating      minimum stars
  *   Sort        best match (platform rank, nudged by distance), highest
  *               rated, lowest call-out fee, nearest
+ *
+ * The labels, price ranges and checks come from the category (TRADES), so
+ * nannies show pay per day and types of care (J12-01a).
  *
  * 6 per page. First load without a query keeps the design's preset filters;
  * arriving from the directory (?service=&area=&when=) or a profile
@@ -30,7 +34,7 @@
  * open and fold away; the progress bar fills. Reduced motion: instant.
  */
 import { gsap } from "gsap";
-import { CONTRACTORS, TRADES, BADGES, VERIFY, byId, km, areaPoint, plural } from "./contractors.js";
+import { CONTRACTORS, TRADES, BADGES, byId, km, areaPoint, plural } from "./contractors.js";
 import { AREAS } from "./locate.js";
 import { initQuoteRequest } from "./quote-request.js";
 
@@ -38,7 +42,6 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PER_PAGE = 6;
 const naira = (n) => `₦${n.toLocaleString("en-NG")}`;
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
-const FEE_RANGES = { "Under ₦5,000": [0, 4999], "₦5,000 – ₦15,000": [5000, 15000], "₦15,000 – ₦30,000": [15001, 30000], "Over ₦30,000": [30001, Infinity] };
 const AVAIL = { today: "Available today", week: "Available this week", later: "Booked up until next week" };
 
 // what a directory search like "solar installer" or "AC" means (null: no trade
@@ -46,9 +49,16 @@ const AVAIL = { today: "Available today", week: "Available this week", later: "B
 function tradeFromText(text = "") {
   const t = text.toLowerCase().trim();
   if (TRADES[t]) return t;
-  const hits = [[/\bplumb/, "plumber"], [/\bpaint/, "painter"], [/\bcarpent|\bwood|\bjoiner/, "carpenter"], [/\bgen(erator|set)?\b/, "generator"],
-    [/\btil(e|er|es|ing)\b/, "tiler"], [/\bair[\s-]?con|\ba\.?c\b/, "ac"], [/\bsolar|\binvert|\belectric|\bwiring|\brewir/, "electrician"]];
+  const hits = [[/\bnann|\bbaby|\bchild/, "nanny"], [/\bqhse|\bhse|\bsafety/, "qhse"], [/\bsurvey/, "surveyor"], [/\bdoctor|\bphysician|\bpaediat/, "doctor"], [/\bplumb/, "plumber"], [/\bpaint/, "painter"], [/\bcarpent|\bwood|\bjoiner/, "carpenter"], [/\bgen(erator|set)?\b/, "generator"],
+    [/\btil(e|er|es|ing)\b/, "tiler"], [/\bair[\s-]?con|\ba\.?c\b/, "ac"], [/\bmechanic|\bcar\b|\bauto/, "mechanic"], [/\bsolar|\binvert|\belectric|\bwiring|\brewir/, "electrician"]];
   return hits.find(([re]) => re.test(t))?.[1] || null;
+}
+
+/* page buttons: the first, the last and those around the current one (0 = a gap) */
+function pageNumbers(page, pages) {
+  if (pages <= 6) return Array.from({ length: pages }, (_, i) => i + 1);
+  const near = [1, page - 1, page, page + 1, pages].filter((n, i, all) => n >= 1 && n <= pages && all.indexOf(n) === i);
+  return near.flatMap((n, i) => (i && n - near[i - 1] > 1 ? [0, n] : [n]));
 }
 
 export function initResults() {
@@ -90,10 +100,34 @@ export function initResults() {
     opts(name).forEach((o) => o.setAttribute("aria-selected", String(values.includes(o.textContent))));
     syncChip(name);
   }
+  const li = (list, ticked = []) => list.map((w) => `<li role="option" tabindex="-1" aria-selected="${ticked.includes(w)}">${w.replace(/&/g, "&amp;")}</li>`).join("");
+  // price ranges, checks, sort and chip names belong to the category too
+  function setTradeWords(trade) {
+    const t = TRADES[trade];
+    if (filters.dataset.trade === trade) return;
+    filters.dataset.trade = trade;
+    wrap("fee").querySelector("[data-fee-label]").textContent = t.fee;
+    wrap("fee").querySelector(".m-field__clear").setAttribute("aria-label", `Clear ${t.fee.toLowerCase()}`);
+    const fee = single("fee");
+    wrap("fee").querySelector(".m-menu").innerHTML = li(["Any price", ...Object.keys(t.ranges)]);
+    setSingle("fee", t.ranges[fee] ? fee : "Any price");
+    const checks = multi("verify");
+    wrap("verify").querySelector(".m-menu").innerHTML = li(Object.values(t.verify));
+    setMulti("verify", checks);
+    wrap("work").querySelector("[data-label]").textContent = t.workLabel;
+    wrap("badges").querySelector("[data-label]").textContent = t.ages ? "Children’s ages" : "Badges";
+    const second = multi("badges");
+    wrap("badges").querySelector(".m-menu").innerHTML = li(t.ages || ["Home Visits", "Urgent in 3 hrs", "24/7 Service", "In Demand", "Top rated"]);
+    setMulti("badges", second);
+    const cheapest = opts("sort")[2];
+    const on = cheapest.getAttribute("aria-selected") === "true";
+    cheapest.textContent = t.feeSort;
+    if (on) setSingle("sort", t.feeSort);
+  }
   // the work-type list belongs to the trade
   function setWorkOptions(trade, ticked) {
     const ul = wrap("work").querySelector(".m-menu");
-    ul.innerHTML = TRADES[trade].work.map((w) => `<li role="option" tabindex="-1" aria-selected="${ticked.includes(w)}">${w.replace("&", "&amp;")}</li>`).join("");
+    ul.innerHTML = li(TRADES[trade].work, ticked);
     syncChip("work");
   }
   const tradeKey = () => Object.keys(TRADES).find((k) => TRADES[k].label === single("trade")) || "electrician";
@@ -112,8 +146,9 @@ export function initResults() {
   const found = asked ? tradeFromText(asked) : "electrician";
   const startTrade = found || "electrician";
   const notes = [];
-  if (asked && !found) notes.push(`We don’t list “${asked}” yet. Hilora covers home trades like electricians, plumbers and AC repair, so here are electricians.`);
+  if (asked && !found) notes.push(`We don’t list “${asked}” yet. Hilora covers home services like electricians, plumbers and nannies, so here are electricians.`);
   setSingle("trade", TRADES[startTrade].label);
+  setTradeWords(startTrade);
   setWorkOptions(startTrade, fromLink ? [] : ["Rewiring", "Repairs & fault finding"]);
   if (fromLink) clearFilters();
   if (/solar|invert/i.test(q.get("service") || "")) setWorkOptions("electrician", ["Solar & inverter"]);
@@ -144,27 +179,27 @@ export function initResults() {
     const people = CONTRACTORS.filter((c) => c.trade === trade).map((c) => ({ ...c, dist: km(here, c.at) }));
     const covering = people.filter((c) => c.dist <= c.radius);
 
-    const fee = FEE_RANGES[single("fee")];
+    const fee = TRADES[trade].ranges[single("fee")];
     const when = single("when");
     const work = multi("work");
     const badges = multi("badges");
     const verify = multi("verify");
     const minStars = { "4.5 ★ and up": 4.5, "4 ★ and up": 4 }[single("rating")] || 0;
     const badgeKey = Object.fromEntries(Object.entries(BADGES).map(([k, b]) => [b.text, k]));
-    const verifyKey = Object.fromEntries(Object.entries(VERIFY).map(([k, v]) => [v, k]));
+    const verifyKey = Object.fromEntries(Object.entries(TRADES[trade].verify).map(([k, v]) => [v, k]));
 
     const list = covering.filter((c) =>
       (!fee || (c.fee >= fee[0] && c.fee <= fee[1])) &&
       (when === "Today" ? c.available === "today" : when === "This week" ? c.available !== "later" : when.startsWith("Urgent") ? c.urgent : true) &&
       (!work.length || c.work.some((w) => work.includes(w))) &&
-      badges.every((b) => (b === "Top rated" ? c.rating >= 4.8 : c.badges.includes(badgeKey[b]))) &&
+      (TRADES[trade].ages ? !badges.length || badges.some((b) => c.ages.includes(b)) : badges.every((b) => (b === "Top rated" ? c.rating >= 4.8 : c.badges.includes(badgeKey[b])))) &&
       verify.every((v) => c.verify.includes(verifyKey[v])) &&
       c.rating >= minStars
     );
     const sort = single("sort");
     const by = {
       "Highest rated": (a, b) => b.rating - a.rating || b.reviews - a.reviews,
-      "Lowest call-out fee": (a, b) => a.fee - b.fee || b.rating - a.rating,
+      [TRADES[trade].feeSort]: (a, b) => a.fee - b.fee || b.rating - a.rating,
       Nearest: (a, b) => a.dist - b.dist,
     }[sort] || ((a, b) => b.rank - b.dist * 0.5 - (a.rank - a.dist * 0.5));
     return { trade, area, covering, list: list.sort(by) };
@@ -173,7 +208,7 @@ export function initResults() {
   /* ---------- one card ---------- */
   let areaName = "Yaba"; // the area searched, passed on to profiles
   const card = (c) => `<article class="pro" data-id="${c.id}">
-    <img class="pro__photo" src="${c.photo}" width="120" height="120" alt="" style="object-position: 50% ${c.photo.includes("contractor-1") ? 15 : 20}%" />
+    <img class="pro__photo" src="${c.photo}" width="120" height="120" alt="" style="object-position: 50% ${c.photo.includes("contractor-1") ? 15 : 20}%" loading="lazy" />
     <div class="pro__info">
       <div class="pro__who">
         <h2 class="pro__name"><a href="/contractors/profile.html?id=${c.id}&area=${encodeURIComponent(areaName)}">${c.name}</a></h2>
@@ -186,18 +221,18 @@ export function initResults() {
       <div class="pro__lines">
         <p><img src="/assets/market/i-location.svg" width="20" height="20" alt="" />${c.area}, Lagos (${c.dist} km)</p>
         <p><img src="/assets/market/i-group1-results.svg" width="20" height="20" alt="" />${c.years} years (Experience)</p>
-        <p class="pro__avail pro__avail--${c.available}"><span class="pro__dot" aria-hidden="true"></span>${AVAIL[c.available]}</p>
+        <p class="pro__avail pro__avail--${c.available}"><span class="pro__dot" aria-hidden="true"></span>${c.from ? `Available ${c.from.toLowerCase().replace("mon", "Mon").replace("nov", "Nov")}` : AVAIL[c.available]}</p>
       </div>
-      <p class="pro__services"><strong>Services include:</strong> ${c.services.replace("&", "&amp;")}</p>
+      <p class="pro__services"><strong>${TRADES[c.trade].includes}</strong> ${c.services.replace("&", "&amp;")}</p>
     </div>
     <div class="pro__side">
       <div class="pro__price">
-        <div><p class="pro__from">Call-out from</p><p class="pro__amount">${naira(c.fee)}</p></div>
+        <div><p class="pro__from">${TRADES[c.trade].from}</p><p class="pro__amount">${naira(c.fee)}</p></div>
         <button type="button" class="pro__save" data-id="${c.id}" aria-pressed="${saved.has(c.id)}" aria-label="Save ${c.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.75h12a.75.75 0 0 1 .75.75v16.2l-6.75-4.5-6.75 4.5V4.5A.75.75 0 0 1 6 3.75z" /></svg></button>
       </div>
       <dl class="pro__stats">
         <div><dt>${c.rating.toFixed(1)} <img src="/assets/market/i-star.svg" width="14" height="14" alt="stars" /></dt><dd>${c.reviews} reviews</dd></div>
-        <div><dt>${c.jobs}</dt><dd>jobs</dd></div>
+        <div><dt>${c.jobs}</dt><dd>${TRADES[c.trade].unit}</dd></div>
         <div><dt>${c.years}</dt><dd>years</dd></div>
       </dl>
       <div class="pro__actions">
@@ -215,10 +250,10 @@ export function initResults() {
     const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
     const many = cap(TRADES[trade].plural);
 
-    document.querySelector(".m-band__title").textContent = `${many} in ${area}`;
+    document.querySelector(".m-band__title").textContent = `${many} ${TRADES[trade].near ? "near" : "in"} ${area}`;
     document.querySelector(".m-band__crumb [aria-current]").textContent = many;
-    document.querySelector(".m-band__sub").textContent = `${covering.length} verified ${plural(trade, covering.length)} cover your area.`;
-    document.title = `${many} in ${area} · Hilora`;
+    document.querySelector(".m-band__sub").textContent = TRADES[trade].band(covering.length);
+    document.title = `${many} ${TRADES[trade].near ? "near" : "in"} ${area} · Hilora`;
     count.textContent = list.length > PER_PAGE
       ? `${list.length} ${plural(trade, list.length)} ${list.length === 1 ? "matches" : "match"} your filters · showing ${(page - 1) * PER_PAGE + 1} to ${(page - 1) * PER_PAGE + shown.length}`
       : `${list.length} ${plural(trade, list.length)} ${list.length === 1 ? "matches" : "match"} your filters`;
@@ -231,7 +266,7 @@ export function initResults() {
     pager.hidden = pages < 2;
     pager.innerHTML = pages < 2 ? "" : [
       `<button type="button" data-page="${page - 1}" aria-label="Previous page" ${page === 1 ? "disabled" : ""}>‹</button>`,
-      ...Array.from({ length: pages }, (_, i) => `<button type="button" data-page="${i + 1}" ${i + 1 === page ? 'aria-current="page"' : ""} aria-label="Page ${i + 1}">${i + 1}</button>`),
+      ...pageNumbers(page, pages).map((n) => (n ? `<button type="button" data-page="${n}" ${n === page ? 'aria-current="page"' : ""} aria-label="Page ${n}">${n}</button>` : `<span aria-hidden="true">…</span>`)),
       `<button type="button" data-page="${page + 1}" aria-label="Next page" ${page === pages ? "disabled" : ""}>›</button>`,
     ].join("");
 
@@ -248,7 +283,10 @@ export function initResults() {
   }
 
   filters.addEventListener("menu:change", (e) => {
-    if (e.target.closest('[data-filter="trade"]')) setWorkOptions(tradeKey(), []);
+    if (e.target.closest('[data-filter="trade"]')) {
+      setTradeWords(tradeKey());
+      setWorkOptions(tradeKey(), []);
+    }
     page = 1;
     render();
   });
@@ -277,13 +315,13 @@ export function initResults() {
 
   let picked;
   try { picked = JSON.parse(sessionStorage.getItem(KEY)); } catch { picked = null; }
-  if (!Array.isArray(picked)) picked = ["chinedu", "emmanuel"]; // as designed
+  if (!Array.isArray(picked)) picked = fromLink ? [] : ["chinedu", "emmanuel"]; // the plain page opens as designed; from a link nobody is picked for you
   picked = picked.filter((id) => byId(id));
   const add = q.get("add");
   if (add && byId(add) && !picked.includes(add)) {
     if (picked.length < MAX) picked.push(add);
     else {
-      notice.textContent = `Your quote request already has 3 contractors, so ${byId(add).name} wasn’t added. Remove one from the list to add ${byId(add).name.split(" ")[0]}.`;
+      notice.textContent = `Your quote request already has 3 contractors, so ${byId(add).name} wasn’t added. Remove one from the list to add ${byId(add).call}.`;
       notice.hidden = false;
     }
   }
@@ -302,7 +340,7 @@ export function initResults() {
     li.className = "tray__item";
     li.dataset.id = id;
     li.innerHTML = `<img src="${c.photo}" alt="" />
-      <div class="tray__who"><p class="tray__name">${c.name}</p><p class="tray__role">${c.role}</p><p class="tray__from">From ${naira(c.fee)}</p></div>
+      <div class="tray__who"><p class="tray__name">${c.name}</p><p class="tray__role">${c.role}</p><p class="tray__from">From ${naira(c.fee)}${TRADES[c.trade].per}</p></div>
       <button type="button" class="tray__remove" aria-label="Remove ${c.name}"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" /></svg></button>`;
     li.querySelector(".tray__remove").addEventListener("click", () => toggle(id));
     return li;

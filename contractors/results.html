@@ -3,10 +3,14 @@
   <head>
     <!-- @include partials/market-head.html -->
     <title>Electricians in Yaba, Lagos · Hilora</title>
-    <meta name="description" content="48 licence-checked electricians cover Yaba, Lagos. Request quotes from up to 3 at once." />
+    <meta name="description" content="Checked contractors near you in Lagos. Request quotes from up to 3 at once." />
   </head>
   <body data-page="results">
     <!-- @include partials/market-header.html -->
+    <!-- shown instead once someone is signed in (main.js swaps it in) -->
+    <template data-user-header>
+    <!-- @include partials/market-header-user.html -->
+    </template>
 
     <main>
       <!-- ============ J12-01 BAND ============ -->
@@ -25,16 +29,17 @@
               <img class="m-field__icon" src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" />
             </button>
             <ul class="m-menu" role="listbox" hidden>
-              <li role="option" aria-selected="true">Electrician</li><li role="option">Plumber</li><li role="option">AC repair</li><li role="option">Painter</li><li role="option">Carpenter</li><li role="option">Generator mechanic</li><li role="option">Tiler</li>
+              <li role="option" aria-selected="true">Electrician</li><li role="option">Plumber</li><li role="option">AC repair</li><li role="option">Painter</li><li role="option">Carpenter</li><li role="option">Generator mechanic</li><li role="option">Tiler</li><li role="option">Mechanic</li><li role="option">Nanny</li><li role="option">Surveyor</li><li role="option">Private doctor</li><li role="option">QHSE inspector</li>
             </ul>
           </div>
           <div class="m-field is-set" data-menu data-filter="fee">
             <button type="button" class="m-field__btn" aria-haspopup="listbox" aria-expanded="false">
-              <span class="m-field__label">Call-out fee</span><span class="m-field__value" data-default="Any price">₦5,000 – ₦15,000</span>
+              <span class="m-field__label" data-fee-label>Call-out fee</span><span class="m-field__value" data-default="Any price">₦5,000 – ₦15,000</span>
+              <img class="m-field__icon m-field__icon--any" src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" />
             </button>
             <button type="button" class="m-field__clear" aria-label="Clear call-out fee"><img src="/assets/market/i-cancel.svg" width="20" height="20" alt="" /></button>
             <ul class="m-menu" role="listbox" hidden>
-              <li role="option">Any price</li><li role="option">Under ₦5,000</li><li role="option" aria-selected="true">₦5,000 – ₦15,000</li><li role="option">₦15,000 – ₦30,000</li><li role="option">Over ₦30,000</li>
+              <li role="option">Any price</li><li role="option">Under ₦5,000</li><li role="option" aria-selected="true">₦5,000 – ₦15,000</li><li role="option">Over ₦15,000</li>
             </ul>
           </div>
           <div class="m-field" data-menu data-filter="area">
@@ -60,13 +65,13 @@
         <div class="m-filters__chips">
           <div class="m-chips">
             <div class="m-chip-wrap" data-menu data-filter="work" data-multi>
-              <button type="button" class="m-chip is-on" aria-expanded="false">Work type <span class="m-chip__count">2</span><img src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" /></button>
+              <button type="button" class="m-chip is-on" aria-expanded="false"><span data-label>Work type</span> <span class="m-chip__count">2</span><img src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" /></button>
               <ul class="m-menu" role="listbox" aria-multiselectable="true" hidden>
                 <li role="option" aria-selected="true">Rewiring</li><li role="option" aria-selected="true">Repairs &amp; fault finding</li><li role="option">New installation</li><li role="option">Solar &amp; inverter</li>
               </ul>
             </div>
             <div class="m-chip-wrap" data-menu data-filter="badges" data-multi>
-              <button type="button" class="m-chip" aria-expanded="false">Badges <img src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" /></button>
+              <button type="button" class="m-chip" aria-expanded="false"><span data-label>Badges</span> <img src="/assets/market/i-chevron-down.svg" width="20" height="20" alt="" /></button>
               <ul class="m-menu" role="listbox" aria-multiselectable="true" hidden>
                 <li role="option">Home Visits</li><li role="option">Urgent in 3 hrs</li><li role="option">24/7 Service</li><li role="option">In Demand</li><li role="option">Top rated</li>
               </ul>

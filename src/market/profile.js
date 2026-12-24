@@ -6,14 +6,18 @@
  * area, rating, badges, the services to quote for, reply time, availability,
  * cover, about, quick facts, skills, rating bars, reviews and credentials.
  *
- *   - The business name and phone stay hidden until a booking.
- *   - The section bar (About, Reviews, Credentials) sticks under the header
+ *   - The business name and phone stay hidden until the contractor accepts.
+ *   - Photos of past work open in a viewer (J12-02b): arrows, arrow keys or a
+ *     swipe move between them. The section and tab are hidden without photos.
+ *   - Nannies (J12-02a) show types of care, Checks instead of Credentials, and
+ *     no photos.
+ *   - The section bar (About, Photos, Reviews, Credentials) sticks under the header
  *     and follows the scroll.
  *   - "Request a quote" needs a service picked (nothing is picked for you),
  *     then opens results for the trade with this contractor in the tray.
  *   - Save (top) and "Save for later" (card) are the same saved state.
  *   - Share copies the profile link (or uses the phone's share sheet).
- *   - "Read all reviews" shows up to six; the rest are "on Hilora" (prototype).
+ *   - "Read all reviews" adds ten at a time until every review shows.
  *   - "Sign in to ask … to share them" is parked (no sign-in yet).
  *   - "Report this contractor" opens the profile version of the report form.
  *
@@ -24,7 +28,7 @@
  * Motion: rating bars grow in once on screen; extra reviews rise in.
  */
 import { gsap } from "gsap";
-import { byId, profile, TRADES, BADGES } from "./contractors.js";
+import { byId, profile, TRADES, BADGES, CONTRACTORS, km, areaPoint } from "./contractors.js";
 import { initReport } from "./report.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -45,7 +49,10 @@ export function initProfile() {
   const t = TRADES[c.trade];
   const many = cap(t.plural);
   /* back to the area the visitor searched (results passes it on), else the contractor's own */
-  const area = encodeURIComponent(params.get("area") || c.area);
+  const place = params.get("area") || c.area;
+  const area = encodeURIComponent(place);
+  const here = areaPoint(place);
+  const covering = CONTRACTORS.filter((x) => x.trade === c.trade && km(here, x.at) <= x.radius).length;
   const results = `/contractors/results.html?trade=${c.trade}&area=${area}`;
 
   document.title = `${c.name}, ${c.role} · Hilora`;
@@ -56,11 +63,11 @@ export function initProfile() {
   crumb[1].textContent = many;
   crumb[1].href = results;
   crumb[2].textContent = c.name;
-  $(".m-band__title").textContent = `${many} in ${c.area}, Lagos`;
-  $(".m-band__sub").textContent = `Verified ${t.plural} who cover ${c.area} and nearby.`;
+  $(".m-band__title").textContent = `${many} ${t.near ? "near" : "in"} ${place}, Lagos`;
+  $(".m-band__sub").textContent = t.bandShort(covering);
   $("[data-back]").href = results;
   $("[data-back] span").textContent = `All ${t.plural}`;
-  $("[data-first]").textContent = c.first;
+  $("[data-first]").textContent = c.call;
 
   /* ---------- identity ---------- */
   const photo = $("[data-photo]");
@@ -76,13 +83,14 @@ export function initProfile() {
     c.badges.map((k) => `<li class="badge badge--${BADGES[k].cls}"><img src="/assets/market/${BADGES[k].icon}" alt="" />${BADGES[k].text}</li>`).join("");
 
   /* ---------- quote card ---------- */
-  $("[data-quote-sub]").textContent = `Pick a service. ${c.first} replies with a fixed price before you pay.`;
+  $("[data-quote-sub]").textContent = t.pickLine(c.call);
+  $("[data-privacy]").textContent = t.privacy(c.call);
   $("[data-services]").innerHTML = p.fees
-    .map((f, i) => `<label class="cp-opt"><input type="radio" name="service" value="${i}" /><span class="cp-opt__dot" aria-hidden="true"></span><span class="cp-opt__text"><span class="cp-opt__name">${esc(f.title.replace(/ & /g, " and "))}</span><span class="cp-opt__from">From ${naira(f.price)}</span></span></label>`)
+    .map((f, i) => `<label class="cp-opt"><input type="radio" name="service" value="${i}" /><span class="cp-opt__dot" aria-hidden="true"></span><span class="cp-opt__text"><span class="cp-opt__name">${esc(f.title.replace(/ & /g, " and "))}</span><span class="cp-opt__from">From ${naira(f.price)}${f.per || ""}</span></span></label>`)
     .join("");
   $("[data-replies]").textContent = `Within ${c.replyHours === 1 ? "1 hour" : `${c.replyHours} hours`}`;
-  $("[data-available]").textContent = AVAIL[c.available];
-  $("[data-covers]").textContent = cap(c.covers.replace(/^covers /, "").replace(/ & /g, " and "));
+  $("[data-available]").textContent = c.from || AVAIL[c.available];
+  $("[data-covers]").textContent = c.areas || cap(c.covers.replace(/^covers /, "").replace(/ & /g, " and "));
 
   const form = $("[data-quote]");
   const err = $("#cp-svc-err");
@@ -117,7 +125,7 @@ export function initProfile() {
       sessionStorage.setItem("hilora:saved", JSON.stringify([...set]));
     } catch {}
     paint(on);
-    toast(on ? `${c.first} is saved for later.` : `${c.first} is no longer saved.`);
+    toast(on ? `${c.call} is saved for later.` : `${c.call} is no longer saved.`);
     if (!reduce) gsap.fromTo(b.querySelector("svg"), { scale: 0.8 }, { scale: 1, duration: 0.4, ease: "back.out(3)" });
   }));
 
@@ -141,7 +149,11 @@ export function initProfile() {
   $("[data-years]").textContent = `${c.years} years`;
   $("[data-langs]").textContent = c.languages;
   $("[data-jobs]").textContent = c.jobs;
+  $("[data-in-trade]").textContent = t.inTrade;
+  $("[data-unit]").textContent = t.unitOnHilora;
   $("[data-skills]").innerHTML = p.skills.map((s) => `<li>${esc(s)}</li>`).join("");
+
+  initPhotos(c.work_photos);
 
   /* ---------- ratings and reviews ---------- */
   $("[data-sum-num]").textContent = c.rating.toFixed(1);
@@ -168,27 +180,30 @@ export function initProfile() {
   more.textContent = `Read all ${c.reviews} reviews`;
   if (p.reviews.length <= 2) more.hidden = true;
   more.addEventListener("click", () => {
-    list.insertAdjacentHTML("beforeend", p.reviews.slice(2).map(rv).join(""));
-    const added = [...list.children].slice(2);
-    if (!reduce) gsap.from(added, { y: 12, opacity: 0, duration: 0.4, stagger: 0.06, ease: "power2.out", clearProps: "all" });
-    const note = document.createElement("p");
-    note.className = "cp-muted";
-    note.tabIndex = -1;
-    note.textContent = `Showing the ${p.reviews.length} most recent of ${c.reviews} reviews.`;
-    more.replaceWith(note);
-    added[0]?.querySelector(".cp-rv__who")?.setAttribute("tabindex", "-1");
-    added[0]?.querySelector(".cp-rv__who")?.focus({ preventScroll: true });
+    const from = list.children.length;
+    list.insertAdjacentHTML("beforeend", p.reviews.slice(from, from + 10).map(rv).join(""));
+    const added = [...list.children].slice(from);
+    if (!reduce) gsap.from(added, { y: 12, opacity: 0, duration: 0.4, stagger: 0.04, ease: "power2.out", clearProps: "all" });
+    const rest = p.reviews.length - list.children.length;
+    if (rest) more.textContent = `Show ${Math.min(10, rest)} more (${list.children.length} of ${p.reviews.length} shown)`;
+    else more.remove();
+    const who = added[0]?.querySelector(".cp-rv__who");
+    who?.setAttribute("tabindex", "-1");
+    who?.focus({ preventScroll: true });
   });
 
   /* ---------- credentials ---------- */
   $("[data-creds]").innerHTML = p.certs
     .map((x) => `<li class="cp-cred"><img src="/assets/market/i-shield-check.svg" width="24" height="24" alt="" /><div><p class="cp-cred__name">${esc(x)}</p><p class="cp-cred__check">Checked by Hilora</p></div></li>`)
     .join("");
-  $("[data-ask]").textContent = `Sign in to ask ${c.first} to share them`;
+  $("[data-creds-sub]").textContent = t.credsSub;
+  $("#creds-title").textContent = $("[data-creds-tab]").textContent = t.credsTitle;
+  $(".cp-ask").hidden = c.trade === "nanny"; // not in J12-02a
+  $("[data-ask]").textContent = `Sign in to ask ${c.call} to share them`;
   document.addEventListener("click", (e) => e.target.closest("[data-parked]") && e.preventDefault());
 
   /* ---------- report (J1 → J3 toast) ---------- */
-  const report = initReport({ context: "profile", data: { short: c.first } });
+  const report = initReport({ context: "profile", data: { short: c.call } });
   $(".prof-report")?.addEventListener("click", () => report.openContractor());
 
   initTabs();
@@ -202,6 +217,57 @@ export function initProfile() {
     gsap.from(bars, { scaleX: 0, duration: 0.9, stagger: 0.06, ease: "power3.out" });
   }, { threshold: 0.4 });
   io.observe($("[data-bars]"));
+}
+
+/* photos of past work: one large, two small, the last one opens the rest */
+function initPhotos(photos) {
+  if (!photos.length) {
+    $("#photos").remove();
+    $("[data-photos-tab]").remove();
+    return;
+  }
+  const n = photos.length;
+  $("[data-photos]").innerHTML = photos.slice(0, 3)
+    .map((p, i) => {
+      const last = i === 2 && n > 3;
+      return `<button type="button" class="cp-photo" data-i="${i}" aria-label="${last ? `See all ${n} photos` : `Open photo ${i + 1} of ${n}: ${esc(p.alt)}`}"><img src="${p.src}" alt="" loading="lazy" />${last ? `<span class="cp-photo__more" aria-hidden="true">See all ${n} photos</span>` : ""}</button>`;
+    })
+    .join("");
+
+  const dialog = $(".pv");
+  const img = $(".pv__img");
+  const stage = $(".pv__stage");
+  let at = 0;
+  function show(i, dir = 0) {
+    at = (i + n) % n;
+    img.src = photos[at].src;
+    img.alt = photos[at].alt;
+    $(".pv__count").textContent = `${at + 1} of ${n}`;
+    [at + 1, at - 1].forEach((k) => (new Image().src = photos[(k + n) % n].src)); // the next one is ready before it's asked for
+    if (dir && !reduce) gsap.fromTo(img, { x: dir * 24, opacity: 0.2 }, { x: 0, opacity: 1, duration: 0.3, ease: "power2.out", clearProps: "all" });
+  }
+  $("[data-photos]").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-i]");
+    if (!b) return;
+    show(+b.dataset.i);
+    dialog.showModal();
+  });
+  $$(".pv__nav").forEach((b) => (b.hidden = n < 2));
+  $(".pv__nav--prev").addEventListener("click", () => show(at - 1, -1));
+  $(".pv__nav--next").addEventListener("click", () => show(at + 1, 1));
+  $(".pv__close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
+  dialog.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") show(at + 1, 1);
+    if (e.key === "ArrowLeft") show(at - 1, -1);
+  });
+  let startX = null;
+  stage.addEventListener("pointerdown", (e) => (startX = e.clientX));
+  stage.addEventListener("pointerup", (e) => {
+    const moved = startX === null ? 0 : e.clientX - startX;
+    startX = null;
+    if (Math.abs(moved) > 40) show(at + (moved < 0 ? 1 : -1), moved < 0 ? 1 : -1);
+  });
 }
 
 /* the section bar: sticks under the site header and marks the section in view */

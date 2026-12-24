@@ -199,6 +199,7 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
     signin.querySelector(".qr-signin__err").classList.toggle("is-shown", !ok);
     if (!ok) return (signin.email.value.includes("@") ? signin.password : signin.email).focus();
     store.set("hilora:signed-in");
+    document.dispatchEvent(new CustomEvent("hilora:signed-in"));
     next();
   });
 

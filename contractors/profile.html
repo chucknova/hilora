@@ -7,6 +7,10 @@
   </head>
   <body data-page="profile">
     <!-- @include partials/market-header.html -->
+    <!-- shown instead once someone is signed in (main.js swaps it in) -->
+    <template data-user-header>
+    <!-- @include partials/market-header-user.html -->
+    </template>
 
     <main>
       <section class="m-band">
@@ -24,7 +28,7 @@
           <header class="cp-id">
             <div class="cp-id__photo">
               <img src="/assets/market/profile-photo.webp" width="120" height="120" alt="" data-photo />
-              <img class="cp-id__tick" src="/assets/market/i-verified-2.svg" width="42" height="42" alt="Verified by Hilora" />
+              <img class="cp-id__tick" src="/assets/market/i-verified-tick.svg" width="42" height="42" alt="Verified by Hilora" />
             </div>
             <div class="cp-id__text">
               <div>
@@ -65,28 +69,35 @@
               <div><dt>Available</dt><dd data-available>This week</dd></div>
               <div><dt>Covers</dt><dd data-covers>Lagos and Ogun</dd></div>
             </dl>
-            <p class="cp-card__privacy"><img src="/assets/market/i-lock.svg" width="16" height="16" alt="" />Phone and business name show after you book. Keep payments on Hilora.</p>
+            <p class="cp-card__privacy"><img src="/assets/market/i-lock.svg" width="16" height="16" alt="" /><span data-privacy>You’ll see the business name and phone number once Chinedu accepts your booking. Keep payments on Hilora.</span></p>
           </aside>
 
           <div class="cp__main">
             <nav class="cp-tabs" aria-label="On this page">
               <a href="#about" aria-current="true">About</a>
+              <a href="#photos" data-photos-tab>Photos</a>
               <a href="#reviews">Reviews</a>
-              <a href="#credentials">Credentials</a>
+              <a href="#credentials" data-creds-tab>Credentials</a>
             </nav>
 
             <section class="cp-sec" id="about" aria-labelledby="about-title">
               <h2 class="cp-sec__title" id="about-title">About</h2>
               <p class="cp-about" data-about></p>
               <dl class="cp-quick">
-                <div><dt data-years>11 years</dt><dd>in the trade</dd></div>
+                <div><dt data-years>11 years</dt><dd data-in-trade>in the trade</dd></div>
                 <div><dt data-langs>English, Igbo</dt><dd>languages</dd></div>
-                <div><dt data-jobs>52</dt><dd>jobs on Hilora</dd></div>
+                <div><dt data-jobs>52</dt><dd data-unit>jobs on Hilora</dd></div>
               </dl>
               <div class="cp-skills">
                 <h3 class="cp-skills__title">Skills</h3>
                 <ul class="cp-skills__list" data-skills></ul>
               </div>
+            </section>
+
+            <!-- hidden when there are no photos -->
+            <section class="cp-sec" id="photos" aria-labelledby="photos-title">
+              <h2 class="cp-sec__title" id="photos-title">Photos of past work</h2>
+              <div class="cp-photos" data-photos></div>
             </section>
 
             <section class="cp-sec" id="reviews" aria-labelledby="reviews-title">
@@ -106,7 +117,7 @@
             <section class="cp-sec cp-sec--creds" id="credentials" aria-labelledby="creds-title">
               <div class="cp-sec__head">
                 <h2 class="cp-sec__title" id="creds-title">Credentials</h2>
-                <p class="cp-sec__sub">Licences are checked by a Hilora officer before they show here.</p>
+                <p class="cp-sec__sub" data-creds-sub>Licences are checked by a Hilora officer before they show here.</p>
               </div>
               <ul class="cp-creds" data-creds></ul>
               <p class="cp-ask"><span>Want the originals?</span> <button type="button" class="cp-ask__link" data-parked data-ask>Sign in to ask Chinedu to share them</button></p>
@@ -116,6 +127,21 @@
           </div>
         </div>
       </div>
+      <!-- ============ J12-02b photo viewer ============ -->
+      <dialog class="pv" aria-labelledby="pv-title">
+        <div class="pv__box">
+          <div class="pv__head">
+            <h2 class="pv__title" id="pv-title">Photos of past work</h2>
+            <p class="pv__count" aria-live="polite"></p>
+            <button type="button" class="pv__close" aria-label="Close photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+          </div>
+          <div class="pv__stage">
+            <img class="pv__img" alt="" draggable="false" />
+            <button type="button" class="pv__nav pv__nav--prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l-5 5 5 5" /></svg></button>
+            <button type="button" class="pv__nav pv__nav--next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5" /></svg></button>
+          </div>
+        </div>
+      </dialog>
       <p class="cp-toast" role="status" hidden data-cp-toast></p>
     </main>
 

@@ -34,10 +34,13 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (import.meta.env?.DEV) window.gsap = gsap;
 const page = document.body.dataset.page;
 
-initHeader();
-/* the account menu's "My job bookings" count follows the jobs list */
-document.querySelectorAll(".m-account__count").forEach((el) => (el.textContent = jobLists().ongoing.length));
-initMobileMenu();
+/* directory, results and profile carry both headers: the account menu replaces
+ * Log in and Join once someone is signed in (?signed-in=1 does it for testing) */
+if (new URLSearchParams(location.search).has("signed-in")) {
+  try { sessionStorage.setItem("hilora:signed-in", "1"); } catch {}
+}
+startHeader();
+document.addEventListener("hilora:signed-in", startHeader);
 initMenus();
 initSaves();
 if (page === "directory") initDirectory();
@@ -49,12 +52,26 @@ if (page === "booking") initJob();
 if (page === "jobs") initJobs();
 if (page === "messages") initMessages();
 // prototype sign-out: forget the signed-in / phone-confirmed flags for this tab
-document.querySelectorAll("[data-sign-out]").forEach((a) =>
-  a.addEventListener("click", () => {
-    try { ["hilora:signed-in", "hilora:phone-ok"].forEach((k) => sessionStorage.removeItem(k)); } catch {}
-  })
-);
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-sign-out]")) return;
+  try { ["hilora:signed-in", "hilora:phone-ok"].forEach((k) => sessionStorage.removeItem(k)); } catch {}
+});
 if (!reduce) enter();
+
+function startHeader() {
+  const other = document.querySelector("template[data-user-header]");
+  let signedIn = false;
+  try { signedIn = sessionStorage.getItem("hilora:signed-in") === "1"; } catch {}
+  if (other && signedIn) {
+    document.querySelector(".site-header").replaceWith(other.content.cloneNode(true));
+    other.remove();
+  }
+  initHeader();
+  /* the account menu's "My job bookings" count follows the jobs list */
+  const jobs = document.querySelector("[data-jobs-count]");
+  if (jobs) jobs.textContent = jobLists().ongoing.length;
+  initMobileMenu();
+}
 
 /* ---------- mobile menu (the landing animates it in animations/header.js) ---------- */
 function initMobileMenu() {

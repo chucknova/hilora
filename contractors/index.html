@@ -2,11 +2,15 @@
 <html lang="en">
   <head>
     <!-- @include partials/market-head.html -->
-    <title>Find licence-checked tradespeople in Lagos · Hilora</title>
-    <meta name="description" content="Get up to 3 quotes from licence-checked tradespeople. Pay into escrow and release it when the job is done." />
+    <title>Find checked contractors in Lagos · Hilora</title>
+    <meta name="description" content="Tell us what you need, compare up to 3 quotes and book the one you like while we hold your payment safely until the job is done." />
   </head>
   <body data-page="directory">
     <!-- @include partials/market-header.html -->
+    <!-- shown instead once someone is signed in (main.js swaps it in) -->
+    <template data-user-header>
+    <!-- @include partials/market-header-user.html -->
+    </template>
 
     <main>
       <!-- ============ J12-00 HERO + SEARCH ============ -->
@@ -14,8 +18,8 @@
         <div class="dir-hero__photo" aria-hidden="true"><img src="/assets/market/dir-hero.webp" alt="" /></div>
         <div class="dir-hero__fade" aria-hidden="true"></div>
         <div class="dir-hero__copy">
-          <h1 class="dir-hero__title">Find licence-checked tradespeople in Lagos</h1>
-          <p class="dir-hero__sub">Get up to 3 quotes. Pay into escrow and release it when the job is done.</p>
+          <h1 class="dir-hero__title">Find checked contractors in Lagos</h1>
+          <p class="dir-hero__sub">Tell us what you need, compare up to 3 quotes and book the one you like while we hold your payment safely until the job is done.</p>
         </div>
 
         <form class="dir-search" action="/contractors/results.html" role="search">
@@ -48,6 +52,11 @@
             <option value="Generator mechanic"></option>
             <option value="Tiler"></option>
             <option value="Solar &amp; inverter installer"></option>
+            <option value="Mechanic"></option>
+            <option value="Nanny"></option>
+            <option value="Surveyor"></option>
+            <option value="Private doctor"></option>
+            <option value="QHSE inspector"></option>
           </datalist>
         </form>
       </section>
@@ -56,18 +65,18 @@
       <section class="dir-cats" aria-labelledby="cats-title">
         <h2 class="dir-cats__title" id="cats-title">Explore all categories</h2>
         <ul class="dir-cats__grid">
-          <li><a href="/contractors/results.html" class="cat"><img src="/assets/fields/finance.webp" alt="" loading="lazy" style="object-position: 62% 40%" /><span class="cat__name">Finance &amp; Accounting <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">6 verified profiles</span></a></li>
-          <li><a href="/contractors/results.html" class="cat"><img src="/assets/fields/technology.webp" alt="" loading="lazy" style="object-position: 80% 50%" /><span class="cat__name">Technology &amp; Engineering <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">5 verified profiles</span></a></li>
-          <li><a href="/contractors/results.html" class="cat"><img src="/assets/fields/healthcare.webp" alt="" loading="lazy" style="object-position: 50% 30%" /><span class="cat__name">Healthcare <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">4 verified profiles</span></a></li>
-          <li><a href="/contractors/results.html" class="cat"><img src="/assets/fields/legal.webp" alt="" loading="lazy" style="object-position: 50% 40%" /><span class="cat__name">Legal <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">1 verified profile</span></a></li>
-          <li><a href="/contractors/results.html" class="cat"><img src="/assets/fields/sales.webp" alt="" loading="lazy" style="object-position: 56% 40%" /><span class="cat__name">Sales &amp; Marketing <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">2 verified profiles</span></a></li>
-          <li><a href="/contractors/results.html" class="cat"><img src="/assets/fields/hr.webp" alt="" loading="lazy" style="object-position: 30% 40%" /><span class="cat__name">Human Resources <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">2 verified profiles</span></a></li>
-          <li><a href="/contractors/results.html" class="cat"><img src="/assets/fields/energy.webp" alt="" loading="lazy" style="object-position: 70% 40%" /><span class="cat__name">Oil, Gas &amp; Energy <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">6 verified profiles</span></a></li>
-          <li><a href="/contractors/results.html" class="cat"><img src="/assets/fields/construction.webp" alt="" loading="lazy" style="object-position: 50% 25%" /><span class="cat__name">Construction &amp; Trades <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">3 verified profiles</span></a></li>
-          <li><a href="/contractors/results.html" class="cat"><img src="/assets/fields/real-estate.webp" alt="" loading="lazy" style="object-position: 50% 25%" /><span class="cat__name">Real Estate &amp; Facilities <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">3 verified profiles</span></a></li>
-          <li><a href="/contractors/results.html" class="cat cat--stand-in"><span class="cat__name">FMCG &amp; Food <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">5 verified profiles</span></a></li>
-          <li><a href="/contractors/results.html" class="cat cat--stand-in"><span class="cat__name">Supply Chain &amp; Logistics <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">2 verified profiles</span></a></li>
-          <li><a href="/contractors/results.html" class="cat"><img src="/assets/fields/admin.webp" alt="" loading="lazy" style="object-position: 50% 30%" /><span class="cat__name">Administration &amp; Support <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">2 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=electrician" class="cat"><img src="/assets/market/cats/electrician.webp" alt="" loading="lazy" /><span class="cat__name">Electricians <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">48 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=plumber" class="cat"><img src="/assets/market/cats/plumber.webp" alt="" loading="lazy" /><span class="cat__name">Plumbers <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">36 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=ac" class="cat"><img src="/assets/market/cats/ac.webp" alt="" loading="lazy" /><span class="cat__name">AC repair <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">29 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=painter" class="cat"><img src="/assets/market/cats/painter.webp" alt="" loading="lazy" /><span class="cat__name">Painters <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">22 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=carpenter" class="cat"><img src="/assets/market/cats/carpenter.webp" alt="" loading="lazy" /><span class="cat__name">Carpenters <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">31 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=generator" class="cat"><img src="/assets/market/cats/generator.webp" alt="" loading="lazy" /><span class="cat__name">Generator repair <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">18 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=tiler" class="cat"><img src="/assets/market/cats/tiler.webp" alt="" loading="lazy" /><span class="cat__name">Tilers <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">14 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=mechanic" class="cat"><img src="/assets/market/cats/mechanic.webp" alt="" loading="lazy" /><span class="cat__name">Mechanics <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">27 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=nanny" class="cat"><img src="/assets/market/cats/nanny.webp" alt="" loading="lazy" /><span class="cat__name">Hire a Nanny <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">16 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=surveyor" class="cat"><img src="/assets/market/cats/surveyor.webp" alt="" loading="lazy" /><span class="cat__name">Surveyors <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">9 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=doctor" class="cat"><img src="/assets/market/cats/doctor.webp" alt="" loading="lazy" /><span class="cat__name">Private doctors <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">12 verified profiles</span></a></li>
+          <li><a href="/contractors/results.html?trade=qhse" class="cat"><img src="/assets/market/cats/qhse.webp" alt="" loading="lazy" /><span class="cat__name">QHSE inspectors <img src="/assets/fields/arrow-up-right.svg" width="20" height="20" alt="" /></span><span class="cat__count">6 verified profiles</span></a></li>
         </ul>
       </section>
     </main>

@@ -1,5 +1,5 @@
 /**
- * BOOKING PAGE (J12-06a–k) — renders one of twelve states from job-states.js
+ * BOOKING PAGE (J12-06a–k) — renders one of the states from job-states.js
  *
  * Which state:  ?state=<name>  →  else the last state reached in this tab
  *               (sessionStorage "hilora:job-state")  →  else "working"
@@ -23,13 +23,13 @@
  * heading straight away. Reduced motion: instant.
  *
  * A "Preview state" picker (bottom right) lets reviewers jump between all
- * twelve; it shows in development, or with ?preview in the URL.
+ * of them; it shows in development, or with ?preview in the URL.
  */
 import { gsap } from "gsap";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { states, payment } from "./job-states.js";
 import { byId } from "./contractors.js";
-import { paintContractor, paintFacts, setupCancel } from "./parts.js";
+import { paintContractor, paintExtra, paintFacts, quote, setupCancel, setupReview } from "./parts.js";
 import { initReport } from "./report.js";
 import { initOtherJob } from "./job-other.js";
 
@@ -41,6 +41,7 @@ const store = {
 };
 // each step has its own icon; a step only shows a tick once it is completed
 const ICON = { booked: "booked", working: "build", check: "fact", done: "task" };
+const CHECK_ICON = (mode, step) => (mode === "done" ? "check" : mode === "alert" ? "report" : ICON[step]);
 
 export function initJob() {
   /* the other jobs on My jobs open as ?job=<id>, and never touch this booking's state */
@@ -49,7 +50,7 @@ export function initJob() {
   const id = store.get("hilora:booking") || "chinedu";
   const c = { ...byId(id), ...(QUOTES[id] || QUOTES.chinedu) };
   /* what a cancellation gives back: the fee is kept once the contractor accepted */
-  const money = () => ({ quote: naira(c.price), total: naira(c.price + SERVICE_FEE), back: naira(c.price + (store.get("hilora:cancel-fee") === "kept" ? 0 : SERVICE_FEE)) });
+  const money = () => ({ rest: naira(c.price - 25000), quote: naira(c.price), total: naira(c.price + SERVICE_FEE), back: naira(c.price + (store.get("hilora:cancel-fee") === "kept" ? 0 : SERVICE_FEE)) });
   let m = money();
   let ALL = states(c, m);
   const params = new URLSearchParams(location.search);
@@ -64,7 +65,7 @@ export function initJob() {
 
   /* set when a contractor report asks to hold the payment; kept for the session */
   let onHold = store.get("hilora:job-hold") === "1";
-  const holdText = `${m.quote} on hold while Hilora reviews`;
+  const holdText = `${m.quote} on hold`;
   const HOLDS = ["booked", "working", "working-empty", "check"];
 
   function paintTrack(st, animate) {
@@ -73,7 +74,7 @@ export function initJob() {
       const mode = st.track[li.dataset.step];
       const was = li.dataset.mode;
       li.dataset.mode = mode;
-      li.querySelector(".jb-ico").className = `jb-ico jb-ico--${mode === "done" ? "check" : ICON[li.dataset.step]}`;
+      li.querySelector(".jb-ico").className = `jb-ico jb-ico--${CHECK_ICON(mode, li.dataset.step)}`;
       li.setAttribute("aria-current", mode === "now" || mode === "alert" ? "step" : "false");
       if (animate && was && was !== mode && !reduce) {
         gsap.fromTo(li.querySelector(".jb-track__dot"), { scale: 0.7 }, { scale: 1, duration: 0.45, delay: i * 0.12, ease: "back.out(2.4)" });
@@ -84,12 +85,13 @@ export function initJob() {
   function render(name, { animate = false, focus = false } = {}) {
     const st = ALL[name];
     current = name;
-    store.set(KEY, name);
+    store.set(KEY, st.plain ? "booked" : name); // the plain look is only a preview
     clearTimeout(autoTimer);
     document.body.dataset.state = name;
 
-    paintContractor({ person: c, reveal: st.reveal, message: st.message });
-    paintFacts(["Thu 19 to Sat 21 Nov, from 8am", "14 Akinola Street, Yaba, Lagos", onHold && HOLDS.includes(name) ? holdText : st.money]);
+    paintContractor({ person: c, reveal: st.reveal, message: st.message, note: st.note, ...(st.plain && { plain: true }) });
+    paintExtra({ left: st.left, html: st.actions });
+    paintFacts([st.when || "Thu 19 to Sat 21 Nov, from 8am", "14 Akinola Street, Yaba, Lagos", onHold && HOLDS.includes(name) ? holdText : st.money]);
     paintTrack(st, animate);
     $(".jb-status__title").textContent = st.title;
     $(".jb-status__sub").textContent = st.sub;
@@ -98,7 +100,11 @@ export function initJob() {
     help.querySelector(".jb-link__sub").textContent = st.help.sub;
     body.innerHTML = st.body;
     if (name === "done-reviewed") showOwnReview();
-    initReview();
+    if (name === "problem") showOwnReport();
+    setupReview((review) => {
+      store.set("hilora:job-review", JSON.stringify({ ...review, from: current }));
+      go("done-reviewed", "Thanks, your review is posted.");
+    });
     syncPicker();
 
     if (animate && !reduce) {
@@ -146,7 +152,7 @@ export function initJob() {
     stars.style.setProperty("--rating", r.stars);
     stars.setAttribute("aria-label", `${r.stars} out of 5`);
     const text = stars.nextElementSibling;
-    if (r.text) text.textContent = r.text;
+    if (r.text) text.outerHTML = quote(r.text);
     else text.remove();
     body.querySelector(".jb-meta").textContent = "Today";
     if (r.from === "done-auto" || r.from === "resolved") {
@@ -155,9 +161,18 @@ export function initJob() {
     }
   }
 
+  /* your report, in your own words when you sent one in this visit */
+  function showOwnReport() {
+    const text = store.get("hilora:job-report");
+    if (!text) return;
+    body.querySelector(".jb-quote").outerHTML = quote(text);
+    body.querySelector(".jb-meta").textContent = "Sent today";
+  }
+
   // payment details (J12-16a–e): the Payment row opens a breakdown for this state
   const pd = $(".pd");
-  $(".jb-pay").addEventListener("click", () => {
+  $(".jb-pay").addEventListener("click", openPayment);
+  function openPayment() {
     const p = payment(current, c, m, { hold: onHold });
     $(".pd__label", pd).textContent = p.label;
     $(".pd__num", pd).textContent = p.amount;
@@ -173,7 +188,7 @@ export function initJob() {
     pd.dataset.receipt = JSON.stringify(p);
     pd.showModal();
     if (!reduce) gsap.from($(".pd-steps", pd).children, { opacity: 0, x: -8, duration: 0.35, stagger: 0.08, delay: 0.1, ease: "power2.out", clearProps: "all" });
-  });
+  }
   pd.addEventListener("click", (e) => {
     if (e.target === pd || e.target.closest("[data-close]")) pd.close();
   });
@@ -193,7 +208,7 @@ export function initJob() {
   const report = initReport({
     context: "booking",
     data: { short: c.first, business: c.business, quote: m.quote, photo: c.photo },
-    onJob: () => go("problem", "Problem reported. Hilora is reviewing it."),
+    onJob: (text) => { store.set("hilora:job-report", text); go("problem", "Problem reported. Hilora is reviewing it."); },
     onContractor: ({ hold }) => {
       say("Report sent. We’ll email you within 2 working days.");
       if (hold) {
@@ -205,42 +220,11 @@ export function initJob() {
   });
 
   // actions inside the cards
-  body.addEventListener("click", (e) => {
-    const rep = e.target.closest("[data-report]");
-    if (rep) {
-      e.preventDefault();
-      return report.openJob();
-    }
-    const btn = e.target.closest("[data-go]");
-    if (!btn) return;
-    e.preventDefault();
-    go(btn.dataset.go, btn.dataset.toast);
+  $(".jb__main").addEventListener("click", (e) => {
+    if (e.target.closest("[data-report]")) return report.openJob();
+    if (e.target.closest("[data-receipt]")) return openPayment();
+    if (e.target.closest("[data-confirm]")) go("done-review", `Thanks. ${c.first} has been paid.`);
   });
-
-  // inline review: stars → optional text → post
-  function initReview() {
-    const form = body.querySelector(".jb-review");
-    if (!form) return;
-    const words = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
-    const word = form.querySelector(".jb-stars__word");
-    form.addEventListener("change", (e) => {
-      if (e.target.name !== "stars") return;
-      const n = Number(e.target.value);
-      form.querySelectorAll(".jb-stars label").forEach((l, i) => l.classList.toggle("is-on", i < n));
-      word.textContent = words[n];
-      form.querySelector('button[type="submit"]').disabled = false;
-      const more = [form.querySelector(".jb-review__text"), form.querySelector(".jb-review__as")];
-      if (more[0].hidden) {
-        more.forEach((el) => (el.hidden = false));
-        if (!reduce) gsap.from(more, { autoAlpha: 0, y: 8, duration: 0.35, stagger: 0.06, ease: "power2.out", clearProps: "all" });
-      }
-    });
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      store.set("hilora:job-review", JSON.stringify({ stars: Number(form.stars.value), text: form.text.value.trim(), from: current }));
-      go("done-reviewed", "Thanks, your review is posted.");
-    });
-  }
 
   // the row under Payment: cancel while it's still allowed, otherwise help
   const openCancel = setupCancel((accepted) => {

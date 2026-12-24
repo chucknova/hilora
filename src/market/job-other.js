@@ -17,7 +17,7 @@ import { ONGOING, PAST } from "./jobs-data.js";
 import { byId, plural } from "./contractors.js";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { nextSteps } from "./job-states.js";
-import { paintContractor, paintFacts, setupCancel, shortName } from "./parts.js";
+import { checkActions, paintContractor, paintExtra, paintFacts, quote, reviewCard, setupCancel, setupReview, shortName } from "./parts.js";
 import { initReport } from "./report.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -62,6 +62,7 @@ export function initOtherJob(id, params) {
   const person = byId(job.who);
   const { first, business } = person;
   const amount = naira(amountOf(job));
+  let sentReport = savedOther()[`${id}-report`];
   let state = savedOther()[id] || params.get("state") || job.state;
   if (!TRACK[state]) state = job.state;
 
@@ -85,33 +86,36 @@ export function initOtherJob(id, params) {
   const report = initReport({
     context: "booking",
     data: { short: first, business, quote: amount, photo: person.photo },
-    onJob: () => { save("problem"); render("problem", true); say("Problem reported. Hilora is reviewing it."); },
+    onJob: (words) => { sentReport = words; save("problem", words); render("problem", true); say("Problem reported. Hilora is reviewing it."); },
     onContractor: () => say("Report sent. We’ll email you within 2 working days."),
   });
 
-  function save(s) {
+  function save(s, words) {
     const all = savedOther();
     all[id] = s;
+    if (words) all[`${id}-report`] = words;
     try { sessionStorage.setItem(KEY, JSON.stringify(all)); } catch {}
   }
 
   function copy(s) {
+    const done = `Your job is done and ${first} has been paid`;
     switch (s) {
       case "waiting": return [`Waiting for ${first} to accept`, "This usually takes a few hours. If they don’t accept, you’ll get a full refund."];
-      case "booked": return [`${first} has accepted your booking`, `They’ll start on ${job.date.replace(", ", " at ")}.`];
-      case "check": return ["Check the work", `${first} marked the job as done today at 2:15pm.`];
-      case "problem": return ["Problem reported", "Hilora is reviewing both sides. We decide within 5 working days."];
-      case "done-review": return ["Job done!", `You confirmed the job. ${first} has been paid.`];
-      case "done-reviewed": return ["Job done!", job.text];
-      case "done-auto": return ["Job done!", `Payment was released automatically 48 hours after ${first} marked it done.`];
-      case "resolved": return ["Resolved: partly refunded", `Hilora refunded ₦25,000 to your Visa ending 4417 and released ₦160,000 to ${first}.`];
-      case "cancelled": return ["You cancelled this booking", job.state === "cancelled" ? job.text : `${job.state === "waiting" ? "Your full refund" : "Your refund, without the ₦1,500 service fee,"} is on its way, usually 3–5 working days.`];
-      default: return [`${first} didn’t accept in time`, "We cancelled the booking and refunded you in full."];
+      case "booked": return [`${first} has accepted your booking`, `They’ll start on ${job.date.replace(/, (from )?/, (_, from) => (from ? " from " : " at "))}.`];
+      case "check": return [`${first} says the job is done`, "Check the work and reply by Sun 22 Nov, 2:15pm."];
+      case "problem": return ["We’re reviewing your report", "We decide within 5 working days."];
+      case "done-review": return [done, "You confirmed the job."];
+      case "done-reviewed": return [done, job.text];
+      case "done-auto": return [done, "You didn’t reply within 48 hours, so we paid them automatically."];
+      case "resolved": return ["We refunded part of your payment", `₦25,000 is going back to your Visa ending 4417. ${first} was paid ₦160,000.`];
+      case "cancelled": return ["You cancelled this booking", job.state === "waiting" ? `${first} hadn’t accepted it yet, so you got a full refund.` : job.state === "cancelled" ? "You cancelled before the work started." : `${first} had already accepted, so the ₦1,500 service fee isn’t refunded.`];
+      default: return [`${first} didn’t accept your booking`, "You got a full refund to your Visa ending 4417."];
     }
   }
   function money(s) {
-    if (s === "cancelled") return `${job.state === "cancelled" ? amount : refundOf(job)} refunded`;
-    if (s === "not-confirmed" || s === "resolved") return job.money;
+    if (s === "cancelled") return `${job.state === "cancelled" ? amount : refundOf(job)} refunded to you`;
+    if (s === "not-confirmed" || s === "resolved") return `${job.money} to you`;
+    if (s === "problem") return `${amount} on hold`;
     if (s.startsWith("done")) return `${amount} paid to ${first}`;
     return `${amount} held by Hilora`;
   }
@@ -119,25 +123,18 @@ export function initOtherJob(id, params) {
   const text = (s) => `<p class="jb-text">${s}</p>`;
   const link = (label, href, kind = "soft") => `<a href="${href}" class="jb-btn jb-btn--${kind}">${label}</a>`;
   const again = `/contractors/results.html?trade=${person.trade}`;
-  const review = () => card(`How did ${first} do?`, `${text("Your review helps other customers choose. Only people who booked can leave one.")}
-    <form class="jb-review jb-review--simple" novalidate>
-      <fieldset class="jb-stars"><legend class="sr-only">Your rating</legend>
-        ${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="stars" value="${n}" class="sr-only" /><span aria-hidden="true">★</span><span class="sr-only">${n} star${n > 1 ? "s" : ""}</span></label>`).join("")}
-      </fieldset>
-      <p class="jb-stars__word" aria-live="polite">Tap a star to rate</p>
-      <button type="submit" class="jb-btn jb-btn--primary" disabled>Post review</button>
-    </form>`);
-  const more = () => card("Need more work done?", `${text(`Book ${first} again, or request quotes for something new.`)}<div class="jb-actions">${link("Book again", `/contractors/results.html?add=${person.id}`, "primary")}${link("New request", "/contractors/results.html")}</div>`);
+  const refund = () => card("Refund", `${text("Refunds go back the way you paid and usually arrive within 5 to 10 working days, depending on your bank.")}<p class="jb-done-line"><i class="jb-ico jb-ico--check" aria-hidden="true"></i>Refund sent${job.state === state ? job.meta.replace("Cancelled", "") : " today"}</p>`);
+  const more = (kind) => card("Need more work done?", `${text(`Book ${first} again, or request quotes for something new.`)}<div class="jb-actions">${link("Book again", `/contractors/results.html?add=${person.id}`, kind)}</div>`);
   function cards(s) {
     switch (s) {
       case "waiting": return card("What happens next", text(`Once ${first} accepts, you’ll see the business name and phone number.`));
       case "booked": return card("What happens next", nextSteps(first));
-      case "check": return card("Is the job done properly?", `${text(`Confirm to pay ${first}. If you don’t respond within 48 hours, we’ll pay them automatically.`)}<div class="jb-actions"><button type="button" class="jb-btn jb-btn--primary" data-confirm>Confirm job is done</button><button type="button" class="jb-btn jb-btn--soft" data-report>Report a problem</button></div>`, `<p class="jb-countdown">47 hours left</p>`);
-      case "problem": return card("What happens next", text(`We’re looking at your report and ${first}’s side. We may release the payment, refund you, or split it. Your ${amount} stays held until we decide.`));
-      case "done-reviewed": return card("Your review", `<span class="stars stars--gold" style="--rating: 5" role="img" aria-label="5 out of 5"></span>`) + more();
-      case "resolved": return review();
-      case "cancelled": case "not-confirmed": return card("Still need this done?", `${text("Send a new request and compare quotes.")}<div class="jb-actions">${link("Find another contractor", again, "primary")}</div>`);
-      default: return review() + more();
+      case "check": return "";
+      case "problem": return (sentReport ? card("Your report", `${text(`${first} can add their side and photos. We look at both before deciding.`)}${quote(sentReport)}`, `<p class="jb-meta">Sent today</p>`) : "") + card("What happens next", text("We may release the payment, refund you in full or refund part of it. We’ll explain the decision either way."));
+      case "done-reviewed": return card("Your review", `<span class="stars stars--gold" style="--rating: 5" role="img" aria-label="5 out of 5"></span>`) + more("primary");
+      case "resolved": return reviewCard(first, { soft: true });
+      case "cancelled": case "not-confirmed": return card("Still need this done?", `${text("Send a new request and compare quotes.")}<div class="jb-actions">${link("Find another contractor", again, "primary")}</div>`) + refund();
+      default: return reviewCard(first) + (s === "done-auto" ? "" : more("soft"));
     }
   }
 
@@ -149,42 +146,29 @@ export function initOtherJob(id, params) {
     [...document.querySelectorAll(".jb-track li")].forEach((li, i) => {
       const mode = TRACK[s][i];
       li.dataset.mode = mode;
-      li.querySelector(".jb-ico").className = `jb-ico jb-ico--${mode === "done" ? "check" : ICON[li.dataset.step]}`;
+      li.querySelector(".jb-ico").className = `jb-ico jb-ico--${mode === "done" ? "check" : mode === "alert" ? "report" : ICON[li.dataset.step]}`;
       li.setAttribute("aria-current", mode === "now" || mode === "alert" ? "step" : "false");
     });
     paintFacts([job.date, `${job.area}, Lagos`, money(s)]);
-    paintContractor({ person, reveal: !HIDDEN.includes(s), message: !["cancelled", "not-confirmed"].includes(s) });
+    paintContractor({ person, reveal: !HIDDEN.includes(s), message: !["cancelled", "not-confirmed"].includes(s), note: s === "not-confirmed" ? "Didn’t accept in time" : s === "cancelled" ? (job.state === "waiting" ? "Cancelled before they accepted" : "Cancelled before the work started") : "" });
+    paintExtra(s === "check" ? { left: "47 hours left", html: checkActions(first) } : {});
     const help = $(".jb-help");
     const cancellable = s === "waiting" || s === "booked";
     help.querySelector("strong").textContent = cancellable ? "Cancel booking" : "Need help with something?";
-    help.querySelector(".jb-link__sub").textContent = cancellable ? (s === "waiting" ? `Free until ${first} accepts` : "Check the cancellation rules before you cancel") : "Contact Hilora or report a problem";
+    help.querySelector(".jb-link__sub").textContent = cancellable ? (s === "waiting" ? `Free until ${first} accepts` : "Check the cancellation rules before you cancel") : s === "check" ? "Report a problem with the job or the contractor" : "Contact Hilora";
 
     $(".jb__body").innerHTML = cards(s);
-    wireReview();
+    setupReview(({ stars, text: words }) => {
+      $(".jb-review").closest(".jb-panel").innerHTML = `<header class="jb-panel__head"><h3>Your review</h3><p class="jb-meta">Today</p></header>
+        <span class="stars stars--gold" style="--rating: ${stars}" role="img" aria-label="${stars} out of 5"></span>${words ? quote(words) : ""}`;
+      say("Thanks, your review is posted.");
+      $(".jb-status__title").focus();
+    });
     if (animate && !reduce) gsap.from($(".jb__body").children, { opacity: 0, y: 16, duration: 0.45, stagger: 0.08, ease: "power3.out", clearProps: "all" });
     if (animate) requestAnimationFrame(() => $(".jb-status__title").focus());
   }
 
-  function wireReview() {
-    const form = $(".jb-review--simple");
-    if (!form) return;
-    const words = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
-    form.addEventListener("change", (e) => {
-      const n = Number(e.target.value);
-      form.querySelectorAll(".jb-stars label").forEach((l, i) => l.classList.toggle("is-on", i < n));
-      form.querySelector(".jb-stars__word").textContent = words[n];
-      form.querySelector('[type="submit"]').disabled = false;
-    });
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const n = Number(form.stars.value);
-      form.closest(".jb-panel").innerHTML = `<header class="jb-panel__head"><h3>Your review</h3></header>
-        <span class="stars stars--gold" style="--rating: ${n}" role="img" aria-label="${n} out of 5"></span><p class="jb-text">Thanks, your review is posted.</p>`;
-      say("Thanks, your review is posted.");
-    });
-  }
-
-  $(".jb__body").addEventListener("click", (e) => {
+  $(".jb__main").addEventListener("click", (e) => {
     if (e.target.closest("[data-report]")) return report.openJob();
     if (!e.target.closest("[data-confirm]")) return;
     save("done-review");

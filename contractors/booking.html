@@ -14,15 +14,18 @@
         <h1 class="m-band__title">Full rewire of a 3-bedroom flat</h1>
       </section>
 
-      <!-- J12-06a–k: one page, twelve states. The words of each state live in
+      <!-- J12-06a–k: one page, every state. The words of each state live in
            src/market/job-states.js; job.js and job-other.js render them. -->
       <div class="jb">
         <div class="jb__main">
           <!-- status, 4-step tracker, then dates, address and money in one row -->
           <section class="jb-card jb-status" aria-labelledby="jb-title">
-            <div aria-live="polite" aria-atomic="true">
-              <h2 class="jb-status__title" id="jb-title" tabindex="-1"></h2>
-              <p class="jb-status__sub"></p>
+            <div class="jb-status__head">
+              <div aria-live="polite" aria-atomic="true">
+                <h2 class="jb-status__title" id="jb-title" tabindex="-1"></h2>
+                <p class="jb-status__sub"></p>
+              </div>
+              <p class="jb-countdown" hidden></p>
             </div>
             <ol class="jb-track" aria-label="Booking progress">
               <li data-step="booked"><span class="jb-track__dot"><i class="jb-ico"></i></span><span class="jb-track__label">Booked</span></li>
@@ -30,9 +33,12 @@
               <li data-step="check"><span class="jb-track__dot"><i class="jb-ico"></i></span><span class="jb-track__label">Check</span></li>
               <li data-step="done"><span class="jb-track__dot"><i class="jb-ico"></i></span><span class="jb-track__label">Done</span></li>
             </ol>
+            <!-- "Check the work": the two buttons; the facts then move to the last card -->
+            <div class="jb-status__extra" hidden></div>
             <ul class="jb-facts-row" aria-label="Booking details"></ul>
           </section>
           <div class="jb__body"></div>
+          <section class="jb-card jb-facts-card" aria-label="Booking details" hidden></section>
         </div>
 
         <div class="jb__side">

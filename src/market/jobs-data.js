@@ -86,7 +86,7 @@ export const PAST = [
   {
     id: "gate", who: "ibrahim", date: "Tue 10 Nov, 9am", area: "Yaba", state: "cancelled", title: "Paint front gate", meta: "Cancelled Fri 6 Nov", money: "₦30,000 refunded",
     pill: { text: "Cancelled", tone: "muted" }, faces: face("ibrahim"),
-    text: "You cancelled before work started. Refund sent to your card, usually 3–5 working days.",
+    text: "You cancelled before work started. Refund sent to your card, usually 5 to 10 working days.",
     actions: [{ text: "View refund", href: "/contractors/booking.html?job=gate", kind: "outline" }],
   },
   {

@@ -89,7 +89,7 @@ export function initReport({ context = "booking", data = {}, onJob, onContractor
     e.preventDefault();
     if (!valid(steps.job)) return;
     dlg.close();
-    onJob ? onJob() : toast("Problem reported. Hilora is reviewing it.");
+    onJob ? onJob(steps.job.querySelector("textarea").value.trim()) : toast("Problem reported. Hilora is reviewing it.");
   });
   steps.contractor.addEventListener("submit", (e) => {
     e.preventDefault();

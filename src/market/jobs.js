@@ -36,7 +36,7 @@ const AFTER = {
   "done-review": (j) => ({ pill: { text: "Done", tone: "done" }, money: `${j.money.split(" ")[0]} paid`, meta: `${j.meta.split(" · ")[0]} · Finished today`,
     text: `You confirmed the job. How did ${j.meta.split(" ")[0]} do?`, actions: [{ text: "Leave a review", href: `/contractors/booking.html?job=${j.id}`, kind: "primary" }] }),
   cancelled: (j) => ({ pill: { text: "Cancelled", tone: "muted" }, money: `${refundOf(j)} refunded`, meta: "Cancelled today",
-    text: "You cancelled before work started. Refund sent to your card, usually 3–5 working days.", actions: [{ text: "View refund", href: `/contractors/booking.html?job=${j.id}`, kind: "outline" }] }),
+    text: "You cancelled before work started. Refund sent to your card, usually 5 to 10 working days.", actions: [{ text: "View refund", href: `/contractors/booking.html?job=${j.id}`, kind: "outline" }] }),
   problem: () => ({ stage: 2, alert: true, pill: { text: "Under review", tone: "warn" }, text: "Hilora is reviewing both sides. We decide within 5 working days." }),
 };
 
@@ -71,7 +71,7 @@ function liveJob() {
     "done-reviewed": { tab: "past", pill: { text: "Done", tone: "done" }, meta: `${biz} · Finished Sat 21 Nov`, money: `${naira(c.price)} paid`, text: "You rated this job 5 stars.", actions: [{ text: "View receipt", href: "#", kind: "link" }, view("View booking")] },
     "done-auto": { tab: "past", pill: { text: "Done", tone: "done" }, meta: `${biz} · Released Mon 23 Nov`, money: `${naira(c.price)} paid`, text: `Payment was released automatically 48 hours after ${short} marked it done.`, actions: [view("Leave a review")] },
     resolved: { tab: "past", pill: { text: "Partly refunded", tone: "warn" }, meta: `${biz} · Decided Fri 27 Nov`, money: "₦25,000 refunded", text: `Hilora refunded ₦25,000 to your Visa and released ₦160,000 to ${short}.`, actions: [view("View decision")] },
-    cancelled: { tab: "past", pill: { text: "Cancelled", tone: "muted" }, meta: "Cancelled Tue 17 Nov", money: `${naira(back)} refunded`, text: "You cancelled before work started. Refund sent to your card, usually 3–5 working days.", actions: [view("View refund")] },
+    cancelled: { tab: "past", pill: { text: "Cancelled", tone: "muted" }, meta: "Cancelled Tue 17 Nov", money: `${naira(back)} refunded`, text: "You cancelled before work started. Refund sent to your card, usually 5 to 10 working days.", actions: [view("View refund")] },
     "not-confirmed": { tab: "past", pill: { text: "Cancelled", tone: "muted" }, meta: "Cancelled Wed 18 Nov", money: `${naira(c.price + SERVICE_FEE)} refunded`, text: "The contractor didn’t accept in time, so we cancelled and refunded you in full.", actions: [view("See other quotes")] },
   };
   return { ...base, ...(map[state] || map.working) };

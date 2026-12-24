@@ -140,6 +140,7 @@ const PROF_SKILLS = {
   accountant: ["Month-end close", "IFRS reporting", "Budgeting"],
   auditor: ["External audit", "IFRS reporting", "Risk assessment"],
   analyst: ["Financial modelling", "Cost analysis", "Excel"],
+  site: ["Site records", "Health and safety", "Material counts"],
   tax: ["Tax compliance", "VAT", "PAYE"],
   engineer: ["Well operations", "Offshore safety", "Production reporting"],
 };
@@ -149,7 +150,7 @@ const TODAY_YEAR = 2026;
 export function profileOf(p) {
   if (PROFILES[p.id]) return PROFILES[p.id];
   const [role, company] = p.title.split(" at ");
-  const industry = PRO_FILTERS.find((g) => g.key === "industry").options.find((o) => o.v === p.industry)?.label;
+  const industry = PRO_FILTERS.find((g) => g.key === "industry").options.find((o) => o.v === p.industry)?.label || (p.industry === "construction" ? "Construction" : undefined);
   const n = PEOPLE.indexOf(p);
   const [first, last] = p.name.toLowerCase().split(" ");
   return {
@@ -211,15 +212,45 @@ export const SHORTLISTED = [
   x("tolu", "Tolu Adeniran", "Group Financial Controller", 10, "Lagos", "accountant", "senior", "logistics", ["ican"], "they", "Ten years in group reporting for a logistics holding company.", { referred: "finance-director" }),
 ];
 
-/* everyone an employer can meet: the search sample, the shortlisted, graduates */
-export const PEOPLE = [...PROS, ...SHORTLISTED];
+/* The free month sample's shortlists (free-month.js): up to 2 years' experience,
+   which is what Starter covers. */
+const JUNIORS = [
+  x("hauwa-b", "Hauwa Bala", "Junior Accountant at Northern Cargo", 2, "Abuja", "accountant", "entry", "logistics", [], "she", "Two years posting ledgers and reconciling accounts for a cargo business."),
+  x("kunle-j", "Kunle Arowolo", "Accounts Assistant at Marlow Shipping", 1, "Lagos", "accountant", "entry", "logistics", [], "he", "One year in accounts payable at a port operator. Studying for ICAN."),
+  x("amara", "Amarachi Obi", "Junior Accountant at Lekki Foods", 2, "Lagos", "accountant", "entry", "manufacturing", [], "she", "Two years in stock and cost accounting. Passed the ICAN Skills level."),
+  x("segun-a", "Segun Afolabi", "Accounts Assistant at Atlas Haulage", 1, "Lagos", "accountant", "entry", "logistics", [], "he", "One year on fleet costing and fuel reconciliations for a haulage group."),
+  x("bolaji", "Bolaji Fasasi", "Junior Accountant at Delta Agro Foods", 2, "Lagos", "accountant", "entry", "manufacturing", [], "he", "Two years helping run month-end at a food distributor."),
+  x("chioma-n", "Chioma Nwankwo", "Accounts Assistant at Coral Retail", 1, "Lagos", "accountant", "entry", "retail", [], "she", "One year on daily sales reconciliations for 12 shops."),
+  x("yusuf", "Yusuf Lawal", "Junior Accountant at Kestrel Logistics", 2, "Lagos", "accountant", "entry", "logistics", [], "he", "Two years in accounts receivable and customer statements."),
+  x("temi-o", "Temi Olatunji", "Payroll Assistant at Bright Pharma", 2, "Lagos", "accountant", "entry", "manufacturing", [], "they", "Two years running payroll and PAYE for 300 staff."),
+  x("david-e", "David Effiong", "Accounts Assistant at Westgate Freight", 1, "Lagos", "accountant", "entry", "logistics", [], "he", "One year processing supplier invoices and customs payments."),
+  x("aminat", "Aminat Salami", "Junior Accountant at Bazaar Retail Group", 2, "Ibadan", "accountant", "entry", "retail", [], "she", "Two years on bank reconciliations and petty cash for eight branches."),
+  x("obinna", "Obinna Agu", "Tax Assistant at Adewale and Co", 2, "Lagos", "tax", "entry", "services", [], "he", "Two years preparing VAT and withholding tax returns."),
+  x("grace", "Grace Udoh", "Accounts Assistant at Flour Mills of Nigeria", 1, "Lagos", "accountant", "entry", "manufacturing", [], "she", "One year in stock counts and cost reports."),
+  x("ngozi-u", "Ngozi Umeh", "Audit Trainee at Pryor Audit Services", 1, "Lagos", "auditor", "entry", "services", [], "she", "One year on fieldwork for retail and manufacturing audits."),
+  x("samuel", "Samuel Oyedele", "Audit Trainee at Adewale and Co", 1, "Lagos", "auditor", "entry", "services", [], "he", "One year testing controls and writing up working papers."),
+  x("farida", "Farida Mohammed", "Audit Assistant at Bello and Partners", 2, "Abuja", "auditor", "entry", "services", [], "she", "Two years on public sector and charity audits."),
+  x("emmanuel", "Emmanuel Okon", "Site Assistant at Harbour Civil Works", 2, "Lagos", "site", "entry", "construction", [], "he", "Two years supporting site engineers on warehouse builds."),
+  x("sadiq", "Sadiq Umar", "Site Assistant at Northgate Builders", 1, "Abuja", "site", "entry", "construction", [], "he", "One year keeping daily site records and material counts."),
+  x("blessing", "Blessing Akpan", "Site Clerk at Harbour Civil Works", 2, "Lagos", "site", "entry", "construction", [], "she", "Two years on deliveries, timesheets and site registers."),
+  x("kelvin", "Kelvin Osagie", "Site Assistant at Benin Road Works", 1, "Benin City", "site", "entry", "construction", [], "he", "One year setting out and checking levels on road jobs."),
+  x("ruth", "Ruth Danladi", "Safety Assistant at Northgate Builders", 2, "Abuja", "site", "entry", "construction", [], "she", "Two years running toolbox talks and safety checks."),
+  x("ismail", "Ismail Bakare", "Site Assistant at Lekki Homes", 2, "Lagos", "site", "entry", "construction", [], "he", "Two years on housing sites, from foundations to handover."),
+  x("chuka", "Chuka Nwosu", "Store Assistant at Harbour Civil Works", 1, "Lagos", "site", "entry", "construction", [], "he", "One year managing a site store and issuing tools."),
+  x("peace", "Peace Ibekwe", "Site Clerk at Lekki Homes", 1, "Lagos", "site", "entry", "construction", [], "she", "One year on site registers and progress photos."),
+  x("wale", "Wale Adigun", "Site Assistant at Ibadan Structures", 2, "Ibadan", "site", "entry", "construction", [], "he", "Two years on concrete works and quality checks."),
+];
+
+/* everyone an employer can meet: the search sample, the shortlisted, juniors, graduates */
+export const PEOPLE = [...PROS, ...SHORTLISTED, ...JUNIORS];
 export const personOf = (id) => PEOPLE.find((p) => p.id === id) || GRADS.find((p) => p.id === id);
 /* the short line under a name in the pipeline: "Finance Manager" */
 export const roleOf = (p) => p.role || p.title.split(" at ")[0];
 
 /* E4-01 Okafor Logistics' shortlists, as drawn. Each person has a stage:
    shortlisted | requested | conversation | interviewing | hired | notfit,
-   and dates as "YYYY-MM-DD": sent (contact requested), reminder,
+   added (when they were saved; after 5 days with no contact the dashboard
+   says so), and dates as "YYYY-MM-DD": sent (contact requested), reminder,
    interview, starts (hired). "note" is the employer's private note (E4-05). */
 export const SHORTLISTS = [
   { id: "finance-director", name: "Finance Director", people: [

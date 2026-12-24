@@ -25,6 +25,7 @@
  */
 import { loadAccount, saveAccount } from "./account.js";
 import { esc, addPicker } from "./shell.js";
+import { freeMonthSample } from "./free-month.js";
 import { busy } from "../shared/auth-kit.js";
 
 const params = new URLSearchParams(location.search);
@@ -278,7 +279,8 @@ export function initBilling() {
   }
   if (["trial", "trial-started"].includes(params.get("view"))) {
     const started = params.get("view") === "trial-started";
-    savePlan({ ...trialPlan(), celebrate: started }, { unlocks: started ? 15 : 12 });
+    if (started) savePlan({ ...trialPlan(), celebrate: true }, { unlocks: 15 });
+    else saveAccount(freeMonthSample()); /* the same month as the dashboard, E10-01a */
     params.delete("view");
     history.replaceState(null, "", location.pathname + (params.size ? `?${params}` : ""));
   }
@@ -313,7 +315,7 @@ export function initBilling() {
         <div class="eb-meter__track" role="meter" aria-labelledby="eb-meter-label" aria-valuemin="0" aria-valuemax="${p.unlocks}" aria-valuenow="${left}" aria-valuetext="${left} of ${p.unlocks} left"><i style="width: ${pct}%"></i></div>
       </div>
       ${ended
-        ? `<a href="/employer/confirm-plan.html?plan=${esc(plan.id)}${cur === "usd" ? "&currency=usd" : ""}" class="em-btn eb-sum__btn">Renew plan</a>`
+        ? `<a href="/employer/confirm-plan.html?plan=${esc(plan.id)}${cur === "usd" ? "&currency=usd" : ""}" class="em-btn eb-sum__btn">${plan.trial ? `Pay for ${esc(p.name)}` : "Renew plan"}</a>`
         : `<a href="/employer/plans.html${cur === "usd" ? "?currency=usd" : ""}" class="em-btn em-btn--ghost eb-sum__btn">Change plan</a>`}
     </section>
 
@@ -449,10 +451,10 @@ export function openOutOfUnlocks(from = document.activeElement) {
   const ended = plan.state === "ended";
   dlg.innerHTML = `
     <div class="eb-out__main">
-      <span class="eb-out__used">${ended ? "Plan ended" : `${p.unlocks} of ${p.unlocks} used this month`}</span>
+      <span class="eb-out__used">${ended ? (plan.trial ? "Free month ended" : "Plan ended") : `${p.unlocks} of ${p.unlocks} used this month`}</span>
       <h2 class="eb-out__title" id="eb-out-title">You’re out of contact unlocks</h2>
       <p class="eb-out__text" id="eb-out-text">${ended
-        ? `Your ${esc(p.name)} plan ended on ${short(plan.ended)}. Renew it, or move to a bigger plan, to contact someone.`
+        ? plan.trial ? `Your free month ended on ${short(plan.ended)}. Choose a plan to contact someone.` : `Your ${esc(p.name)} plan ended on ${short(plan.ended)}. Renew it, or move to a bigger plan, to contact someone.`
         : `Your ${esc(p.name)} plan adds ${p.unlocks} more on ${short(plan.renews)}. To contact someone now, move to a bigger plan.`}</p>
       <div class="eb-out__actions">
         <a href="/employer/plans.html${cur === "usd" ? "?currency=usd" : ""}" class="em-btn eb-out__go">See plans</a>
@@ -488,10 +490,13 @@ export function initPlanBanner() {
   const box = document.createElement("div");
   box.className = "em-vb eb-ended";
   box.setAttribute("role", "status");
+  const [title, text, href, label] = plan.trial
+    ? [`Your free month ended on ${short(plan.ended, false)}.`, "Your shortlists and notes are safe. Choose a plan to message professionals again.", "/employer/plans.html", "Choose a plan"]
+    : [`Your ${esc(p.name)} plan ended on ${short(plan.ended, false)}.`, "Your shortlists and notes are safe. Renew to message professionals again.", `/employer/confirm-plan.html?plan=${esc(plan.id)}${plan.currency === "usd" ? "&currency=usd" : ""}`, "Renew plan"];
   box.innerHTML = `
     <span class="em-vb__icon eb-ended__icon" aria-hidden="true">!</span>
-    <div class="em-vb__text"><p class="em-vb__title">Your ${esc(p.name)} plan ended on ${short(plan.ended, false)}.</p><p class="eb-ended__text">Your shortlists and notes are safe. Renew to message professionals again.</p></div>
-    <a href="/employer/confirm-plan.html?plan=${esc(plan.id)}${plan.currency === "usd" ? "&currency=usd" : ""}" class="em-vb__fix">Renew plan</a>`;
+    <div class="em-vb__text"><p class="em-vb__title">${title}</p><p class="eb-ended__text">${text}</p></div>
+    <a href="${href}" class="em-vb__fix">${label}</a>`;
   slot.before(box);
 }
 

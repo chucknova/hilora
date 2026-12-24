@@ -434,6 +434,10 @@
   .em-field__label, .em-field__box { transition: none; }
 }
 
+/* the employer sidebar is a shade darker than the professional one, with 16px links */
+.em-side { background: #000051 url("/assets/employer/pattern-side.webp") -264px -51px / 337px auto repeat-x; }
+.em-side .pd-side__nav a { font-size: 16px; }
+
 /* ---------- collapsible sidebar (wider screens) ---------- */
 .em-side__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 24px; }
 .em-side__head .pd-side__logo { padding-bottom: 0; overflow: hidden; }

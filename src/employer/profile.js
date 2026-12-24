@@ -87,7 +87,7 @@ export function initProfile() {
       ${photo}
       <h2 class="em-pf__name" id="em-pf-name">${esc(p.name)}</h2>
       <p class="em-pf__role">${esc(p.title)}</p>
-      <p class="em-pf__where">${esc(p.city)}, Nigeria<span aria-hidden="true">·</span><span class="sr-only">, </span>${p.years} years’ experience</p>
+      <p class="em-pf__where">${esc(p.city)}, Nigeria<span aria-hidden="true">·</span><span class="sr-only">, </span>${p.years === 1 ? "1 year’s" : `${p.years} years’`} experience</p>
       <div class="em-pf__badges">
         ${tag("ok", "verified", "Verified")}
         ${placed ? `<span class="em-pill">Placed through Hilora</span>` : pf.demand ? tag("hot", "hot", "In demand") : ""}

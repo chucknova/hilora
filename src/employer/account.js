@@ -10,7 +10,7 @@
  *             [{ id, name, people: [{ id, stage, sent, reminder, interview,
  *                                    starts, note }] }]
  *             stage: "shortlisted" | "requested" | "conversation" |
- *             "interviewing" | "hired" | "notfit"; dates are "YYYY-MM-DD".
+ *             "interviewing" | "hired" | "notfit"; added = when they were saved; dates are "YYYY-MM-DD".
  *             Missing means Okafor Logistics' sample (SHORTLISTS in talent.js).
  *   unlocks   contact requests left on the plan (E4-06); missing means 37.
  *             At 0 the modal points to plans (E6, parked).

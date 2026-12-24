@@ -14,7 +14,7 @@
 .ph-card { border-radius: 16px; background: #fff; }
 
 /* hero */
-.ph-hero { position: relative; display: flex; align-items: center; gap: 28px; padding: 32px 36px; overflow: hidden; border-radius: 20px; background: #15196a url("/assets/pro/pattern.webp") -200px -1964px / 1440px auto; color: #fff; animation: pd-in 0.35s var(--ease-out) both; }
+.ph-hero { position: relative; display: flex; align-items: center; gap: 28px; padding: 32px 36px; overflow: hidden; border-radius: 20px; background: #15196a url("/assets/pro/pattern-tile.webp") 124px -216px / 337px auto repeat-x; color: #fff; animation: pd-in 0.35s var(--ease-out) both; }
 .ph-hero__photo { position: relative; flex-shrink: 0; width: 96px; height: 96px; }
 .ph-hero__photo .pb-avatar--letters { background: #eef0fa; color: var(--pd-navy); font-size: 36.8px; }
 .ph-hero__badge { position: absolute; left: 67.64px; top: 63.27px; width: 33.818px; height: 33.818px; }

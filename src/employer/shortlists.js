@@ -181,7 +181,7 @@ export function initSaveToShortlist() {
     for (const l of lists) {
       const at = l.people.findIndex((x) => x.id === person.id);
       if (ticked.has(l.id)) {
-        if (at < 0) l.people.unshift({ id: person.id, stage: "shortlisted" });
+        if (at < 0) l.people.unshift({ id: person.id, stage: "shortlisted", added: TODAY });
         else if (l.people[at].stage === "notfit") l.people[at].stage = "shortlisted";
         now.push(l);
       } else if (at >= 0) l.people.splice(at, 1);
@@ -499,7 +499,7 @@ export function initShortlist() {
         : `<span>${esc(initials(p.name))}</span>`;
       dlg.querySelector("#em-cp-name").textContent = p.name;
       dlg.querySelector("[data-cp-role]").textContent = p.title;
-      dlg.querySelector("[data-cp-where]").innerHTML = `${esc(p.city)}, Nigeria<span aria-hidden="true">·</span><span class="sr-only">, </span>${p.years ? `${p.years} years’ experience` : `Class of ${p.year}`}`;
+      dlg.querySelector("[data-cp-where]").innerHTML = `${esc(p.city)}, Nigeria<span aria-hidden="true">·</span><span class="sr-only">, </span>${p.years ? `${p.years === 1 ? "1 year’s" : `${p.years} years’`} experience` : `Class of ${p.year}`}`;
       drawDates(e);
       stageEl.value = e.stage;
       noteEl.value = e.note || "";

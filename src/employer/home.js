@@ -3,6 +3,8 @@
  *
  *   E10-01  dashboard                          ?home=e10-01 (Amaka has accepted, company verified)
  *   E0-02a  first visit, with the free month pop-up   ?home=e0-02a (shown once, after the email code)
+ *   E10-01a in the free month                  ?home=e10-01a (free-month.js)
+ *   E10-03a free month ended, no paid plan     ?home=e10-03a
  *   E10-02  first visit                        ?home=e10-02 (a brand-new account)
  *   E10-03  plan ended, company not verified   ?home=e10-03
  *
@@ -34,6 +36,7 @@ import { isVerified, verification } from "./company.js";
 import { PLANS, daysLeft, initPlanBanner, money, openFreeMonth, planNow, unlocksLeft } from "./billing.js";
 import { TODAY, clock, day, interviews, threadUrl, threads } from "./messages.js";
 import { shortlists } from "./shortlists.js";
+import { freeMonthSample } from "./free-month.js";
 import { SAVED, personOf } from "./talent.js";
 
 const params = new URLSearchParams(location.search);
@@ -43,8 +46,10 @@ const $ = (s, root = document) => root.querySelector(s);
 export const HOME_FRAMES = [
   ["e0-02a", "E0-02a Your first month is free", "/employer/dashboard.html?home=e0-02a"],
   ["e10-01", "E10-01 Dashboard", "/employer/dashboard.html?home=e10-01&e5=e5-03&company=verified"],
+  ["e10-01a", "E10-01a In the free month", "/employer/dashboard.html?home=e10-01a&company=verified"],
   ["e10-02", "E10-02 Dashboard · first visit", "/employer/dashboard.html?home=e10-02"],
   ["e10-03", "E10-03 Plan ended, company not verified", "/employer/dashboard.html?home=e10-03&e5=e5-03&company=declined&plan=ended"],
+  ["e10-03a", "E10-03a Free month ended", "/employer/dashboard.html?home=e10-03a&company=verified"],
 ];
 const pickedFrame = params.get("home");
 
@@ -57,7 +62,8 @@ export function applyHomePreview() {
   const sample = { fresh: undefined, intro: undefined, saved: undefined, team: undefined, mandates: undefined, plan: undefined, unlocks: undefined, shortlists: undefined, threads: undefined, interviews: undefined };
   if (frame === "e10-02" || frame === "e0-02a") {
     newAccount({ company: SAMPLE.company, email: SAMPLE.email, intro: frame === "e0-02a" });
-  } else saveAccount(sample);
+  } else if (frame === "e10-01a" || frame === "e10-03a") saveAccount({ ...sample, ...freeMonthSample({ ended: frame === "e10-03a" }) });
+  else saveAccount(sample);
   params.delete("home");
   history.replaceState(null, "", location.pathname + (params.size ? `?${params}` : ""));
 }
@@ -72,6 +78,9 @@ const avatar = (p) => p?.photo
   ? `<img class="em-dh-av" src="${esc(p.photo)}" width="40" height="40" alt="" />`
   : `<span class="em-dh-av" aria-hidden="true"><img src="/assets/employer/home/person.svg" width="20" height="20" alt="" /></span>`;
 /* E4-01a's rule: a reminder on someone still in the running, dated before today */
+/* saved 5 days ago or more and still not contacted: { id, added } */
+const daysSince = (iso) => Math.round((dateOf(TODAY) - dateOf(iso)) / 864e5);
+const waitingOnYou = (e) => e.stage === "shortlisted" && e.added && daysSince(e.added) >= 5;
 const overdue = (e) => e.stage !== "notfit" && e.reminder && e.reminder < TODAY;
 
 function greeting(first) {
@@ -116,6 +125,8 @@ export function initHome() {
   const left = unlocksLeft();
   const side = noPlan
     ? { pill: "First month free", note: `Try Starter, then ${money(PLANS.starter[cur], cur)} a month. Cancel any time.`, href: "/employer/confirm-plan.html?plan=starter", link: "Start free month" }
+    : ended && plan.trial
+      ? { pill: `${plural(left, "contact unlock")} left`, note: `${p.name} ended ${longDate(plan.ended)}`, href: "/employer/plans.html", link: "Choose a plan" }
     : ended
       ? { pill: `${plural(left, "contact unlock")} left`, note: `${p.name} plan ended ${longDate(plan.ended)}`, href: `/employer/confirm-plan.html?plan=${encodeURIComponent(plan.id)}${cur === "usd" ? "&currency=usd" : ""}`, link: "Renew plan" }
       : plan.trial
@@ -140,7 +151,7 @@ export function initHome() {
     </div>`;
 
   /* ---------- Needs you ---------- */
-  const rank = { reminder: 0, accepted: 1, replied: 2 };
+  const rank = { saved: -1, reminder: 0, accepted: 1, replied: 2 };
   const best = new Map(); /* person id -> { kind, sub, href } (the most pressing one) */
   const put = (id, kind, sub, href) => {
     const had = best.get(id);
@@ -148,6 +159,8 @@ export function initHome() {
   };
   lists.forEach((l) => l.people.filter(overdue).forEach((e) =>
     put(e.id, "reminder", `Reminder was due ${day(e.reminder)}`, `/employer/shortlist.html?id=${encodeURIComponent(l.id)}&person=${encodeURIComponent(e.id)}`)));
+  lists.forEach((l) => l.people.filter(waitingOnYou).forEach((e) =>
+    put(e.id, "saved", `Shortlisted ${daysSince(e.added)} days ago`, `/employer/shortlist.html?id=${encodeURIComponent(l.id)}&person=${encodeURIComponent(e.id)}`)));
   ts.forEach((t) => {
     const last = t.items[t.items.length - 1];
     if (!last) return;
@@ -264,7 +277,7 @@ export function initHome() {
       </section>`;
 
   if (showPicker()) {
-    const now = pickedFrame || (first ? "e10-02" : ended || v.state === "declined" ? "e10-03" : "e10-01");
+    const now = pickedFrame || (first ? "e10-02" : ended && plan.trial ? "e10-03a" : ended || v.state === "declined" ? "e10-03" : plan.trial ? "e10-01a" : "e10-01");
     addPicker(HOME_FRAMES, now);
   }
 

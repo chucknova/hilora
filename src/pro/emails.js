@@ -14,7 +14,7 @@
 import { loadPro } from "./account.js";
 import { esc } from "./profile.js";
 import { feeBasis, PAY_REF, SAMPLE_REFS } from "./dash-data.js";
-import { PENDING, SLOTS, slotOf, boostDays, boostRequests, dayName, person } from "./home-data.js";
+import { PENDING, SLOTS, slotOf, boostDays, boostRequests, dayName, person, mainCred } from "./home-data.js";
 
 const $ = (s, root = document) => root.querySelector(s);
 const FOOT = "You’re getting this because you have a Hilora account.";
@@ -26,7 +26,7 @@ function emails(pro) {
   const refs = pro.profile?.refs?.filter((r) => r?.name).length === 2 ? pro.profile.refs : SAMPLE_REFS;
   const [r1, r2] = refs.map((r) => r.name);
   const her = /^chioma\b/i.test(r2) ? "her" : "their";
-  const cred = Object.keys(me.P.creds || {})[0] || "ICAN";
+  const cred = mainCred(pro); /* null: a role with no licence */
   const credNumber = me.P.creds?.[cred]?.number || "ICAN/2019/045812";
   const phone = String(pro.phone || "0803 555 0117").replace(/\D/g, "");
   const masked = phone.length === 11 ? `${phone.slice(0, 4)} ••• ${phone.slice(7)}` : "0803 ••• 0117";
@@ -41,13 +41,13 @@ function emails(pro) {
     { id: 2, subject: "We’ve contacted your referees", title: "We’ve contacted your referees", body: [hi, `Thanks for submitting your profile. We’ve emailed ${r1} and ${r2} a short reference form. Most people reply within 3 days.`, "You don’t need to do anything right now. We’ll email you as each one replies."], button: ["See your progress", go("asked")] },
     { id: 3, subject: `${r1.split(/\s+/)[0]} has replied`, title: `${r1.split(/\s+/)[0]} has replied`, body: [hi, `${r1} has completed your reference. We’re still waiting on ${r2}.`, "For privacy, you won’t see what referees write."], button: ["See your progress", go("one")] },
     { id: 4, subject: "Please add another referee", title: `${r2.split(/\s+/)[0]} hasn’t replied`, body: [hi, `We’ve reminded ${r2} twice but haven’t heard back, so ${her} link has now expired.`, "Add someone else who managed you or worked closely with you and we’ll carry on straight away."], button: ["Add another referee", go("expired")] },
-    { id: 5, subject: "We need one more thing", title: "We need one more thing", body: [hi, `Our team is reviewing your profile and needs a clearer copy of your ${cred} certificate. A current membership letter also works.`, "Upload it and we’ll pick your review back up."], button: ["Upload it now", go("more")] },
+    { id: 5, subject: "We need one more thing", title: "We need one more thing", body: [hi, `Our team is reviewing your profile and needs a clearer copy of your ${cred || "degree"} certificate. A ${cred ? "current membership letter" : "statement of result"} also works.`, "Upload it and we’ll pick your review back up."], button: ["Upload it now", go("more")] },
     { id: 6, subject: "You’re approved. One step to go live", title: "You’re verified and approved!", body: [hi, "Good news: your profile is verified. Pay your one-time registration fee of ₦50,000 and employers can find you straight away."], rows: [["Fee", "₦50,000, paid once"], ["Based on", feeBasis(pro.profile).replace(/^Based on y/, "Y")]], button: ["Pay and go live", go("approved")] },
-    { id: 7, subject: "We couldn’t verify your profile", title: "We couldn’t verify your profile", body: [hi, `${cred} couldn’t confirm membership number ${credNumber}. It may have been entered wrongly, or the membership may have lapsed.`, "You haven’t been charged. Correct the number or upload proof your membership is current, and send your profile back to us."], button: ["Fix and resubmit", go("declined")] },
+    { id: 7, subject: "We couldn’t verify your profile", title: "We couldn’t verify your profile", body: [hi, cred ? `${cred} couldn’t confirm membership number ${credNumber}. It may have been entered wrongly, or the membership may have lapsed.` : "Your school couldn’t find your degree under the name and year you gave.", `You haven’t been charged. ${cred ? "Correct the number or upload proof your membership is current" : "Correct the details or upload a clearer certificate"}, and send your profile back to us.`], button: ["Fix and resubmit", go("declined")] },
     { id: 8, subject: "You’re live on Hilora", title: "You’re live", body: [hi, "Thanks for your payment. Employers can now find you in search."], rows: [["Paid", "₦50,000"], ["Reference", PAY_REF], ["Date", "16 December 2024"]], button: ["Go to your dashboard", go("home-new")], foot: "Your receipt is attached as a PDF." },
     { id: 9, subject: `${okafor.company} wants to contact you`, title: `${okafor.company} wants to contact you`, body: [hi, `${okafor.from}, would like to talk to you about a ${okafor.role} role in ${okafor.where.split(",")[0]}.`], quote: `“${okafor.note.split(", especially")[0]}…”`, after: ["Your phone and email stay hidden unless you accept."], button: ["See the request", go("req-detail")], foot: "We’ve also sent you a text. Requests close after 5 days." },
     { id: 10, subject: `Interview confirmed: Lagos Free Zone, ${slot.day}`, title: "Your interview is booked", body: [hi, "You’re meeting Emeka Nwosu from Lagos Free Zone about the Head of Reporting role."], rows: [["When", `${slot.long}, ${slot.start}`], ["Length", "45 minutes"], ["Where", "Video call (link in the invite)"]], button: ["Add to calendar", null], foot: "The calendar file is attached." },
-    { id: 11, subject: `Your ${cred} membership expires in 30 days`, title: `Your ${cred} membership expires soon`, body: [hi, `Your ${cred} membership expires on 31 December. Upload your renewal so your credentials stay verified.`], button: ["Upload renewal", go("edit-expiring")] },
+    { id: 11, subject: `Your ${cred ? `${cred} membership` : "certificate"} expires in 30 days`, title: `Your ${cred ? `${cred} membership` : "certificate"} expires soon`, body: [hi, `Your ${cred ? `${cred} membership` : "certificate"} expires on 31 December. Upload your renewal so your credentials stay verified.`], button: ["Upload renewal", go("edit-expiring")] },
     { id: 12, subject: "Your boost ends tomorrow", title: "Your boost ends tomorrow", body: [hi, `Your 7-day boost ends tomorrow, ${dayName(to)} ${to} December. So far it’s brought in ${boosted} contact ${boosted === 1 ? "request" : "requests"}.`, "It won’t renew by itself."], button: ["See your boost", go("boost-on")] },
   ];
 }

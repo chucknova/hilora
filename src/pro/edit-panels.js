@@ -16,9 +16,10 @@ import { EMAIL_RE } from "../shared/auth-kit.js";
 import { field, select, optionsHtml, yearOptions, monthOptions, dateSelects, chips, fileBox, takeFile, fileProblem, viewFile, dropFile, report, setNote, watchFields } from "./build-ui.js";
 import { initWork } from "./build-work.js";
 import { initPhoto } from "./build-photo.js";
-import { SECTORS, GRADUATE, findTitle } from "./disciplines.js";
-import { credentialsFor } from "./credentials.js";
-import { ANSWER_DAY } from "./home-data.js";
+import { GRADUATE, titleOptions, titleFromOption } from "./disciplines.js";
+import { credentialsFor, noLicence, certsOf, certWords } from "./credentials.js";
+import { alsoHtml, alsoClick, holdHtml, heldHtml, certsHtml, certClick, certEdit, certProblems, keptCerts } from "./cred-parts.js";
+import { ANSWER_DAY, icanEnds } from "./home-data.js";
 import { FIELDS, TITLES, current, pendingVersion } from "./edit-data.js";
 
 const $ = (s, root = document) => root.querySelector(s);
@@ -31,9 +32,11 @@ function slice(P, sec) {
   const out = {};
   for (const k of FIELDS[sec]) {
     if (k === "files") {
-      const prefix = sec === "credentials" ? "cred-" : "qual-";
-      out.files = Object.fromEntries(Object.entries(P.files || {}).filter(([key]) => key.startsWith(prefix) || (sec === "education" && key === "nysc")));
-    } else if (P[k] !== undefined) out[k] = P[k];
+      const mine = sec === "credentials" ? /^(cred|cert)-/ : /^qual-/;
+      out.files = Object.fromEntries(Object.entries(P.files || {}).filter(([key]) => mine.test(key) || (sec === "education" && key === "nysc")));
+    } else if (k === "certs") out.certs = noLicence(P.sector) ? keptCerts(P) : P.certs || [];
+    else if (k === "also") out.also = P.also || [];
+    else if (P[k] !== undefined) out[k] = P[k];
   }
   return out;
 }
@@ -73,7 +76,7 @@ export function initEditPanel({ onDone }) {
   const photo = initPhoto(ctx);
   watchFields(form);
 
-  const renewalDue = () => !loadPro().home?.renewal;
+  const renewalDue = () => icanEnds(loadPro());
 
   /* ===================== personal details (P8-02b) ===================== */
   function drawPersonal() {
@@ -118,50 +121,45 @@ export function initEditPanel({ onDone }) {
   }
 
   /* ===================== credentials (P8-02d) ===================== */
-  const professionOptions = (value) => `<option value=""></option>${[...SECTORS, GRADUATE]
-    .map((s) => `<optgroup label="${esc(s.name)}">${s.titles.map((t) => `<option${t === value ? " selected" : ""}>${esc(t)}</option>`).join("")}</optgroup>`)
-    .join("")}`;
-
+  let addingRole = false; /* the "Add another role" select is open */
   function drawCreds(focusSel) {
     const list = credentialsFor(draft.sector);
     const held = list.filter((c) => draft.creds?.[c.id]);
-    const details = held
-      .map((c) => {
-        const s = draft.creds[c.id];
-        const date = c.kind === "member"
-          ? select({ name: `date-${c.id}`, label: c.dateLabel, options: yearOptions(s.date, NOW.y - 50, NOW.y), value: s.date || "" })
-          : select({ name: `date-${c.id}`, label: c.dateLabel, options: monthOptions(s.date || "", { ahead: true }), value: s.date || "" });
-        const renew = c.id === "ICAN" && renewalDue();
-        return `<section class="pb-section" aria-labelledby="pe-cd-${c.id}">
-            <h3 class="pb-q" id="pe-cd-${c.id}">${esc(c.id)} details</h3>
-            <div class="pb-row">${field({ name: `num-${c.id}`, label: c.numLabel, value: s.number || "" })}${date}</div>
-          </section>
-          <section class="pb-section" aria-labelledby="pe-cc-${c.id}"${renew ? ` aria-describedby="pe-renew-${c.id}"` : ""}>
-            <h3 class="pb-q" id="pe-cc-${c.id}">${esc(c.id)} certificate</h3>
-            ${renew ? `<p class="pb-q-sub" id="pe-renew-${c.id}">Your membership expires on 31 December. Replace this with your renewed certificate.</p>` : ""}
-            ${fileBox(`cred-${c.id}`, draft.files[`cred-${c.id}`], { label: `Upload your ${c.id} certificate` })}
-            <p class="au-note is-error" id="pe-n-file-${c.id}" hidden></p>
-          </section>`;
-      })
-      .join("");
     box("credentials").innerHTML = `
-      ${select({ name: "profession", label: "Profession", options: professionOptions(draft.title), value: draft.title || "", hint: "Changing this changes the credentials below." })}
-      <fieldset class="pb-section" aria-describedby="pe-n-creds">
-        <legend class="pb-q">Which do you hold?</legend>
-        <div class="pe-opts" data-cred-list>${list
-          .map((c) => `<label class="pe-opt"><input type="checkbox" name="cred" value="${esc(c.id)}"${draft.creds?.[c.id] ? " checked" : ""} /><span class="pe-opt__box" aria-hidden="true">${TICK}</span><span class="pe-opt__copy"><span class="pe-opt__name">${esc(c.id)}</span>${c.full ? `<span class="pe-opt__full">${esc(c.full)}</span>` : ""}</span></label>`)
-          .join("")}</div>
-        <p class="au-note is-error" id="pe-n-creds" hidden></p>
-      </fieldset>
-      ${details}`;
+      ${select({ name: "profession", label: "Profession", options: titleOptions(draft.title, draft.discipline), value: draft.title || "", hint: "Changing this changes the credentials below." })}
+      ${alsoHtml({ P: draft, title: draft.title, discipline: draft.discipline, prefix: "pe-" }, addingRole, "h3")}
+      ${list.length
+        ? holdHtml(list, draft.creds, { noteId: "pe-n-creds" }) + heldHtml(held, draft, { prefix: "pe-", noteId: (id) => `pe-n-file-${id}`, h: "h3", renewing: (id) => id === "ICAN" && renewalDue() })
+        : certsHtml(draft, { prefix: "pe-", h: "h3" })}`;
     if (focusSel) $(focusSel, body)?.focus();
     if (tried) checkCreds(true);
   }
+  box("credentials").addEventListener("click", (e) => {
+    const also = alsoClick(e, draft, box("credentials"));
+    if (also) {
+      showError("");
+      if (also === "done") return;
+      addingRole = also.adding;
+      if (also.problem) report([[form.elements["also-role"], also.problem]]);
+      else drawCreds(also.focus);
+      return;
+    }
+    const row = certClick(e, draft);
+    if (row) {
+      showError("");
+      drawCreds(row);
+    }
+  });
   function checkCreds(quiet) {
     const list = credentialsFor(draft.sector);
     const held = list.filter((c) => draft.creds?.[c.id]);
     const was = current(loadPro()).files["cred-ICAN"];
     const problems = [[form.elements.profession, draft.title ? "" : "Choose your profession"]];
+    if (!list.length) {
+      problems.push(...certProblems(draft, box("credentials"), "pe-"));
+      const bad = draft.certs.find((c) => fileProblem(`cert-${c.id}`));
+      return report(problems, quiet) && !bad;
+    }
     problems.push([$("[data-cred-list]", body), held.length || draft.sector === GRADUATE.name ? "" : "Pick at least one credential you hold.", "pe-n-creds"]);
     for (const c of held) {
       const s = draft.creds[c.id];
@@ -269,7 +267,9 @@ export function initEditPanel({ onDone }) {
       return dl([["Name", `${P.first} ${P.last}`], ["Headshot", P.photo ? P.photoName || "headshot.jpg" : ""], ["City", [P.city, P.country].filter(Boolean).join(", ")], ["Nationality", P.nationality], ["Languages", (P.langs || []).join(", ")], ["Date of birth", `${dateLabel(P.dob)} (hidden from employers)`]]);
     }
     if (sec === "credentials") {
-      return `${dl([["Profession", P.title]])}${credentialsFor(P.sector)
+      return `${dl([["Profession", P.title], ["Also works as", (P.also || []).join(", ")]])}${certsOf(P, P.sector)
+        .map((c) => `<section class="pb-section" aria-labelledby="pe-ro-${c.id}"><h3 class="pb-q" id="pe-ro-${c.id}">${esc(certWords(c).name)}</h3>${dl([["Certificate", c.name], ["Year issued", c.year]])}${fileLine(P.files?.[`cert-${c.id}`])}</section>`)
+        .join("")}${credentialsFor(P.sector)
         .filter((c) => P.creds?.[c.id])
         .map((c) => `<section class="pb-section" aria-labelledby="pe-ro-${c.id}"><h3 class="pb-q" id="pe-ro-${c.id}">${esc(c.id)}</h3>${dl([[c.numLabel, P.creds[c.id].number], [c.dateLabel, P.creds[c.id].date]])}${fileLine(P.files?.[`cred-${c.id}`])}</section>`)
         .join("")}`;
@@ -294,6 +294,7 @@ export function initEditPanel({ onDone }) {
     sec = section;
     opener = from || null;
     tried = false;
+    addingRole = false;
     const sent = pro.home?.pending?.[sec];
     mode = sent ? "pending" : "edit";
     draft = structuredClone(sent ? pendingVersion(pro, sec) : current(pro));
@@ -338,7 +339,7 @@ export function initEditPanel({ onDone }) {
     }
     const home = pro.home || {};
     const patch = { pending: { ...(home.pending || {}), [sec]: { on: ANSWER_DAY, data: next } } };
-    if (sec === "credentials" && !home.renewal) patch.renewal = "sent";
+    if (sec === "credentials" && renewalDue()) patch.renewal = "sent";
     savePro({ home: { ...home, ...patch } });
     const done = sec;
     opener = null;
@@ -381,6 +382,7 @@ export function initEditPanel({ onDone }) {
     const ref = /^ref(\d)-(\w+)$/.exec(t.name || "");
     if (ref) draft.refs[+ref[1]] = { ...(draft.refs[+ref[1]] || {}), [ref[2]]: t.value.trim() };
     if (t.name?.startsWith("num-")) draft.creds[t.name.slice(4)] = { ...draft.creds[t.name.slice(4)], number: t.value.trim() };
+    if (t.tagName === "INPUT") certEdit(t, draft);
     recheck();
   });
   body.addEventListener("change", (e) => {
@@ -400,10 +402,13 @@ export function initEditPanel({ onDone }) {
         $(`[name="citizen"][value="${t.value}"]`, body).focus();
       }
     } else if (t.name === "profession") {
-      const found = findTitle(t.value);
+      const found = titleFromOption(t.value);
       if (found) {
         draft.title = found.title;
         draft.sector = found.sector;
+        draft.discipline = found.discipline;
+        draft.also = (draft.also || []).filter((x) => x !== found.title);
+        addingRole = false;
         const keep = new Set(credentialsFor(found.sector).map((c) => c.id));
         draft.creds = Object.fromEntries(Object.entries(draft.creds || {}).filter(([id]) => keep.has(id)));
         drawCreds('[name="profession"]');
@@ -416,6 +421,8 @@ export function initEditPanel({ onDone }) {
         dropFile(`cred-${t.value}`, draft);
       }
       drawCreds(`[name="cred"][value="${t.value}"]`);
+    } else if (certEdit(t, draft)) {
+      /* the year on an optional certificate */
     } else if (t.name?.startsWith("date-")) draft.creds[t.name.slice(5)] = { ...draft.creds[t.name.slice(5)], date: t.value };
     else if (t.name?.match(/^ref\d-how$/)) {
       const i = +t.name[3];

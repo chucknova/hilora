@@ -8,9 +8,9 @@
  */
 import { loadPro } from "./account.js";
 import { esc, sortRoles, headlineRole } from "./profile.js";
-import { credentialsFor } from "./credentials.js";
-import { avatarHtml, roleHtml, educationHtml, credHtml, skillsHtml, metaLine, metaHtml } from "./build-preview.js";
-import { person, liveSidebar, preLivePage, SAMPLE_SUMMARY, SAMPLE_SKILLS, SAMPLE_CREDS } from "./home-data.js";
+import { credentialsFor, certsOf } from "./credentials.js";
+import { avatarHtml, roleHtml, educationHtml, credHtml, certHtml, skillsHtml, metaLine, metaHtml } from "./build-preview.js";
+import { person, liveSidebar, preLivePage, sampleSummary, sampleSkills, SAMPLE_CREDS, mainCred } from "./home-data.js";
 
 export function initResume() {
   const pro = loadPro();
@@ -34,12 +34,13 @@ export function initResume() {
 
   const roles = sortRoles(P.roles).map(roleHtml).join("");
   const education = educationHtml(P, !!pro.graduate);
-  const saved = Object.keys(P.creds || {}).length ? P.creds : SAMPLE_CREDS;
+  const saved = Object.keys(P.creds || {}).length ? P.creds : mainCred(pro) === "ICAN" ? SAMPLE_CREDS : {};
   const creds = credentialsFor(pro.sector || "Accounting and finance")
     .filter((c) => saved[c.id]?.number)
     .map((c) => credHtml(c, saved[c.id], `<span class="pr-cred-ok"><img src="/assets/pro/rs/check.svg" width="18" height="18" alt="" />Verified</span>`))
+    .concat(certsOf(P, pro.sector).map((c) => certHtml(c, `<span class="pr-cred-ok"><img src="/assets/pro/rs/check.svg" width="18" height="18" alt="" />Verified</span>`)))
     .join("");
-  const skills = pro.skills?.length ? pro.skills : SAMPLE_SKILLS;
+  const skills = pro.skills?.length ? pro.skills : sampleSkills(pro);
 
   document.querySelector("[data-resume]").innerHTML = `<div class="pb-pv__card">
     <header class="pb-pv__header">
@@ -51,7 +52,7 @@ export function initResume() {
         <p class="pr-badges"><span class="pr-verified"><img src="/assets/pro/home/r-verified.svg" width="20" height="20" alt="" />Verified</span><span class="pr-refs-ok">References ${refs} of ${refs} passed</span></p>
       </div>
     </header>
-    ${section("Summary", `<p class="pb-pv__summary">${esc(P.summary?.trim() || pro.summary?.trim() || SAMPLE_SUMMARY)}</p>`)}
+    ${section("Summary", `<p class="pb-pv__summary">${esc(P.summary?.trim() || pro.summary?.trim() || sampleSummary(pro))}</p>`)}
     ${roles ? section("Experience", roles) : ""}
     ${education ? section("Education", education) : ""}
     ${creds ? section("Credentials", creds) : ""}

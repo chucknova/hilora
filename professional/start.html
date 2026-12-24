@@ -7,8 +7,8 @@
   </head>
   <body data-page="pro-start" class="au-page">
     <a href="#main" class="bz-skip">Skip to main content</a>
-    <!-- ============ P0-02 CHECK YOUR DISCIPLINE · P0-04 NOT COVERED · P0-05 DISCIPLINES PANEL
-                       P1-01 COVERED, CREATE YOUR ACCOUNT · P1-01a ERRORS · P1-01b GRADUATE TRACK ============ -->
+    <!-- ============ P0-02 CHECK YOUR DISCIPLINE · P0-04 NOT COVERED · P0-04a NANNIES · P0-05 DISCIPLINES PANEL
+                       P1-01 COVERED, CREATE YOUR ACCOUNT · P1-01a ERRORS · P1-01b GRADUATE TRACK · P1-01c NO LICENCE NEEDED ============ -->
     <header class="au-header">
       <a href="/" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
       <a href="/professional/sign-in.html" class="bz-link">Already have an account? Sign in</a>
@@ -43,7 +43,7 @@
         </div>
 
         <h1 class="au-card__title">What do you do?</h1>
-        <p class="au-card__sub">We verify professionals in 42 accredited disciplines. Search your job title to check yours.</p>
+        <p class="au-card__sub">Search your job title to see if we verify it.</p>
 
         <!-- job title search (a combobox) -->
         <div class="pr-title-field au-form">
@@ -55,21 +55,33 @@
         <ul class="pr-suggest" id="title-list" role="listbox" aria-label="Matching job titles" hidden data-suggest></ul>
         <p class="sr-only" aria-live="polite" data-suggest-status></p>
 
-        <p class="pr-directory" data-directory>Not sure what it’s called?<button type="button" class="pr-linkbtn" style="margin-left: 6px" data-open-panel>Browse all 42 disciplines</button></p>
+        <p class="pr-directory" data-directory>Not sure what it’s called?<button type="button" class="pr-linkbtn" style="margin-left: 6px" data-open-panel>Browse all disciplines</button></p>
 
         <!-- P0-04 not covered -->
         <section data-nope hidden aria-labelledby="nope-title">
           <div class="pr-nope">
             <h2 id="nope-title" tabindex="-1">Sorry, we don’t verify <span data-nope-what>drivers</span> yet</h2>
-            <p>We cover accredited disciplines, like accounting, nursing and engineering. Nothing you typed has been saved.</p>
+            <p>We cover skilled and professional roles, like accounting, nursing and hotel management. Nothing you typed has been saved.</p>
           </div>
           <div class="pr-nope__actions">
             <button type="button" class="bz-btn bz-btn--ghost" data-open-panel>See all disciplines</button>
             <button type="button" class="pr-linkbtn" data-search-again>Search again</button>
           </div>
           <div class="pr-route">
-            <p class="pr-route__q">Run a service business, like plumbing, electrical work or car repairs?</p>
+            <p class="pr-route__q">Offer a service, like childcare, plumbing or electrical work?</p>
             <p class="pr-route__line">Customers can book you on Hilora.<a href="/business/apply.html" class="bz-link">Join as a contractor</a></p>
+          </div>
+        </section>
+
+        <!-- P0-04a nannies join as contractors -->
+        <section data-nanny hidden aria-labelledby="nanny-title">
+          <div class="pr-nope">
+            <h2 id="nanny-title" tabindex="-1"><span data-nanny-who>Nannies</span> join Hilora as contractors</h2>
+            <p>Families find you, ask for a quote and pay you through Hilora. You don’t need a licence.</p>
+          </div>
+          <div class="pr-nope__actions pr-nope__actions--last">
+            <a class="bz-btn bz-btn--primary" href="/business/apply.html">Join as a contractor</a>
+            <button type="button" class="pr-linkbtn" data-search-again>Search again</button>
           </div>
         </section>
 
@@ -136,7 +148,7 @@
         <header class="pr-panel__head">
           <div>
             <h2 class="pr-panel__title" id="panel-title">Disciplines we verify</h2>
-            <p class="pr-panel__sub">42 accredited sectors. Filter, then pick your job title.</p>
+            <p class="pr-panel__sub">24 disciplines. Open one to see its job titles.</p>
           </div>
           <button type="button" class="pr-panel__close" aria-label="Close" data-close-panel>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
@@ -147,7 +159,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
             <input type="search" placeholder="Search job titles" aria-label="Search job titles" data-panel-search />
           </div>
-          <div class="pr-chips" role="group" aria-label="Filter by area" data-chips></div>
+          <p class="sr-only" aria-live="polite" data-panel-status></p>
           <div class="pr-sectors" data-sectors></div>
         </div>
         <footer class="pr-panel__foot">

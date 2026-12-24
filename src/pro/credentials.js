@@ -59,6 +59,7 @@ const C = {
   IMC: ["Institute of Management Consultants"],
   VCN: ["Veterinary Council of Nigeria", "expiry", "Licence number"],
   NSS: ["Nigerian Statistical Society"],
+  NCAA: ["Nigerian Civil Aviation Authority", "expiry", "Licence number"],
   "NYSC certificate": ["Discharge or exemption certificate", "member", "Certificate number", "Year issued"],
   "Student membership": ["Of ICAN, ACCA, CIBN or another professional body", "member", "Student number", "Year joined"],
 };
@@ -108,6 +109,8 @@ const BY_SECTOR = {
   "Management consulting": ["IMC"],
   "Veterinary medicine": ["VCN"],
   Statistics: ["NSS"],
+  Aviation: ["NCAA"],
+  Mining: ["COMEG"],
   "Graduate track": ["NYSC certificate", "Student membership"],
 };
 
@@ -117,6 +120,32 @@ export function credentialsFor(sector) {
     const [full, kind = "member", numLabel = "Member number", dateLabel] = C[id];
     return { id, full, kind, numLabel, dateLabel: dateLabel || (kind === "member" ? "Member since" : "Expires") };
   });
+}
+
+/* no body to check with: certificates are optional (P2-03c) */
+export const noLicence = (sector) => !credentialsFor(sector || "Accounting and finance").length;
+
+/* offshore roles hold several certificates that run out: "Add" cards (P2-03a) */
+export const offshoreList = (list) => list.some((c) => c.id === "BOSIET");
+
+/**
+ * Optional certificates, P.certs [{ id, name, year }], shown while the role
+ * needs no licence. "Project Management Professional (PMP)" reads "PMP" with
+ * its issuer underneath.
+ */
+const ISSUERS = [
+  [/\b(PMP|CAPM|PgMP|PMI-ACP)\b/i, "Project Management Institute"],
+  [/\b(PRINCE2|ITIL)\b/i, "PeopleCert"],
+  [/\b(CSM|CSPO)\b|certified scrum/i, "Scrum Alliance"],
+  [/\bPSM\b|professional scrum/i, "Scrum.org"],
+  [/\bAWS\b/i, "Amazon Web Services"],
+  [/\bCBAP\b/i, "International Institute of Business Analysis"],
+  [/\bAzure\b|\bPower BI\b/i, "Microsoft"],
+];
+export const certsOf = (P, sector) => (noLicence(sector) ? (P.certs || []).filter((c) => c.name) : []);
+export function certWords(c) {
+  const [, long, short] = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(c.name) || [];
+  return { name: short || c.name, full: ISSUERS.find(([re]) => re.test(c.name))?.[1] || (short ? long : "") };
 }
 
 export const credential = (id) => credentialsFor(Object.keys(BY_SECTOR).find((s) => BY_SECTOR[s].includes(id))).find((c) => c.id === id);

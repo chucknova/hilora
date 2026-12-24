@@ -11,7 +11,7 @@
  * scrolls itself so the section being edited is always in view.
  */
 import { esc, monthLabel, sortRoles, headlineRole, yearsOfExperience } from "./profile.js";
-import { credentialsFor } from "./credentials.js";
+import { credentialsFor, certsOf, certWords } from "./credentials.js";
 import { credDone } from "./build-creds.js";
 import { firstName } from "./account.js";
 
@@ -78,6 +78,15 @@ export function credHtml(c, s, status) {
   </div>${status}</div>`;
 }
 
+/* an optional certificate: "PMP, issued 2021", then who issued it */
+export function certHtml(c, status) {
+  const { name, full } = certWords(c);
+  return `<div class="pb-pv__cred rs-item">${tile("doc")}<div class="rs-item__copy">
+    <p class="rs-item__title">${esc(name)}${c.year ? `, issued ${esc(c.year)}` : ""}</p>
+    ${full ? `<p class="rs-item__text">${esc(full)}</p>` : ""}
+  </div>${status}</div>`;
+}
+
 export const skillsHtml = (list) => `<ul class="rs-tags" role="list">${list.map((t) => `<li class="rs-tag">${esc(t)}</li>`).join("")}</ul>`;
 
 /* "Lagos, Nigeria · 5 years’ experience" */
@@ -125,6 +134,7 @@ export function renderPreview(root, { P, pro, step }) {
   const creds = credentialsFor(pro.sector || "Accounting and finance")
     .filter((c) => P.creds?.[c.id]?.number)
     .map((c) => credHtml(c, P.creds[c.id], `<span class="pb-pv__checking">${credDone(P.creds[c.id]) ? "Being checked" : "Not finished"}</span>`))
+    .concat(certsOf(P, pro.sector).map((c) => certHtml(c, `<span class="pb-pv__checking">${c.year && P.files?.[`cert-${c.id}`] ? "Being checked" : "Not finished"}</span>`)))
     .join("");
 
   const skills = pro.skills?.length ? skillsHtml(pro.skills) : "";

@@ -27,6 +27,8 @@
  */
 import { SAMPLE_PROFILE, headlineRole, yearsOfExperience } from "./profile.js";
 import { firstName, loadPro } from "./account.js";
+import { SKILLS, groupOf as skillGroup } from "./dash-data.js";
+import { lowerTitle as singular } from "./disciplines.js";
 
 export const TODAY = { y: 2024, m: 12, d: 17 };
 
@@ -153,7 +155,7 @@ export function comingUp(home) {
     accepted && slot && { date: { y: 2024, m: 12, d: slot.d }, title: "Interview, Lagos Free Zone", text: `${slot.start} · video call` },
     accepted && !slot && { date: { ...TODAY }, title: "Pick an interview time", text: "Lagos Free Zone sent three times that work for them", urgent: true },
     waiting && { date: { y: 2024, m: 12, d: 19 }, title: "Reply to Dangote Sugar", text: "The request closes on Thu if you don’t answer", urgent: true },
-    !home?.renewal && { date: { y: 2024, m: 12, d: 31 }, title: "ICAN certificate expires", text: "Upload the renewal to keep your badge", urgent: true },
+    icanEnds({ ...loadPro(), home }) && { date: { y: 2024, m: 12, d: 31 }, title: "ICAN certificate expires", text: "Upload the renewal to keep your badge", urgent: true },
     boostOn(home) && { date: { y: 2024, m: 12, d: boostDays(home.boost).to }, title: "Boost ends", text: "You’ll stop showing first in searches" },
     accepted && { date: { y: 2025, m: 2, d: 1 }, title: "You said you can start", text: "Still right? Update your availability" },
   ].filter(Boolean);
@@ -197,6 +199,22 @@ export const SAMPLE_SUMMARY = [
 ].join("\n\n");
 export const SAMPLE_SKILLS = ["IFRS reporting", "Month-end close", "Financial modelling", "SAP FICO", "Tax compliance", "Budgeting"];
 export const SAMPLE_CREDS = { ICAN: { number: "ICAN/2019/045812", date: "2019" } };
+
+/* the same for other roles, so nobody else reads as an accountant */
+const OTHER_SUMMARY = (job, years) => [
+  `I’m ${job} with ${years} of experience, working with teams of different sizes across Nigeria. I plan the work, keep people informed and make sure what we promised is what gets delivered. I’m used to busy sites and offices, tight deadlines and more than one project at a time.`,
+  "My strengths are clear reporting, solving problems early and getting on with people at every level. I set simple targets, check progress every week and fix small issues before they grow. Colleagues usually come to me when something needs sorting out quickly and calmly.",
+  "I keep learning on the job and through short courses, and I enjoy helping newer team members find their feet. Good records and good habits matter to me, because they make the next project easier for everyone.",
+  "I’m looking for my next role in Lagos, with an employer who values careful work, gives people room to improve how things are done and plans for the long term.",
+].join("\n\n");
+const accounts = (pro) => !pro.sector || pro.sector === "Accounting and finance";
+export function sampleSummary(pro) {
+  if (accounts(pro)) return SAMPLE_SUMMARY;
+  const years = yearsOfExperience(pro.profile?.roles);
+  const job = singular(pro.title || "professional");
+  return OTHER_SUMMARY(`${/^[aeiou]/i.test(job) || /^(HR|HSE|SOC)\b/.test(job) ? "an" : "a"} ${job}`, years > 1 ? `${years} years` : "a year");
+}
+export const sampleSkills = (pro) => (accounts(pro) ? SAMPLE_SKILLS : (SKILLS[skillGroup(pro.sector)] || SKILLS.General).slice(0, 6));
 
 /* the sidebar while live: the request count, no fee card, the Résumé link */
 export function liveSidebar(pro, current) {
@@ -261,12 +279,23 @@ export function meSidebar(pro) {
   return me;
 }
 
+/* the membership our team asks about. null: this role needs no licence, or
+   nothing's been added (nobody filled F2 in here: Amaka's ICAN) */
+export function mainCred(pro) {
+  const [id] = Object.keys(pro.profile?.creds || {});
+  if (id) return id;
+  return !pro.sector || pro.sector === "Accounting and finance" ? "ICAN" : null;
+}
+/* ICAN runs out on 31 December (P8-04) until it's renewed */
+export const icanEnds = (pro) => !pro.home?.renewal && (Object.keys(pro.profile?.creds || {}).length ? !!pro.profile.creds.ICAN : mainCred(pro) === "ICAN");
+
 /* what an employer sees once Amaka accepts (P7-02 side card, P7-03) */
 export function sharedDetails(pro) {
   const salary = Number(pro.prefs?.salary) || 10800000;
+  const [label, per] = { day: ["Day rate", "a day"], project: ["Project fee", "a project"] }[pro.prefs?.pay] || ["Salary expectation", "a year"];
   return [
     ["Phone", pro.phone || "0803 555 0117"],
     ["Email", pro.email || "amaka.obi@gmail.com"],
-    ["Salary expectation", `₦${salary.toLocaleString("en-NG")} a year`],
+    [label, `₦${salary.toLocaleString("en-NG")} ${per}`],
   ];
 }

@@ -65,7 +65,7 @@ export function initAnswer({ onDone }) {
       opener = from || document.activeElement;
       if (kind === "accept") {
         accept.querySelector("[data-accept-title]").textContent = `Share your details with ${req.company}?`;
-        accept.querySelector("[data-accept-text]").textContent = `${req.contact} will see your phone, email and salary expectation, and you can message each other here.`;
+        accept.querySelector("[data-accept-text]").textContent = `${req.contact} will see your phone, email and ${sharedDetails(loadPro())[2][0].toLowerCase()}, and you can message each other here.`;
         accept.querySelector("[data-accept-shared]").innerHTML = sharedDetails(loadPro())
           .map(([k, v]) => `<div class="pt-shared__row"><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
           .join("");

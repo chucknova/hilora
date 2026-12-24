@@ -34,7 +34,7 @@ import { field, select, optionsHtml, watchFields, report, setNote, takeFile, fil
 import { SAMPLE_REFS, SENT, REF_STATUS, REPLIED_ON, STEPS, TRACK, TRACK_DATES, FRAMES, FEE, APPROVED_AT, PAY_REF, SENT_AT, PAID_AT, PAID_DAY, PAY_FOR, feeBasis } from "./dash-data.js";
 import { initHome } from "./home.js";
 import { confetti } from "../business/confetti.js";
-import { HOME_FRAMES, TALK_FRAMES, BOOST_FRAMES, SETTINGS_FRAMES, NEW_HOME, wireSidebar } from "./home-data.js";
+import { HOME_FRAMES, TALK_FRAMES, BOOST_FRAMES, SETTINGS_FRAMES, NEW_HOME, wireSidebar, mainCred } from "./home-data.js";
 import { EDIT_FRAMES } from "./edit-data.js";
 
 const KNOWN = FRAMES.map(([s]) => s);
@@ -102,7 +102,7 @@ export function initDashboard() {
   document.addEventListener("click", (e) => e.target.closest("[data-parked]") && e.preventDefault());
 
   /* ---------- the credential the team asks about (P3-05, P3-07) ---------- */
-  const credId = Object.keys(P.creds || {})[0] || "ICAN";
+  const credId = mainCred(pro); /* null: no licence, so it's the degree they ask about */
   const credNumber = P.creds?.[credId]?.number || "ICAN/2019/045812";
 
   /* ---------- drawing ---------- */
@@ -192,7 +192,7 @@ export function initDashboard() {
       title: "We need one more thing",
       sub: "Your review is paused until you send it.",
       top: "Your profile isn’t live yet. One thing needs you.",
-      more: `${quote(`“Your ${esc(credId)} certificate is hard to read. Please upload a clearer copy or a current membership letter.”`, "Fri 13 Dec, 11:30am")}
+      more: `${quote(`“Your ${credId ? `${esc(credId)} certificate is hard to read. Please upload a clearer copy or a current membership letter.` : "degree certificate is hard to read. Please upload a clearer copy or a statement of result."}”`, "Fri 13 Dec, 11:30am")}
         <div data-upload-box>${uploadBox()}</div><p class="au-note" id="n-upload" hidden></p>
         <div class="pd-actions"><button type="button" class="pd-pill is-primary" data-send-upload>Send to our team</button></div>`,
     }),
@@ -204,17 +204,17 @@ export function initDashboard() {
       flag: true,
       error: true,
       title: "Not approved",
-      sub: `${esc(credId)} couldn’t confirm your membership. You haven’t been charged.`,
+      sub: `${credId ? `${esc(credId)} couldn’t confirm your membership.` : "We couldn’t confirm your degree."} You haven’t been charged.`,
       top: "Your profile isn’t live yet. One thing needs fixing.",
-      more: `${quote(`${esc(credId)} couldn’t confirm membership number ${esc(credNumber)}. It may have been entered wrongly, or the membership may have lapsed. Correct it or upload proof it’s current, then send your profile back.`, "Mon 16 Dec, 10:00am")}
-        <div class="pd-actions"><a class="pd-pill is-primary" href="/professional/build.html?step=3">Fix and resubmit</a></div>
+      more: `${quote(credId ? `${esc(credId)} couldn’t confirm membership number ${esc(credNumber)}. It may have been entered wrongly, or the membership may have lapsed. Correct it or upload proof it’s current, then send your profile back.` : "Your school couldn’t find your degree under this name and year. Correct the details or upload a clearer certificate, then send your profile back.", "Mon 16 Dec, 10:00am")}
+        <div class="pd-actions"><a class="pd-pill is-primary" href="/professional/build.html?step=${credId ? 3 : 2}">Fix and resubmit</a></div>
         <p class="pd-status__line">Think this is a mistake? <a href="#" data-parked>Contact our team</a></p>`,
     }),
     approved: () => ({
       hello: `Congratulations, ${name}`,
       top: "You’re verified. Here’s what that means for you.",
       title: "You’re verified and approved!",
-      sub: `Your references and ${esc(credId)} membership checked out. Pay the one-off ${FEE} fee to go live.`,
+      sub: `Your references and ${credId ? `${esc(credId)} membership` : "degree"} checked out. Pay the one-off ${FEE} fee to go live.`,
       help: "Payment questions or contact Hilora",
       plan: `${FEE}, once. Go live whenever you’re ready.`,
       extra: getsCard(),
@@ -259,9 +259,9 @@ export function initDashboard() {
       one: [[`Next: ${first(wait.name)} replies`, `${her(wait) === "her" ? "Her" : "Their"} link is open until Tue 17 Dec`], oneIn],
       expired: [["Next: add another referee", "We need two replies before our team can review your profile"], [[`${first(wait.name)}’s link expired`, "Hilora · Tue 17 Dec, 9:00am"], ...oneIn]],
       review: [["Next: our team finishes the review", "About 2 working days"], bothIn],
-      more: [["Next: send our team a clearer copy", "Your review is paused until then"], [[`Our team asked for a clearer ${credId} certificate`, "Our team · Fri 13 Dec, 11:30am"], ...bothIn]],
+      more: [["Next: send our team a clearer copy", "Your review is paused until then"], [[`Our team asked for a clearer ${credId || "degree"} certificate`, "Our team · Fri 13 Dec, 11:30am"], ...bothIn]],
       closer: [["Next: our team finishes the second check", "Up to 5 working days"], [["One reference needs a second check", "Hilora · Fri 13 Dec, 3:00pm"], ...bothIn]],
-      declined: [["Next: fix and resubmit", "You haven’t been charged"], [[`Not approved. ${credId} couldn’t confirm your membership`, "Our team · Mon 16 Dec, 10:00am"], ...bothIn]],
+      declined: [["Next: fix and resubmit", "You haven’t been charged"], [[`Not approved. ${credId ? `${credId} couldn’t confirm your membership` : "We couldn’t confirm your degree"}`, "Our team · Mon 16 Dec, 10:00am"], ...bothIn]],
       approved: [[`Next: pay ${FEE} to go live`, "Whenever you’re ready"], ok],
       pending: [["Next: we confirm your transfer", "Usually within a few minutes, sometimes up to an hour"], [["You marked your transfer as sent", `You · ${pay().sentAt || SENT_AT}`], ...ok]],
       live: [null, [["Payment received. You’re live", `Hilora · ${pay().paidAt || PAID_AT}`], ...ok]],

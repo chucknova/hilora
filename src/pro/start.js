@@ -2,12 +2,15 @@
  * pro-start: one page that moves through
  *   P0-02  search your job title (suggestions as you type)
  *   P0-04  not covered ("Sorry, we don't verify drivers yet")
- *   P0-05  the disciplines side panel (filter chips, sectors, pick a title)
+ *   P0-04a nannies join as contractors
+ *   P0-05  the disciplines side panel (05a one open, 05b search, pick a title)
  *   P1-01  covered: the bodies you'll be checked against, then the account form
- *   P1-01a problems to fix · P1-01b the graduate track
+ *   P1-01a problems to fix · P1-01b the graduate track · P1-01c no licence needed
  */
-import { SECTORS, GROUPS, matchTitles, findTitle, plural } from "./disciplines.js";
+import { DISCIPLINES, matchTitles, searchTitles, findTitle, titleRecord, isChildcare, plural } from "./disciplines.js";
 import { loadPro, savePro, normalPhone } from "./account.js";
+import { signupPicker, startState } from "./signup-picker.js";
+import { esc } from "./profile.js";
 import { EMAIL_RE, watchFilled, setError, run, liveCheck, busy } from "../shared/auth-kit.js";
 
 const VERIFY = "/professional/verify.html";
@@ -25,6 +28,7 @@ export function initStart() {
   const status = card.querySelector("[data-suggest-status]");
   const directory = card.querySelector("[data-directory]");
   const nope = card.querySelector("[data-nope]");
+  const nanny = card.querySelector("[data-nanny]");
   const covered = card.querySelector("[data-covered]");
   const form = card.querySelector("[data-account]");
   watchFilled(card);
@@ -48,6 +52,7 @@ export function initStart() {
   const show = (state) => {
     directory.hidden = state !== "search";
     nope.hidden = state !== "nope";
+    nanny.hidden = state !== "nanny";
     if (state !== "covered") covered.hidden = true;
     setStep(state === "covered" ? 1 : 0);
   };
@@ -58,8 +63,10 @@ export function initStart() {
     closeList();
     card.querySelector("[data-covered-text]").textContent = t.graduate
       ? "You’ll use the graduate track, checked with your degree and NYSC."
-      : `You’ll be checked against ${t.bodies}.`;
-    savePro({ title: t.title, sector: t.sector, bodies: t.bodies, graduate: t.graduate });
+      : t.bodies
+        ? `You’ll be checked against ${t.bodies}.`
+        : "We’ll check your degree, work history and references.";
+    savePro(titleRecord(t));
     show("covered");
     if (covered.hidden) reveal(covered);
     if (focus) form.elements.email.focus({ preventScroll: true });
@@ -67,8 +74,15 @@ export function initStart() {
 
   const notCovered = (text) => {
     closeList();
-    card.querySelector("[data-nope-what]").textContent = plural(text);
     savePro({ title: null });
+    if (isChildcare(text)) {
+      const who = /s$/i.test(text) ? text.toLowerCase() : plural(text);
+      card.querySelector("[data-nanny-who]").textContent = who[0].toUpperCase() + who.slice(1);
+      show("nanny");
+      reveal(nanny);
+      return;
+    }
+    card.querySelector("[data-nope-what]").textContent = plural(text);
     show("nope");
     reveal(nope);
   };
@@ -96,7 +110,7 @@ export function initStart() {
       return;
     }
     list.innerHTML = matches
-      .map((m, i) => `<li role="option" id="opt-${i}" aria-selected="false" data-i="${i}"><span class="pr-suggest__title">${m.title}</span><span class="pr-suggest__sector">${m.sector}</span></li>`)
+      .map((m, i) => `<li role="option" id="opt-${i}" aria-selected="false" data-i="${i}"><span class="pr-suggest__title">${esc(m.title)}</span><span class="pr-suggest__sector">${esc(m.discipline)}</span></li>`)
       .join("");
     list.hidden = false;
     input.setAttribute("aria-expanded", "true");
@@ -106,7 +120,7 @@ export function initStart() {
 
   input.addEventListener("input", (e) => {
     if (!e.isTrusted) return;
-    if (!covered.hidden || !nope.hidden) show("search");
+    if (!covered.hidden || !nope.hidden || !nanny.hidden) show("search");
     renderList();
   });
   input.addEventListener("keydown", (e) => {
@@ -133,7 +147,7 @@ export function initStart() {
     const text = input.value.trim();
     setTimeout(() => {
       if (document.activeElement && list.contains(document.activeElement)) return;
-      if (!covered.hidden || !nope.hidden || text !== input.value.trim()) return;
+      if (!covered.hidden || !nope.hidden || !nanny.hidden || text !== input.value.trim()) return;
       if (findTitle(text)) pick(findTitle(text), { focus: false });
       else if (text.length >= 2 && !matchTitles(text).length) notCovered(text);
     }, 150);
@@ -149,12 +163,14 @@ export function initStart() {
   });
   input.addEventListener("blur", () => setTimeout(closeList, 120));
 
-  card.querySelector("[data-search-again]").addEventListener("click", () => {
-    input.value = "";
-    input.dispatchEvent(new Event("input"));
-    show("search");
-    input.focus();
-  });
+  card.querySelectorAll("[data-search-again]").forEach((b) =>
+    b.addEventListener("click", () => {
+      input.value = "";
+      input.dispatchEvent(new Event("input"));
+      show("search");
+      input.focus();
+    }),
+  );
 
   /* ---------- the account form ---------- */
   const rulesBox = card.querySelector("[data-rules]");
@@ -228,14 +244,15 @@ export function initStart() {
   });
 
   /* ---------- P0-05 side panel ---------- */
-  initPanel((t) => {
+  const panel = initPanel((t) => {
     pick(t);
   });
 
   /* ---------- coming back ("Use a different number", or a reload) ---------- */
   const saved = loadPro();
-  if (saved.title && findTitle(saved.title)) {
-    pick(findTitle(saved.title), { focus: false });
+  const frame = startState();
+  if (!frame && saved.title && findTitle(saved.title, saved.discipline)) {
+    pick(findTitle(saved.title, saved.discipline), { focus: false });
     if (saved.typed && !saved.phoneOk) {
       form.elements.email.value = saved.typed.email || "";
       form.elements.phone.value = saved.typed.phone || "";
@@ -249,58 +266,78 @@ export function initStart() {
   } else {
     show("search");
   }
+
+  /* ---------- the preview picker's frames ---------- */
+  const type = (text) => {
+    input.value = text;
+    input.dispatchEvent(new Event("input"));
+  };
+  const FRAMES = {
+    "P0-02": () => (type("Accoun"), input.focus(), renderList()),
+    "P0-04": () => (type("Driver"), notCovered("Driver")),
+    "P0-04a": () => (type("Nanny"), notCovered("Nanny")),
+    "P0-05": () => panel.open(),
+    "P0-05a": () => panel.open({ discipline: "Finance, banking and insurance" }),
+    "P0-05b": () => panel.open({ text: "coo" }),
+    "P1-01": () => pick(findTitle("Accountant"), { focus: false }),
+    "P1-01a": () => (pick(findTitle("Accountant"), { focus: false }), form.requestSubmit()),
+    "P1-01b": () => pick(findTitle("Graduate trainee"), { focus: false }),
+    "P1-01c": () => pick(findTitle("Business operations manager"), { focus: false }),
+  };
+  FRAMES[frame]?.();
+  signupPicker(frame || "P0-02s");
 }
 
 /* ---------- the disciplines panel ---------- */
 function initPanel(onPick) {
   const panel = document.querySelector("[data-panel]");
   const sheet = panel.querySelector("[role=dialog]");
+  const body = panel.querySelector(".pr-panel__body");
   const search = panel.querySelector("[data-panel-search]");
-  const chipsBox = panel.querySelector("[data-chips]");
-  const sectorsBox = panel.querySelector("[data-sectors]");
-  const SHOWN = 6;
-  let group = "Finance";
+  const status = panel.querySelector("[data-panel-status]");
+  const box = panel.querySelector("[data-sectors]");
+  const SHOWN = 5;
   let opener = null;
-  const open = new Set(["Accounting and finance"]);
+  const open = new Set();
   const full = new Set();
 
-  const check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>';
   const chev = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 8 4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+  const pickAttrs = (title, discipline) => `data-pick="${esc(title)}" data-in="${esc(discipline)}"`;
 
-  chipsBox.innerHTML = ["All", ...GROUPS]
-    .map((g) => `<button type="button" class="pr-chip" aria-pressed="${g === group}" data-chip="${g}">${check}${g}</button>`)
-    .join("");
-
-  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const render = () => {
-    const q = search.value.trim().toLowerCase();
-    const inGroup = SECTORS.filter((s) => group === "All" || s.group === group);
-    const rows = inGroup
-      .map((s) => ({ ...s, hits: q ? s.titles.filter((t) => t.toLowerCase().includes(q)) : s.titles }))
-      .filter((s) => !q || s.hits.length || s.name.toLowerCase().includes(q));
-    if (!rows.length) {
-      sectorsBox.innerHTML = `<p class="pr-sectors__none">No job titles match “${esc(search.value.trim())}”. Try a shorter word, or pick All.</p>`;
-      return;
+  /* P0-05b: one flat list, each title with its discipline under it */
+  const results = (text) => {
+    const hits = searchTitles(text);
+    if (!hits.length) {
+      status.textContent = "No job titles match.";
+      return `<p class="pr-sectors__none">No job titles match “${esc(text)}”. Try a shorter word.</p>`;
     }
-    sectorsBox.innerHTML = rows
-      .map((s) => {
-        const id = `sec-${s.name.replace(/\W+/g, "-").toLowerCase()}`;
-        const expanded = q ? true : open.has(s.name);
-        const titles = s.hits.length ? s.hits : s.titles;
-        const shown = q || full.has(s.name) ? titles : titles.slice(0, SHOWN);
-        const more = !q && !full.has(s.name) && titles.length > SHOWN;
-        return `<div class="pr-sector">
-          <button type="button" class="pr-sector__row" aria-expanded="${expanded}" aria-controls="${id}" data-sector="${s.name}">
-            <span class="pr-sector__name">${s.name}</span><span class="pr-sector__count">${s.titles.length} titles</span>${chev}
+    const count = `${hits.length} job ${hits.length === 1 ? "title" : "titles"}`;
+    status.textContent = count;
+    return `<p class="pr-found__count">${count}</p><ul class="pr-found">${hits
+      .map((t) => `<li><button type="button" class="pr-found__row" ${pickAttrs(t.title, t.discipline)}><span class="pr-found__title">${esc(t.title)}</span><span class="pr-found__in">${esc(t.discipline)}</span></button></li>`)
+      .join("")}</ul>`;
+  };
+
+  const render = () => {
+    const text = search.value.trim();
+    if (text) return (box.innerHTML = results(text));
+    status.textContent = "";
+    box.innerHTML = DISCIPLINES.map(({ name, titles }, i) => {
+      const id = `disc-${i}`;
+      const on = open.has(name);
+      const more = titles.length > SHOWN && !full.has(name);
+      const shown = more ? titles.slice(0, SHOWN) : titles;
+      return `<div class="pr-sector">
+          <button type="button" class="pr-sector__row" aria-expanded="${on}" aria-controls="${id}" data-sector="${esc(name)}">
+            <span class="pr-sector__name">${esc(name)}</span><span class="pr-sector__count">${titles.length} titles</span>${chev}
           </button>
-          <div class="pr-sector__titles" id="${id}" ${expanded ? "" : "hidden"}>
-            <ul>${shown.map((t) => `<li><button type="button" class="pr-sector__title" data-pick="${t}">${t}</button></li>`).join("")}</ul>
-            ${more ? `<button type="button" class="pr-linkbtn" data-more="${s.name}">Show all ${titles.length} titles</button>` : ""}
+          <div class="pr-sector__titles" id="${id}" ${on ? "" : "hidden"}>
+            ${on ? `<ul>${shown.map((t) => `<li><button type="button" class="pr-sector__title" ${pickAttrs(t, name)}>${esc(t)}</button></li>`).join("")}</ul>${more ? `<button type="button" class="pr-linkbtn" data-more="${esc(name)}">Show all ${titles.length} titles</button>` : ""}` : ""}
           </div>
         </div>`;
-      })
-      .join("");
+    }).join("");
   };
+  const rowOf = (name) => box.querySelector(`[data-sector="${CSS.escape(name)}"]`);
 
   const focusables = () => [...sheet.querySelectorAll("button, input, a[href]")].filter((el) => !el.closest("[hidden]"));
   const close = () => {
@@ -308,32 +345,36 @@ function initPanel(onPick) {
     document.body.style.overflow = "";
     opener?.focus();
   };
-  const openPanel = (btn) => {
+  const openPanel = (btn, { discipline, text = "" } = {}) => {
     opener = btn;
+    open.clear();
+    full.clear();
+    if (discipline) open.add(discipline);
+    search.value = text;
     panel.hidden = false;
     document.body.style.overflow = "hidden";
     render();
+    body.scrollTop = 0;
     search.focus();
   };
 
   document.querySelectorAll("[data-open-panel]").forEach((b) => b.addEventListener("click", () => openPanel(b)));
   panel.querySelectorAll("[data-close-panel]").forEach((b) => b.addEventListener("click", close));
   panel.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") return close();
+    if (e.key === "Escape") {
+      e.preventDefault(); /* a search box would only clear itself */
+      return close();
+    }
     if (e.key !== "Tab") return;
     const f = focusables();
     if (e.shiftKey && document.activeElement === f[0]) (e.preventDefault(), f[f.length - 1].focus());
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) (e.preventDefault(), f[0].focus());
   });
-  search.addEventListener("input", render);
-  chipsBox.addEventListener("click", (e) => {
-    const chip = e.target.closest("[data-chip]");
-    if (!chip) return;
-    group = chip.dataset.chip;
-    chipsBox.querySelectorAll("[data-chip]").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+  search.addEventListener("input", () => {
     render();
+    body.scrollTop = 0;
   });
-  sectorsBox.addEventListener("click", (e) => {
+  box.addEventListener("click", (e) => {
     const row = e.target.closest("[data-sector]");
     const more = e.target.closest("[data-more]");
     const title = e.target.closest("[data-pick]");
@@ -341,17 +382,18 @@ function initPanel(onPick) {
       const name = row.dataset.sector;
       open.has(name) ? open.delete(name) : open.add(name);
       render();
-      sectorsBox.querySelector(`[data-sector="${name}"]`)?.focus();
+      rowOf(name)?.focus();
     } else if (more) {
-      full.add(more.dataset.more);
+      const name = more.dataset.more;
+      full.add(name);
       render();
-      const list = sectorsBox.querySelector(`[data-sector="${more.dataset.more}"]`)?.parentElement.querySelectorAll("[data-pick]");
-      list?.[SHOWN]?.focus();
+      rowOf(name)?.parentElement.querySelectorAll("[data-pick]")[SHOWN]?.focus();
     } else if (title) {
-      const t = findTitle(title.dataset.pick);
+      const t = findTitle(title.dataset.pick, title.dataset.in);
       panel.hidden = true;
       document.body.style.overflow = "";
       onPick(t);
     }
   });
+  return { open: (o) => openPanel(document.querySelector("[data-directory] [data-open-panel]"), o) };
 }

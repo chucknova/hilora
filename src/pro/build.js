@@ -2,11 +2,11 @@
  * F2 Build your profile (professional/build.html, "?step=1" to "?step=8").
  *   1 About you (P2-01, 01a crop, 01b errors, 01c not a citizen)
  *   2 Work history (P2-02, 02a, 02b)          build-work.js
- *   3 Profession and credentials (P2-03a/b)  build-creds.js
+ *   3 Profession and credentials (P2-03, 03a, 03b, 03c)  build-creds.js
  *   4 References (P2-04, 04a)
  *   5 Summary (P2-05, 05a)
  *   6 Your skills (P2-07)                     dash-panels.js, shared with F8
- *   7 Your preferences (P2-08)                dash-panels.js, shared with F8
+ *   7 Your preferences (P2-08, 08a day rate)                dash-panels.js, shared with F8
  *   8 Review and submit (P2-06, 06a)
  * Answers are saved as you go (sessionStorage "hilora:pro" -> profile), so
  * "Save and finish later" and coming back via sign-in (P1-05) pick up here.
@@ -20,13 +20,19 @@ import { initCreds } from "./build-creds.js";
 import { initPhoto } from "./build-photo.js";
 import { renderPreview, avatarHtml } from "./build-preview.js";
 import { startReview } from "./dashboard.js";
+import { titleRecord } from "./disciplines.js";
+import { signupPicker, startState } from "./signup-picker.js";
 import { skillsEditor, prefsEditor } from "./dash-panels.js";
 
 const STEP1 = ["first", "last", "photo", "photoName", "city", "country", "nationality", "langs", "dob", "citizen", "offshore"];
 const MIN_WORDS = 150;
 const MAX_WORDS = 250;
 
+/* the step each picker frame opens on */
+const FRAME_STEP = { "P2-07": 6, "P2-08": 7, "P2-08a": 7, "P2-06": 8, "P2-06a": 8 };
+
 export function initBuild() {
+  const frame = startState();
   const form = document.querySelector("[data-build]");
   const panes = [...form.querySelectorAll("[data-pane]")];
   const nextBtn = document.querySelector("[data-next]");
@@ -35,7 +41,7 @@ export function initBuild() {
 
   /* ---------- the saved profile ---------- */
   let pro = loadPro();
-  if (!pro.title) pro = savePro({ title: "Accountant", sector: "Accounting and finance", bodies: "ICAN, ACCA, ANAN, CITN or CPA", graduate: false });
+  if (!pro.title) pro = savePro({ title: "Accountant", discipline: "Finance, banking and insurance", sector: "Accounting and finance", bodies: "ICAN, ACCA, ANAN, CITN or CPA", graduate: false });
   const P = structuredClone(pro.profile || {});
   const done = pro.stepsDone || 0;
   /* someone who signed back in part-way (P1-05) gets the steps they'd saved */
@@ -62,10 +68,11 @@ export function initBuild() {
       preview();
     },
     setTitle(t) {
-      savePro({ title: t.title, sector: t.sector, bodies: t.bodies, graduate: t.graduate });
+      savePro(titleRecord(t));
       work.render();
     },
     changed: () => blocked(),
+    say: (t) => say(t),
   };
 
   const preview = () => renderPreview(previewRoot, { P, pro: loadPro(), step });
@@ -429,8 +436,18 @@ export function initBuild() {
   savePro({ profile: P });
 
   const furthest = Math.min((loadPro().stepsDone || 0) + 1, STEPS);
-  const asked = +new URLSearchParams(location.search).get("step") || furthest;
+  const asked = (frame && (FRAME_STEP[frame] || +frame.slice(3, 5))) || +new URLSearchParams(location.search).get("step") || furthest;
   const first = Math.min(Math.max(asked, 1), furthest);
   history.replaceState({ step: first }, "", `?step=${first}`);
   go(first, { push: false, focus: false });
+
+  /* ---------- the preview picker's frames ---------- */
+  if (["P2-01b", "P2-04a", "P2-05a", "P2-06a"].includes(frame)) form.requestSubmit();
+  if (frame === "P2-02a") form.querySelector('[data-edit-role="r2"]').click();
+  if (frame === "P2-03b") {
+    takeFile("cred-ICAN", { name: "ican-certificate-scan.pdf", type: "application/pdf", size: 14 * 1024 * 1024 }, P);
+    creds.refreshFiles();
+  }
+  const NOW_ON = { 1: "P2-01", 2: "P2-02", 3: "P2-03", 4: "P2-04", 5: "P2-05", 6: "P2-07", 7: "P2-08", 8: "P2-06" };
+  signupPicker(frame || NOW_ON[first]);
 }

@@ -201,22 +201,32 @@ export function skillsEditor(body, { announce, onChange = () => {}, level = 3 })
 }
 
 /* ===================== preferences editor ===================== */
+/* how people are paid: [chip, field label, smallest amount that makes sense, errors] */
+const PAY = {
+  year: ["Yearly salary", "Per year, before tax", 100000, "Enter the salary you want each year", "Enter the yearly amount in naira, like 10,800,000"],
+  day: ["Day rate", "Per day, before tax", 1000, "Enter the amount you want for a day", "Enter the daily amount in naira, like 85,000"],
+  project: ["Project fee", "Per project, before tax", 5000, "Enter the amount you want for a project", "Enter the project amount in naira, like 600,000"],
+};
 export function prefsEditor(body, { onChange = () => {}, level = 3 }) {
   let d = {};
+  let amounts = {}; /* what was typed for each kind, so a salary doesn't turn into a day rate */
   let tried = false;
   const h = `h${level}`;
   const form = { get elements() { return { salary: q('[name="salary"]'), start: q('[name="start"]'), offshore: q('[name="offshore"]'), rotation: q('[name="rotation"]') }; } };
   const q = (sel) => body.querySelector(sel);
   const naira = (n) => (n ? `₦${Number(n).toLocaleString("en-NG")}` : "");
 
+  const amountHtml = () => (d.pay ? field({ name: "salary", label: PAY[d.pay][1], value: naira(d.salary), attrs: 'inputmode="numeric" autocomplete="off"' }) : "");
   function draw() {
     const pro = loadPro();
     const city = pro.profile?.city || "Lagos";
     const offshore = groupOf(pro.sector) === "Oil and gas";
     body.innerHTML = `
       <section class="pb-section" aria-labelledby="pf-salary">
-        <${h} class="pb-q" id="pf-salary">Salary expectation</${h}>
-        ${field({ name: "salary", label: "Per year, before tax", value: naira(d.salary), attrs: 'inputmode="numeric" autocomplete="off"' })}
+        <${h} class="pb-q" id="pf-salary">Pay expectation</${h}>
+        <div class="pb-chips pd-chips" role="group" aria-labelledby="pf-salary" data-pay>${chips(Object.values(PAY).map(([name]) => name), d.pay ? [PAY[d.pay][0]] : [])}</div>
+        <p class="au-note" id="n-pay" hidden></p>
+        <div data-amount>${amountHtml()}</div>
         <p class="pb-note"><img src="/assets/pro/dash/lock.svg" width="18" height="18" alt="" />Hidden from employers until you accept their request to contact you.</p>
       </section>
       <section class="pb-section" aria-labelledby="pf-start">
@@ -249,14 +259,15 @@ export function prefsEditor(body, { onChange = () => {}, level = 3 }) {
         <p class="au-note" id="n-offshore" hidden></p>
         <div data-rotation${d.offshore === "yes" ? "" : " hidden"}>${select({ name: "rotation", label: "Rotation pattern", options: optionsHtml(ROTATIONS, d.rotation), value: d.rotation || "" })}</div>
       </fieldset>` : ""}`;
-    ["n-modes", "n-travel", "n-move", "n-offshore"].forEach((id) => setNote(id, ""));
+    ["n-pay", "n-modes", "n-travel", "n-move", "n-offshore"].forEach((id) => setNote(id, ""));
   }
 
   function check(quiet) {
     const offshore = !!form.elements.offshore;
-    const salary = form.elements.salary.value.replace(/\D/g, "");
+    const [, , least, empty, low] = PAY[d.pay] || [];
     return report([
-      [form.elements.salary, !salary ? "Enter the salary you want each year" : Number(salary) < 100000 ? "Enter the yearly amount in naira, like 10,800,000" : ""],
+      [q("[data-pay]"), d.pay ? "" : "Choose how you’d like to be paid.", "n-pay"],
+      [form.elements.salary, !d.salary ? empty : d.salary < least ? low : ""],
       [form.elements.start, d.start ? "" : "Choose when you can start"],
       [q("[data-modes]"), d.modes?.length ? "" : "Pick at least one way of working.", "n-modes"],
       [q('[aria-describedby="n-travel"] .pb-radios'), d.travel ? "" : "Choose whether you’re happy to travel.", "n-travel"],
@@ -289,6 +300,7 @@ export function prefsEditor(body, { onChange = () => {}, level = 3 }) {
     if (e.target.name === "salary") {
       const digits = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 12);
       d.salary = digits ? Number(digits) : 0;
+      amounts[d.pay] = d.salary;
       e.target.value = naira(d.salary);
       changed();
     }
@@ -308,7 +320,15 @@ export function prefsEditor(body, { onChange = () => {}, level = 3 }) {
     const chip = e.target.closest("[data-chip]");
     if (!chip) return;
     const name = chip.dataset.chip;
-    if (chip.closest("[data-modes]")) {
+    if (chip.closest("[data-pay]")) {
+      const kind = Object.keys(PAY).find((k) => PAY[k][0] === name);
+      if (kind !== d.pay) {
+        d.pay = kind;
+        d.salary = amounts[kind] || 0;
+        q("[data-amount]").innerHTML = amountHtml();
+        chip.parentElement.querySelectorAll("[data-chip]").forEach((c) => c.setAttribute("aria-pressed", c === chip));
+      }
+    } else if (chip.closest("[data-modes]")) {
       const on = chip.getAttribute("aria-pressed") !== "true";
       chip.setAttribute("aria-pressed", on);
       d.modes = WORK_MODES.filter((m) => (m === name ? on : (d.modes || []).includes(m)));
@@ -323,6 +343,8 @@ export function prefsEditor(body, { onChange = () => {}, level = 3 }) {
   return {
     set(prefs) {
       d = structuredClone(prefs || {});
+      if (d.salary && !d.pay) d.pay = "year"; /* saved before there was a choice */
+      amounts = d.pay ? { [d.pay]: d.salary } : {};
       tried = false;
       draw();
     },
@@ -331,7 +353,7 @@ export function prefsEditor(body, { onChange = () => {}, level = 3 }) {
       tried = true;
       return check(quiet);
     },
-    focus: () => form.elements.salary.focus(),
+    focus: () => (q("[data-pay] [aria-pressed=true]") || q("[data-pay] button")).focus(),
   };
 }
 

@@ -174,6 +174,21 @@ fieldset.pb-section > legend + * { clear: both; margin-top: 0; }
 .pb-file__err { display: flex; align-items: flex-start; gap: 6px; font-weight: 500; font-size: 14px; line-height: 1.4; color: var(--pb-err); }
 .pb-file__err svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 1px; fill: var(--pb-err); stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
 
+/* ---------- P2-03 other roles, optional certificates (P2-03c, P8-02d) ---------- */
+.pb-linkbtn { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; font-size: 16px; line-height: 1.45; color: var(--navy-800); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pb-linkbtn:focus-visible { outline: 2px solid var(--blue-400); outline-offset: 3px; border-radius: 4px; }
+.pb-also .pb-chips { display: flex; flex-wrap: wrap; }
+.pb-also__more { font-size: 16px; line-height: 1.45; color: var(--pb-muted); }
+.pb-also__more .pb-linkbtn { margin-left: 3px; }
+.pb-also__add { display: flex; flex-direction: column; gap: 12px; animation: pb-in 0.25s var(--ease-out); }
+.pb-also__btns { display: flex; align-items: center; gap: 20px; }
+.pb-cert { display: flex; flex-direction: column; gap: 16px; }
+.pb-cert + .pb-cert { padding-top: 20px; border-top: 1px solid var(--pb-line); }
+.pb-row--cert { grid-template-columns: minmax(0, 1fr) 180px; }
+.pf .pb-row--cert > :last-child { flex: 0 0 170px; }
+.pb-cert .au-note { margin-top: -8px; }
+.pb-certs__more { margin-top: 4px; }
+
 /* ---------- P2-03 credentials ---------- */
 .pb-sections--creds { gap: 40px; }
 .pb-sections--creds > .pb-field { margin-bottom: 8px; }
@@ -343,6 +358,8 @@ fieldset.pb-section > legend + * { clear: both; margin-top: 0; }
   .pb-editor { padding: 18px 16px; }
   .pb-editor__foot { flex-wrap: wrap; }
   .pb-ref, .pb-cred, .pb-cred.is-open { padding: 16px; }
+  .pb-row--cert { grid-template-columns: minmax(0, 1fr); }
+  .pf .pb-row--cert > :last-child { flex: none; }
   .pb-cred__head { flex-wrap: wrap; }
   .pb__brand-inner { padding: 32px 16px 40px; }
   .pb-pv__header { flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px 20px 20px; }
@@ -360,7 +377,7 @@ fieldset.pb-section > legend + * { clear: both; margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pb-editor, .pb-cred.is-open, .pb-dialog[open] { animation: none; }
+  .pb-editor, .pb-also__add, .pb-cred.is-open, .pb-dialog[open] { animation: none; }
   .pb-pv .is-in { animation: none !important; }
   .pb-pv__name { transition: none; }
   .pb-radio__dot, .pb-progress__bar i { transition: none; }

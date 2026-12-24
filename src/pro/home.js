@@ -20,7 +20,7 @@ import { esc } from "./profile.js";
 import { avatarHtml } from "./build-preview.js";
 import { initAnswer } from "./answer.js";
 import { fileBox, takeFile, fileProblem, viewFile, setNote } from "./build-ui.js";
-import { NEW_HOME, ANSWER_DAY, pendingFor, earlierFor, comingUp, monthShort, groupOf, person, liveSidebar } from "./home-data.js";
+import { NEW_HOME, ANSWER_DAY, pendingFor, earlierFor, comingUp, monthShort, groupOf, person, liveSidebar, mainCred } from "./home-data.js";
 
 const $ = (s, root = document) => root.querySelector(s);
 const MAX_ITEMS = 3;
@@ -64,8 +64,8 @@ export function initHome({ announce }) {
     bannerBox.hidden = !h.paused;
     if (!h.paused) return (bannerBox.innerHTML = "");
     bannerBox.innerHTML = h.proof
-      ? `<div class="pe-banner pe-banner--danger"><span class="pe-banner__mark" aria-hidden="true">!</span><div class="pe-banner__copy"><p class="pe-banner__title" id="ph-paused-title" tabindex="-1">Thanks, we’ve got your proof.</p><p class="pe-banner__text">We’re checking it with the institute and will let you know within 3 working days. Your profile stays paused until then.</p></div></div>`
-      : `<div class="pe-banner pe-banner--danger"><span class="pe-banner__mark" aria-hidden="true">!</span><div class="pe-banner__copy"><p class="pe-banner__title" id="ph-paused-title" tabindex="-1">Your profile is paused while we look into something.</p><p class="pe-banner__text">An employer told us your ICAN membership may not be current. We’re checking with the institute, usually within 3 working days.</p></div><button type="button" class="pe-pillbtn" aria-haspopup="dialog" data-send-proof>Send proof</button></div>`;
+      ? `<div class="pe-banner pe-banner--danger"><span class="pe-banner__mark" aria-hidden="true">!</span><div class="pe-banner__copy"><p class="pe-banner__title" id="ph-paused-title" tabindex="-1">Thanks, we’ve got your proof.</p><p class="pe-banner__text">We’re checking it ${mainCred(loadPro()) === "ICAN" ? "with the institute " : ""}and will let you know within 3 working days. Your profile stays paused until then.</p></div></div>`
+      : `<div class="pe-banner pe-banner--danger"><span class="pe-banner__mark" aria-hidden="true">!</span><div class="pe-banner__copy"><p class="pe-banner__title" id="ph-paused-title" tabindex="-1">Your profile is paused while we look into something.</p><p class="pe-banner__text">An employer told us ${mainCred(loadPro()) ? `your ${esc(mainCred(loadPro()))} ${mainCred(loadPro()) === "ICAN" ? "membership" : "certificate"} may not be current. We’re checking with the ${mainCred(loadPro()) === "ICAN" ? "institute" : "body that issued it"}` : "your degree may not be right. We’re checking with your school"}, usually within 3 working days.</p></div><button type="button" class="pe-pillbtn" aria-haspopup="dialog" data-send-proof>Send proof</button></div>`;
   }
   const proofDialog = $("[data-proof-dialog]");
   const proof = { files: {} };
@@ -73,6 +73,8 @@ export function initHome({ announce }) {
   root.addEventListener("click", (e) => {
     if (!e.target.closest("[data-send-proof]")) return;
     proof.files = {};
+    const cred = mainCred(loadPro());
+    if (cred !== "ICAN") $("#proof-text").textContent = cred ? `Upload something that shows your ${cred} certificate is current, like a renewed copy.` : "Upload something that shows your degree is right, like a clearer certificate or a statement of result.";
     proofBox();
     setNote("n-proof", "");
     proofDialog.showModal();

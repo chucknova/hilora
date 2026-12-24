@@ -18,6 +18,7 @@ import { esc, headlineRole } from "./profile.js";
 import { busy } from "../shared/auth-kit.js";
 import { livePage } from "./talk.js";
 import { current } from "./edit-data.js";
+import { certsOf, certWords } from "./credentials.js";
 import { BOOST_NOW, BOOST_PRICE, BOOST_DAYS, TODAY, boostDays, boostRequests, dayName, person } from "./home-data.js";
 
 const $ = (s, root = document) => root.querySelector(s);
@@ -43,7 +44,7 @@ export function initBoost() {
   function meCard(boosted) {
     const role = headlineRole(P.roles)?.title || job;
     const refs = (P.refs || []).length || 2;
-    const facts = [`References ${refs} of ${refs} passed`, ...Object.keys(P.creds || {})].join(" · ");
+    const facts = [`References ${refs} of ${refs} passed`, ...Object.keys(P.creds || {}), ...certsOf(P, pro.sector).map((c) => certWords(c).name)].join(" · ");
     const initials = `${me.first[0]}${(P.last || "")[0] || ""}`.toUpperCase();
     return `<div class="pz-card pz-card--me${boosted ? " is-boosted" : ""}">
       <span class="pz-card__av" aria-hidden="true">${esc(initials)}</span>

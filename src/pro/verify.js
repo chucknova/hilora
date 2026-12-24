@@ -8,6 +8,7 @@
  * it for 30 minutes (kept for this browser session).
  */
 import { loadPro, savePro, SAMPLE, PROFILE_STEPS, firstName } from "./account.js";
+import { signupPicker, startState } from "./signup-picker.js";
 import { EMAIL_RE, watchFilled, run, liveCheck, busy, codeBoxes, countdown } from "../shared/auth-kit.js";
 
 const BUILD = "/professional/build.html";
@@ -108,6 +109,10 @@ function initVerify() {
     setTimeout(() => location.assign(BUILD), 500);
   });
   code.boxes[0].focus();
+  if (startState() === "P1-02a") {
+    code.boxes.forEach((b) => (b.value = "0"));
+    form.requestSubmit();
+  }
 }
 
 function initSignin() {
@@ -150,7 +155,9 @@ function initBack() {
 }
 
 export function initVerifyPages(page) {
+  startState(); /* a picker frame loads its sample first */
   if (page === "pro-verify") initVerify();
   if (page === "pro-signin") initSignin();
   if (page === "pro-back") initBack();
+  signupPicker(startState() || { "pro-verify": "P1-02", "pro-signin": "P1-03", "pro-back": "P1-05" }[page]);
 }

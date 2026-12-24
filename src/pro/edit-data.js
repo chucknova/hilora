@@ -15,7 +15,9 @@
  */
 import { SAMPLE_PROFILE } from "./profile.js";
 import { SAMPLE_REFS } from "./dash-data.js";
-import { SAMPLE_SKILLS, SAMPLE_CREDS, SAMPLE_SUMMARY, person } from "./home-data.js";
+import { sampleSkills, SAMPLE_CREDS, sampleSummary, person, mainCred, icanEnds } from "./home-data.js";
+import { certsOf, certWords, noLicence } from "./credentials.js";
+import { findTitle } from "./disciplines.js";
 
 /* [value, label, home record, page]; the record is LIVE plus these */
 const LIVE = { stage: "requests", open: true };
@@ -60,27 +62,28 @@ export const FIELDS = {
   personal: ["first", "last", "photo", "photoName", "city", "country", "nationality", "langs", "dob"],
   experience: ["roles"],
   education: ["quals", "grad", "files"],
-  credentials: ["creds", "files", "title", "sector"],
+  credentials: ["creds", "certs", "also", "files", "title", "discipline", "sector"],
   auth: ["citizen", "citizenship", "permit", "offshore"],
   references: ["refs"],
 };
 
 /* the certificates Amaka uploaded in F2, where this browser has none */
 const SAMPLE_FILES = { ...SAMPLE_PROFILE.files, "cred-ICAN": { name: "ican-certificate-2019.pdf", size: 1258291 } };
-export const SAMPLE_PREFS = { salary: 10800000, start: "After 1 month’s notice", modes: ["Hybrid"], travel: "yes", move: "No, Lagos only" };
+export const SAMPLE_PREFS = { pay: "year", salary: 10800000, start: "After 1 month’s notice", modes: ["Hybrid"], travel: "yes", move: "No, Lagos only" };
 
 /* the profile employers see now: F2's answers, else Amaka's sample */
 export function current(pro) {
   const P = structuredClone(person(pro).P);
   P.files = { ...SAMPLE_FILES, ...(P.files || {}) };
-  if (!Object.keys(P.creds || {}).length) P.creds = structuredClone(SAMPLE_CREDS);
+  if (!Object.keys(P.creds || {}).length && mainCred(pro) === "ICAN") P.creds = structuredClone(SAMPLE_CREDS);
   if (!(P.refs || []).filter((r) => r?.name).length) P.refs = structuredClone(SAMPLE_REFS);
   /* a summary saved here without an F2 profile is kept beside it (edit.js) */
-  P.summary = P.summary || pro.summary || SAMPLE_SUMMARY;
+  P.summary = P.summary || pro.summary || sampleSummary(pro);
   P.citizen ||= "yes";
   P.offshore ||= "no";
   P.langs ||= ["English"];
   P.title = pro.title || "Accountant";
+  P.discipline = pro.discipline || findTitle(P.title)?.discipline;
   P.sector = pro.sector || "Accounting and finance";
   return P;
 }
@@ -92,7 +95,7 @@ export function pendingVersion(pro, section) {
   return sent ? { ...P, ...(sent.data || {}) } : P;
 }
 
-export const skillsOf = (pro) => (pro.skills?.length ? pro.skills : SAMPLE_SKILLS);
+export const skillsOf = (pro) => (pro.skills?.length ? pro.skills : sampleSkills(pro));
 
 /* the line under each row's title */
 export function rowSub(pro, key) {
@@ -100,7 +103,7 @@ export function rowSub(pro, key) {
   if (key === "personal") return "Name, headshot, city";
   if (key === "experience") return `${P.roles.length} ${P.roles.length === 1 ? "role" : "roles"}`;
   if (key === "education") return pro.graduate && P.grad?.course ? P.grad.course : (P.quals || []).map((q) => q.name).join(", ") || "Add a qualification";
-  if (key === "credentials") return Object.keys(P.creds || {}).join(", ") || "None added";
+  if (key === "credentials") return [...Object.keys(P.creds || {}), ...certsOf(P, P.sector).map((c) => certWords(c).name)].join(", ") || (noLicence(P.sector) ? "No licence needed" : "None added");
   if (key === "auth") return P.citizen === "no" ? `${P.citizenship || "Not a Nigerian"} citizen` : "Nigerian citizen";
   if (key === "references") return "2 of 2 passed";
   if (key === "skills") return `${skillsOf(pro).length} skills`;
@@ -108,9 +111,10 @@ export function rowSub(pro, key) {
 }
 
 /* "Verified", "Being checked" or the expiry, with its look */
-export function rowStatus(home, key) {
+export function rowStatus(pro, key) {
+  const home = pro.home;
   if (home?.pending?.[key]) return ["Being checked", "checking"];
-  if (key === "credentials" && !home?.renewal) return ["Expires 31 Dec", "expiring"];
+  if (key === "credentials" && icanEnds(pro)) return ["Expires 31 Dec", "expiring"];
   return ["Verified", "ok"];
 }
 

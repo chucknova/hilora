@@ -1,10 +1,14 @@
 /**
- * The 42 accredited disciplines (sectors) we verify, grouped by the filter chips
- * on P0-05, with the bodies we check against and the job titles in each.
- * Accounting and finance, Actuarial science, Banking, Insurance and Investment
- * follow the Figma panel (24, 6, 19, 9 and 7 titles); the rest are sample data.
+ * What we verify. The 24 disciplines people see (P0-05, F2 step 3, F8) and
+ * their job titles are in discipline-list.js; this file says how each title is
+ * checked, and finds titles.
+ *
+ * SECTORS are the checks behind the scenes: which bodies a title is checked
+ * with (credentials.js) and the skill group it gets (dash-data.js). A title no
+ * sector covers needs no licence (P1-01c, P2-03c). Which roles need one is our
+ * assumption until the client's list says.
  */
-export const GROUPS = ["Finance", "Health", "Engineering and building", "Law", "Tech", "Oil and gas"];
+import { LIST } from "./discipline-list.js";
 
 export const SECTORS = [
   {
@@ -108,7 +112,38 @@ export const SECTORS = [
     titles: ["Veterinary doctor", "Veterinary surgeon"] },
   { name: "Statistics", group: null, bodies: "the NSS",
     titles: ["Statistician", "Biostatistician", "Survey statistician"] },
+  { name: "Aviation", group: null, bodies: "the NCAA",
+    titles: ["Airline pilot", "Captain (aviation)", "First officer", "Aircraft maintenance engineer"] },
+  { name: "Mining", group: "Engineering and building", bodies: "COMEG",
+    titles: ["Mining engineer", "Mineral processing engineer"] },
 ];
+
+/* titles from the client's longer list that are checked like a sector above */
+const ALSO_CHECKED = {
+  "Accounting and finance": ["Group finance director", "Finance controller", "Financial accountant", "Group accountant", "Tax manager", "Internal audit manager", "Head of internal audit", "Chief financial officer (CFO)"],
+  Banking: ["Head of retail banking", "Corporate banking manager"],
+  Insurance: ["Underwriting manager", "Claims director", "Reinsurance specialist", "Insurance operations manager"],
+  "Investment and stockbroking": ["Investment banking associate", "Investment banking director"],
+  "Nursing and midwifery": ["Director of nursing", "Clinical nurse specialist", "Neonatal nurse"],
+  "Medicine and dentistry": ["Consultant physician", "Cardiologist", "Radiologist", "Anaesthetist", "Medical director", "Clinical director"],
+  Pharmacy: ["Pharmaceutical director"],
+  Physiotherapy: ["Speech therapist", "Audiologist", "Paediatric occupational therapist", "Paediatric speech therapist"],
+  "Civil and structural engineering": ["Engineering manager", "Engineering director", "Principal engineer", "Project engineer", "Environmental engineer"],
+  "Mechanical engineering": ["Building services engineer", "Aerospace engineer", "Manufacturing engineer", "Industrial engineer"],
+  "Electrical engineering": ["Instrumentation & control engineer", "Industrial automation engineer", "Renewable energy engineer", "Grid engineer", "Telecommunications engineer"],
+  Architecture: ["Principal architect"],
+  "Quantity surveying": ["Construction cost manager", "Cost consultant"],
+  "Estate surveying and valuation": ["Valuation surveyor"],
+  "Legal practice": ["General counsel", "Chief legal officer", "Legal director", "Senior corporate counsel", "Corporate lawyer", "Litigation counsel", "Commercial counsel", "Regulatory counsel"],
+  "Company secretarial": ["Corporate secretary"],
+  "Petroleum engineering": ["Well engineer", "Pipeline engineer", "Well intervention engineer", "Completion engineer", "Drilling fluids engineer", "Cementing engineer", "Flow assurance engineer", "Pipeline integrity engineer", "Drilling manager", "Drilling superintendent"],
+  Geoscience: ["Exploration geologist"],
+  "Health, safety and environment": ["HSE director", "HSE advisor", "Safety superintendent", "QHSE manager", "Process safety manager", "Occupational hygienist"],
+  "Offshore operations": ["Reliability engineer", "Naval architect", "Rotating equipment engineer", "Offshore project engineer", "Offshore construction manager", "Offshore maintenance manager", "Subsea project manager", "Marine superintendent", "ROV supervisor", "ROV pilot technician"],
+  "Procurement and supply chain": ["Procurement director", "Procurement manager", "Sourcing manager"],
+  Teaching: ["Primary school teacher", "Secondary school teacher", "Subject teacher", "Special education teacher", "School principal", "Vice principal"],
+  "Veterinary medicine": ["Veterinary specialist"],
+};
 
 /* the graduate track: open to any discipline, checked with a degree and NYSC */
 export const GRADUATE = {
@@ -116,38 +151,129 @@ export const GRADUATE = {
   titles: ["Graduate trainee", "Graduate intern", "NYSC corps member", "Fresh graduate"],
 };
 
+const checks = new Map();
+for (const s of SECTORS) for (const t of [...s.titles, ...(ALSO_CHECKED[s.name] || [])]) if (!checks.has(t.toLowerCase())) checks.set(t.toLowerCase(), s);
+const HR = SECTORS.find((s) => s.name === "Human resources");
+
+/* the 24 disciplines, A to Z: [{ name, titles }] */
+export const DISCIPLINES = LIST.map(([name, titles]) => ({ name, titles }));
+
+/**
+ * Every title: { title, discipline, sector, bodies, graduate }. `sector` is the
+ * check; without one it's the discipline's name and `bodies` is empty.
+ */
 const flat = [
-  ...SECTORS.flatMap((s) => s.titles.map((t) => ({ title: t, sector: s.name, bodies: s.bodies, graduate: false }))),
-  ...GRADUATE.titles.map((t) => ({ title: t, sector: GRADUATE.name, bodies: "", graduate: true })),
+  ...DISCIPLINES.flatMap(({ name, titles }) =>
+    titles.map((title) => {
+      const s = name === HR.name ? HR : checks.get(title.toLowerCase());
+      return { title, discipline: name, sector: s?.name || name, bodies: s?.bodies || "", graduate: false };
+    }),
+  ),
+  ...GRADUATE.titles.map((title) => ({ title, discipline: GRADUATE.name, sector: GRADUATE.name, bodies: "", graduate: true })),
 ];
 
 /**
- * Titles matching `text`: ones that start with it first, then ones with a word
- * that starts with it, each in list order.
+ * Titles with a word that starts with `text`: a whole word first ("coo" finds
+ * Chief operating officer (COO)), then titles that start with it, then the
+ * rest, each in list order.
  */
-export function matchTitles(text, limit = 4) {
+export function searchTitles(text) {
   const q = text.trim().toLowerCase();
-  if (q.length < 2) return [];
-  const starts = [];
-  const words = [];
+  if (!q) return [];
+  const ranks = [[], [], []];
   for (const t of flat) {
     const lower = t.title.toLowerCase();
-    if (lower.startsWith(q)) starts.push(t);
-    else if (lower.split(/[\s-]+/).some((w) => w.startsWith(q))) words.push(t);
+    const words = lower.split(/[^a-z0-9&]+/);
+    if (q.length < 5 && words.includes(q) && !lower.startsWith(q)) ranks[0].push(t);
+    else if (lower.startsWith(q)) ranks[1].push(t);
+    else if (words.some((w) => w.startsWith(q)) || ` ${lower}`.includes(` ${q}`)) ranks[2].push(t);
   }
-  return [...starts, ...words].slice(0, limit);
+  return ranks.flat();
 }
 
-/* an exact title (any case), or null */
-export function findTitle(text) {
-  const q = text.trim().toLowerCase();
-  return flat.find((t) => t.title.toLowerCase() === q) || null;
+/* the suggestions under the job title box. If they'd all be from one
+   discipline, the last one comes from another (P0-02, "Key account manager") */
+export function matchTitles(text, limit = 4) {
+  if (text.trim().length < 2) return [];
+  const all = searchTitles(text);
+  const top = all.slice(0, limit);
+  if (all.length > limit && top.every((t) => t.discipline === top[0].discipline)) {
+    const known = new Set(all.filter((t) => t.discipline === top[0].discipline).map((t) => t.title));
+    const other = all.filter((t) => !known.has(t.title));
+    const next = other.filter((t) => t.discipline === other[0].discipline).sort((a, b) => a.title.length - b.title.length)[0];
+    if (next) top[limit - 1] = next;
+  }
+  return top;
 }
 
-/* "driver" -> "drivers", "secretary" -> "secretaries", "boss" -> "bosses" */
+/* an exact title (any case, with or without its "(COO)"), or null. Some titles
+   are in two disciplines: `discipline` says which one is meant */
+export function findTitle(text, discipline) {
+  const q = (text || "").trim().toLowerCase();
+  if (!q) return null;
+  const same = flat.filter((t) => t.title.toLowerCase() === q);
+  const hits = same.length ? same : flat.filter((t) => t.title.toLowerCase().replace(/\s*\([^)]*\)$/, "") === q);
+  return hits.find((t) => t.discipline === discipline) || hits[0] || null;
+}
+
+/* what the account keeps for a picked title */
+export const titleRecord = (t) => ({ title: t.title, discipline: t.discipline, sector: t.sector, bodies: t.bodies, graduate: t.graduate });
+
+/* nannies and the like join as contractors (P0-04a) */
+export const isChildcare = (text) => /^(live-?in |live-?out |night |part-?time |full-?time )?(nann(y|ies)|child ?minders?|child ?carers?|baby ?-?sitters?|au ?-?pairs?|childcare (worker|provider|assistant)s?)$/i.test(text.trim());
+
+/* the select with every title, grouped by discipline (F2 step 3, F8) */
+const twice = new Set(flat.map((t) => t.title).filter((t, i, all) => all.indexOf(t) !== i));
+const valueOf = (title, discipline) => (twice.has(title) ? `${title}|${discipline}` : title);
+const safe = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+export function titleOptions(value, discipline, { graduate = true, skip = [] } = {}) {
+  const now = value ? findTitle(value, discipline) : null;
+  return `<option value=""></option>${[...DISCIPLINES, ...(graduate ? [GRADUATE] : [])]
+    .map((d) => `<optgroup label="${safe(d.name)}">${d.titles
+      .filter((t) => !skip.includes(t))
+      .map((t) => `<option value="${safe(valueOf(t, d.name))}"${now?.title === t && now.discipline === d.name ? " selected" : ""}>${safe(t)}</option>`)
+      .join("")}</optgroup>`)
+    .join("")}`;
+}
+export const titleFromOption = (v) => findTitle(...String(v).split("|"));
+
+/* "Do you also work as any of these?": the Figma lists, else the nearest
+   titles in the same discipline, ones with the same check first */
+const ALSO = {
+  Accountant: ["Auditor", "Financial analyst", "Tax adviser", "Financial controller"],
+  "Offshore engineer": ["Subsea engineer", "Reliability engineer", "Marine engineer", "Naval architect"],
+  "Business operations manager": ["Operations manager", "Service delivery manager", "Process improvement manager", "Shared services manager"],
+};
+export function alsoFor(title, discipline) {
+  if (ALSO[title]) return ALSO[title];
+  const me = findTitle(title, discipline);
+  if (!me || me.graduate) return [];
+  const mates = flat.filter((t) => t.discipline === me.discipline);
+  const at = mates.indexOf(me);
+  return mates
+    .map((t, i) => ({ t, far: Math.abs(i - at) + (t.sector === me.sector ? 0 : 100) }))
+    .filter(({ t }) => t !== me)
+    .sort((a, b) => a.far - b.far)
+    .slice(0, 4)
+    .map(({ t }) => t.title);
+}
+
+/* "HR manager" -> "HR manager", "Chief operating officer (COO)" -> "chief operating officer" */
+export function lowerTitle(text) {
+  const shout = text === text.toUpperCase();
+  return text
+    .trim()
+    .replace(/\s*\([^)]*\)$/, "")
+    .split(" ")
+    .map((w) => (/[A-Z].*[A-Z]/.test(w) && !(shout && w.length > 3) ? w : w === "Montessori" ? w : w.toLowerCase()))
+    .join(" ");
+}
+
+/* "Driver" -> "drivers", "HR manager" -> "HR managers", "Head of strategy" ->
+   "heads of strategy", "Chief operating officer (COO)" -> "chief operating officers" */
 export function plural(text) {
-  const w = text.trim().toLowerCase();
-  if (/(s|sh|ch|x|z)$/.test(w)) return `${w}es`;
-  if (/[^aeiou]y$/.test(w)) return `${w.slice(0, -1)}ies`;
-  return `${w}s`;
+  const t = lowerTitle(text);
+  const [, w, rest] = /^(.+?)((?: (?:of|to|in) |-in-).*)?$/.exec(t) || [null, t, ""];
+  const many = /(s|sh|ch|x|z)$/.test(w) ? `${w}es` : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`;
+  return many + (rest || "");
 }

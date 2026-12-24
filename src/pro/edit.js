@@ -23,7 +23,7 @@ import { initSkills, initPrefs } from "./dash-panels.js";
 import { livePage } from "./talk.js";
 import { initEditPanel } from "./edit-panels.js";
 import { VERIFIED, INSTANT, TITLES, SAMPLE_PREFS, current, rowSub, rowStatus, pendingWords, skillsOf } from "./edit-data.js";
-import { SAMPLE_SKILLS } from "./home-data.js";
+import { sampleSkills, icanEnds } from "./home-data.js";
 
 const $ = (s, root = document) => root.querySelector(s);
 const MIN_WORDS = 150;
@@ -36,7 +36,7 @@ export function initProfile() {
   const { home, announce } = page;
   /* a live profile always has skills and preferences (F3); fill Amaka's where this browser has none */
   const pro0 = loadPro();
-  if (!pro0.skills?.length) savePro({ skills: [...SAMPLE_SKILLS] });
+  if (!pro0.skills?.length) savePro({ skills: [...sampleSkills(pro0)] });
   if (!pro0.prefs?.salary) savePro({ prefs: { ...SAMPLE_PREFS, move: `No, ${current(pro0).city || "Lagos"} only` } });
 
   /* ---------- P8-07 toast ---------- */
@@ -71,7 +71,7 @@ export function initProfile() {
         <button type="button" class="pe-banner__link" data-open="${first}" aria-haspopup="dialog">View change<span class="sr-only">: ${esc(TITLES[first].toLowerCase())}</span></button>
       </div>`);
     }
-    if (!h.renewal) {
+    if (icanEnds(loadPro())) {
       parts.push(`<div class="pe-banner pe-banner--warn">
         <span class="pe-banner__mark" aria-hidden="true">!</span>
         <div class="pe-banner__copy"><p class="pe-banner__title">Your ICAN membership expires on 31 December.</p><p class="pe-banner__text">Upload your renewal so your credentials stay verified.</p></div>
@@ -89,7 +89,7 @@ export function initProfile() {
   }
   function drawRows() {
     const pro = loadPro();
-    $("[data-rows-verified]").innerHTML = VERIFIED.map(([k, t]) => row(k, t, rowSub(pro, k), rowStatus(pro.home, k))).join("");
+    $("[data-rows-verified]").innerHTML = VERIFIED.map(([k, t]) => row(k, t, rowSub(pro, k), rowStatus(pro, k))).join("");
     $("[data-rows-instant]").innerHTML = INSTANT.map(([k, t, sub]) => row(k, t, sub || rowSub(pro, k))).join("");
   }
   const draw = () => {

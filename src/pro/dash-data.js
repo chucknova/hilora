@@ -118,8 +118,13 @@ export const PAY_FOR = {
    disciplines without a filter group use the general list */
 export function groupOf(sector) {
   if (sector === "Graduate track") return "Graduate";
-  return SECTORS.find((s) => s.name === sector)?.group || "General";
+  return SECTORS.find((s) => s.name === sector)?.group || BY_DISCIPLINE[sector] || "General";
 }
+/* titles that need no licence keep their discipline's name as the sector */
+const BY_DISCIPLINE = {
+  "Finance, banking and insurance": "Finance", "Healthcare and life sciences": "Health", "Engineering and construction": "Engineering and building",
+  "Legal and consulting": "Law", "Technology and data": "Tech", "Oil and gas": "Oil and gas", "Offshore, marine and energy": "Oil and gas",
+};
 
 /* P2-07: skills employers search by, per group. Finance is the Figma list. */
 export const SKILLS = {

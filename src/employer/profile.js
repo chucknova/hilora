@@ -13,16 +13,27 @@
  * opens E4-02 (shortlists.js) and Message opens E5-01 (messages.js).
  */
 import { loadAccount } from "./account.js";
-import { PEOPLE, PRO_FILTERS, PROFILE_FRAMES, profileOf } from "./talent.js";
+import { personOf, PRO_FILTERS, PROFILE_FRAMES, profileOf } from "./talent.js";
 import { addPicker, esc } from "./shell.js";
 import { VERIFY_FRAMES, isVerifyPreview, verifyPickerKey } from "./company.js";
+import { openUpgrade } from "./billing.js";
+import { planNeeded } from "./plan-access.js";
 import { SHORTLIST_FRAMES } from "./shortlists.js";
 
 export function initProfile() {
   const params = new URLSearchParams(location.search);
-  const p = PEOPLE.find((x) => x.id === params.get("id")) || PEOPLE[0];
-  const pf = profileOf(p);
+  const p = personOf(params.get("id")) || personOf("amaka");
   const state = params.get("state");
+  /* above the plan: search stays, with the upgrade pop-up and nothing about who it was */
+  const need = state ? null : planNeeded(p);
+  if (need) {
+    document.querySelector("[data-profile]").remove();
+    history.replaceState(null, "", "/employer/search.html");
+    document.title = "Search talent · Hilora";
+    openUpgrade(need, p.years, document.getElementById("main"));
+    return;
+  }
+  const pf = profileOf(p);
   const placed = p.placed || state === "placed";
   const released = !placed && (state === "released" || (loadAccount().released || []).includes(p.id));
   const first = p.name.split(" ")[0];
@@ -36,7 +47,7 @@ export function initProfile() {
     ? `<img class="em-pf__photo" src="${p.photo}" width="128" height="128" alt="" />`
     : `<span class="em-pf__photo em-pf__photo--none" aria-hidden="true"><img src="/assets/employer/s/person.svg" width="44" height="44" alt="" /></span>`;
   const profLabel = PRO_FILTERS[0].options.find((o) => o.v === p.prof)?.label || p.title.split(" at ")[0];
-  const similar = `/employer/search.html?q=${encodeURIComponent(profLabel)}&where=${encodeURIComponent(p.city)}`;
+  const similar = p.cls ? "/employer/search.html?for=graduates" : `/employer/search.html?q=${encodeURIComponent(profLabel)}&where=${encodeURIComponent(p.city)}`;
 
   const actions = placed
     ? `<div class="em-pf__placed">
@@ -69,7 +80,7 @@ export function initProfile() {
 
   const resume = [
     section("summary", "Summary", `<p>${esc(pf.summary)}</p>`),
-    section("experience", "Experience", `<ul class="em-pf__list" role="list">${pf.roles
+    !pf.roles.length ? "" : section("experience", "Experience", `<ul class="em-pf__list" role="list">${pf.roles
       .map((r) => item("work", "work", r.title, `<p class="em-pf__org">${esc([r.company, r.industry].filter(Boolean).join(" · "))}</p><p>${esc(r.dates)}</p>${r.points.length ? `<ul class="em-pf__points">${r.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}`))
       .join("")}</ul>`),
     pf.quals.length ? section("education", "Education", `<ul class="em-pf__list" role="list">${pf.quals.map((q) => item("school", "school", q.name, `<p>${esc(q.school)}</p><p>${q.year}</p>`)).join("")}</ul>`) : "",
@@ -87,7 +98,7 @@ export function initProfile() {
       ${photo}
       <h2 class="em-pf__name" id="em-pf-name">${esc(p.name)}</h2>
       <p class="em-pf__role">${esc(p.title)}</p>
-      <p class="em-pf__where">${esc(p.city)}, Nigeria<span aria-hidden="true">·</span><span class="sr-only">, </span>${p.years === 1 ? "1 year’s" : `${p.years} years’`} experience</p>
+      <p class="em-pf__where">${esc(p.city)}, Nigeria<span aria-hidden="true">·</span><span class="sr-only">, </span>${p.years == null ? `Class of ${p.year}` : `${p.years === 1 ? "1 year’s" : `${p.years} years’`} experience`}</p>
       <div class="em-pf__badges">
         ${tag("ok", "verified", "Verified")}
         ${placed ? `<span class="em-pill">Placed through Hilora</span>` : pf.demand ? tag("hot", "hot", "In demand") : ""}

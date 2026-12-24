@@ -36,7 +36,7 @@ const showPicker = () => import.meta.env?.DEV || params.has("preview");
 const $ = (s, root = document) => root.querySelector(s);
 
 export const E5_FRAMES = [
-  ["e5-01", "E5-01 Message Amaka (profile)", "/employer/profile.html?id=amaka&ask=message&company=verified&e5=e5-01"],
+  ["e5-01", "E5-01 Message Amaka (profile)", "/employer/profile.html?plan=sample&id=amaka&ask=message&company=verified&e5=e5-01"],
   ["e5-02", "E5-02 Messages · request sent", "/employer/messages.html?with=amaka&e5=e5-02"],
   ["e5-03", "E5-03 Messages · accepted", "/employer/messages.html?with=amaka&e5=e5-03"],
   ["e5-04", "E5-04 Messages · declined", "/employer/messages.html?with=amaka&e5=e5-04"],

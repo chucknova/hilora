@@ -11,14 +11,16 @@
  * when no sample person matches, it's 0 (E1-02).
  */
 
+import { madePerson } from "./professions.js";
+
 export const PROS = [
-  { id: "amaka", pron: "she", name: "Amaka Obi", title: "Senior Accountant at Flour Mills of Nigeria", years: 5, place: "Ikoyi, Lagos", city: "Lagos", photo: "/assets/pro/amaka.webp",
+  { id: "amaka", pron: "she", name: "Amaka Obi", title: "Senior Accountant at Flour Mills of Nigeria", years: 5, place: "Ikoyi, Lagos", city: "Lagos", photo: "/assets/pro/amaka.webp", blur: "/assets/employer/s/blur-1.webp",
     blurb: "Chartered accountant with five years in audit and corporate finance. Led the year-end close for a ₦4bn manufacturer.",
     prof: "accountant", level: "mid", avail: "now", industry: "manufacturing", langs: ["english", "igbo"], creds: ["ican"], auth: "citizen", offshore: "no", boosted: true },
   { id: "ngozi", pron: "she", name: "Ngozi Adeyemi", title: "Finance Manager at Kestrel Logistics", years: 5, place: "Lagos", city: "Lagos",
     blurb: "Runs month-end reporting, budgets and payroll for a 300-person logistics group. Cut the close from 12 days to 6.",
     prof: "accountant", level: "mid", avail: "now", industry: "logistics", langs: ["english", "yoruba"], creds: ["ican"], auth: "citizen", offshore: "no", demand: true },
-  { id: "ibrahim", pron: "he", name: "Ibrahim Sule", title: "Tax Accountant at Adewale and Co", years: 4, place: "Ikeja, Lagos", city: "Lagos",
+  { id: "ibrahim", pron: "he", name: "Ibrahim Sule", title: "Tax Accountant at Adewale and Co", years: 4, place: "Ikeja, Lagos", city: "Lagos", photo: "/assets/employer/s/ibrahim.webp", blur: "/assets/employer/s/blur-2.webp",
     blurb: "Handles VAT, company income tax and FIRS filings for mid-size firms. Calm under deadline.",
     prof: "accountant", level: "mid", avail: "now", industry: "services", langs: ["english", "hausa"], creds: ["ican", "citn"], auth: "citizen", offshore: "no" },
   { id: "chidinma", pron: "she", name: "Chidinma Eze", title: "Audit Associate at Pryor Audit Services", years: 3, place: "Victoria Island, Lagos", city: "Lagos",
@@ -96,7 +98,7 @@ export const DEFAULTS = {
 
 /* E1-06: the saved searches Folake already has */
 export const SAVED = [
-  { id: "s1", name: "Mid-level accountants in Lagos", fresh: 4, alerts: "Daily", summary: "Accountant · Mid level · Available now · Lagos", url: "/employer/search.html" },
+  { id: "s1", name: "Mid-level accountants in Lagos", fresh: 4, alerts: "Daily", summary: "Accountant · Mid level · Available now · Lagos", url: "/employer/search.html?q=Accountant&where=Lagos&prof=accountant&level=mid&avail=now" },
   { id: "s2", name: "Offshore engineers", fresh: 1, alerts: "Weekly", summary: "Petroleum engineer · Offshore willing · Port Harcourt", url: "/employer/search.html?q=Petroleum+engineer&where=Port+Harcourt&offshore=yes" },
   { id: "s3", name: "Graduate analysts", fresh: 0, alerts: "Off", summary: "First Class or 2:1 · NYSC completed · Lagos", url: "/employer/search.html?for=graduates&cls=first,upper&nysc=done" },
 ];
@@ -146,9 +148,23 @@ const PROF_SKILLS = {
 };
 const TODAY_YEAR = 2026;
 
+/* graduates: their degree and NYSC certificate stand in for work history */
+function gradProfile(p) {
+  const [degree, school] = p.blurb.split(". ")[0].split(", ");
+  const cls = GRAD_FILTERS[0].options.find((o) => o.v === p.cls).label;
+  const [first, last] = p.name.toLowerCase().split(" ");
+  return {
+    summary: p.blurb, roles: [], skills: ["Microsoft Excel", "Report writing", "Data analysis"],
+    quals: [{ name: `${degree}, ${cls}`, school, year: p.year }],
+    creds: [{ name: `${degree} certificate`, body: school }, ...(p.nysc === "done" ? [{ name: "NYSC discharge certificate", body: "National Youth Service Corps" }] : [])],
+    contact: { phone: `0803 555 01${10 + GRADS.indexOf(p)}`, email: `${first}.${last}@gmail.com`, salary: "₦180,000 a month" },
+  };
+}
+
 /* the profile for E2: the drawn one, or one built from the person's card */
 export function profileOf(p) {
   if (PROFILES[p.id]) return PROFILES[p.id];
+  if (p.cls) return gradProfile(p);
   const [role, company] = p.title.split(" at ");
   const industry = PRO_FILTERS.find((g) => g.key === "industry").options.find((o) => o.v === p.industry)?.label || (p.industry === "construction" ? "Construction" : undefined);
   const n = PEOPLE.indexOf(p);
@@ -159,24 +175,28 @@ export function profileOf(p) {
     roles: [{ title: role, company, industry, dates: `${TODAY_YEAR - Math.min(p.years, 3)} to now`, points: [] }],
     quals: [],
     creds: p.creds.map((c) => ({ name: `${CRED_NAMES[c][0]} member`, body: CRED_NAMES[c][1] })),
-    skills: PROF_SKILLS[p.prof] || [],
-    contact: { phone: `0803 555 01${String(20 + n).padStart(2, "0")}`, email: `${first}.${last}@gmail.com`, salary: `₦${(150000 + p.years * 50000).toLocaleString("en-NG")} a month` },
+    skills: p.skills || PROF_SKILLS[p.prof] || [],
+    contact: { phone: `0803 555 01${String(p.line ?? (20 + n) % 100).padStart(2, "0")}`, email: `${first}.${last}@gmail.com`, salary: `₦${(150000 + p.years * 50000).toLocaleString("en-NG")} a month` },
   };
 }
 
 export const SEARCH_FRAMES = [
-  ["e1-01", "E1-01 Search talent", "/employer/search.html"],
-  ["e1-02", "E1-02 No results", "/employer/search.html?prof=accountant&level=exec&avail=now&offshore=yes"],
+  ["e1-01", "E1-01 Search talent", "/employer/search.html?plan=sample"],
+  ["e1-01a", "E1-01a Choose professions", "/employer/search.html?plan=sample&ask=professions"],
+  ["e1-01b", "E1-01b On Starter", "/employer/search.html?plan=starter"],
+  ["e1-01c", "E1-01c Upgrade to Growth", "/employer/search.html?plan=starter&ask=growth"],
+  ["e1-01d", "E1-01d Upgrade to Enterprise", "/employer/search.html?plan=starter&ask=enterprise"],
+  ["e1-02", "E1-02 No results", "/employer/search.html?plan=sample&prof=accountant&level=exec&avail=now&offshore=yes"],
   ["e1-03", "E1-03 Search graduates", "/employer/search.html?for=graduates"],
   ["e1-04", "E1-04 Signed out", "/employer/search.html?as=guest"],
-  ["e1-05", "E1-05 Save this search", "/employer/search.html?ask=save"],
-  ["e1-06", "E1-06 Saved searches", "/employer/saved-searches.html"],
+  ["e1-05", "E1-05 Save this search", "/employer/search.html?plan=sample&ask=save"],
+  ["e1-06", "E1-06 Saved searches", "/employer/saved-searches.html?plan=sample"],
 ];
 
 /* E2 frames for the preview picker */
 export const PROFILE_FRAMES = [
-  ["e2-01", "E2-01 Profile view", "/employer/profile.html?id=amaka"],
-  ["e2-01a", "E2-01a Contact released", "/employer/profile.html?id=amaka&state=released"],
+  ["e2-01", "E2-01 Profile view", "/employer/profile.html?plan=sample&id=amaka"],
+  ["e2-01a", "E2-01a Contact released", "/employer/profile.html?plan=sample&id=amaka&state=released"],
   ["e2-01b", "E2-01b Recently placed", "/employer/profile.html?id=yinka"],
 ];
 
@@ -197,7 +217,7 @@ export const SHORTLISTED = [
   x("ifeoma", "Ifeoma Obi", "Financial Controller at Delta Agro Foods", 9, "Lagos", "accountant", "senior", "manufacturing", ["ican"], "she", "Nine years in FMCG. Leads reporting, tax and the audit timetable for a food processor."),
   x("segun", "Segun Adebayo", "Group Finance Manager at Atlas Haulage", 8, "Lagos", "accountant", "senior", "logistics", ["ican"], "he", "Consolidates five subsidiaries every month and runs the group budget for a haulage group."),
   x("hauwa-m", "Hauwa Musa", "Finance Director at Northern Cargo", 14, "Abuja", "accountant", "exec", "logistics", ["ican", "citn"], "she", "Fourteen years in logistics and tax. Finance director of a cargo airline's ground business."),
-  x("bola", "Bola Fashola", "Financial Controller at Flour Mills of Nigeria", 5, "Lagos", "accountant", "mid", "manufacturing", ["ican"], "he", "Five years in manufacturing finance and audit. Runs the monthly close for two mills.", { photo: "/assets/employer/sl/bola.jpg" }),
+  x("bola", "Bola Fashola", "Financial Controller at Flour Mills of Nigeria", 5, "Lagos", "accountant", "mid", "manufacturing", ["ican"], "he", "Five years in manufacturing finance and audit. Runs the monthly close for two mills.", { photo: "/assets/employer/sl/bola.jpg", blur: "/assets/employer/s/blur-4.webp" }),
   x("ifeanyi", "Ifeanyi Eze", "Offshore Production Engineer at Harbour Energy", 7, "Port Harcourt", "engineer", "senior", "energy", [], "he", "Seven years on production platforms. Leads shift handovers on 28-day rotations."),
   x("dapo", "Dapo Ogundipe", "Drilling Engineer at Delta Marine", 9, "Port Harcourt", "engineer", "senior", "energy", [], "he", "Plans and supervises offshore wells. Nine years across shallow and deep water."),
   x("musa", "Musa Abdullahi", "Subsea Engineer at Harbour Energy", 6, "Port Harcourt", "engineer", "senior", "energy", [], "he", "Six years on subsea installation and inspection campaigns."),
@@ -241,9 +261,23 @@ const JUNIORS = [
   x("wale", "Wale Adigun", "Site Assistant at Ibadan Structures", 2, "Ibadan", "site", "entry", "construction", [], "he", "Two years on concrete works and quality checks."),
 ];
 
+/* E1-01b's and E1-04's cards: juniors, and two people only Enterprise opens */
+const MORE = [
+  x("dele", "Dele Adeyinka", "Junior Accountant at Zenith Foods", 2, "Lagos", "accountant", "entry", "manufacturing", [], "he", "Handles supplier invoices and bank reconciliations for a food maker. Studying for ICAN.", { place: "Surulere, Lagos", photo: "/assets/employer/s/dele.webp", boosted: true, demand: true }),
+  x("halima-b", "Halima Bello", "Accounts Assistant at Marina Clinics", 1, "Lagos", "accountant", "entry", "services", [], "she", "Runs petty cash, receipts and weekly reports for three clinics.", { place: "Victoria Island, Lagos" }),
+  x("funmi-a", "Funmi Adeoye", "Audit Trainee at Pryor Audit Services", 1, "Lagos", "accountant", "entry", "services", [], "she", "Joins field audits for retail clients. Strong in Excel and stock counts.", { place: "Ikeja, Lagos" }),
+  x("bisi", "Bisi Alabi", "Finance Manager at Coral Retail", 8, "Lagos", "accountant", "senior", "retail", ["ican"], "she", "Runs reporting and cash flow for a 40-store retailer. Eight years in retail finance.", { photo: "/assets/employer/s/bisi.webp", blur: "/assets/employer/s/blur-3.webp" }),
+  x("deji", "Deji Salako", "Senior Accountant at Westgate Freight", 7, "Lagos", "accountant", "senior", "logistics", ["ican"], "he", "Looks after group accounts and tax for a freight forwarder.", { place: "Ikoyi, Lagos" }),
+];
+
 /* everyone an employer can meet: the search sample, the shortlisted, juniors, graduates */
-export const PEOPLE = [...PROS, ...SHORTLISTED, ...JUNIORS];
-export const personOf = (id) => PEOPLE.find((p) => p.id === id) || GRADS.find((p) => p.id === id);
+export const PEOPLE = [...PROS, ...SHORTLISTED, ...JUNIORS, ...MORE];
+export const personOf = (id) => PEOPLE.find((p) => p.id === id) || GRADS.find((p) => p.id === id) || madePerson(id);
+/* who search looks through. The shortlisted only come up for their exact job
+   title (search.js), so E1-01 stays as drawn */
+export const SEARCHABLE = [...PROS, ...MORE, ...JUNIORS];
+/* the order Figma draws people above the plan in (E1-01b); the rest follow */
+export const LOCKED_FIRST = ["ibrahim", "bisi", "deji"];
 /* the short line under a name in the pipeline: "Finance Manager" */
 export const roleOf = (p) => p.role || p.title.split(" at ")[0];
 

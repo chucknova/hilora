@@ -47,7 +47,7 @@ export const PLANS = {
   },
   growth: {
     name: "Growth", unlocks: 40, ngn: 180000, usd: 145, blurb: "For teams hiring through the year", badge: "Most chosen",
-    features: ["Entry to mid level candidates", "Bulk hiring tools", "5 team members"],
+    features: ["Entry to mid-level candidates", "Bulk hiring tools", "5 team members"],
     ready: ["40 contact unlocks added today", "Bulk hiring tools are switched on", "Invite up to 5 team members"],
   },
   enterprise: {
@@ -94,14 +94,20 @@ export const daysLeft = (plan) => Math.max(0, Math.round((d(plan.renews) - d(TOD
 const trialPlan = (cur = "ngn") => ({ id: "starter", trial: true, currency: cur, state: "active", method: "card", card: CARD, started: TODAY, renews: addMonth(TODAY), invoices: [] });
 const savePlan = (plan, extra = {}) => saveAccount({ plan, ...extra });
 
-/* preview links (any employer page): ?plan=ended|sample, ?unlocks=0, ?outofunlocks */
+/* preview links (any employer page): ?plan=ended|sample|starter (starter = the free month), ?unlocks=0, ?outofunlocks */
 export function applyPlanPreview() {
   const p = params.get("plan");
   const changed = [];
   if (p === "ended") {
     savePlan({ ...structuredClone(SAMPLE_PLAN), state: "ended", ended: "2027-01-10", renews: null, celebrate: false }, { unlocks: 0 });
     changed.push("plan");
+  } else if (p === "starter" && !location.pathname.endsWith("confirm-plan.html")) {
+    saveAccount(freeMonthSample());
+    changed.push("plan");
   } else if (p === "sample" && !location.pathname.endsWith("confirm-plan.html")) {
+    /* coming from the free month or a new account: put the rest of the Growth sample back too */
+    const now = loadAccount().plan;
+    if (now?.trial || now?.state === "none") saveAccount({ ...Object.fromEntries(Object.keys(freeMonthSample()).map((k) => [k, undefined])) });
     saveAccount({ plan: undefined, unlocks: undefined });
     changed.push("plan");
   }
@@ -466,6 +472,40 @@ export function openOutOfUnlocks(from = document.activeElement) {
         <p class="eb-out__plan-name">${esc(up.name)}</p>
         <p class="eb-out__plan-price"><strong>${esc(upPrice)}</strong> <span>${esc(upPer)}</span></p>
         <ul class="eb-out__plan-list" role="list">${upList.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+      </div>
+    </div>`;
+  dlg.showModal();
+  dlg.querySelector(".eb-out__go").focus();
+  return dlg;
+}
+
+/* E1-01c / E1-01d someone above the plan: "View Profile" in search, or a link
+   to their profile. `need` is the plan that opens them (plan-access.js) */
+export function openUpgrade(need, years, from = document.activeElement) {
+  const dlg = outDialog(from);
+  const plan = planNow();
+  const own = PLANS[plan.state === "none" ? "starter" : plan.id] || PLANS.growth;
+  const up = PLANS[need];
+  const cur = plan.currency === "usd" ? "usd" : "ngn";
+  const [price, per] = up.price ? up.price[cur] : [money(up[cur], cur), "a month"];
+  const list = need === "enterprise" ? ["Candidates at every level", up.features[2]] : [up.features[0], up.features[2]];
+  const verb = plan.state === "none" ? "Choose" : "Upgrade to";
+  dlg.innerHTML = `
+    <div class="eb-out__main">
+      <h2 class="eb-out__title" id="eb-out-title">${verb} ${esc(up.name)} to view this candidate</h2>
+      <p class="eb-out__text" id="eb-out-text">This candidate has ${years} years’ experience. ${plan.state === "active" ? "Your" : "The"} ${esc(own.name)} plan only covers candidates with up to ${own === PLANS.starter ? 2 : 5} years.</p>
+      <div class="eb-out__actions">
+        ${need === "enterprise"
+          ? `<a href="#" class="em-btn eb-out__go" data-parked>Talk to us<span class="sr-only"> about Enterprise</span></a>`
+          : `<a href="/employer/confirm-plan.html?plan=${need}${cur === "usd" ? "&currency=usd" : ""}" class="em-btn eb-out__go">${verb} ${esc(up.name)}</a>`}
+        <button type="button" class="eb-out__later" data-out-close>Not now</button>
+      </div>
+    </div>
+    <div class="eb-out__side">
+      <div class="eb-out__plan">
+        <p class="eb-out__plan-name">${esc(up.name)}</p>
+        <p class="eb-out__plan-price"><strong>${esc(price)}</strong> <span>${esc(per)}</span></p>
+        <ul class="eb-out__plan-list" role="list">${[`${up.unlocks} contact unlocks a month`, ...list].map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
       </div>
     </div>`;
   dlg.showModal();

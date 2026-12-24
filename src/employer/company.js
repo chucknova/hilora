@@ -19,7 +19,7 @@ import { loadAccount, saveAccount } from "./account.js";
 import { addPicker, esc, toast } from "./shell.js";
 
 export const VERIFY_FRAMES = [
-  ["e3-01", "E3-01 Verify prompt", "/employer/profile.html?id=amaka&ask=verify&company=none"],
+  ["e3-01", "E3-01 Verify prompt", "/employer/profile.html?plan=sample&id=amaka&ask=verify&company=none"],
   ["e3-02", "E3-02 Verify your company", "/employer/verify-company.html?company=none"],
   ["e3-02a", "E3-02a International company", "/employer/verify-company.html?type=intl&company=none"],
   ["e3-03", "E3-03 Company in review", "/employer/search.html?company=review"],

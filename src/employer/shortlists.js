@@ -28,7 +28,7 @@ export const SHORTLIST_FRAMES = [
   ["e4-01", "E4-01 Shortlists", "/employer/shortlists.html?sample"],
   ["e4-01a", "E4-01a Shortlist · Finance Director", "/employer/shortlist.html?id=finance-director&sample"],
   ["e4-01b", "E4-01b Actions menu", "/employer/shortlist.html?id=finance-director&menu=segun&sample"],
-  ["e4-02", "E4-02 Save to a shortlist", "/employer/profile.html?id=amaka&ask=shortlist&company=verified&sample"],
+  ["e4-02", "E4-02 Save to a shortlist", "/employer/profile.html?plan=sample&id=amaka&ask=shortlist&company=verified&sample"],
   ["e4-05", "E4-05 Candidate panel", "/employer/shortlist.html?id=finance-director&person=bola&sample"],
   ["e4-06", "E4-06 Use a contact unlock", "/employer/shortlist.html?id=finance-director&person=ngozi&ask=unlock&sample"],
   ["e4-07", "E4-07 Mark as hired", "/employer/shortlist.html?id=finance-director&person=bola&ask=hire&sample"],

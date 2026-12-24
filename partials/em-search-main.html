@@ -62,6 +62,7 @@
           <section class="em-results" aria-labelledby="em-count">
             <div class="em-results__head">
               <h2 class="em-results__count" id="em-count" aria-live="polite" data-count>148 verified accountants in Lagos</h2>
+              <p class="em-results__note" data-count-note hidden></p>
               <button type="button" class="em-small-btn" data-save-search>Save search</button>
               <label class="em-sort">
                 <span class="sr-only">Sort by</span>
@@ -85,6 +86,28 @@
           </div>
         </div>
       </main>
+
+    <!-- E1-01a choose professions -->
+    <dialog class="em-modal em-profs" aria-labelledby="em-profs-title" data-profs>
+      <form method="dialog" class="em-modal__form" novalidate>
+        <div class="em-modal__head">
+          <h2 id="em-profs-title">Choose professions</h2>
+          <button type="button" class="em-modal__close" aria-label="Close" data-profs-close><img src="/assets/pro/dash/close.svg" width="20" height="20" alt="" /></button>
+        </div>
+        <div class="em-profs__body">
+          <label class="em-find em-find--lg"><img src="/assets/employer/s/q-search.svg" width="20" height="20" alt="" /><span class="sr-only">Search job titles</span><input type="search" autocomplete="off" placeholder="Search job titles" data-profs-q /></label>
+          <label class="em-profs__jump"><span>Discipline</span><select data-profs-select></select></label>
+          <div class="em-profs__cols">
+            <ul class="em-profs__rail" role="list" aria-label="Disciplines" data-profs-rail></ul>
+            <div class="em-profs__pane" data-profs-pane></div>
+          </div>
+        </div>
+        <div class="em-modal__foot">
+          <button type="button" class="em-btn em-btn--ghost em-profs__clear" data-profs-clear>Clear</button>
+          <button type="submit" class="em-btn" data-profs-go>Show professionals</button>
+        </div>
+      </form>
+    </dialog>
 
     <!-- E1-05 save this search -->
     <dialog class="em-modal" aria-labelledby="em-save-title" data-save-dialog>

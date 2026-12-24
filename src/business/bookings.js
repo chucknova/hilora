@@ -14,7 +14,7 @@
  * A "Preview state" picker (dev server or ?preview) switches between frames.
  */
 import { gsap } from "gsap";
-import { loadBookings, saveBooking, naira, tabOf } from "./bookings-data.js";
+import { loadBookings, saveBooking, naira, tabOf, clock } from "./bookings-data.js";
 import { initToast } from "./toast.js";
 import { fadeClose, riseOpen } from "./dialogs.js";
 import { loadPlan, savePlan, resetPlan, needsPlan, planStatus, settlePlan, METHODS, FREE } from "./plan.js";
@@ -188,7 +188,7 @@ export function initBookings() {
     if (needsPlan()) return openPaywall(id);
     btn.classList.add("is-busy");
     setTimeout(() => {
-      update(id, { state: "confirmed" });
+      update(id, { state: "confirmed", acceptedAt: clock(), acceptedTs: Date.now() });
       render(false);
       const card = listEl.querySelector(`[data-id="${id}"]`);
       card?.querySelector("a")?.focus();

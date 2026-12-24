@@ -10,7 +10,7 @@
  * or ?state=<key> switches between the frames.
  */
 import { gsap } from "gsap";
-import { loadBookings, saveBooking, naira, stamp, clock } from "./bookings-data.js";
+import { loadBookings, saveBooking, naira, stamp, clock, today, OUTCOMES, FUNKE } from "./bookings-data.js";
 import { fadeClose, riseOpen } from "./dialogs.js";
 import { initToast } from "./toast.js";
 import { needsPlan } from "./plan.js";
@@ -31,14 +31,6 @@ const VIEW = {
 };
 const CARDS = ["confirm", "start", "update", "waiting", "paid", "cancelled", "last", "finish", "report", "respond", "sent", "outcome"];
 const LABELS = ["Booked", "Working", "Check", "Done"];
-/* J14-05a to 05e. refund: what went back to the customer (null = what you offered) */
-const OUTCOMES = {
-  fixed: { hilora: false, refund: 0, pay: "Fri 27 Nov" },
-  agreed: { hilora: false, refund: null, pay: "Fri 27 Nov" },
-  kept: { hilora: true, refund: 0, pay: "Tue 1 Dec" },
-  partial: { hilora: true, refund: 25000, pay: "Tue 1 Dec" },
-  refunded: { hilora: true, refund: 185000, pay: null },
-};
 const DECIDE_BY = "Fri 27 Nov";
 const RETURN_DAYS = ["Tue 24 Nov", "Wed 25 Nov", "Thu 26 Nov", "Fri 27 Nov", "Sat 28 Nov"];
 const MINUS = "\u2212";
@@ -68,6 +60,7 @@ export function initBooking() {
     const v = VIEW[b.state];
     document.title = `${b.title} · Hilora`;
     set("title", b.title);
+    document.querySelectorAll("[data-chat]").forEach((a) => (a.href = `/business/requests.html?job=${b.id}`));
     set("sub", `Booking ${b.ref} · ${b.short}, ${b.area}`);
     set("initial", b.first[0]);
     set("name", b.name);
@@ -275,14 +268,14 @@ export function initBooking() {
     setTimeout(() => {
       btn.classList.remove("is-busy");
       lastPhotoUrls = photos.length ? [...photos] : null;
-      patch({ updates: [...b.updates, { text, when: `Today, ${clock()}`, photos: photos.length }] });
+      patch({ updates: [...b.updates, { text, when: `Today, ${clock()}`, photos: photos.length, ts: Date.now() }] });
       textarea.value = "";
       photos = [];
       drawThumbs(photos, thumbs);
       renderLast();
       card("last").hidden = false;
       if (!reduce()) gsap.fromTo(card("last"), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out", clearProps: "all" });
-      toast({ title: `Update sent to ${b.first}`, text: `It’s in ${b.her} booking and messages.` });
+      toast({ title: `Update sent to ${b.first}`, text: `It’s in ${b.her} booking and your chat.` });
     }, reduce() ? 0 : 600);
   });
 
@@ -313,7 +306,7 @@ export function initBooking() {
     btn.classList.add("is-busy");
     setTimeout(() => {
       btn.classList.remove("is-busy");
-      const now = new Date();
+      const now = today();
       const auto = new Date(now.getTime() + 48 * 3.6e6);
       const last = b.updates[b.updates.length - 1];
       /* the photos from the dialog join your latest update, which becomes the final one */
@@ -322,7 +315,7 @@ export function initBooking() {
         lastPhotoUrls = [...donePhotos];
         updates[updates.length - 1] = { ...(last || { text: "" }), when: stamp(now), photos: donePhotos.length };
       } else if (last) updates[updates.length - 1] = { ...last, when: stamp(now) };
-      patch({ state: "check", markedAt: stamp(now), markedTs: now.getTime(), autoPay: stamp(auto), updates });
+      patch({ state: "check", markedAt: stamp(now), markedTs: Date.now(), autoPay: stamp(auto), updates });
       fadeClose(dialog, () => {
         render();
         swapIn();
@@ -357,7 +350,7 @@ export function initBooking() {
     btn.classList.add("is-busy");
     setTimeout(() => {
       btn.classList.remove("is-busy");
-      patch({ state: "confirmed" });
+      patch({ state: "confirmed", acceptedAt: clock(), acceptedTs: Date.now() });
       render();
       swapIn();
       focusStatus();
@@ -506,17 +499,18 @@ function notFound() {
 /* ---------- preview picker for Funke's booking (one entry per frame) ---------- */
 const SAMPLE_FIX = { kind: "fix", date: "Tue 24 Nov", time: "From 9am", msg: "Sorry about this. I’ll come back on Tuesday to fix the sockets and the board cover.", photos: 1, at: "Mon 23 Nov, 2:10pm" };
 const FRAMES = [
-  ["working", "J13-09 · Work in progress", { state: "working" }],
-  ["check", "J13-10b · Funke checking", { state: "check", markedAt: "Sat 21 Nov, 5:30pm", autoPay: "Mon 23 Nov, 5:30pm", markedTs: null }],
-  ["problem", "J14-04a · Problem reported", { state: "problem", response: null }],
-  ["fix-sent", "Filled in · Return visit booked", { state: "problem", response: SAMPLE_FIX }],
-  ["refund-sent", "Filled in · Refund offered", { state: "problem", response: { kind: "refund", amount: 20000, msg: "Sorry the sockets weren’t right. I’d like to refund ₦20,000.", photos: 0, at: "Mon 23 Nov, 2:10pm" } }],
-  ["disagree-sent", "Filled in · With Hilora", { state: "problem", response: { kind: "disagree", msg: "Both sockets worked when I left on Sat 21 Nov. Photos attached.", photos: 1, at: "Mon 23 Nov, 2:10pm" } }],
-  ["fixed", "J14-05a · Fixed and confirmed", { state: "resolved", outcome: "fixed" }],
-  ["agreed", "J14-05b · Refund agreed", { state: "resolved", outcome: "agreed", response: { kind: "refund", amount: 20000 } }],
-  ["kept", "J14-05c · Hilora: paid in full", { state: "resolved", outcome: "kept" }],
-  ["partial", "J14-05d · Hilora: partly refunded", { state: "resolved", outcome: "partial" }],
-  ["refunded", "J14-05e · Hilora: refunded", { state: "resolved", outcome: "refunded" }],
+  ["working", "J13-09 · Work in progress", FUNKE.working],
+  ["check", "J13-10b · Funke checking", FUNKE.check],
+  ["paid", "Filled in · Paid", FUNKE.paid],
+  ["problem", "J14-04a · Problem reported", { ...FUNKE.late, state: "problem", response: null }],
+  ["fix-sent", "Filled in · Return visit booked", { ...FUNKE.late, state: "problem", response: SAMPLE_FIX }],
+  ["refund-sent", "Filled in · Refund offered", { ...FUNKE.late, state: "problem", response: { kind: "refund", amount: 20000, msg: "Sorry the sockets weren’t right. I’d like to refund ₦20,000.", photos: 0, at: "Mon 23 Nov, 2:10pm" } }],
+  ["disagree-sent", "Filled in · With Hilora", { ...FUNKE.late, state: "problem", response: { kind: "disagree", msg: "Both sockets worked when I left on Sat 21 Nov. Photos attached.", photos: 1, at: "Mon 23 Nov, 2:10pm" } }],
+  ["fixed", "J14-05a · Fixed and confirmed", { ...FUNKE.late, state: "resolved", outcome: "fixed" }],
+  ["agreed", "J14-05b · Refund agreed", { ...FUNKE.late, state: "resolved", outcome: "agreed", response: { kind: "refund", amount: 20000 } }],
+  ["kept", "J14-05c · Hilora: paid in full", { ...FUNKE.late, state: "resolved", outcome: "kept" }],
+  ["partial", "J14-05d · Hilora: partly refunded", { ...FUNKE.late, state: "resolved", outcome: "partial" }],
+  ["refunded", "J14-05e · Hilora: refunded", { ...FUNKE.late, state: "resolved", outcome: "refunded" }],
 ];
 /* ?state=<key> applies a frame once, then the URL is tidied */
 export function applyStateParam() {

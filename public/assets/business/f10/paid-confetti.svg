@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="340" height="137.619" viewBox="0 0 340 137.619" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Confetti">
+<rect id="Piece" x="270.381" y="14.5723" width="11.3333" height="4.85714" rx="1.61905" transform="rotate(-20 270.381 14.5723)" fill="#FF6B4A"/>
+<circle id="Piece_2" cx="305.19" cy="28.3328" r="4.04762" fill="#C98A06"/>
+<rect id="Piece_3" x="320.571" y="51.8086" width="12.9524" height="4.85714" rx="1.61905" transform="rotate(35 320.571 51.8086)" fill="#1F8A5C"/>
+<circle id="Piece_4" cx="260.667" cy="45.3338" r="3.2381" fill="white"/>
+<rect id="Piece_5" x="284.952" y="50.1914" width="4.85714" height="12.9524" rx="1.61905" transform="rotate(-30 284.952 50.1914)" fill="#8C95D3"/>
+<circle id="Piece_6" cx="314.095" cy="82.5721" r="3.2381" fill="#FF6B4A"/>
+<rect id="Piece_7" x="268.762" y="77.7148" width="12.9524" height="4.85714" rx="1.61905" transform="rotate(-50 268.762 77.7148)" fill="#C98A06"/>
+<rect id="Piece_8" x="293.048" y="98.7619" width="11.3333" height="4.85714" rx="1.61905" transform="rotate(20 293.048 98.7619)" fill="#1F8A5C"/>
+<rect id="Piece_9" x="325.429" y="105.238" width="4.85714" height="11.3333" rx="1.61905" transform="rotate(-15 325.429 105.238)" fill="white"/>
+<rect id="Piece_10" x="314.095" y="123.047" width="9.71429" height="4.04762" rx="1.61905" transform="rotate(-35 314.095 123.047)" fill="#C98A06"/>
+<rect id="Piece_11" x="327.048" y="11.334" width="4.85714" height="9.71429" rx="1.61905" transform="rotate(20 327.048 11.334)" fill="#1F8A5C"/>
+<rect id="Piece_12" x="242.857" y="9.71484" width="8.09524" height="4.04762" rx="1.61905" transform="rotate(30 242.857 9.71484)" fill="white"/>
+</g>
+</svg>

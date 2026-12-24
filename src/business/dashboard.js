@@ -125,6 +125,7 @@ function fillCounts() {
   const task = (k) => document.querySelector(`[data-task="${k}"]`);
   const urgent = [...open].sort((a, b) => a.due - b.due)[0];
   task("request").hidden = !urgent;
+  if (urgent) task("request").querySelector("[data-task-link]").href = `/business/requests.html?job=${urgent.id}`;
   if (urgent && urgent.id !== "tobi") {
     task("request").querySelector("[data-task-sub]").textContent = `${urgent.title}, ${urgent.area} · ${urgent.dueText}`;
     task("request").querySelector("[data-task-link]").setAttribute("aria-label", `View the quote request: ${urgent.title}, ${urgent.area}`);
@@ -155,7 +156,7 @@ function fillApplicant(again) {
   };
   face(document.querySelector("[data-app-avatar]"));
 
-  /* the account row, and no Messages: chats now live inside each request */
+  /* the account row */
   const me = document.querySelector(".bz-side__me");
   const avatar = Object.assign(document.createElement("span"), { className: "bz-initials" });
   avatar.setAttribute("aria-hidden", "true");
@@ -163,7 +164,6 @@ function fillApplicant(again) {
   me.querySelector("img").replaceWith(avatar);
   me.querySelector("strong").textContent = who.short;
   me.querySelector("strong + span").textContent = who.line;
-  document.querySelector('[data-nav="messages"]')?.closest("li").remove();
 
   /* the checklist: a photo added while applying is already done; work photos and
      a logo are for businesses, not nannies */

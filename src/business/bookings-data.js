@@ -15,8 +15,8 @@
  */
 const ACTIVE = [
   {
-    id: "kemi", state: "needs", title: "Fault finding, office", first: "Kemi", name: "Kemi Bello", short: "Kemi B.", initials: "KB",
-    she: "she", her: "her", area: "Lagos Island", address: "22 Broad Street, Lagos Island, Lagos", phone: "0812 604 3318",
+    id: "kemi", state: "needs", title: "Fault finding in an office", first: "Kemi", name: "Kemi Bello", short: "Kemi B.", initials: "KB",
+    she: "she", her: "her", area: "Lagos Island", address: "Flat 4B, 17 Marina View Road, Lagos Island, Lagos", phone: "0802 555 0143",
     when: "Tue 24 Nov, 10am", dates: "Tue 24 Nov, from 10am", startDay: "Tue 24 Nov", place: "office", startTime: "10am", amount: 10000, ref: "HB-2611-0422",
     confirmBy: "Sun 22 Nov, 4:10pm", at: 24,
   },
@@ -84,6 +84,29 @@ const CANCELLED = [
   { id: "x2", state: "cancelled", title: "Doorbell and intercom wiring", first: "Ada", name: "Ada Nwachukwu", short: "Ada N.", initials: "AN", she: "she", her: "her", area: "Yaba", when: "Mon 2 Nov", dates: "Mon 2 Nov", amount: 28000, ref: "HB-2611-0301", reason: "Not confirmed within 24 hours, so Ada was refunded in full.", at: -9 },
 ];
 
+/* J14-05a to 05e. refund: what went back to the customer (null = what you offered) */
+export const OUTCOMES = {
+  fixed: { hilora: false, refund: 0, pay: "Fri 27 Nov" },
+  agreed: { hilora: false, refund: null, pay: "Fri 27 Nov" },
+  kept: { hilora: true, refund: 0, pay: "Tue 1 Dec" },
+  partial: { hilora: true, refund: 25000, pay: "Tue 1 Dec" },
+  refunded: { hilora: true, refund: 185000, pay: null },
+};
+
+/* Funke's job at later stages, for the "Preview state" pickers. today: the day
+   that stage is seen on; chat and after: what was said around "done". */
+const DONE = {
+  markedAt: "Sat 21 Nov, 5:10pm", autoPay: "Mon 23 Nov, 5:10pm", markedTs: null, today: "Sat 21 Nov", paidAt: null,
+  chat: [{ mine: true, text: "All sockets and switches are fitted and tested. The test certificate is in your booking.", when: "Sat 21 Nov, 5:08pm" }],
+  after: [{ text: "Thank you! I’ll look around this evening.", when: "Sat 21 Nov, 5:22pm" }],
+};
+export const FUNKE = {
+  working: { state: "working", today: null, chat: null, after: null, markedAt: null, markedTs: null },
+  check: { state: "check", ...DONE },
+  late: { ...DONE, today: "Mon 23 Nov" },
+  paid: { state: "paid", ...DONE, today: "Sun 22 Nov", payout: "way", paidOn: "Sun 22 Nov", paidAt: "Sun 22 Nov, 9:05am" },
+};
+
 export const naira = (n) => "₦" + Number(n).toLocaleString("en-NG");
 
 const KEY = "hilora:bookings";
@@ -105,8 +128,12 @@ export function saveBooking(id, patch) {
   sessionStorage.setItem(KEY, JSON.stringify(changes));
 }
 
-/* "Tue 8 Dec, 12:40pm" */
-export function stamp(d = new Date()) {
+/* the time now, on the prototype's today (Fri 20 Nov 2026) */
+export function today(real = new Date()) {
+  return new Date(2026, 10, 20, real.getHours(), real.getMinutes());
+}
+/* "Fri 20 Nov, 12:40pm" */
+export function stamp(d = today()) {
   const h = d.getHours() % 12 || 12;
   return `${WEEK[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}, ${h}:${String(d.getMinutes()).padStart(2, "0")}${d.getHours() < 12 ? "am" : "pm"}`;
 }

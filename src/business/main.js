@@ -5,8 +5,7 @@
  *   join       J13-01 choose account type; P0-01 with ?as=professional
  *   apply      J13-02 to J13-05 the three-step application (apply.js)
  *   dashboard  J13-16a–e dashboard states (dashboard.js)
- *   requests   J13-06 quote requests, J13-07 your quote, J13-07b sent toast (requests.js)
- *   messages   J13-19 messages (messages.js)
+ *   requests   J13-06/07/19 requests and their chats, one page (requests.js, conversations.js)
  *   bookings   J13-08 your bookings (bookings.js)
  *   booking    J13-09 booking detail, J13-10 mark as done, J13-10b waiting,
  *              J14-04a–d problem reported and your response, J14-05a–e outcome (booking.js)
@@ -20,11 +19,12 @@
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/business.css";
+import "../styles/photo-viewer.css";
+import "../styles/business-requests.css";
 import { initApply } from "./apply.js";
 import { initDashboard } from "./dashboard.js";
 import { initSidebar } from "./sidebar.js";
 import { initRequests } from "./requests.js";
-import { initMessages } from "./messages.js";
 import { initBookings } from "./bookings.js";
 import { initBooking } from "./booking.js";
 import { initCheckout } from "./checkout.js";
@@ -45,7 +45,6 @@ if (page === "dashboard") initDashboard();
 if (document.querySelector(".bz-side")) initSidebar();
 if (page === "apply") initApply();
 if (page === "requests") initRequests();
-if (page === "messages") initMessages();
 if (page === "bookings") initBookings();
 if (page === "booking") initBooking();
 if (page === "checkout") initCheckout();

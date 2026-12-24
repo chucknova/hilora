@@ -2,10 +2,10 @@
  * YOUR BOOKINGS — Figma J13-08, J13-11 paywall, J13-12b subscribed.
  *
  * Three tabs. "Upcoming and active" holds the design's three bookings;
- * Completed and Cancelled are sample data (bookings-data.js). Confirm booking
+ * Completed and Cancelled are sample data (bookings-data.js). Accept booking
  * moves a booking on to "Do the work"; Decline cancels it, with Undo.
  *
- * Once the 3 free bookings are used (plan.js), Confirm opens the J13-11
+ * Once the 3 free bookings are used (plan.js), Accept opens the J13-11
  * paywall instead. It can't be dismissed: subscribe (checkout.html) or decline.
  * Checkout comes back with ?subscribed=<id> for the J13-12b receipt.
  * A lapsed plan (J13-13b) also needs the paywall; its wording then asks to
@@ -23,7 +23,7 @@ import { confetti } from "./confetti.js";
 
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PAGE = 10;
-const STEPS = ["Confirm", "Do the work", "Customer checks", "Paid"];
+const STEPS = ["Accept", "Do the work", "Customer checks", "Paid"];
 /* how far along each state is: index of the current step (-1 = none) */
 const NOW = { needs: 0, confirmed: 1, working: 1, check: 2, paid: 4, cancelled: -1, problem: 2, resolved: 4 };
 const EMPTY = {
@@ -49,9 +49,9 @@ export function initBookings() {
     const S = b.she.charAt(0).toUpperCase() + b.she.slice(1);
     switch (b.state) {
       case "needs":
-        return `${b.first} booked and paid. Confirm by ${b.confirmBy} or the booking is cancelled and ${b.she} gets a full refund.`;
+        return `${b.first} booked and paid. Accept by ${b.confirmBy} or the booking is cancelled and ${b.she} gets a full refund.`;
       case "confirmed":
-        return `Confirmed. You’re expected at ${b.first}’s${b.place ? ` ${b.place}` : ""} on ${b.startDay} at ${b.startTime}. ${cap(b.her)} address and phone are in the booking.`;
+        return `You’re expected at ${b.first}’s${b.place ? ` ${b.place}` : ""} on ${b.startDay} at ${b.startTime}. ${cap(b.her)} address and phone are in the booking.`;
       case "working":
         return `Day ${b.day} of ${b.days}. Send ${b.first} an update, then mark the job as done when you finish.`;
       case "check":
@@ -79,7 +79,7 @@ export function initBookings() {
     const pill = b.state === "needs" || (b.state === "problem" && !b.response) ? `<span class="bz-bk__pill"><img src="/assets/business/f3/i-dot.svg" width="7" height="7" alt="" />${b.state === "needs" ? "Needs you" : "Problem reported"}</span>`
       : b.state === "cancelled" || (b.state === "resolved" && refund >= b.amount) ? `<span class="bz-bk__pill bz-bk__pill--grey">${b.state === "cancelled" ? "Cancelled" : "Refunded"}</span>` : "";
     const actions = b.state === "needs"
-      ? `<button type="button" class="bz-bk__decline" data-decline="${b.id}">Decline</button><button type="button" class="bz-btn bz-btn--primary bz-bk__btn" data-confirm="${b.id}">Confirm booking</button>`
+      ? `<button type="button" class="bz-bk__decline" data-decline="${b.id}">Decline</button><button type="button" class="bz-btn bz-btn--primary bz-bk__btn" data-accept="${b.id}">Accept booking</button>`
       : `<a href="/business/booking.html?b=${b.id}" class="bz-btn bz-bk__btn bz-bk__btn--ghost">View booking<span class="sr-only">: ${esc(b.title)}</span></a>`;
     return `<li class="bz-bk${b.state === "cancelled" ? " is-cancelled" : ""}" data-id="${b.id}">
       <div class="bz-bk__top">
@@ -171,20 +171,20 @@ export function initBookings() {
   });
   document.addEventListener("click", (e) => { if (!sortMenu.hidden && !e.target.closest(".bz-sortwrap")) toggleMenu(false); });
 
-  /* ---------- confirm / decline ---------- */
+  /* ---------- accept / decline ---------- */
   const find = (id) => all.find((b) => b.id === id);
   function update(id, patch) {
     Object.assign(find(id), patch);
     saveBooking(id, patch);
   }
   listEl.addEventListener("click", (e) => {
-    const c = e.target.closest("[data-confirm]");
+    const c = e.target.closest("[data-accept]");
     const d = e.target.closest("[data-decline]");
-    if (c) confirm(c.dataset.confirm, c);
+    if (c) accept(c.dataset.accept, c);
     if (d) decline(d.dataset.decline);
   });
 
-  function confirm(id, btn) {
+  function accept(id, btn) {
     if (needsPlan()) return openPaywall(id);
     btn.classList.add("is-busy");
     setTimeout(() => {
@@ -194,7 +194,7 @@ export function initBookings() {
       card?.querySelector("a")?.focus();
       if (card && !reduce()) gsap.fromTo(card, { boxShadow: "0 0 0 3px rgba(36, 95, 63, 0.45)" }, { boxShadow: "0 0 0 0px rgba(36, 95, 63, 0)", duration: 1.2, ease: "power2.out", clearProps: "boxShadow" });
       const b = find(id);
-      toast({ title: "Booking confirmed", text: `${b.first} can see you’re coming on ${b.startDay} at ${b.startTime}.` });
+      toast({ title: "Booking accepted", text: `${b.first} can see you’re coming on ${b.startDay} at ${b.startTime}.` });
     }, reduce() ? 0 : 600);
   }
 
@@ -236,9 +236,9 @@ export function initBookings() {
     pwFor = id;
     const lapsed = planStatus() === "lapsed";
     paywall.querySelector(".bz-pw__used").textContent = lapsed ? "Plan lapsed" : pwCopy.used;
-    paywall.querySelector("#pw-title").innerHTML = lapsed ? "Renew to confirm <span data-pw-first></span>’s booking" : pwCopy.title;
+    paywall.querySelector("#pw-title").innerHTML = lapsed ? "Renew to accept <span data-pw-first></span>’s booking" : pwCopy.title;
     paywall.querySelector("#pw-text").textContent = lapsed ? "Your plan lapsed on 27 Dec, so new bookings are paused. Renew to accept them again." : pwCopy.text;
-    paywall.querySelector(".bz-pw__go").textContent = lapsed ? "Renew ₦10,000 & confirm booking" : pwCopy.go;
+    paywall.querySelector(".bz-pw__go").textContent = lapsed ? "Renew ₦10,000 & accept booking" : pwCopy.go;
     paywall.dataset.renew = lapsed ? "1" : "";
     paywall.querySelectorAll("[data-pw-first]").forEach((el) => (el.textContent = find(id).first));
     riseOpen(paywall);
@@ -308,7 +308,7 @@ export function initBookings() {
   } else if (params.has("renewed")) {
     const b = find(params.get("renewed"));
     history.replaceState(null, "", location.pathname);
-    if (b) toast({ title: "Plan renewed", text: `${b.first}’s booking is confirmed. Your plan renews on ${loadPlan().sub?.renews || "22 Jan"}.` });
+    if (b) toast({ title: "Plan renewed", text: `${b.first}’s booking is accepted. Your plan renews on ${loadPlan().sub?.renews || "22 Jan"}.` });
   } else if (params.get("paywall") && needsPlan() && find(params.get("paywall"))?.state === "needs") {
     openPaywall(params.get("paywall"));
   }

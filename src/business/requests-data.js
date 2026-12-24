@@ -50,7 +50,7 @@ export const BOOKED = {
   funke: { accepted: "Tue 17 Nov", talk: [
     { mine: true, text: "Hi Funke, thanks for booking. We’ll start on Thursday at 8am. Let us know if anything changes.", time: "Tue, 11:02am" },
     { text: "Great, thank you. See you on Thursday.", time: "Tue, 11:15am" },
-  ], photos: [REWIRE.site[1], REWIRE.site[5], REWIRE.site[3]] },
+  ] },
   segun: { day: "Mon 16 Nov", time: "1:50pm", text: "Our old board has no space left and we’re adding two ACs. Can you put in a bigger one?", quote: q(48000, "Mon 23 Nov", "1 day", "Price includes a 16-way board.", "2:35pm"), bookedDay: "Wed 18 Nov", bookedAt: "9:12am", unread: true, talk: [
     { day: "Today" },
     { text: "Good morning. Will the power be off all day on Monday? I’d like to tell the tenants.", time: "10:20am" },

@@ -6,13 +6,16 @@
  * bookings, have no frames, so they are sample data in the same style (the
  * user asked for gaps to be filled, 2026-12-08).
  *
- * state: needs (waiting for you to confirm) · confirmed · working ·
+ * state: needs (waiting for you to accept) · confirmed · working ·
  *        check (customer checking) · paid · cancelled ·
  *        problem (customer reported a problem; b.response once you reply) ·
  *        resolved (b.outcome: fixed · agreed · kept · partial · refunded)
- * Changes you make (confirm, decline, updates, mark as done) are kept in
+ * Changes you make (accept, decline, updates, mark as done) are kept in
  * sessionStorage so the list and the detail page agree.
+ * An update's photos are `shots` [{ src, alt }]; `photos` is how many there were.
  */
+import { REWIRE } from "../market/photos.js";
+
 const ACTIVE = [
   {
     id: "kemi", state: "needs", title: "Fault finding in an office", first: "Kemi", name: "Kemi Bello", short: "Kemi B.", initials: "KB",
@@ -24,7 +27,7 @@ const ACTIVE = [
     id: "funke", state: "working", title: "Full rewire of a 3-bedroom flat", first: "Funke", name: "Funke Adebayo", short: "Funke A.", initials: "FA",
     she: "she", her: "her", area: "Yaba", address: "14 Akinola Street, Yaba, Lagos", phone: "0803 441 2290",
     when: "Thu 19 to Sat 21 Nov", dates: "Thu 19 to Sat 21 Nov, from 8am", day: 2, days: 3, ends: "Sat 21 Nov", amount: 185000, ref: "HB-2611-0418", at: 19,
-    updates: [{ text: "First fix done in all three bedrooms and the kitchen. New board is mounted. Sockets and lights tomorrow.", when: "Today, 4:40pm", photos: 3 }],
+    updates: [{ text: "First fix done in all three bedrooms and the kitchen. New board is mounted. Sockets and lights tomorrow.", when: "Today, 4:40pm", photos: 3, shots: [REWIRE.site[1], REWIRE.site[5], REWIRE.site[3]] }],
     /* J14-04 / J14-05: what Funke reports once the job is marked as done */
     report: {
       at: "Mon 23 Nov, 10:05am", replyBy: "Wed 25 Nov, 5pm", reason: "The work isn’t done properly",
@@ -81,7 +84,7 @@ function completed() {
 
 const CANCELLED = [
   { id: "x1", state: "cancelled", title: "Install outdoor socket", first: "Musa", name: "Musa Ibrahim", short: "Musa I.", initials: "MI", she: "he", her: "his", area: "Ebute-Metta", when: "Fri 13 Nov", dates: "Fri 13 Nov", amount: 15000, ref: "HB-2611-0377", reason: "Musa cancelled before the job started. He was refunded in full.", at: -3 },
-  { id: "x2", state: "cancelled", title: "Doorbell and intercom wiring", first: "Ada", name: "Ada Nwachukwu", short: "Ada N.", initials: "AN", she: "she", her: "her", area: "Yaba", when: "Mon 2 Nov", dates: "Mon 2 Nov", amount: 28000, ref: "HB-2611-0301", reason: "Not confirmed within 24 hours, so Ada was refunded in full.", at: -9 },
+  { id: "x2", state: "cancelled", title: "Doorbell and intercom wiring", first: "Ada", name: "Ada Nwachukwu", short: "Ada N.", initials: "AN", she: "she", her: "her", area: "Yaba", when: "Mon 2 Nov", dates: "Mon 2 Nov", amount: 28000, ref: "HB-2611-0301", reason: "You didn’t accept in time, so Ada was refunded in full.", at: -9 },
 ];
 
 /* J14-05a to 05e. refund: what went back to the customer (null = what you offered) */
@@ -97,11 +100,12 @@ export const OUTCOMES = {
    that stage is seen on; chat and after: what was said around "done". */
 const DONE = {
   markedAt: "Sat 21 Nov, 5:10pm", autoPay: "Mon 23 Nov, 5:10pm", markedTs: null, today: "Sat 21 Nov", paidAt: null,
-  chat: [{ mine: true, text: "All sockets and switches are fitted and tested. The test certificate is in your booking.", when: "Sat 21 Nov, 5:08pm" }],
+  chat: null,
+  updates: [...ACTIVE.find((b) => b.id === "funke").updates, { text: "All sockets and switches fitted and tested. The test certificate is attached.", when: "Sat 21 Nov, 5:10pm", photos: 3, shots: REWIRE.final.slice(0, 3) }],
   after: [{ text: "Thank you! I’ll look around this evening.", when: "Sat 21 Nov, 5:22pm" }],
 };
 export const FUNKE = {
-  working: { state: "working", today: null, chat: null, after: null, markedAt: null, markedTs: null },
+  working: { state: "working", today: null, chat: null, updates: undefined, after: null, markedAt: null, markedTs: null },
   check: { state: "check", ...DONE },
   late: { ...DONE, today: "Mon 23 Nov" },
   paid: { state: "paid", ...DONE, today: "Sun 22 Nov", payout: "way", paidOn: "Sun 22 Nov", paidAt: "Sun 22 Nov, 9:05am" },
@@ -125,7 +129,13 @@ export function saveBooking(id, patch) {
     changes = JSON.parse(sessionStorage.getItem(KEY)) || {};
   } catch {}
   changes[id] = { ...(changes[id] || {}), ...patch };
-  sessionStorage.setItem(KEY, JSON.stringify(changes));
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(changes));
+  } catch {
+    /* too many photos for the browser to keep: save the rest without them */
+    changes[id].updates = changes[id].updates?.map(({ shots, ...u }) => u);
+    sessionStorage.setItem(KEY, JSON.stringify(changes));
+  }
 }
 
 /* the time now, on the prototype's today (Fri 20 Nov 2026) */

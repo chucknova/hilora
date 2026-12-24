@@ -145,9 +145,8 @@ function fromBooking(b, h) {
     else if (day === (b.today || TODAY)) day = "Today";
     happened.push({ day, ts, item: { time: time || "", ...item } });
   };
-  b.updates.forEach((u, i) => {
-    const real = i === 0 && talk.photos ? talk.photos : null;
-    add(u.when, { mine: true, text: u.text, photos: real || Array.from({ length: u.photos || 0 }, (_, k) => ({ alt: `Photo ${k + 1} from your update` })) }, u.ts);
+  b.updates.forEach((u) => {
+    add(u.when, { mine: true, text: u.text, photos: u.shots || Array.from({ length: u.photos || 0 }, (_, k) => ({ alt: `Photo ${k + 1} from your update` })) }, u.ts);
   });
   (b.chat || []).forEach((m) => add(m.when, m));
   if (has("check", "problem", "paid", "resolved") && (live || b.state === "paid")) {

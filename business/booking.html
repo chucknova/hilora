@@ -55,34 +55,34 @@
                   <li data-b-row="phone"><img src="/assets/business/f3/i-call.svg" width="17" height="17" alt="" /><span class="sr-only">Phone: </span><a data-b="phone"></a></li>
                   <li><img src="/assets/business/f3/i-cal.svg" width="17" height="17" alt="" /><span class="sr-only">When: </span><span data-b="dates"></span></li>
                 </ul>
-                <p class="bz-private"><img src="/assets/business/f3/i-lock.svg" width="16" height="16" alt="" /><span>Shared because <span data-b="first"></span> booked and paid. Keep these details private.</span></p>
+                <p class="bz-private"><img src="/assets/business/f3/i-lock.svg" width="16" height="16" alt="" /><span data-b="private"></span></p>
               </section>
 
-              <div class="bz-card bz-linkcard">
-                <div>
-                  <p class="bz-linkcard__title" data-b="payTitle"></p>
-                  <p class="bz-linkcard__text" data-b="payText"></p>
-                </div>
+              <a href="/business/payouts.html" class="bz-card bz-linkcard">
+                <span>
+                  <span class="bz-linkcard__title" data-b="payTitle"></span>
+                  <span class="bz-linkcard__text" data-b="payText"></span>
+                </span>
                 <img src="/assets/business/f3/i-chev.svg" width="22" height="22" alt="" />
-              </div>
-              <div class="bz-card bz-linkcard">
-                <div>
-                  <p class="bz-linkcard__title">Need help with something?</p>
-                  <p class="bz-linkcard__text">Cancel the booking or contact Hilora</p>
-                </div>
+              </a>
+              <button type="button" class="bz-card bz-linkcard" aria-haspopup="dialog" data-open-help>
+                <span>
+                  <span class="bz-linkcard__title">Need help with something?</span>
+                  <span class="bz-linkcard__text" data-b="helpText">Cancel the booking or contact Hilora</span>
+                </span>
                 <img src="/assets/business/f3/i-chev.svg" width="22" height="22" alt="" />
-              </div>
+              </button>
             </div>
 
             <!-- right column -->
             <div class="bz-bd__side">
-              <!-- needs confirmation (no frame; filled in) -->
-              <section class="bz-card bz-side-card" data-b-card="confirm" hidden aria-labelledby="confirm-title">
-                <h2 class="bz-card__title bz-card__title--lg" id="confirm-title">Confirm this booking</h2>
-                <p class="bz-side-card__text" data-b="confirmText"></p>
+              <!-- needs you to accept (no frame; filled in) -->
+              <section class="bz-card bz-side-card" data-b-card="accept" hidden aria-labelledby="accept-title">
+                <h2 class="bz-card__title bz-card__title--lg" id="accept-title">Accept this booking</h2>
+                <p class="bz-side-card__text" data-b="acceptText"></p>
                 <div class="bz-side-card__actions">
                   <button type="button" class="bz-btn bz-btn--danger" data-decline>Decline</button>
-                  <button type="button" class="bz-btn bz-btn--primary" data-confirm>Confirm booking</button>
+                  <button type="button" class="bz-btn bz-btn--primary" data-accept>Accept booking</button>
                 </div>
               </section>
 
@@ -138,7 +138,7 @@
               </section>
 
               <!-- J13-09 finished the work? -->
-              <!-- filled in: a confirmed booking moves to "working" once you start -->
+              <!-- filled in: an accepted booking moves to "working" once you start -->
               <section class="bz-card bz-side-card" data-b-card="start" hidden aria-labelledby="start-title">
                 <h2 class="bz-card__title bz-card__title--lg" id="start-title">Ready to start?</h2>
                 <p class="bz-side-card__text">When you arrive and begin, start the job here so <span data-b="first"></span> can follow the work from <span data-b="her"></span> booking.</p>
@@ -296,6 +296,29 @@
           <button type="submit" class="bz-btn bz-btn--primary bz-btn--done">Mark as done</button>
         </footer>
       </form>
+    </dialog>
+
+    <!-- need help / cancel the booking (no frame; filled in) -->
+    <dialog class="bz-quote bz-done bz-help" id="help-dialog" aria-labelledby="help-title">
+      <header class="bz-quote__head">
+        <h2 id="help-title" tabindex="-1" data-help-title>Need help with this booking?</h2>
+        <button type="button" class="bz-quote__close" aria-label="Close" data-help-close><img src="/assets/business/f3/i-cancel.svg" width="24" height="24" alt="" /></button>
+      </header>
+      <ul class="bz-help__rows" role="list" data-help-step="menu">
+        <li data-help-chat><a href="/business/requests.html?job=funke" data-chat><span><strong>Message <span data-b="first"></span></strong><span>If plans change, tell <span data-b="him"></span> first</span></span><img src="/assets/business/f3/i-chev.svg" width="22" height="22" alt="" /></a></li>
+        <li><a href="/business/requests.html?job=support"><span><strong>Contact Hilora</strong><span>Help with a job or payment</span></span><img src="/assets/business/f3/i-chev.svg" width="22" height="22" alt="" /></a></li>
+        <li data-help-cancel><button type="button" data-cancel-ask><span><strong>Cancel the booking</strong><span><span data-b="first"></span> gets a full refund</span></span><img src="/assets/business/f3/i-chev.svg" width="22" height="22" alt="" /></button></li>
+      </ul>
+      <div data-help-step="cancel" hidden>
+        <div class="bz-quote__body">
+          <p class="bz-help__text"><strong data-b="cancelBack"></strong> You won’t be paid for this job.</p>
+          <p class="bz-help__text">3 cancellations in 90 days pauses your profile. This would be your first.</p>
+        </div>
+        <footer class="bz-quote__foot">
+          <button type="button" class="bz-btn bz-btn--ghost bz-btn--notyet" data-help-close>Keep booking</button>
+          <button type="button" class="bz-btn bz-btn--danger" data-cancel-go>Cancel booking</button>
+        </footer>
+      </div>
     </dialog>
 
     <div class="bz-toast" role="status" aria-live="polite" hidden>

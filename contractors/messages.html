@@ -9,44 +9,28 @@
     <!-- @include partials/market-header-user.html -->
 
     <main class="ms-page">
-      <!-- ============ J12-07 MESSAGES ============ -->
-      <div class="ms">
-        <aside class="ms__list" aria-label="Conversations">
-          <h1 class="ms__title">Messages</h1>
-          <label class="ms-search">
-            <span class="sr-only">Search messages</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
-            <input type="search" placeholder="Search messages" autocomplete="off" />
-          </label>
-          <ul class="ms-threads" role="list"></ul>
-          <p class="ms-threads__empty" hidden>No conversations match.</p>
-        </aside>
-
-        <section class="ms__chat" aria-labelledby="ms-chat-name">
-          <header class="ms-head">
-            <img class="ms-head__photo" src="" width="44" height="44" alt="" />
-            <div class="ms-head__copy">
-              <h2 class="ms-head__name" id="ms-chat-name"></h2>
-              <p class="ms-head__meta"></p>
-            </div>
-            <a href="#" class="ms-head__btn ms-head__view"></a>
-            <button type="button" class="ms-head__report">Report</button>
-          </header>
-          <p class="ms-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>Keep payments on Hilora. Money paid outside Hilora isn’t protected.</p>
-          <ol class="ms-log" aria-live="polite" aria-label="Conversation"></ol>
-
-          <div class="ms-blocked" role="alert" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 7.5v5.5M12 16.2v.3" /></svg>
-            <div><p class="ms-blocked__title"></p><p class="ms-blocked__text">Phone numbers, emails and links can’t be shared in messages. This keeps your payment protected. Edit your message and send again.</p></div>
+      <!-- ============ J12-07 MESSAGES, in the chat design of the contractor's Requests page
+           (6760:62714). The rows, cards and message box are drawn by src/market/messages.js -->
+      <div class="rq" data-ms>
+        <section class="rq-list" aria-label="Conversations">
+          <div class="rq-list__head" data-head>
+            <h1>Messages</h1>
+            <button type="button" class="rq-round" aria-label="Search your messages" data-search-open><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="M20 20l-5.4-5.4" /></svg></button>
           </div>
-
-          <form class="ms-compose" novalidate>
-            <label class="ms-attach"><input type="file" accept="image/*" multiple class="sr-only" aria-label="Add photos" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 7.5l-7.6 7.6a2 2 0 0 0 2.8 2.8l7.9-7.9a3.8 3.8 0 0 0-5.4-5.4l-8 8a5.6 5.6 0 0 0 7.9 7.9l6.4-6.4" /></svg></label>
-            <label class="sr-only" for="ms-input">Write a message</label>
-            <div class="ms-input"><textarea id="ms-input" rows="1" placeholder="Write a message" aria-describedby="ms-blocked-title"></textarea><div class="ms-input__mark" aria-hidden="true"></div></div>
-            <button type="submit" class="ms-send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-7-6 16-2.6-6.4z" /></svg></button>
+          <div class="rq-tabs" role="tablist" aria-label="Conversations" data-tabs>
+            <button type="button" class="rq-tab" role="tab" id="tab-booked" aria-controls="ms-panel" aria-selected="true" data-tab="booked">Booked<span class="rq-tab__n" data-count="booked" hidden></span></button>
+            <button type="button" class="rq-tab" role="tab" id="tab-quotes" aria-controls="ms-panel" aria-selected="false" data-tab="quotes">Quotes<span class="rq-tab__n" data-count="quotes" hidden></span></button>
+            <button type="button" class="rq-tab" role="tab" id="tab-closed" aria-controls="ms-panel" aria-selected="false" data-tab="closed">Closed<span class="rq-tab__n" data-count="closed" hidden></span></button>
+          </div>
+          <form class="rq-search" role="search" data-search hidden>
+            <label class="rq-search__box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="M20 20l-5.4-5.4" /></svg><span class="sr-only">Search your messages</span><input type="search" autocomplete="off" placeholder="Name, job or message" data-search-input /></label>
+            <button type="button" class="rq-link" data-search-close>Cancel</button>
           </form>
+          <p class="rq-found" role="status" data-found hidden></p>
+          <div class="rq-rows" id="ms-panel" role="tabpanel" aria-labelledby="tab-booked" data-panel><ul role="list" data-list></ul></div>
+          <div class="rq-support" data-support></div>
         </section>
+        <section class="rq-talk" aria-label="Conversation" data-talk></section>
       </div>
     </main>
 

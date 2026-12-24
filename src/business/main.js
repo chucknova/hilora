@@ -20,7 +20,7 @@ import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/business.css";
 import "../styles/photo-viewer.css";
-import "../styles/business-requests.css";
+import "../styles/chat.css";
 import { initApply } from "./apply.js";
 import { initDashboard } from "./dashboard.js";
 import { initSidebar } from "./sidebar.js";

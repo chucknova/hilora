@@ -20,6 +20,7 @@ import "../styles/header.css";
 import "../styles/footer.css";
 import "../styles/market.css";
 import "../styles/photo-viewer.css";
+import "../styles/chat.css";
 import { gsap } from "gsap";
 import { initHeader } from "../header.js";
 import { initResults } from "./results.js";

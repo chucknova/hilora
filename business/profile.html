@@ -5,7 +5,7 @@
     <title>Edit your profile · Hilora</title>
     <meta name="description" content="Change what customers see on your Hilora profile." />
   </head>
-  <!-- Figma GXTYqmOtOTaSpffO9wdeVC: J13-17 Edit profile (385:4214). Values come from profile-data.js. -->
+  <!-- Figma Hra6K: J13-17 Edit profile (6760:65687), J13-17a nothing uploaded (6820:4241). Values come from profile-data.js. -->
   <body data-page="profile" data-nav="profile" data-requests="3" data-free-used="2">
     <a href="#main" class="bz-skip">Skip to main content</a>
     <div class="bz-app">
@@ -25,6 +25,34 @@
 
         <div class="bz-main__body">
           <form class="bz-pf" novalidate>
+            <div class="bz-pf__field" data-part="photo">
+              <p class="bz-pf__label">Profile photo</p>
+              <div class="bz-pic bz-pic--photo" data-pic="photo">
+                <span class="bz-pic__view" data-pic-view></span>
+                <div class="bz-pic__side">
+                  <p class="bz-pf__hint" id="pf-photo-hint">A clear photo of your face. No logos.<span data-pic-types hidden> JPG or PNG, up to 5 MB.</span></p>
+                  <div class="bz-pic__acts">
+                    <label class="bz-pic__btn"><input type="file" accept="image/jpeg,image/png" class="bz-sr" aria-describedby="pf-photo-hint pf-photo-err" /><span data-pic-do>Change photo</span></label>
+                    <button type="button" class="bz-pic__remove" data-pic-remove>Remove<span class="bz-sr"> photo</span></button>
+                  </div>
+                  <p class="bz-pf__err" id="pf-photo-err" role="alert" hidden></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bz-pf__two">
+              <div class="bz-pf__field">
+                <label class="bz-pf__label" for="pf-name">Full name</label>
+                <input class="bz-pf__input" id="pf-name" name="name" autocomplete="off" maxlength="60" aria-describedby="pf-name-hint" />
+                <p class="bz-pf__hint" id="pf-name-hint"></p>
+              </div>
+              <div class="bz-pf__field">
+                <label class="bz-pf__label" for="pf-phone">Phone number</label>
+                <input class="bz-pf__input" id="pf-phone" name="phone" type="tel" autocomplete="off" maxlength="20" aria-describedby="pf-phone-hint" />
+                <p class="bz-pf__hint" id="pf-phone-hint" data-hint="Customers see this only after you accept their booking.">Customers see this only after you accept their booking.</p>
+              </div>
+            </div>
+
             <div class="bz-pf__field">
               <label class="bz-pf__label" for="pf-title">Display title customers see</label>
               <input class="bz-pf__input" id="pf-title" name="title" autocomplete="off" maxlength="60" aria-describedby="pf-title-hint" />
@@ -36,25 +64,63 @@
               <textarea class="bz-pf__input bz-pf__input--area" id="pf-about" name="about" maxlength="600"></textarea>
             </div>
 
-            <div class="bz-pf__field bz-pf__field--photos">
+            <div class="bz-pf__field bz-pf__field--photos" data-part="work" data-biz-only>
               <p class="bz-pf__label" id="pf-photos-label">Photos of your work <span data-photo-count>(14)</span></p>
+              <p class="bz-pf__hint bz-pf__hint--photos" id="pf-work-hint">No business names, phone numbers or logos.</p>
               <ul class="bz-pf__photos" role="list" aria-labelledby="pf-photos-label" data-photos>
                 <li class="bz-pf__add">
                   <label>
-                    <input type="file" accept="image/*" multiple class="bz-sr" data-photo-input />
+                    <input type="file" accept="image/jpeg,image/png" multiple class="bz-sr" aria-describedby="pf-work-hint pf-work-err" data-photo-input />
                     <img src="/assets/business/f7/i-add-lg.svg" width="24" height="24" alt="" />
                     <span class="bz-sr">Add photos</span>
                   </label>
                 </li>
               </ul>
+              <p class="bz-pf__err" id="pf-work-err" role="alert" hidden></p>
+              <button type="button" class="bz-textlink" aria-expanded="false" data-photos-all hidden></button>
             </div>
 
-            <fieldset class="bz-pf__services">
+            <fieldset class="bz-pf__services" data-part="prices">
               <legend class="bz-pf__label">Services and guide prices</legend>
               <p class="bz-pf__hint bz-pf__hint--top" id="pf-services-hint">These show on your profile. Customers still get an exact quote for their job.</p>
               <ul class="bz-pf__rows" role="list" data-services></ul>
               <button type="button" class="bz-pf__addsvc" data-add-service><img src="/assets/business/f7/i-add.svg" width="18" height="18" alt="" /><span>Add a service</span></button>
             </fieldset>
+
+            <section class="bz-pf__brand" data-part="branding" aria-labelledby="pf-brand-title" data-biz-only>
+              <div>
+                <h2 class="bz-pf__h2" id="pf-brand-title">Your business branding</h2>
+                <p class="bz-pf__hint">Customers see these only after you accept their booking.</p>
+              </div>
+              <div class="bz-pf__field">
+                <p class="bz-pf__label">Logo</p>
+              <div class="bz-pic bz-pic--logo" data-pic="logo">
+                <span class="bz-pic__view" data-pic-view></span>
+                <div class="bz-pic__side">
+                  <p class="bz-pf__hint" id="pf-logo-hint">Square images work best. No phone numbers or links.<span data-pic-types hidden> JPG or PNG, up to 5 MB.</span></p>
+                  <div class="bz-pic__acts">
+                    <label class="bz-pic__btn"><input type="file" accept="image/jpeg,image/png" class="bz-sr" aria-describedby="pf-logo-hint pf-logo-err" /><span data-pic-do>Change logo</span></label>
+                    <button type="button" class="bz-pic__remove" data-pic-remove>Remove<span class="bz-sr"> logo</span></button>
+                  </div>
+                  <p class="bz-pf__err" id="pf-logo-err" role="alert" hidden></p>
+                </div>
+              </div>
+              </div>
+              <div class="bz-pf__field">
+                <p class="bz-pf__label">Cover photo</p>
+              <div class="bz-pic bz-pic--cover" data-pic="cover">
+                <span class="bz-pic__view" data-pic-view></span>
+                <div class="bz-pic__side">
+                  <p class="bz-pf__hint" id="pf-cover-hint">No phone numbers or links.<span data-pic-types hidden> JPG or PNG, up to 5 MB.</span></p>
+                  <div class="bz-pic__acts">
+                    <label class="bz-pic__btn"><input type="file" accept="image/jpeg,image/png" class="bz-sr" aria-describedby="pf-cover-hint pf-cover-err" /><span data-pic-do>Change cover photo</span></label>
+                    <button type="button" class="bz-pic__remove" data-pic-remove>Remove<span class="bz-sr"> cover photo</span></button>
+                  </div>
+                  <p class="bz-pf__err" id="pf-cover-err" role="alert" hidden></p>
+                </div>
+              </div>
+              </div>
+            </section>
 
             <div class="bz-pf__actions">
               <a href="/business/dashboard.html" class="bz-pfbtn" data-cancel>Cancel</a>

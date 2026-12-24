@@ -37,7 +37,11 @@ const ACTIVE = [
     /* J14-04 / J14-05: what Funke reports once the job is marked as done */
     report: {
       at: "Mon 23 Nov, 10:05am", replyBy: "Wed 25 Nov, 5pm", reason: "The work isn’t done properly",
-      text: "Two sockets in bedroom 2 don’t work and the board cover is loose.", photos: 2,
+      text: "Two sockets in bedroom 2 don’t work and the board cover is loose.",
+      shots: [
+        { src: "/assets/market/work/electrician-1576446470.webp", alt: "The new board with its cover off" },
+        { src: "/assets/market/work/electrician-1601462904.webp", alt: "Cables showing behind a socket in bedroom 2" },
+      ],
     },
   },
   {
@@ -110,11 +114,14 @@ const CANCELLED = [
 
 /* J14-05a to 05e. refund: what went back to the customer (null = what you offered) */
 export const OUTCOMES = {
-  fixed: { hilora: false, refund: 0, pay: "Fri 27 Nov" },
-  agreed: { hilora: false, refund: null, pay: "Fri 27 Nov" },
-  kept: { hilora: true, refund: 0, pay: "Tue 1 Dec" },
-  partial: { hilora: true, refund: 25000, pay: "Tue 1 Dec" },
-  refunded: { hilora: true, refund: 185000, pay: null },
+  fixed: { on: "Tue 24 Nov", hilora: false, refund: 0, pay: "Fri 27 Nov" },
+  agreed: { on: "Tue 24 Nov", hilora: false, refund: null, pay: "Fri 27 Nov" },
+  kept: { on: "Fri 27 Nov", hilora: true, refund: 0, pay: "Tue 1 Dec",
+    found: "Your photos from Sat 21 Nov show both sockets working and the board cover fixed in place. That matches the work Funke booked." },
+  partial: { on: "Fri 27 Nov", hilora: true, refund: 25000, pay: "Tue 1 Dec",
+    found: "Most of the rewire was done as agreed. The two sockets in bedroom 2 still needed rework, and ₦25,000 covers that." },
+  refunded: { on: "Fri 27 Nov", hilora: true, refund: 185000, pay: null,
+    found: "The photos don’t show the sockets working or the board cover fixed, so we couldn’t confirm the job was done as agreed." },
 };
 
 /* Funke's job at later stages, for the "Preview state" pickers. today: the day
@@ -131,6 +138,9 @@ export const FUNKE = {
   late: { ...DONE, today: "Mon 23 Nov" },
   paid: { state: "paid", ...DONE, today: "Sun 22 Nov", payout: "way", paidOn: "Sun 22 Nov", paidAt: "Sun 22 Nov, 9:05am" },
 };
+
+/** What went back to the customer once a problem was settled. */
+export const refundOf = (b) => OUTCOMES[b.outcome].refund ?? b.response?.amount ?? 20000;
 
 export const naira = (n) => "₦" + Number(n).toLocaleString("en-NG");
 
@@ -155,6 +165,7 @@ export function saveBooking(id, patch) {
   } catch {
     /* too many photos for the browser to keep: save the rest without them */
     changes[id].updates = changes[id].updates?.map(({ shots, ...u }) => u);
+    if (changes[id].response) delete changes[id].response.shots;
     sessionStorage.setItem(KEY, JSON.stringify(changes));
   }
 }

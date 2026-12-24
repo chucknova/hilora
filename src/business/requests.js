@@ -125,7 +125,7 @@ export function initRequests() {
       return `<div class="rq-card rq-card--pad rq-card--done"><p>You’ll be paid</p><strong class="rq-big">${naira(b.amount)}</strong><p class="rq-soft">by ${esc(b.autoPay.split(",")[0])} at the latest</p><span class="rq-steps" aria-hidden="true"><i></i><i></i><i class="is-now"></i><i></i></span><p><b>${esc(b.first)} is checking the work</b></p></div>`;
     }
     return `<div class="rq-card rq-card--paid"><div class="rq-card__main"><span>You’ve been paid</span><strong class="rq-big">${naira(it.amount)}</strong><span class="rq-card__line">${esc(it.line)}</span></div>
-      <div class="rq-card__stub"><dl><div><dt>Going to</dt><dd>${it.account ? `${esc(it.account.short)} •••• ${esc(it.account.last4)}` : "Add an account"}</dd></div><div><dt>${it.when[0]}</dt><dd>${esc(it.when[1])}</dd></div></dl><a class="rq-cbtn" href="/business/payouts.html">View payout</a></div></div>`;
+      <div class="rq-card__stub"><dl><div><dt>Going to</dt><dd>${it.account ? `${esc(it.account.short)} •••• ${esc(it.account.last4)}` : "Add an account"}</dd></div><div><dt>${it.when[0]}</dt><dd>${esc(it.when[1])}</dd></div></dl><a class="rq-cbtn" href="/business/payouts.html?p=${b.id}">View payout</a></div></div>`;
   }
 
   function item(it, c, i) {

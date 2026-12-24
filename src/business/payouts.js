@@ -20,10 +20,10 @@
 import { gsap } from "gsap";
 import { fadeClose, riseOpen, slideClose, slideOpen } from "./dialogs.js";
 import { initToast } from "./toast.js";
-import { loadBookings } from "./bookings-data.js";
+import { loadBookings, OUTCOMES, refundOf } from "./bookings-data.js";
 import { savePlan, resetPlan } from "./plan.js";
 import { confirmFirst } from "../confirm.js";
-import { previewPicker } from "../market/preview.js";
+import { pickerTo, previewPicker } from "../market/preview.js";
 
 const KEY = "hilora:payouts";
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,7 +46,9 @@ const GTBANK = { bank: "Guaranty Trust Bank", short: "GTBank", last4: "6789", na
    active jobs. The frame's amounts were placeholder text. */
 const SINCE = { 30: new Date(2026, 9, 21), 90: new Date(2026, 7, 21), year: new Date(2026, 0, 1) }; // counted back from Fri 20 Nov 2026
 const earnings = (range = "30") => {
-  const all = loadBookings();
+  /* a problem that was settled pays out what's left after the refund */
+  const all = loadBookings().map((b) => (b.state === "resolved" && OUTCOMES[b.outcome].pay
+    ? { ...b, state: "paid", payout: "way", paidOn: OUTCOMES[b.outcome].on, amount: b.amount - refundOf(b) } : b));
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const day = (s) => new Date(2026, MON.indexOf(s.split(" ")[2]), Number(s.split(" ")[1]));
   const since = SINCE[range];
@@ -99,6 +101,12 @@ const FIRST = () => ({ state: "first", account: null, retrying: false });
 /** The payout account saved on the Payouts page this session (null if none). */
 export function payoutAccount() {
   return load().account;
+}
+
+/** The account someone new has added themselves; the sample one doesn't count. */
+export function firstAccount() {
+  const d = load();
+  return d.state === "first" ? d.account : null;
 }
 
 export function initPayouts() {
@@ -163,7 +171,7 @@ export function initPayouts() {
   function rows(list) {
     return list.map((p) => {
       const st = p.status === "failed" && data.retrying ? "retrying" : p.status;
-      return `<li class="bz-po__row">
+      return `<li class="bz-po__row" data-row="${p.id}">
             <span class="bz-avatar bz-po__avatar" aria-hidden="true">${p.initials}</span>
             <div class="bz-po__job"><p class="bz-po__job-title"><a href="/business/booking.html?b=${p.id}">${p.job}</a></p><p class="bz-po__job-meta">${p.when} · ${p.who}</p></div>
             <div class="bz-po__amt"><p>${naira(p.amount)}</p><p class="bz-po__status is-${st}"><span class="bz-po__dot bz-po__dot--sm is-${st === "retrying" ? "way" : st}" aria-hidden="true"></span>${STATUS[st]}</p></div>
@@ -177,14 +185,26 @@ export function initPayouts() {
   /* ---------- every payout, by month ---------- */
   const all = document.getElementById("po-all");
   const LONG = { Nov: "November", Oct: "October", Sep: "September", Aug: "August", Jul: "July", Jun: "June" };
-  $("recent").addEventListener("click", (e) => {
-    if (!e.target.closest("[data-all-open]")) return;
+  $("recent").addEventListener("click", (e) => e.target.closest("[data-all-open]") && openAll());
+  function openAll() {
     const months = {};
     earnings("year").recent.forEach((p) => (months[p.when.split(" ")[2]] ||= []).push(p));
     all.querySelector("[data-all]").innerHTML = Object.entries(months).map(([m, list]) => `<section class="bz-po-month"><h3>${LONG[m] || m} <span>${list.length} payout${list.length === 1 ? "" : "s"}</span></h3><ul class="bz-po__list" role="list">${rows(list)}</ul></section>`).join("");
     slideOpen(all);
     all.querySelector("h2").focus();
-  });
+  }
+  /* ?p=<booking>: "View payout" goes to that payout */
+  const picked = params.get("p");
+  if (picked && data.state === "filled") {
+    const find = (root) => root.querySelector(`[data-row="${CSS.escape(picked)}"]`);
+    let row = find($("recent"));
+    if (!row) { openAll(); row = find(all); }
+    if (row) {
+      row.classList.add("is-picked");
+      row.scrollIntoView({ block: "center" });
+      row.querySelector("a").focus({ preventScroll: true });
+    } else if (all.open) all.close();
+  }
   all.querySelector("[data-all-close]").addEventListener("click", () => slideClose(all));
   all.addEventListener("cancel", (e) => { e.preventDefault(); slideClose(all); });
   all.addEventListener("click", (e) => { if (e.target === all) slideClose(all); });
@@ -347,6 +367,7 @@ export function initPayouts() {
   /* ?add opens J13-14b straight away */
   if (params.has("add") && !data.account) openModal("add", $("acct-btn"));
   addPicker(data);
+  if (modal.open) pickerTo(modal);
 }
 
 const FRAMES = {

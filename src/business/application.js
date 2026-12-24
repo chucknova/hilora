@@ -77,6 +77,11 @@ export function whoApplied() {
   const care = !!SERVICES[trade]?.care;
   return {
     first, care, areas, trade,
+    name: fullName.trim(),
+    phone: d.fields.phone || "",
+    title: d.fields.title || "",
+    business: bizName || "",
+    services: d.chips?.services || [],
     short: last ? `${first} ${last[0].toUpperCase()}.` : first,
     initials: (first[0] + (last[0] || "")).toUpperCase(),
     line: care ? trade : bizName || trade,

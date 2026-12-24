@@ -14,7 +14,7 @@
         <!-- ============ TOP BAR ============ -->
         <header class="bz-top">
           <div>
-            <h1 class="bz-top__title"><span data-show="review live declined">Welcome, <span data-app="first">Adekunle</span></span><span data-show="active" hidden>Good afternoon, Adekunle</span></h1>
+            <h1 class="bz-top__title"><span data-show="review live declined">Welcome, <span data-app="first">Adekunle</span></span><span data-show="active" hidden>Good afternoon, <span data-greet>Adekunle</span></span></h1>
             <p class="bz-top__sub" data-show="review">Your profile isn’t live yet. We’re checking your application.</p>
             <p class="bz-top__sub" data-show="live" hidden>Your profile is live in <span data-app="where">Yaba, Surulere, Ebute-Metta and Lagos Island</span>.</p>
             <p class="bz-top__sub" data-show="declined" hidden>Your profile isn’t live yet. One thing needs fixing.</p>
@@ -110,31 +110,31 @@
                   <span class="bz-setup__dot" aria-hidden="true"></span>
                   <span class="bz-setup__text"><strong>Application submitted</strong><span>Done</span></span>
                 </li>
-                <li data-setup="photo"><a href="/business/profile.html" class="bz-setup__item is-next">
+                <li data-setup="photo"><a href="/business/profile.html#photo" class="bz-setup__item is-next">
                   <span class="bz-setup__dot" aria-hidden="true"></span>
                   <span class="bz-setup__text"><strong>Add a profile photo</strong><span>Helps customers recognise you</span></span>
                   <span class="bz-setup__time">1 min</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
                 </a></li>
-                <li data-setup="biz"><a href="/business/profile.html" class="bz-setup__item">
+                <li data-setup="work" data-biz><a href="/business/profile.html#work" class="bz-setup__item">
                   <span class="bz-setup__dot" aria-hidden="true"></span>
                   <span class="bz-setup__text"><strong>Add photos of your past work</strong><span>Show the quality of your work</span></span>
                   <span class="bz-setup__time">3 min</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
                 </a></li>
-                <li data-setup="biz"><a href="/business/profile.html" class="bz-setup__item">
+                <li data-setup="branding" data-biz><a href="/business/profile.html#branding" class="bz-setup__item">
                   <span class="bz-setup__dot" aria-hidden="true"></span>
                   <span class="bz-setup__text"><strong>Add your logo and cover photo</strong><span>Shown after you accept a booking</span></span>
                   <span class="bz-setup__time">2 min</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
                 </a></li>
-                <li><a href="/business/profile.html" class="bz-setup__item">
+                <li data-setup="prices"><a href="/business/profile.html#prices" class="bz-setup__item">
                   <span class="bz-setup__dot" aria-hidden="true"></span>
                   <span class="bz-setup__text"><strong>Set guide prices</strong><span>A starting price per service</span></span>
                   <span class="bz-setup__time">2 min</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
                 </a></li>
-                <li><a href="/business/payouts.html?add" class="bz-setup__item">
+                <li data-setup="payout"><a href="/business/payouts.html?state=first&amp;add" class="bz-setup__item">
                   <span class="bz-setup__dot" aria-hidden="true"></span>
                   <span class="bz-setup__text"><strong>Add your payout bank account</strong><span>So we can pay you when a job is done</span></span>
                   <span class="bz-setup__time">2 min</span>
@@ -179,32 +179,23 @@
 
             <section class="bz-card bz-seen" aria-labelledby="h-seen">
               <h2 class="bz-seen__title" id="h-seen">How customers see you</h2>
-              <div class="bz-seen__head">
-                <div class="bz-seen__photo">
-                  <img src="/assets/business/f7/photo-contractor.webp" width="88" height="88" alt="" />
-                  <img class="bz-seen__tick" src="/assets/market/i-verified-2.svg" width="31" height="31" alt="Verified" />
-                </div>
-                <div>
-                  <p class="bz-seen__name" data-profile-title>Licensed electrician, Yaba</p>
-                  <p class="bz-seen__role">Licensed Electrical Installer</p>
-                </div>
-                <p class="bz-seen__rating"><span class="bz-seen__stars" role="img" aria-label="Rated 4.9 out of 5" data-seen-stars></span><strong>4.9</strong><span>(38 reviews)</span></p>
-                <div class="bz-seen__biz">
-                  <img src="/assets/business/f7/i-lock.svg" width="14" height="14" alt="" />
-                  <div><span class="bz-seen__blur" aria-hidden="true"></span><p>Business details shown after booking</p></div>
-                </div>
+              <div class="bz-switch" role="group" aria-label="When customers look">
+                <button type="button" aria-pressed="true" data-seen="before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9V7A5 5 0 0 0 7 7v2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zM9 7a3 3 0 0 1 6 0v2H9z" /></svg>Before booking</button>
+                <button type="button" aria-pressed="false" data-seen="after"><svg class="is-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4 4 9-9.5" /></svg>After booking</button>
               </div>
-              <div class="bz-seen__body">
-                <ul class="bz-seen__badges" role="list">
-                  <li class="badge badge--verified"><img src="/assets/market/i-verified.svg" alt="" />Verified</li>
-                  <li class="badge badge--home"><img src="/assets/market/i-home.svg" alt="" />Home Visits</li>
-                  <li class="badge badge--demand"><img src="/assets/market/i-hot.svg" alt="" />In Demand</li>
-                </ul>
-                <dl class="bz-seen__facts">
-                  <div><dt><img src="/assets/market/i-location.svg" width="24" height="24" alt="" />Area:</dt><dd>Lagos · covers Lagos &amp; Ogun</dd></div>
-                  <div><dt><img src="/assets/market/i-group2-profile.svg" width="24" height="24" alt="" />Availability:</dt><dd>This week</dd></div>
-                  <div><dt><img src="/assets/market/i-group3-profile.svg" width="24" height="24" alt="" />Replies:</dt><dd>Within 4 hours</dd></div>
-                </dl>
+              <div class="bz-seen__card" data-seen-card>
+                <div class="bz-seen__cover"><img alt="" data-seen-cover /></div>
+                <span class="bz-initials bz-seen__face" data-seen-face></span>
+                <div class="bz-seen__info">
+                  <h3 class="bz-seen__name" data-seen-name></h3>
+                  <p class="bz-seen__role" data-seen-title></p>
+                  <p class="bz-seen__rating"><span class="bz-seen__stars" role="img" aria-label="Rated 4.9 out of 5" data-seen-stars></span><strong>4.9</strong><a href="/business/reviews.html">(38 reviews)</a></p>
+                  <ul class="bz-seen__biz" role="list" data-seen-biz>
+                    <li><span class="bz-seen__logo" aria-hidden="true"><img src="/assets/market/s-construction.svg" width="18" height="18" alt="" /><span data-seen-logo></span></span><strong data-seen-business></strong><img class="bz-seen__lock" src="/assets/business/f4/i-lock.svg" width="16" height="16" alt="" /></li>
+                    <li><span class="bz-seen__logo" aria-hidden="true"><img src="/assets/business/f3/i-call.svg" width="18" height="18" alt="" /></span><strong data-seen-phone></strong><img class="bz-seen__lock" src="/assets/business/f4/i-lock.svg" width="16" height="16" alt="" /></li>
+                  </ul>
+                  <p class="bz-seen__note" aria-live="polite" data-seen-note></p>
+                </div>
               </div>
             </section>
           </div>

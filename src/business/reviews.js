@@ -17,6 +17,7 @@ import { gsap } from "gsap";
 import { REVIEWS, TOTAL, AVERAGE } from "./reviews-data.js";
 import { initToast } from "./toast.js";
 import { riseOpen, fadeClose } from "./dialogs.js";
+import { pickerTo, previewPicker } from "../market/preview.js";
 
 const KEY = "hilora:reviews";
 const PER = 10;
@@ -35,7 +36,25 @@ function save(all) {
 const starsHTML = (n, size = 16, on = "i-star-gold", off = "i-star-off") =>
   Array.from({ length: 5 }, (_, i) => `<img src="/assets/business/f7/${i < n ? on : off}.svg" width="${size}" height="${size}" alt="" />`).join("");
 
+/* the frames, for the "Preview state" picker. The reply is the one in the frame:
+   a reviewer's sample, never filled in for a real contractor */
+const VIEWS = { list: "J13-18 · Ratings and reviews", reply: "J13-18a · Write a reply", posted: "J13-18b · Reply posted", report: "J13-18c · Report a review", reported: "J13-18d · Review reported", done: "Every review replied to" };
+const SAMPLE_REPLY = "Thanks, Femi. Sorry about the late start, traffic held me up. Glad the new board is working well.";
+function applyView() {
+  const params = new URLSearchParams(location.search);
+  const view = VIEWS[params.get("view")] ? params.get("view") : null;
+  if (!view) return null;
+  save({
+    posted: { "femi-r": { reply: SAMPLE_REPLY, reported: false } },
+    reported: { bola: { reply: "", reported: true } },
+    done: Object.fromEntries(REVIEWS.filter((r) => !r.reply).map((r) => [r.id, { reply: r.id === "femi-r" ? SAMPLE_REPLY : `Thank you for the feedback, ${r.who.split(",")[0]}.`, reported: false }])),
+  }[view] || {});
+  history.replaceState(null, "", location.pathname);
+  return view;
+}
+
 export function initReviews() {
+  const view = applyView();
   const saved = loadSaved();
   const reviews = REVIEWS.map((r) => ({ ...r, ...(saved[r.id] || {}) }));
   const byId = (id) => reviews.find((r) => r.id === id);
@@ -328,5 +347,17 @@ export function initReviews() {
   collect();
   updateCounts();
   render(false);
+  previewPicker([["Reviews", Object.entries(VIEWS)]], view || "list", (k) => (location.href = `${location.pathname}?view=${k}`), "bz-picker");
+  if (view === "reply") {
+    openComposer(byId("femi-r"));
+    const box = listEl.querySelector(".bz-rvc textarea");
+    box.value = SAMPLE_REPLY;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    box.scrollIntoView({ block: "center" });
+  }
+  if (view === "report") { openReport(byId("bola")); pickerTo(dialog); }
+  if (view === "posted") toast({ title: "Reply posted", text: "It now shows under Femi’s review." });
+  if (view === "reported") toast({ title: "Report sent", text: "We’ll let you know what we decide." });
+  if (view === "done") tabs[1].click();
   if (!reduce()) gsap.from([".bz-rv__summary", ...listEl.children], { autoAlpha: 0, y: 10, duration: 0.45, stagger: 0.04, ease: "power2.out", clearProps: "all" });
 }

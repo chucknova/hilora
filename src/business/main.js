@@ -31,7 +31,7 @@ import { initBooking } from "./booking.js";
 import { initCheckout } from "./checkout.js";
 import { initSubscription } from "./subscription.js";
 import { initPayouts } from "./payouts.js";
-import { initProfile } from "./profile.js";
+import { initProfile, pickProfile } from "./profile.js";
 import { initReviews } from "./reviews.js";
 
 const page = document.body.dataset.page;
@@ -43,6 +43,7 @@ if (page === "join") {
 }
 /* the dashboard picks its state first, which sets the sidebar's counts */
 if (page === "dashboard") initDashboard();
+if (page === "profile") pickProfile();
 if (document.querySelector(".bz-side")) initSidebar();
 if (page === "apply") initApply();
 if (page === "requests") initRequests();

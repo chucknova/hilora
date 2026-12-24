@@ -31,6 +31,14 @@ export function previewPicker(groups, now, onPick, look = "jb-picker") {
   return { set: (v) => (select.value = v) };
 }
 
+/** A pop-up blocks the page behind it, so the picker moves into it while it's open. */
+export function pickerTo(dialog) {
+  const box = document.querySelector(".bz-picker, .jb-picker");
+  if (!box) return;
+  dialog.append(box);
+  dialog.addEventListener("close", () => document.body.append(box), { once: true });
+}
+
 /** Every step a booking can be at, in order (job.js and job-other.js). */
 export const BOOKING_STEPS = [
   ["waiting", "Waiting for the contractor to accept"], ["booked", "Booked, starts soon"], ["working", "Work in progress"],

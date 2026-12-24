@@ -15,13 +15,14 @@
  */
 import { gsap } from "gsap";
 import { openPhotos } from "../market/viewer.js";
-import { loadBookings, saveBooking, naira, stamp, clock, today, OUTCOMES, FUNKE } from "./bookings-data.js";
+import { loadBookings, saveBooking, naira, stamp, clock, today, OUTCOMES, FUNKE, refundOf } from "./bookings-data.js";
 import { fadeClose, riseOpen, slideClose, slideOpen } from "./dialogs.js";
 import { initToast } from "./toast.js";
 import { countFree, needsPlan } from "./plan.js";
 import { askAccept, askDecline } from "./decisions.js";
 import { confirmFirst } from "../confirm.js";
 import { loadHandled } from "./requests-state.js";
+import { REWIRE } from "../market/photos.js";
 import { BOOKED } from "./requests-data.js";
 import { renderPlan } from "./sidebar.js";
 import { previewPicker } from "../market/preview.js";
@@ -63,7 +64,6 @@ export function initBooking() {
   let photos = []; // object URLs chosen for the next update (this page only)
   let lastShots = []; // the photos on show in "Your last update"
   const canCancel = () => ["confirmed", "working", "check"].includes(b.state);
-  let sentPhotoUrls = null;
 
   function patch(p) {
     Object.assign(b, p);
@@ -122,6 +122,8 @@ export function initBooking() {
     const [payTitle, payText] = payment();
     set("payTitle", payTitle);
     set("payText", payText);
+    const paidOut = b.state === "paid" || (b.state === "resolved" && OUTCOMES[b.outcome].pay);
+    document.querySelectorAll("[data-pay-link], [data-out-payout]").forEach((a) => (a.href = `/business/payouts.html${paidOut ? `?p=${b.id}` : ""}`));
 
     const cards = b.state === "problem" && b.response ? ["report", "sent"] : v.cards;
     CARDS.forEach((k) => (card(k).hidden = !cards.includes(k)));
@@ -169,7 +171,7 @@ export function initBooking() {
       const o = OUTCOMES[b.outcome];
       if (!o.pay) return ["No payout for this booking", `${naira(b.amount)} went back to ${b.first}`];
       const acct = payoutAccount();
-      return [`${naira(b.amount - refundOf())} on its way to you`, acct ? `Arrives by ${o.pay} · ${acct.short} •••• ${acct.last4}` : `Add a payout account to receive it by ${o.pay}`];
+      return [`${naira(b.amount - refundOf(b))} on its way to you`, acct ? `Arrives by ${o.pay} · ${acct.short} •••• ${acct.last4}` : `Add a payout account to receive it by ${o.pay}`];
     }
     if (b.state === "paid" && b.payout === "failed") return [`${naira(b.amount)} payout failed`, "The bank returned it. Check your account on Payouts and we’ll try again"];
     if (b.state === "paid" && b.payout === "way") return [`${naira(b.amount)} on its way to you`, `Sent to your bank on ${b.paidOn}, arrives within 2 working days`];
@@ -188,8 +190,7 @@ export function initBooking() {
     set("reportedAt", `Reported ${b.report.at}`);
     set("reportReason", b.report.reason);
     set("reportText", `“${b.report.text}”`);
-    $("[data-report-photos]").innerHTML = Array.from({ length: b.report.photos }, (_, i) =>
-      `<li><img src="/assets/business/f9/i-image.svg" width="22" height="22" alt="Photo ${i + 1} from ${b.first}" /></li>`).join("");
+    $("[data-report-photos]").innerHTML = shotTiles(b.report, 6);
   }
 
   /* ---------- response sent (filled in) ---------- */
@@ -205,21 +206,14 @@ export function initBooking() {
     set("sentMsg", r.msg);
     set("sentHeld", `${naira(b.amount)} stays on hold until this is resolved`);
     const ul = $("[data-sent-photos]");
-    const n = sentPhotoUrls ? sentPhotoUrls.length : r.photos || 0;
-    ul.hidden = n === 0;
-    ul.innerHTML = Array.from({ length: n }, (_, i) => sentPhotoUrls
-      ? `<li><img src="${sentPhotoUrls[i]}" alt="Your photo ${i + 1}" class="is-real" /></li>`
-      : `<li><img src="/assets/business/f9/i-image.svg" width="22" height="22" alt="Your photo ${i + 1}" /></li>`).join("");
+    ul.innerHTML = shotTiles(r, 6);
+    ul.hidden = !ul.children.length;
   }
 
   /* ---------- J14-05 outcome ---------- */
-  function refundOf() {
-    const o = OUTCOMES[b.outcome];
-    return o.refund ?? b.response?.amount ?? 20000;
-  }
   function renderOutcome() {
     const o = OUTCOMES[b.outcome];
-    const refund = refundOf();
+    const refund = refundOf(b);
     const tone = refund === 0 ? "green" : refund >= b.amount ? "red" : "grey";
     set("outTitle", o.hilora ? "Our decision" : "Outcome");
     set("outPill", tone === "green" ? "Paid in full" : tone === "red" ? "Fully refunded" : "Partly refunded");
@@ -281,6 +275,41 @@ export function initBooking() {
     const x = e.target.closest("[data-shot]");
     if (x) openPhotos(lastShots, Number(x.dataset.shot), $('[data-b="lastTitle"]').textContent);
   });
+
+  /* photos in the report, your response and the dispute details */
+  const shotsIn = (sel, list, title) => $(sel).addEventListener("click", (e) => {
+    const x = e.target.closest("[data-shot]");
+    if (x) openPhotos(list(), Number(x.dataset.shot), title());
+  });
+  shotsIn("[data-report-photos]", () => b.report.shots, () => `Photos from ${b.first}`);
+  shotsIn("[data-sent-photos]", () => b.response.shots, () => "Photos from your response");
+
+  /* ---------- J14-05c to 05e: how Hilora decided (no frame; filled in) ---------- */
+  const dispute = $("#dispute-dialog");
+  $("[data-out-dispute]").addEventListener("click", () => {
+    const o = OUTCOMES[b.outcome];
+    const back = refundOf(b);
+    const said = b.response || SAMPLE_DISAGREE;
+    const row = (label, value, cls = "") => `<div${cls}><dt>${label}</dt><dd>${value}</dd></div>`;
+    const part = (head, when, body, who, shots) => `<li class="bz-disp__item"><h3>${head}</h3><p class="bz-past__meta">${when}</p>${body}${shots?.length ? `<ul class="bz-photos-lg" role="list" data-who="${who}">${shotTiles({ shots }, 3)}</ul>` : ""}</li>`;
+    $("[data-dispute]").innerHTML = [
+      part(`${esc(b.first)}’s report`, b.report.at, `<p class="bz-rep__pill"><img src="/assets/business/f9/i-err.svg" width="15" height="15" alt="" />${esc(b.report.reason)}</p><p class="bz-past__text">“${esc(b.report.text)}”</p>`, "them", b.report.shots),
+      part("Your response", said.at, `<p class="bz-past__text">“${esc(said.msg)}”</p>`, "you", said.shots),
+      part("What we found", o.on, `<p class="bz-past__text">${esc(o.found)}</p>
+        <dl class="bz-out__sum">${row("Job amount", naira(b.amount))}${back ? row(`Refunded to ${esc(b.first)}`, MINUS + naira(back)) : ""}${row("Paid to you", naira(b.amount - back), ' class="bz-out__total"')}</dl>`),
+    ].join("");
+    dispute.shots = { them: b.report.shots, you: said.shots };
+    slideOpen(dispute);
+    $("#dispute-title").focus();
+    $("[data-dispute]").scrollTop = 0;
+  });
+  dispute.addEventListener("click", (e) => {
+    const x = e.target.closest("[data-shot]");
+    const who = x?.closest("[data-who]").dataset.who;
+    if (x) openPhotos(dispute.shots[who], Number(x.dataset.shot), who === "you" ? "Photos from your response" : `Photos from ${b.first}`);
+    else if (e.target === dispute || e.target.closest("[data-dispute-close]")) slideClose(dispute);
+  });
+  dispute.addEventListener("cancel", (e) => { if (e.target !== dispute) return; e.preventDefault(); slideClose(dispute); });
 
   const past = $("#past-dialog");
   $("[data-open-past]").addEventListener("click", () => {
@@ -569,12 +598,12 @@ export function initBooking() {
       yes: "Send to Hilora",
     }))) return;
     send.classList.add("is-busy");
+    const shots = kind === "refund" ? [] : (await keepPhotos(respPhotos)).map((p, i) => ({ ...p, alt: `Photo ${i + 1} from your response` }));
     setTimeout(() => {
       send.classList.remove("is-busy");
-      const response = { kind, msg, at: stamp(), photos: kind === "refund" ? 0 : respPhotos.length };
+      const response = { kind, msg, at: stamp(), photos: shots.length, shots };
       if (kind === "fix") Object.assign(response, { date: dateSel.value, time: timeSel.value });
       if (kind === "refund") response.amount = toNumber(amountIn.value);
-      sentPhotoUrls = response.photos ? [...respPhotos] : null;
       patch({ response });
       render();
       swapIn();
@@ -602,6 +631,18 @@ export function initBooking() {
   }
 
   render();
+  if (drafting && b.state === "problem" && !b.response) {
+    const d = DRAFTS[drafting];
+    const pick = resp.querySelector(`input[value="${d.kind}"]`);
+    pick.checked = true;
+    pick.dispatchEvent(new Event("change", { bubbles: true }));
+    if (d.date) [dateSel.value, timeSel.value] = [d.date, d.time];
+    if (d.amount) amountIn.value = d.amount.toLocaleString("en-NG");
+    msgIn.value = d.msg;
+    drawGet();
+    respPhotos.push(...(d.shots || []).map((p) => p.src));
+    drawThumbs(respPhotos, respList);
+  }
   addPicker(b);
 }
 
@@ -615,7 +656,14 @@ function notFound() {
 }
 
 /* ---------- preview picker: every step, for whichever booking is open ---------- */
-const SAMPLE_FIX = { kind: "fix", date: "Tue 24 Nov", time: "From 9am", msg: "Sorry about this. I’ll come back on Tuesday to fix the sockets and the board cover.", photos: 1, at: "Mon 23 Nov, 2:10pm" };
+const SAMPLE_FIX = { kind: "fix", date: "Tue 24 Nov", time: "From 9am", msg: "Sorry about this. I’ll come back on Tuesday to fix the sockets and the board cover.", shots: [REWIRE.final[4]], at: "Mon 23 Nov, 2:10pm" };
+const SAMPLE_REFUND = { kind: "refund", amount: 20000, msg: "Sorry the sockets weren’t right. I’d like to refund ₦20,000.", at: "Mon 23 Nov, 2:10pm" };
+const SAMPLE_DISAGREE = { kind: "disagree", msg: "Both sockets worked when I left on Sat 21 Nov. Photos attached.", shots: [REWIRE.final[3], REWIRE.final[0]], at: "Mon 23 Nov, 2:10pm" };
+const REPORTED = { ...FUNKE.late, state: "problem", response: null };
+/* the three responses being written (J14-04b to 04d): a reviewer's sample, never
+   filled in for a real contractor */
+const DRAFTS = { "fix-form": SAMPLE_FIX, "refund-form": SAMPLE_REFUND, "disagree-form": SAMPLE_DISAGREE };
+let drafting = null;
 const FRAMES = [
   ["needs", "Needs you to accept", { ...FUNKE.working, state: "needs", updates: [], confirmBy: "Wed 18 Nov, 11am" }],
   ["confirmed", "Booked, not started", { ...FUNKE.working, state: "confirmed", updates: [] }],
@@ -623,15 +671,18 @@ const FRAMES = [
   ["check", "J13-10b · Funke checking", FUNKE.check],
   ["paid", "Paid", FUNKE.paid],
   ["cancelled", "Cancelled", { ...FUNKE.working, state: "cancelled", reason: "You cancelled this booking, so Funke was refunded in full." }],
-  ["problem", "J14-04a · Problem reported", { ...FUNKE.late, state: "problem", response: null }],
+  ["problem", "J14-04a · Problem reported", REPORTED],
+  ["fix-form", "J14-04b · Come back and fix it", REPORTED],
+  ["refund-form", "J14-04c · Offer a partial refund", REPORTED],
+  ["disagree-form", "J14-04d · Disagree", REPORTED],
   ["fix-sent", "Return visit booked", { ...FUNKE.late, state: "problem", response: SAMPLE_FIX }],
-  ["refund-sent", "Refund offered", { ...FUNKE.late, state: "problem", response: { kind: "refund", amount: 20000, msg: "Sorry the sockets weren’t right. I’d like to refund ₦20,000.", photos: 0, at: "Mon 23 Nov, 2:10pm" } }],
-  ["disagree-sent", "With Hilora", { ...FUNKE.late, state: "problem", response: { kind: "disagree", msg: "Both sockets worked when I left on Sat 21 Nov. Photos attached.", photos: 1, at: "Mon 23 Nov, 2:10pm" } }],
-  ["fixed", "J14-05a · Fixed and confirmed", { ...FUNKE.late, state: "resolved", outcome: "fixed" }],
-  ["agreed", "J14-05b · Refund agreed", { ...FUNKE.late, state: "resolved", outcome: "agreed", response: { kind: "refund", amount: 20000 } }],
-  ["kept", "J14-05c · Hilora: paid in full", { ...FUNKE.late, state: "resolved", outcome: "kept" }],
-  ["partial", "J14-05d · Hilora: partly refunded", { ...FUNKE.late, state: "resolved", outcome: "partial" }],
-  ["refunded", "J14-05e · Hilora: refunded", { ...FUNKE.late, state: "resolved", outcome: "refunded" }],
+  ["refund-sent", "Refund offered", { ...FUNKE.late, state: "problem", response: SAMPLE_REFUND }],
+  ["disagree-sent", "With Hilora", { ...FUNKE.late, state: "problem", response: SAMPLE_DISAGREE }],
+  ["fixed", "J14-05a · Fixed and confirmed", { ...FUNKE.late, state: "resolved", outcome: "fixed", response: SAMPLE_FIX }],
+  ["agreed", "J14-05b · Refund agreed", { ...FUNKE.late, state: "resolved", outcome: "agreed", response: SAMPLE_REFUND }],
+  ["kept", "J14-05c · Hilora: paid in full", { ...FUNKE.late, state: "resolved", outcome: "kept", response: SAMPLE_DISAGREE }],
+  ["partial", "J14-05d · Hilora: partly refunded", { ...FUNKE.late, state: "resolved", outcome: "partial", response: SAMPLE_DISAGREE }],
+  ["refunded", "J14-05e · Hilora: refunded", { ...FUNKE.late, state: "resolved", outcome: "refunded", response: SAMPLE_DISAGREE }],
 ];
 const STEPS = 6; // the first ones are any booking's; the rest are Funke's problem and outcomes
 function stage(b, key) {
@@ -654,13 +705,14 @@ export function applyStateParam() {
   const b = loadBookings().find((x) => x.id === id);
   const patch = b && stage(b, params.get("state"));
   if (!patch) return;
+  drafting = DRAFTS[params.get("state")] ? params.get("state") : null;
   saveBooking(id, patch);
   params.delete("state");
   history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}`);
 }
 function addPicker(b) {
   const mine = b.id === "funke";
-  const at = FRAMES.find(([, , p]) => p.state === b.state
+  const at = drafting ? [drafting] : FRAMES.find(([, , p]) => p.state === b.state
     && (p.state !== "problem" || (p.response?.kind ?? null) === (b.response?.kind ?? null))
     && (p.state !== "resolved" || p.outcome === b.outcome));
   const list = (from, to) => FRAMES.slice(from, to).map(([k, name]) => [k, mine ? name : name.replace("Funke checking", "Customer checking").replace(/^J\d+-\w+ · /, "")]);

@@ -154,8 +154,8 @@ function fromBooking(b, h) {
     add(when, { card: "done", light: b.state !== "check", mine: true, on: when.split(", ")[0] }, b.markedTs || 0);
   }
   (b.after || []).forEach((m) => add(m.when, m));
-  if (has("problem", "resolved") && b.report) add(b.report.at, { text: `${b.report.reason}. ${b.report.text}` });
-  if (has("problem", "resolved") && b.response?.msg) add(b.response.at || `${TODAY}, `, { mine: true, text: b.response.msg });
+  if (has("problem", "resolved") && b.report) add(b.report.at, { text: `${b.report.reason}. ${b.report.text}`, photos: b.report.shots });
+  if (has("problem", "resolved") && b.response?.msg) add(b.response.at || `${TODAY}, `, { mine: true, text: b.response.msg, photos: b.response.shots || [] });
   said(b.id, h).forEach((m) => add(`Today, ${m.time}`, m, m.ts));
   if (b.today) happened.filter((x) => x.ts).forEach((x) => (x.day = "Today"));
   let day = [...items].reverse().find((i) => i.day)?.day;

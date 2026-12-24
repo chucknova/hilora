@@ -6,7 +6,7 @@
  *   16d  live + dialog    Dashboard · approved, first visit modal
  *   16c  declined         Dashboard · not approved
  *   16e  declined + dialog  Dashboard · not approved, first visit modal
- *   16   active        J13-16 Dashboard (GXTYq 385:4047): a working contractor with
+ *   16   active        J13-16 Dashboard (Hra6K 6760:65446, 16f with &after): a working contractor with
  *                      "Needs your attention" tasks and the "How customers see you" card
  *
  * Which state: ?state=review|live|declined → else the status the application
@@ -25,7 +25,8 @@ import { store } from "./store.js";
 import { softClose } from "./dialogs.js";
 import { decision, whoApplied } from "./application.js";
 import { previewPicker } from "../market/preview.js";
-import { loadProfile } from "./profile-data.js";
+import { loadProfile, nameInitials, setStage, shortName, initials } from "./profile-data.js";
+import { firstAccount } from "./payouts.js";
 import { confetti } from "./confetti.js";
 import { openRequests } from "./requests-state.js";
 import { loadBookings, naira } from "./bookings-data.js";
@@ -34,6 +35,7 @@ const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").match
 
 const FRAMES = [
   ["active", false, "J13-16 Dashboard"],
+  ["active", "after", "J13-16f Dashboard · customer view after booking"],
   ["review", false, "J13-16a Dashboard · review (empty)"],
   ["live", false, "J13-16b Dashboard · approved (empty)"],
   ["live", true, "J13-16d Dashboard · approved, first visit modal"],
@@ -54,6 +56,7 @@ export function initDashboard() {
   if (state === "active") Object.assign(document.body.dataset, { requests: "3", freeUsed: "2" });
   const first = asked ? params.has("first") : !!DIALOG[state] && store.get("hilora:biz-seen") !== state;
 
+  setStage(state === "active" ? "active" : "new");
   render(state);
   if (state === "active") fillPreview();
   else fillApplicant(!asked && !!store.getJSON("hilora:biz")?.again);
@@ -76,7 +79,7 @@ export function initDashboard() {
     });
   });
 
-  addPicker(state, first && !!DIALOG[state]);
+  addPicker(state, state === "active" && params.has("after") ? "after" : first && !!DIALOG[state]);
 }
 
 /* cards rise in one after another; the profile bar fills to its value */
@@ -135,11 +138,40 @@ function fillCounts() {
   document.querySelector("[data-tasks-none]").hidden = !!document.querySelector(".bz-task:not([hidden])");
 }
 
+/* "How customers see you": Before and After booking (J13-16, J13-16f). When it
+   switches, the blur clears and the cover photo fades in; nothing else moves. */
+function fillCard() {
+  const p = loadProfile("active");
+  const $ = (k) => document.querySelector(`[data-seen-${k}]`);
+  document.querySelector("[data-greet]").textContent = p.name.split(/\s+/)[0];
+  const face = $("face");
+  if (p.photo) face.replaceChildren(Object.assign(new Image(), { src: p.photo, alt: "" }));
+  else face.textContent = nameInitials(p.name);
+  $("name").textContent = shortName(p.name);
+  $("title").textContent = p.title;
+  $("business").textContent = p.business;
+  $("phone").textContent = p.phone;
+  if (p.logo) $("logo").replaceChildren(Object.assign(new Image(), { src: p.logo, alt: "" }));
+  else $("logo").textContent = initials(p.business);
+  if (p.cover) $("cover").src = p.cover;
+  else $("cover").remove();
+  const show = (when) => {
+    const after = when === "after";
+    $("card").classList.toggle("is-after", after);
+    document.querySelectorAll("[data-seen]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.seen === when));
+    /* what's blurred is not read out either */
+    document.querySelectorAll("[data-seen-biz] strong").forEach((el) => el.setAttribute("aria-hidden", !after));
+    $("note").textContent = after ? "Shown once you accept their booking." : "Your business name and phone stay hidden.";
+  };
+  document.querySelectorAll("[data-seen]").forEach((b) => b.addEventListener("click", () => show(b.dataset.seen)));
+  show(new URLSearchParams(location.search).has("after") ? "after" : "before");
+}
+
 function fillPreview() {
   fillCounts();
-  document.querySelector("[data-profile-title]").textContent = loadProfile().title;
+  fillCard();
   document.querySelector("[data-seen-stars]").innerHTML = Array.from({ length: 5 }, () =>
-    '<img src="/assets/business/f7/i-star-white.svg" width="16" height="16" alt="" />').join("");
+    '<img src="/assets/business/f7/i-star-gold.svg" width="18" height="18" alt="" />').join("");
   if (reduce()) return;
   gsap.from(".bz-task:not([hidden])", { autoAlpha: 0, x: -8, duration: 0.4, delay: 0.35, stagger: 0.07, ease: "power2.out", clearProps: "all" });
 }
@@ -148,34 +180,29 @@ function fillPreview() {
 function fillApplicant(again) {
   const who = whoApplied();
   const no = decision(who.trade);
+  const mine = loadProfile("new");
   const words = { first: who.first, where: who.where, checking: who.checking, by: again ? "Fri 27 Nov" : "Wed 25 Nov", areas: `${who.areas.length || 1} area${who.areas.length === 1 ? "" : "s"}`, problem: no.problem, message: no.message };
   document.querySelectorAll("[data-app]").forEach((el) => (el.textContent = words[el.dataset.app]));
   const face = (el) => {
-    el.textContent = who.photo ? "" : who.initials;
-    if (who.photo) el.append(Object.assign(new Image(), { src: who.photo, alt: "" }));
+    el.textContent = mine.photo ? "" : nameInitials(mine.name);
+    if (mine.photo) el.append(Object.assign(new Image(), { src: mine.photo, alt: "" }));
   };
   face(document.querySelector("[data-app-avatar]"));
 
-  /* the account row */
-  const me = document.querySelector(".bz-side__me");
-  const avatar = Object.assign(document.createElement("span"), { className: "bz-initials" });
-  avatar.setAttribute("aria-hidden", "true");
-  face(avatar);
-  me.querySelector("img").replaceWith(avatar);
-  me.querySelector("strong").textContent = who.short;
-  me.querySelector("strong + span").textContent = who.line;
-
-  /* the checklist: a photo added while applying is already done; work photos and
-     a logo are for businesses, not nannies */
-  if (who.care) document.querySelectorAll('[data-setup="biz"]').forEach((li) => li.remove());
-  if (who.photo) {
-    const item = document.querySelector('[data-setup="photo"] a');
+  /* the checklist ticks itself off from Edit profile and Payouts; photos of work
+     and a logo are for businesses, not nannies */
+  if (who.care) document.querySelectorAll("[data-biz]").forEach((li) => li.remove());
+  const ready = { photo: !!mine.photo, work: mine.work.length > 0, branding: !!(mine.logo && mine.cover), prices: mine.services.some((s) => s.price), payout: !!firstAccount() };
+  document.querySelectorAll("[data-setup]").forEach((li) => {
+    if (!ready[li.dataset.setup]) return;
+    const item = li.querySelector("a");
     item.classList.remove("is-next");
     item.classList.add("is-done");
     item.querySelector(".bz-setup__text span").textContent = "Done";
     item.querySelector(".bz-setup__time").remove();
-    document.querySelector("a.bz-setup__item:not(.is-done)")?.classList.add("is-next");
-  }
+    if (li.dataset.setup === "payout") item.href = "/business/payouts.html";
+  });
+  if (!document.querySelector(".is-next")) document.querySelector("a.bz-setup__item:not(.is-done)")?.classList.add("is-next");
   const all = [...document.querySelectorAll(".bz-setup__item")];
   const done = `${Math.round((all.filter((i) => i.classList.contains("is-done")).length / all.length) * 100)}%`;
   document.querySelector("[data-setup-percent]").textContent = done;
@@ -201,7 +228,8 @@ function addPicker(state, first) {
     const url = new URL(location.href);
     url.searchParams.set("state", s);
     url.searchParams.delete("first");
-    if (f) url.searchParams.set("first", "");
+    url.searchParams.delete("after");
+    if (f) url.searchParams.set(f === "after" ? "after" : "first", "");
     location.href = url;
   }, "bz-picker");
 }

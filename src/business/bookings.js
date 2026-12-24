@@ -22,7 +22,7 @@ import { fadeClose, riseOpen } from "./dialogs.js";
 import { countFree, loadPlan, planDates, savePlan, resetPlan, needsPlan, planStatus, setPlanState, settlePlan, subscribe, METHODS, FREE } from "./plan.js";
 import { askAccept, askDecline } from "./decisions.js";
 import { downloadReceipt, payments } from "./receipt.js";
-import { previewPicker } from "../market/preview.js";
+import { pickerTo, previewPicker } from "../market/preview.js";
 import { renderPlan } from "./sidebar.js";
 import { confetti } from "./confetti.js";
 
@@ -318,14 +318,6 @@ export function initBookings() {
   } else if (params.get("paywall") && needsPlan() && find(params.get("paywall"))?.state === "needs") {
     openPaywall(params.get("paywall"));
   }
-}
-
-/* a pop-up blocks the page behind it, so the preview picker moves into it */
-function pickerTo(dialog) {
-  const box = document.querySelector(".bz-picker");
-  if (!box) return;
-  dialog.append(box);
-  dialog.addEventListener("close", () => document.body.append(box), { once: true });
 }
 
 /* each frame: what to store, then where to go */

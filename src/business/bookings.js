@@ -3,13 +3,15 @@
  *
  * Three tabs. "Upcoming and active" holds the design's three bookings;
  * Completed and Cancelled are sample data (bookings-data.js). Accept booking
- * moves a booking on to "Do the work"; Decline cancels it, with Undo.
+ * moves a booking on to "Do the work"; Decline cancels it. Both ask first.
  *
  * Once the 3 free bookings are used (plan.js), Accept opens the J13-11
  * paywall instead. It can't be dismissed: subscribe (checkout.html) or decline.
  * Checkout comes back with ?subscribed=<id> for the J13-12b receipt.
  * A lapsed plan (J13-13b) also needs the paywall; its wording then asks to
  * renew (filled in) and checkout comes back with ?renewed=<id> and a toast.
+ * J13-11a to 11c: the first 3 are used up and jobs carry on; then December, when 1
+ * free booking comes back; then that one used too (plan.js `month`).
  * Links: ?free=3 uses up the free bookings, ?paywall=<id> opens the paywall.
  * A "Preview state" picker (dev server or ?preview) switches between frames.
  */
@@ -17,7 +19,10 @@ import { gsap } from "gsap";
 import { loadBookings, saveBooking, naira, tabOf, clock } from "./bookings-data.js";
 import { initToast } from "./toast.js";
 import { fadeClose, riseOpen } from "./dialogs.js";
-import { loadPlan, savePlan, resetPlan, needsPlan, planStatus, settlePlan, METHODS, FREE } from "./plan.js";
+import { countFree, loadPlan, planDates, savePlan, resetPlan, needsPlan, planStatus, setPlanState, settlePlan, subscribe, METHODS, FREE } from "./plan.js";
+import { askAccept, askDecline } from "./decisions.js";
+import { downloadReceipt, payments } from "./receipt.js";
+import { previewPicker } from "../market/preview.js";
 import { renderPlan } from "./sidebar.js";
 import { confetti } from "./confetti.js";
 
@@ -49,7 +54,7 @@ export function initBookings() {
     const S = b.she.charAt(0).toUpperCase() + b.she.slice(1);
     switch (b.state) {
       case "needs":
-        return `${b.first} booked and paid. Accept by ${b.confirmBy} or the booking is cancelled and ${b.she} gets a full refund.`;
+        return `${b.first} booked and paid. Accept by ${b.confirmBy} or the booking is cancelled and ${b.first} gets a full refund.`;
       case "confirmed":
         return `You’re expected at ${b.first}’s${b.place ? ` ${b.place}` : ""} on ${b.startDay} at ${b.startTime}. ${cap(b.her)} address and phone are in the booking.`;
       case "working":
@@ -181,14 +186,17 @@ export function initBookings() {
     const c = e.target.closest("[data-accept]");
     const d = e.target.closest("[data-decline]");
     if (c) accept(c.dataset.accept, c);
-    if (d) decline(d.dataset.decline);
+    if (d) askDecline(find(d.dataset.decline)).then((ok) => ok && decline(d.dataset.decline));
   });
 
-  function accept(id, btn) {
+  async function accept(id, btn) {
     if (needsPlan()) return openPaywall(id);
+    if (!(await askAccept(find(id)))) return;
     btn.classList.add("is-busy");
     setTimeout(() => {
       update(id, { state: "confirmed", acceptedAt: clock(), acceptedTs: Date.now() });
+      countFree(1);
+      renderPlan();
       render(false);
       const card = listEl.querySelector(`[data-id="${id}"]`);
       card?.querySelector("a")?.focus();
@@ -200,7 +208,6 @@ export function initBookings() {
 
   function decline(id) {
     const b = find(id);
-    const before = { state: b.state, reason: b.reason };
     const card = listEl.querySelector(`[data-id="${id}"]`);
     const nextId = card?.nextElementSibling?.dataset.id || card?.previousElementSibling?.dataset.id;
     update(id, { state: "cancelled", reason: `You declined, so ${b.first} was refunded in full.` });
@@ -215,10 +222,6 @@ export function initBookings() {
     toast({
       title: "Booking declined",
       text: `${b.first} has been refunded. You’ll find it under Cancelled.`,
-      undo: () => {
-        update(id, before);
-        render(false);
-      },
     });
   }
 
@@ -226,22 +229,21 @@ export function initBookings() {
   const paywall = document.getElementById("paywall");
   const pwForm = paywall.querySelector("[data-pw-form]");
   let pwFor = null;
-  const pwCopy = {
-    used: paywall.querySelector(".bz-pw__used").textContent,
-    title: paywall.querySelector("#pw-title").innerHTML,
-    text: paywall.querySelector("#pw-text").textContent,
-    go: paywall.querySelector(".bz-pw__go").textContent,
-  };
   function openPaywall(id) {
     pwFor = id;
     const lapsed = planStatus() === "lapsed";
-    paywall.querySelector(".bz-pw__used").textContent = lapsed ? "Plan lapsed" : pwCopy.used;
-    paywall.querySelector("#pw-title").innerHTML = lapsed ? "Renew to accept <span data-pw-first></span>’s booking" : pwCopy.title;
-    paywall.querySelector("#pw-text").textContent = lapsed ? "Your plan lapsed on 27 Dec, so new bookings are paused. Renew to accept them again." : pwCopy.text;
-    paywall.querySelector(".bz-pw__go").textContent = lapsed ? "Renew ₦10,000 & accept booking" : pwCopy.go;
+    const { of } = loadPlan();
+    const { first } = find(id);
+    const next = lapsed ? "1 January" : planDates().next;
+    const verb = lapsed ? "Renew" : "Subscribe";
+    paywall.querySelector(".bz-pw__used").textContent = lapsed ? "Plan lapsed" : `${of} of ${of} free booking${of === 1 ? "" : "s"} used`;
+    paywall.querySelector("#pw-title").textContent = `${verb} to accept ${first}’s booking`;
+    paywall.querySelector("#pw-text").textContent = `Your next free booking is on ${next}. ${verb} to accept ${first}’s booking now and take as many as you like.`;
+    paywall.querySelector(".bz-pw__go").textContent = `${verb} ₦10,000 & accept booking`;
     paywall.dataset.renew = lapsed ? "1" : "";
-    paywall.querySelectorAll("[data-pw-first]").forEach((el) => (el.textContent = find(id).first));
+    paywall.querySelectorAll("[data-pw-first]").forEach((el) => (el.textContent = first));
     riseOpen(paywall);
+    pickerTo(paywall);
     paywall.querySelector("#pw-title").focus();
   }
   /* no Esc and no backdrop close: the design says it can't be dismissed */
@@ -254,8 +256,9 @@ export function initBookings() {
       location.href = `/business/checkout.html?for=${pwFor}&method=${pwForm.pay.value}${paywall.dataset.renew ? "&renew=1" : ""}`;
     }, reduce() ? 0 : 450);
   });
-  paywall.querySelector("[data-pw-decline]").addEventListener("click", () => {
+  paywall.querySelector("[data-pw-decline]").addEventListener("click", async () => {
     const id = pwFor;
+    if (!(await askDecline(find(id)))) return;
     fadeClose(paywall, () => decline(id));
   });
 
@@ -277,8 +280,10 @@ export function initBookings() {
     set("receipt", sub.receipt);
     set("paying", m.paying);
     set("auto", m.renews);
+    receipt.querySelector("[data-rc-download]").onclick = () => downloadReceipt(payments(sub)[0], sub);
     receipt.querySelector("[data-rc-view]").href = `/business/booking.html?b=${b.id}`;
     riseOpen(receipt);
+    pickerTo(receipt);
     receipt.querySelector("#rc-title").focus();
     if (!reduce()) {
       gsap.fromTo(".bz-rc__check", { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, delay: 0.2, ease: "back.out(2)", clearProps: "all" });
@@ -302,6 +307,7 @@ export function initBookings() {
   if (params.get("free") === "3") savePlan({ freeUsed: FREE });
   render(false);
   renderPlan();
+  addPicker();
   if (params.has("subscribed")) {
     openReceipt(params.get("subscribed") || "kemi");
     history.replaceState(null, "", location.pathname);
@@ -312,31 +318,43 @@ export function initBookings() {
   } else if (params.get("paywall") && needsPlan() && find(params.get("paywall"))?.state === "needs") {
     openPaywall(params.get("paywall"));
   }
-  if (import.meta.env?.DEV || params.has("preview")) addPicker();
 }
 
-const FRAMES = [
-  ["J13-08 · 2 of 3 free used", ""],
-  ["J13-11 · Paywall", "?free=3&paywall=kemi"],
-  ["J13-12b · Subscribed", "?subscribed=kemi"],
-];
+/* a pop-up blocks the page behind it, so the preview picker moves into it */
+function pickerTo(dialog) {
+  const box = document.querySelector(".bz-picker");
+  if (!box) return;
+  dialog.append(box);
+  dialog.addEventListener("close", () => document.body.append(box), { once: true });
+}
+
+/* each frame: what to store, then where to go */
+const gone = (first) => ({ state: "cancelled", reason: `You declined, so ${first} was refunded in full.` });
+const paid = (on) => ({ state: "paid", payout: "paid", paidOn: on });
+const december = (month, freeUsed) => {
+  savePlan({ freeUsed, of: 1, month });
+  saveBooking("kemi", gone("Kemi"));
+  saveBooking("funke", paid("Mon 23 Nov"));
+  saveBooking("segun", paid("Wed 25 Nov"));
+};
+const FRAMES = {
+  list: ["J13-08 · 2 of 3 free used", () => ""],
+  paywall: ["J13-11 · Paywall", () => { savePlan({ freeUsed: FREE }); return "?paywall=kemi"; }],
+  open: ["J13-11a · Free used, jobs still open", () => { savePlan({ freeUsed: FREE }); saveBooking("kemi", gone("Kemi")); return ""; }],
+  monthly: ["J13-11b · December, free booking ready", () => { december("dec", 0); return ""; }],
+  "monthly-used": ["J13-11c · Paywall, monthly one used", () => { december("late", 1); saveBooking("tolu", paid("Fri 11 Dec")); return "?paywall=bola"; }],
+  subscribed: ["J13-12b · Subscribed", () => { savePlan({ freeUsed: FREE }); subscribe("card"); saveBooking("kemi", { state: "confirmed" }); return "?subscribed=kemi"; }],
+  lapsed: ["Paywall after the plan lapsed", () => { setPlanState("lapsed"); return "?paywall=kemi"; }],
+};
 function addPicker() {
-  const { sub, freeUsed } = loadPlan();
-  const current = sub ? 2 : freeUsed >= FREE ? 1 : 0;
-  const box = document.createElement("label");
-  box.className = "bz-picker";
-  box.innerHTML = `Preview state<select>${FRAMES.map(([name], i) => `<option value="${i}"${i === current ? " selected" : ""}>${name}</option>`).join("")}</select>`;
-  box.querySelector("select").addEventListener("change", (e) => {
-    const i = Number(e.target.value);
+  const { sub, freeUsed, of, month } = loadPlan();
+  const kemi = loadBookings().find((b) => b.id === "kemi").state === "needs";
+  const now = sub ? (sub.status === "lapsed" ? "lapsed" : "subscribed") : month === "dec" ? "monthly" : month ? "monthly-used" : freeUsed < of ? "list" : kemi ? "paywall" : "open";
+  previewPicker([["Your bookings", Object.entries(FRAMES).map(([k, [name]]) => [k, name])]], now, (k) => {
     resetPlan();
     sessionStorage.removeItem("hilora:bookings");
-    if (i === 2) {
-      savePlan({ freeUsed: FREE, sub: { method: "card", status: "new", paidOn: "20 Nov", renews: "20 Dec", renewsFull: "20 Dec 2026", receipt: "HL-SUB-2611-0921", amount: 10000, payments: 1, failedPayments: 0, last: "20 Nov" } });
-      saveBooking("kemi", { state: "confirmed" });
-    }
-    location.href = `${location.pathname}${FRAMES[i][1]}${FRAMES[i][1] ? "&" : "?"}preview`;
-  });
-  document.body.append(box);
+    location.href = location.pathname + FRAMES[k][1]();
+  }, "bz-picker");
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

@@ -12,16 +12,18 @@
  * and the toast says so.
  * Colours: the user asked for calmer earnings colours than the frame's
  * green/amber/navy/red, so the split is a navy scale with coral for Failed.
- * Parked: the "Last 30 days" range, "View all".
+ * "View all" lists every payout in a side drawer; each row opens its booking. The
+ * range changes the total and the split. Changing the account asks first.
  * Links: ?state=first|filled, &add opens the modal. A "Preview state" picker
  * (dev server or ?preview) switches between the frames.
  */
 import { gsap } from "gsap";
-import { fadeClose, riseOpen } from "./dialogs.js";
+import { fadeClose, riseOpen, slideClose, slideOpen } from "./dialogs.js";
 import { initToast } from "./toast.js";
 import { loadBookings } from "./bookings-data.js";
-import { renderPlan } from "./sidebar.js";
 import { savePlan, resetPlan } from "./plan.js";
+import { confirmFirst } from "../confirm.js";
+import { previewPicker } from "../market/preview.js";
 
 const KEY = "hilora:payouts";
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -42,12 +44,13 @@ const GTBANK = { bank: "Guaranty Trust Bank", short: "GTBank", last4: "6789", na
 /* J13-15, from the bookings (bookings-data.js) so both pages agree: the last
    30 days' completed jobs (paid, on its way, failed) plus the money held for
    active jobs. The frame's amounts were placeholder text. */
-const FILLED = (() => {
+const SINCE = { 30: new Date(2026, 9, 21), 90: new Date(2026, 7, 21), year: new Date(2026, 0, 1) }; // counted back from Fri 20 Nov 2026
+const earnings = (range = "30") => {
   const all = loadBookings();
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const day = (s) => new Date(2026, MON.indexOf(s.split(" ")[2]), Number(s.split(" ")[1]));
-  const since = new Date(2026, 9, 21); // 30 days before Fri 20 Nov 2026
-  const done = all.filter((b) => b.state === "paid" && day(b.paidOn) >= since).sort((a, b) => b.at - a.at);
+  const since = SINCE[range];
+  const done = all.filter((b) => b.state === "paid" && day(b.paidOn) >= since).sort((a, b) => day(b.paidOn) - day(a.paidOn));
   const held = all.filter((b) => ["needs", "confirmed", "working", "check", "problem"].includes(b.state));
   const group = (list) => ({ count: list.length, amount: list.reduce((n, b) => n + b.amount, 0) });
   const split = [
@@ -59,12 +62,13 @@ const FILLED = (() => {
   const total = split.reduce((n, s) => n + s.amount, 0);
   /* every part keeps enough width to be seen */
   split.forEach((s) => (s.weight = s.amount ? Math.max(s.amount, total * 0.1) : 0));
-  const recent = done.slice(0, 4).map((b) => ({
-    initials: b.initials, job: `${b.title}, ${b.area}`, when: b.paidOn, who: b.short, amount: b.amount, status: b.payout,
+  const recent = done.map((b) => ({
+    id: b.id, initials: b.initials, job: `${b.title}, ${b.area}`, when: b.paidOn, who: b.short, amount: b.amount, status: b.payout,
   }));
   const failed = done.find((b) => b.payout === "failed");
   return { total, split, recent, failed };
-})();
+};
+let FILLED = null; // worked out when the page opens
 const EMPTY_SPLIT = [
   { key: "paid", label: "Paid" },
   { key: "way", label: "On its way" },
@@ -105,6 +109,7 @@ export function initPayouts() {
     params.delete("state");
     history.replaceState(null, "", location.pathname + (params.toString() ? `?${params}` : ""));
   }
+  FILLED = earnings();
   let data = load();
   const toast = initToast();
   const $ = (k) => document.querySelector(`[data-po="${k}"]`);
@@ -152,21 +157,64 @@ export function initPayouts() {
       return;
     }
     recent.className = "bz-po__recent";
-    recent.innerHTML = `<div class="bz-po__recent-head"><h2 id="po-recent">Recent payouts</h2><button type="button" class="bz-po__all">View all</button></div>
-      <ul class="bz-po__list" role="list">${FILLED.recent
-        .map((p) => {
-          const st = p.status === "failed" && data.retrying ? "retrying" : p.status;
-          return `<li class="bz-po__row">
+    recent.innerHTML = `<div class="bz-po__recent-head"><h2 id="po-recent">Recent payouts</h2><button type="button" class="bz-po__all" aria-haspopup="dialog" data-all-open>View all</button></div>
+      <ul class="bz-po__list" role="list">${rows(FILLED.recent.slice(0, 4))}</ul>`;
+  }
+  function rows(list) {
+    return list.map((p) => {
+      const st = p.status === "failed" && data.retrying ? "retrying" : p.status;
+      return `<li class="bz-po__row">
             <span class="bz-avatar bz-po__avatar" aria-hidden="true">${p.initials}</span>
-            <div class="bz-po__job"><p class="bz-po__job-title">${p.job}</p><p class="bz-po__job-meta">${p.when} · ${p.who}</p></div>
+            <div class="bz-po__job"><p class="bz-po__job-title"><a href="/business/booking.html?b=${p.id}">${p.job}</a></p><p class="bz-po__job-meta">${p.when} · ${p.who}</p></div>
             <div class="bz-po__amt"><p>${naira(p.amount)}</p><p class="bz-po__status is-${st}"><span class="bz-po__dot bz-po__dot--sm is-${st === "retrying" ? "way" : st}" aria-hidden="true"></span>${STATUS[st]}</p></div>
           </li>`;
-        })
-        .join("")}</ul>`;
+    }).join("");
   }
   render();
   /* the earnings bar fills in once, left to right */
   if (data.state === "filled" && !reduce()) gsap.from(".bz-po__bar i", { scaleX: 0, duration: 0.6, delay: 0.15, stagger: 0.08, ease: "power2.out", clearProps: "transform" });
+
+  /* ---------- every payout, by month ---------- */
+  const all = document.getElementById("po-all");
+  const LONG = { Nov: "November", Oct: "October", Sep: "September", Aug: "August", Jul: "July", Jun: "June" };
+  $("recent").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-all-open]")) return;
+    const months = {};
+    earnings("year").recent.forEach((p) => (months[p.when.split(" ")[2]] ||= []).push(p));
+    all.querySelector("[data-all]").innerHTML = Object.entries(months).map(([m, list]) => `<section class="bz-po-month"><h3>${LONG[m] || m} <span>${list.length} payout${list.length === 1 ? "" : "s"}</span></h3><ul class="bz-po__list" role="list">${rows(list)}</ul></section>`).join("");
+    slideOpen(all);
+    all.querySelector("h2").focus();
+  });
+  all.querySelector("[data-all-close]").addEventListener("click", () => slideClose(all));
+  all.addEventListener("cancel", (e) => { e.preventDefault(); slideClose(all); });
+  all.addEventListener("click", (e) => { if (e.target === all) slideClose(all); });
+
+  /* ---------- the range ---------- */
+  const rangeBtn = document.querySelector("[data-range-btn]");
+  const rangeMenu = document.querySelector("[data-range-menu]");
+  const ranges = [...rangeMenu.querySelectorAll("[data-range]")];
+  const openRange = (on) => {
+    rangeMenu.hidden = !on;
+    rangeBtn.setAttribute("aria-expanded", on);
+    if (on) ranges.find((r) => r.getAttribute("aria-checked") === "true").focus();
+  };
+  rangeBtn.addEventListener("click", () => openRange(rangeMenu.hidden));
+  ranges.forEach((r) => r.addEventListener("click", () => {
+    ranges.forEach((x) => x.setAttribute("aria-checked", x === r));
+    document.querySelector("[data-range-label]").textContent = r.textContent;
+    FILLED = earnings(r.dataset.range);
+    openRange(false);
+    rangeBtn.focus();
+    render();
+    if (data.state === "filled" && !reduce()) gsap.from(".bz-po__bar i", { scaleX: 0, duration: 0.5, stagger: 0.05, ease: "power2.out", clearProps: "transform" });
+  }));
+  rangeMenu.addEventListener("keydown", (e) => {
+    const i = ranges.indexOf(document.activeElement);
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (step) { e.preventDefault(); ranges[(i + step + ranges.length) % ranges.length].focus(); }
+    if (e.key === "Escape") { openRange(false); rangeBtn.focus(); }
+  });
+  document.addEventListener("click", (e) => { if (!rangeMenu.hidden && !e.target.closest(".bz-sortwrap")) openRange(false); });
 
   /* ---------- J13-14b modal ---------- */
   const modal = document.getElementById("po-modal");
@@ -268,7 +316,13 @@ export function initPayouts() {
     if (badBank || badAcct) return (badBank ? bank : acct).focus();
     const saveBtn = form.querySelector(".bz-po-modal__save");
     saveBtn.classList.add("is-busy");
-    const finish = () => {
+    const finish = async () => {
+      const to = `${SHORT[bank.value] || bank.value} •••• ${acct.value.slice(-4)}`;
+      if (data.account && !(await confirmFirst({
+        title: `Send your payouts to ${to}?`,
+        text: `The account name is ${GTBANK.name}. Payouts stop going to ${data.account.short} •••• ${data.account.last4}.`,
+        yes: "Use this account",
+      }))) return saveBtn.classList.remove("is-busy");
       const hadFailed = data.state === "filled" && !data.retrying;
       const account = { bank: bank.value, short: SHORT[bank.value] || bank.value, last4: acct.value.slice(-4), name: GTBANK.name };
       data = save({ ...data, account, retrying: data.retrying || hadFailed });
@@ -292,26 +346,21 @@ export function initPayouts() {
 
   /* ?add opens J13-14b straight away */
   if (params.has("add") && !data.account) openModal("add", $("acct-btn"));
-  if (import.meta.env?.DEV || params.has("preview")) addPicker(data);
+  addPicker(data);
 }
 
-const FRAMES = [
-  ["J13-14 · First time", "?state=first", 0],
-  ["J13-14b · Add payout account", "?state=first&add", 0],
-  ["J13-15 · Payouts", "?state=filled", 2],
-];
+const FRAMES = {
+  first: ["J13-14 · First time", "?state=first", 0],
+  add: ["J13-14b · Add payout account", "?state=first&add", 0],
+  filled: ["J13-15 · Payouts", "?state=filled", 2],
+};
 function addPicker(data) {
-  const current = data.state === "first" ? 0 : 2;
-  const pick = document.createElement("label");
-  pick.className = "bz-picker";
-  pick.innerHTML = `Preview state<select>${FRAMES.map(([name], i) => `<option value="${i}"${i === current ? " selected" : ""}>${name}</option>`).join("")}</select>`;
-  pick.querySelector("select").addEventListener("change", (e) => {
-    const [, query, freeUsed] = FRAMES[Number(e.target.value)];
+  const now = data.state === "filled" ? "filled" : document.querySelector("#po-modal[open]") ? "add" : "first";
+  previewPicker([["Payouts", Object.entries(FRAMES).map(([k, [name]]) => [k, name])]], now, (k) => {
+    const [, query, freeUsed] = FRAMES[k];
     /* the frames' sidebars: 0 of 3 free used on first visit, 2 of 3 later */
     resetPlan();
     savePlan({ freeUsed });
-    renderPlan();
-    location.href = `${location.pathname}${query}&preview`;
-  });
-  document.body.append(pick);
+    location.href = location.pathname + query;
+  }, "bz-picker");
 }

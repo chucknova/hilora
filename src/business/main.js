@@ -21,6 +21,7 @@ import "../styles/base.css";
 import "../styles/business.css";
 import "../styles/photo-viewer.css";
 import "../styles/chat.css";
+import "../styles/confirm.css";
 import { initApply } from "./apply.js";
 import { initDashboard } from "./dashboard.js";
 import { initSidebar } from "./sidebar.js";

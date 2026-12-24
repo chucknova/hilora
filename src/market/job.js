@@ -29,7 +29,7 @@ import { gsap } from "gsap";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { states, payment } from "./job-states.js";
 import { byId } from "./contractors.js";
-import { paintContractor, paintExtra, paintFacts, openDecision, quote, setupCancel, setupPayment, setupReview } from "./parts.js";
+import { askPay, paintContractor, paintExtra, paintFacts, openDecision, quote, setupCancel, setupPayment, setupReview } from "./parts.js";
 import { photoRow } from "./viewer.js";
 import { initReport } from "./report.js";
 import { initOtherJob } from "./job-other.js";
@@ -196,7 +196,7 @@ export function initJob() {
     if (e.target.closest("[data-receipt]")) return openPayment();
     if (e.target.closest("[data-decision]"))
       return openDecision({ first: c.first, date: "Fri 27 Nov", back: "₦25,000", kept: m.rest, said: store.get("hilora:job-report") || "Two sockets in bedroom 2 don’t work and the board cover is loose.", found: `The photos show two sockets that need rework. ${c.first} didn’t come back to fix them, so we refunded the cost of that part. The rest of the job was tested and works.` });
-    if (e.target.closest("[data-confirm]")) go("done-review", `Thanks. ${c.first} has been paid.`);
+    if (e.target.closest("[data-confirm]")) askPay(c.first, c.price).then((ok) => ok && go("done-review", `Thanks. ${c.first} has been paid.`));
   });
 
   // the row under Payment: cancel while it's still allowed, otherwise help

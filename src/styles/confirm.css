@@ -1,0 +1,20 @@
+/* "Are you sure?" pop-up (src/confirm.js), on the customer and contractor sides */
+.cf { width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 28px; border: 0; border-radius: 16px; background: #fff; color: #0d0d5e; box-shadow: 0 24px 48px rgba(13, 13, 94, 0.18); overflow: auto; }
+.cf::backdrop { background: rgba(13, 13, 94, 0.55); }
+.cf__title { font-weight: 700; font-size: 22px; line-height: 1.3; text-wrap: balance; }
+.cf__text { margin-top: 8px; font-size: 16px; line-height: 1.5; color: #4a4e5a; }
+.cf__points { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 0; padding: 16px; border-radius: 12px; background: #f7f8fb; list-style: none; font-weight: 500; font-size: 15px; line-height: 1.45; }
+.cf__points li { display: flex; gap: 10px; }
+.cf__points li::before { content: ""; flex: none; width: 7px; height: 7px; margin-top: 7px; border-radius: 50%; background: #ff6b4a; }
+.cf__acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.cf__btn { min-height: 48px; padding: 12px 20px; border: 1px solid #c4cad6; border-radius: 10px; background: #fff; font: inherit; font-weight: 700; font-size: 16px; line-height: 1.25; color: #0d0d5e; cursor: pointer; transition: background-color 0.2s, border-color 0.2s; }
+.cf__btn:hover { border-color: #0d0d5e; }
+.cf__btn:focus-visible { outline: 2px solid #1f2579; outline-offset: 2px; }
+.cf__btn--go { border-color: #0d0d5e; background: #0d0d5e; color: #fff; }
+.cf__btn--go:hover { background: #1f2579; }
+.cf__btn--danger { border-color: #a51f3c; background: #a51f3c; color: #fff; }
+.cf__btn--danger:hover { border-color: #8a1730; background: #8a1730; }
+@media (max-width: 480px) {
+  .cf { padding: 24px 20px 20px; }
+  .cf__acts { flex-direction: column-reverse; }
+}

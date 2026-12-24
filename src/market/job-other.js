@@ -20,7 +20,7 @@ import { ONGOING, PAST } from "./jobs-data.js";
 import { byId, plural } from "./contractors.js";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { nextSteps } from "./job-states.js";
-import { checkActions, paintContractor, paintExtra, paintFacts, quote, reviewCard, openDecision, setupCancel, setupPayment, setupReview, shortName } from "./parts.js";
+import { askPay, checkActions, paintContractor, paintExtra, paintFacts, quote, reviewCard, openDecision, setupCancel, setupPayment, setupReview, shortName } from "./parts.js";
 import { photoRow } from "./viewer.js";
 import { WORK } from "./photos.js";
 import { sentRequests } from "./quote-request.js";
@@ -43,7 +43,7 @@ const HIDDEN = ["waiting", "cancelled", "not-confirmed"];
 export function savedOther() {
   try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; }
 }
-const amountOf = (job) => job.amount ?? Number(job.money.split(" ")[0].replace(/\D/g, ""));
+export const amountOf = (job) => job.amount ?? Number(job.money.split(" ")[0].replace(/\D/g, ""));
 /* the fee is kept if they had accepted by the time you cancelled */
 const feeKept = (job) => savedOther()[`${job.id}-kept`] ?? job.state !== "waiting";
 /** What cancelling gives back: the service fee too, until they accept. */
@@ -270,9 +270,12 @@ export function initOtherJob(id, params) {
     if (e.target.closest("[data-decision]"))
       return openDecision({ first, back, kept: rest, date: changed() ? "Fri 20 Nov" : "Tue 10 Nov", said: sentReport || "Two points in the back room were never finished.", found: `The photos show that part of the work wasn’t finished. ${first} didn’t come back to complete it, so we refunded the cost of that part.` });
     if (!e.target.closest("[data-confirm]")) return;
-    save("done-review");
-    render("done-review", true);
-    say(`Thanks. ${first} has been paid.`);
+    askPay(first, amountOf(job)).then((ok) => {
+      if (!ok) return;
+      save("done-review");
+      render("done-review", true);
+      say(`Thanks. ${first} has been paid.`);
+    });
   });
 
   /* the row under Payment: cancel while it's still allowed, otherwise help */

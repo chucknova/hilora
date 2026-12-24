@@ -48,7 +48,14 @@
             <section class="bz-po__earn" aria-labelledby="po-earn">
               <div class="bz-po__earn-head">
                 <h2 id="po-earn">Earnings</h2>
-                <button type="button" class="bz-po__range">Last 30 days <img src="/assets/business/f6/i-chev-down.svg" width="18" height="18" alt="" /></button>
+                <div class="bz-sortwrap">
+                <button type="button" class="bz-po__range" aria-haspopup="true" aria-expanded="false" aria-controls="po-ranges" data-range-btn><span data-range-label>Last 30 days</span> <img src="/assets/business/f6/i-chev-down.svg" width="18" height="18" alt="" /></button>
+                <ul class="bz-sortmenu bz-sortmenu--left" id="po-ranges" role="menu" aria-label="Show earnings for" hidden data-range-menu>
+                  <li role="none"><button type="button" role="menuitemradio" aria-checked="true" data-range="30">Last 30 days</button></li>
+                  <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-range="90">Last 3 months</button></li>
+                  <li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-range="year">This year</button></li>
+                </ul>
+                </div>
               </div>
               <p class="bz-po__total" data-po="total">₦0</p>
               <div class="bz-po__bar" data-po="bar" aria-hidden="true"></div>
@@ -114,6 +121,12 @@
           <button type="submit" class="bz-btn bz-btn--primary bz-po-modal__save">Save account</button>
         </footer>
       </form>
+    </dialog>
+
+    <!-- View all (no frame; filled in) -->
+    <dialog class="bz-drawer" id="po-all" aria-labelledby="po-all-title">
+      <header class="bz-drawer__head"><h2 id="po-all-title" tabindex="-1">All payouts</h2><button type="button" class="bz-quote__close" aria-label="Close" data-all-close><img src="/assets/business/f3/i-cancel.svg" width="24" height="24" alt="" /></button></header>
+      <div class="bz-drawer__body" data-all></div>
     </dialog>
 
     <div class="bz-toast" role="status" aria-live="polite" hidden>

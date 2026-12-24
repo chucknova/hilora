@@ -870,8 +870,6 @@ body[data-page] { font-family: var(--font-ui); color: var(--m-text); }
 .qcard__actions { display: flex; gap: 8px; margin-top: auto; }
 .qcard__book { flex: 1; display: grid; place-items: center; padding: 16px; border-radius: 8px; background: var(--navy-800); font-weight: 700; font-size: 16px; color: var(--neutral-0); transition: background-color 0.25s; }
 .qcard__book:hover { background: var(--navy-600); }
-.qcard__msg { display: grid; place-items: center; padding: 16px; border: 1px solid var(--m-border); border-radius: 8px; font-weight: 700; font-size: 16px; transition: border-color 0.2s; }
-.qcard__msg:hover { border-color: var(--navy-800); }
 
 /* waiting for a quote */
 .qcard.is-waiting { align-items: center; justify-content: center; gap: 10px; border: 1.5px dashed rgba(0, 0, 35, 0.5); background: #f7f8fb; text-align: center; }

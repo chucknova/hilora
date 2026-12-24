@@ -44,7 +44,7 @@ export function requestFor(id) {
 const NOTES = [
   (p) => `The price covers labour and my transport to you. I’ll confirm any materials before I buy them.`,
   (p) => `I’ve done this kind of job ${Math.max(6, Math.round(p.jobs / 4))} times. The price is fixed unless the job changes.`,
-  (p) => `I can bring everything I need. Send me a message if you’d like to change the time.`,
+  (p) => `I can bring everything I need. We can agree the exact time after you book.`,
 ];
 const TAKES = { electrician: "1 day", plumber: "3 hours", ac: "3 hours", painter: "2 days", carpenter: "2 days", generator: "2 hours", tiler: "3 days", mechanic: "Half a day", surveyor: "2 days", doctor: "1 hour", qhse: "1 day" };
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];

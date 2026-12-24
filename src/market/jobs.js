@@ -23,9 +23,9 @@
  */
 import { gsap } from "gsap";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
-import { otherJobs, savedOther } from "./job-other.js";
+import { amountOf, otherJobs, savedOther } from "./job-other.js";
 import { byId } from "./contractors.js";
-import { shortName } from "./parts.js";
+import { askCancelRequest, askPay, shortName } from "./parts.js";
 import { drop, requestFor } from "./requests.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -153,11 +153,14 @@ export function initJobs() {
       .to(li, { height: 0, paddingTop: 0, paddingBottom: 0, marginTop: -12, duration: 0.35, ease: "power2.inOut", onComplete: finish });
   }
 
-  document.querySelector(".mj").addEventListener("click", (e) => {
+  document.querySelector(".mj").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-act]");
     if (!b || b.disabled) return;
-    b.disabled = true;
     const id = b.closest(".mj-card").dataset.id;
+    const job = lists.ongoing.find((j) => j.id === id);
+    if (b.dataset.act === "confirm-done" && !(await askPay(byId(job.who).first, amountOf(job)))) return;
+    if (b.dataset.act === "cancel-request" && !(await askCancelRequest())) return;
+    b.disabled = true;
     if (b.dataset.act === "confirm-done") {
       try { sessionStorage.setItem("hilora:other-jobs", JSON.stringify({ ...savedOther(), [id]: "done-review" })); } catch {}
       retire(id, `Thanks. ${byId(lists.ongoing.find((j) => j.id === id).who).first} has been paid.`);

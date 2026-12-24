@@ -27,7 +27,7 @@ const quoteCard = (r, light) => ({ card: "quote", light, quote: r.quote, time: r
 
 /* "Tue 24 Nov, 10am" → parts for the calendar and the words */
 export function slot(b) {
-  const [, day, date, month] = b.when.match(/(\w{3}) (\d+) (\w{3})/) || [];
+  const [, day, date, month] = b.when.match(/(\w{3}) (\d+)(?: to \w{3} \d+)? (\w{3})/) || [];
   return { day, date, month, long: DAYS[day], time: b.startTime, label: `${day} ${date} ${month}` };
 }
 /* "Flat 4B, 17 Marina View Road" without the area and city */

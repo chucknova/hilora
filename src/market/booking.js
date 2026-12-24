@@ -28,6 +28,7 @@
  *
  * Reduced motion: same states, no movement or count-up.
  */
+import { askCancelRequest } from "./parts.js";
 import { gsap } from "gsap";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { againHref, bookedWith, drop, quoteOf, quotesIn, requestFor, saveQuotesIn } from "./requests.js";
@@ -75,7 +76,6 @@ export function initQuotes() {
     </div>
     <div class="qcard__actions">
       ${booked === id ? `<a class="qcard__book" href="/contractors/booking.html?job=${key}">View booking</a>` : booked || closed ? "" : `<a class="qcard__book" href="/contractors/checkout.html?q=${id}${key === "rewire" ? "" : `&job=${key}`}">Book and pay<span class="sr-only"> with ${q.name}</span></a>`}
-      ${closed ? "" : `<a class="qcard__msg" href="/contractors/messages.html?thread=${id}&job=${key}">Message<span class="sr-only"> ${q.name}</span></a>`}
     </div>`;
 
   function paintHead() {
@@ -164,7 +164,8 @@ export function initQuotes() {
   const act = document.querySelector(".qt__job-act");
   if (closed) act.innerHTML = `<a href="${againHref(job)}" class="jb-btn jb-btn--primary">Request again</a>`;
   else if (key !== "rewire" && !booked) act.innerHTML = `<button type="button" class="jb-btn jb-btn--soft">Cancel request</button>`;
-  act.querySelector("button")?.addEventListener("click", () => {
+  act.querySelector("button")?.addEventListener("click", async () => {
+    if (!(await askCancelRequest())) return;
     drop(key);
     location.href = "/contractors/jobs.html?tab=past";
   });

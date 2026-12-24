@@ -21,6 +21,7 @@ import { gsap } from "gsap";
 import { plural } from "./contractors.js";
 import { WORK } from "./photos.js";
 import { SERVICE_FEE, naira } from "./data.js";
+import { confirmFirst } from "../confirm.js";
 
 /** "Licensed electrician, Yaba" */
 export function roleLine(p) {
@@ -70,6 +71,20 @@ export function paintExtra({ left = "", html = "" }) {
   last.hidden = !html;
   (html ? last : document.querySelector(".jb-status")).append(facts);
 }
+
+/** Before the money goes: "Confirm job is done" on the booking page and in My jobs. */
+export const askPay = (first, amount) => confirmFirst({
+  title: `Pay ${first} ${naira(amount)}?`,
+  text: `Only confirm if the work is finished and you’re happy with it. We can’t take the money back once ${first} is paid.`,
+  yes: "Yes, the job is done",
+});
+
+/** Before a request is cancelled, on the quotes page and in My jobs. */
+export const askCancelRequest = () => confirmFirst({
+  title: "Cancel this request?",
+  text: "The contractors you asked will be told, and you’ll lose any quotes you’ve had. You can send a new request any time.",
+  yes: "Cancel request", no: "Keep request", danger: true,
+});
 
 export const checkActions = (first) => `<p class="jb-status__ask">If you’re happy, confirm and we’ll pay ${first}. If you don’t reply in time, we’ll pay them automatically.</p>
   <div class="jb-actions"><button type="button" class="jb-btn jb-btn--primary" data-confirm>Confirm job is done</button><button type="button" class="jb-btn jb-btn--soft" data-report>Report a problem</button></div>`;

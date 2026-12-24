@@ -33,13 +33,14 @@
             <p class="bz-sub__price" data-s="price"><strong>₦10,000</strong> per month</p>
             <p class="bz-sub__note" data-s="note"><span class="bz-sub__dot" aria-hidden="true"></span><span data-s="note-text">Renews automatically on 20 Dec</span></p>
             <ul class="bz-sub__incl" role="list">
-              <li><img src="/assets/business/f5/i-check.svg" width="16" height="16" alt="" />Unlimited quotes and bookings</li>
+              <li><img src="/assets/business/f5/i-check.svg" width="16" height="16" alt="" />Unlimited bookings</li>
               <li><img src="/assets/business/f5/i-check.svg" width="16" height="16" alt="" />Profile, badges and reviews live</li>
               <li><img src="/assets/business/f5/i-check.svg" width="16" height="16" alt="" />Paid safely when jobs are done</li>
             </ul>
             <div class="bz-sub__actions" data-s="actions" hidden>
               <a class="bz-btn bz-btn--primary bz-sub__pay" href="/business/checkout.html?renew=1" data-s="pay">Pay ₦10,000 now</a>
               <button type="button" class="bz-btn bz-btn--ghost bz-sub__manage" data-s="manage-btn">Manage</button>
+              <button type="button" class="bz-btn bz-btn--primary bz-sub__pay" data-s="keep" hidden>Keep my plan</button>
             </div>
           </section>
 
@@ -49,14 +50,49 @@
               <dl class="bz-sub__rows" data-s="details"></dl>
             </div>
             <div class="bz-sub__group" data-s="manage">
-              <h2 class="bz-sub__h">Manage plan</h2>
+              <h2 class="bz-sub__h" tabindex="-1" data-s="manage-title">Manage plan</h2>
               <dl class="bz-sub__rows" data-s="manage-rows"></dl>
             </div>
-            <p class="bz-sub__cancel" data-s="cancel">Need to cancel your plan? <button type="button" class="bz-sub__cancel-btn">Cancel plan</button></p>
+            <p class="bz-sub__cancel" data-s="cancel">Need to cancel your plan? <button type="button" class="bz-sub__cancel-btn" data-s="cancel-btn">Cancel plan</button></p>
           </section>
         </div>
       </main>
     </div>
+
+    <!-- Update payment method, Update receipts email, View billing history (no frames; filled in) -->
+    <dialog class="bz-po-modal" id="method-dialog" aria-labelledby="method-title">
+      <form class="bz-po-modal__form" data-method-form novalidate>
+        <header class="bz-po-modal__head"><h2 class="bz-po-modal__title" id="method-title" tabindex="-1">Update payment method</h2><button type="button" class="bz-po-modal__close" aria-label="Close" data-close><img src="/assets/business/f6/i-close.svg" width="24" height="24" alt="" /></button></header>
+        <div class="bz-po-modal__body">
+          <p class="bz-po-modal__current" data-method-now></p>
+          <fieldset class="bz-pw__pay" aria-describedby="method-err">
+            <legend class="bz-pw__label">How do you want to pay from now on?</legend>
+            <label class="bz-pw__opt"><input type="radio" name="method" value="card" /><span class="bz-pw__radio" aria-hidden="true"></span><span>A new card<small>Renews automatically. Paystack asks for the card details.</small></span></label>
+            <label class="bz-pw__opt"><input type="radio" name="method" value="transfer" /><span class="bz-pw__radio" aria-hidden="true"></span><span>Bank transfer<small>You pay each month. We’ll remind you 3 days before.</small></span></label>
+            <label class="bz-pw__opt"><input type="radio" name="method" value="ussd" /><span class="bz-pw__radio" aria-hidden="true"></span><span>USSD<small>You pay each month. We’ll remind you 3 days before.</small></span></label>
+          </fieldset>
+          <p class="bz-po-modal__err" id="method-err" role="alert" hidden>Choose how you want to pay.</p>
+        </div>
+        <footer class="bz-po-modal__foot"><button type="button" class="bz-btn bz-btn--ghost bz-po-modal__cancel" data-close>Cancel</button><button type="submit" class="bz-btn bz-btn--primary bz-po-modal__save">Continue</button></footer>
+      </form>
+    </dialog>
+    <dialog class="bz-po-modal" id="email-dialog" aria-labelledby="email-title">
+      <form class="bz-po-modal__form" data-email-form novalidate>
+        <header class="bz-po-modal__head"><h2 class="bz-po-modal__title" id="email-title" tabindex="-1">Update receipts email</h2><button type="button" class="bz-po-modal__close" aria-label="Close" data-close><img src="/assets/business/f6/i-close.svg" width="24" height="24" alt="" /></button></header>
+        <div class="bz-po-modal__body">
+          <p class="bz-po-modal__current">Receipts go to <strong data-email-now></strong> now.</p>
+          <div class="bz-po-modal__field">
+            <label class="bz-input bz-input--po"><span class="bz-input__label">New email</span><input type="email" name="email" autocomplete="off" required aria-describedby="email-err" /></label>
+            <p class="bz-po-modal__err" id="email-err" role="alert" hidden>Enter an email address, like name@business.ng.</p>
+          </div>
+        </div>
+        <footer class="bz-po-modal__foot"><button type="button" class="bz-btn bz-btn--ghost bz-po-modal__cancel" data-close>Cancel</button><button type="submit" class="bz-btn bz-btn--primary bz-po-modal__save">Save email</button></footer>
+      </form>
+    </dialog>
+    <dialog class="bz-po-modal" id="history-dialog" aria-labelledby="history-title">
+      <header class="bz-po-modal__head"><h2 class="bz-po-modal__title" id="history-title" tabindex="-1">Billing history</h2><button type="button" class="bz-po-modal__close" aria-label="Close" data-close><img src="/assets/business/f6/i-close.svg" width="24" height="24" alt="" /></button></header>
+      <ul class="bz-hist" role="list" data-history></ul>
+    </dialog>
 
     <div class="bz-toast" role="status" aria-live="polite" hidden>
       <img src="/assets/business/f2/i-done.svg" width="24" height="24" alt="" />

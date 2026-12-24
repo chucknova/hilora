@@ -127,16 +127,6 @@
                 <p class="bz-side-card__text" data-b="reason"></p>
               </section>
 
-              <!-- J13-09 your last update / J13-10b your final update -->
-              <section class="bz-card bz-side-card" data-b-card="last" hidden aria-labelledby="last-title">
-                <div class="bz-side-card__head">
-                  <h2 class="bz-card__title bz-card__title--lg" id="last-title" data-b="lastTitle">Your last update</h2>
-                  <p class="bz-side-card__aside" data-b="lastWhen"></p>
-                </div>
-                <p class="bz-side-card__text" data-b="lastText"></p>
-                <ul class="bz-photos-lg" role="list" data-last-photos></ul>
-              </section>
-
               <!-- J13-09 finished the work? -->
               <!-- filled in: an accepted booking moves to "working" once you start -->
               <section class="bz-card bz-side-card" data-b-card="start" hidden aria-labelledby="start-title">
@@ -149,6 +139,17 @@
                 <h2 class="bz-card__title bz-card__title--lg" id="finish-title">Finished the work?</h2>
                 <p class="bz-side-card__text">Mark the job as done and <span data-b="first"></span> will check it. You’re paid when <span data-b="she"></span> confirms, or automatically after 48 hours.</p>
                 <div><button type="button" class="bz-pillbtn bz-pillbtn--primary" data-open-done><img src="/assets/business/f3/i-done.svg" width="18" height="18" alt="" />Mark job as done</button></div>
+              </section>
+
+              <!-- J13-09 your last update / J13-10b your final update -->
+              <section class="bz-card bz-side-card" data-b-card="last" hidden aria-labelledby="last-title">
+                <div class="bz-side-card__head">
+                  <h2 class="bz-card__title bz-card__title--lg" id="last-title" data-b="lastTitle">Your last update</h2>
+                  <p class="bz-side-card__aside" data-b="lastWhen"></p>
+                </div>
+                <p class="bz-side-card__text" data-b="lastText"></p>
+                <ul class="bz-photos-lg" role="list" data-last-photos></ul>
+                <div data-past-row><button type="button" class="bz-textlink" aria-haspopup="dialog" data-open-past>See past updates</button></div>
               </section>
 
               <!-- J14-04a to 04d what the customer reported -->
@@ -296,6 +297,16 @@
           <button type="submit" class="bz-btn bz-btn--primary bz-btn--done">Mark as done</button>
         </footer>
       </form>
+    </dialog>
+
+    <!-- every update, newest first (no frame; asked for on 24 Dec) -->
+    <dialog class="bz-drawer" id="past-dialog" aria-labelledby="past-title">
+      <header class="bz-drawer__head">
+        <h2 id="past-title" tabindex="-1">Updates to <span data-b="first"></span></h2>
+        <button type="button" class="bz-quote__close" aria-label="Close" data-past-close><img src="/assets/business/f3/i-cancel.svg" width="24" height="24" alt="" /></button>
+      </header>
+      <ol class="bz-drawer__body bz-past" role="list" tabindex="0" aria-label="Updates, newest first" data-past></ol>
+      <footer class="bz-drawer__foot"><a href="/business/requests.html?job=funke" data-chat class="bz-btn bz-btn--primary">Open messages</a></footer>
     </dialog>
 
     <!-- need help / cancel the booking (no frame; filled in) -->

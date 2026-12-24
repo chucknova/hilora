@@ -1,6 +1,6 @@
 /**
  * Dialog opening and closing: dialogs rise in, and the X, secondary buttons
- * and Esc fade them down instead of cutting them off.
+ * and Esc fade them down instead of cutting them off. Side drawers slide.
  */
 import { gsap } from "gsap";
 
@@ -30,4 +30,19 @@ export function softClose(dialog) {
   const close = () => fadeClose(dialog);
   dialog.querySelectorAll('form[method="dialog"]').forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); close(); }));
   dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+}
+
+/** Slide a side drawer in from the right, and back out. */
+export function slideOpen(drawer) {
+  drawer.showModal();
+  if (!reduce()) gsap.fromTo(drawer, { x: "100%" }, { x: 0, duration: 0.4, ease: "power3.out", clearProps: "transform" });
+}
+export function slideClose(drawer, done) {
+  const finish = () => {
+    drawer.close();
+    gsap.set(drawer, { clearProps: "all" });
+    done?.();
+  };
+  if (reduce() || !drawer.open) return finish();
+  gsap.to(drawer, { x: "100%", duration: 0.26, ease: "power2.in", onComplete: finish });
 }

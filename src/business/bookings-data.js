@@ -15,6 +15,7 @@
  * An update's photos are `shots` [{ src, alt }]; `photos` is how many there were.
  */
 import { REWIRE } from "../market/photos.js";
+import { loadPlan } from "./plan.js";
 
 const ACTIVE = [
   {
@@ -27,7 +28,12 @@ const ACTIVE = [
     id: "funke", state: "working", title: "Full rewire of a 3-bedroom flat", first: "Funke", name: "Funke Adebayo", short: "Funke A.", initials: "FA",
     she: "she", her: "her", area: "Yaba", address: "14 Akinola Street, Yaba, Lagos", phone: "0803 441 2290",
     when: "Thu 19 to Sat 21 Nov", dates: "Thu 19 to Sat 21 Nov, from 8am", day: 2, days: 3, ends: "Sat 21 Nov", amount: 185000, ref: "HB-2611-0418", at: 19,
-    updates: [{ text: "First fix done in all three bedrooms and the kitchen. New board is mounted. Sockets and lights tomorrow.", when: "Today, 4:40pm", photos: 3, shots: [REWIRE.site[1], REWIRE.site[5], REWIRE.site[3]] }],
+    startDay: "Thursday", startTime: "8am",
+    updates: [
+      { text: "Old wiring is out and the walls are opened up for the new cables. No surprises so far.", when: "Thu 19 Nov, 1:05pm", photos: 2, shots: [REWIRE.site[0], REWIRE.site[2]] },
+      { text: "Cables run in the kitchen and bedroom 1. We’ve swept up and the power is safe to use tonight.", when: "Thu 19 Nov, 5:15pm", photos: 1, shots: [REWIRE.site[4]] },
+      { text: "First fix done in all three bedrooms and the kitchen. New board is mounted. Sockets and lights tomorrow.", when: "Today, 4:40pm", photos: 3, shots: [REWIRE.site[1], REWIRE.site[5], REWIRE.site[3]] },
+    ],
     /* J14-04 / J14-05: what Funke reports once the job is marked as done */
     report: {
       at: "Mon 23 Nov, 10:05am", replyBy: "Wed 25 Nov, 5pm", reason: "The work isn’t done properly",
@@ -40,6 +46,21 @@ const ACTIVE = [
     when: "Starts Mon 23 Nov, 9am", dates: "Mon 23 Nov, from 9am", startDay: "Monday", startTime: "9am", amount: 48000, ref: "HB-2611-0409", at: 23,
   },
 ];
+
+/* J13-11b and 11c: December, when the free booking comes back once a month */
+const DECEMBER = [
+  {
+    id: "tolu", state: "needs", title: "Ceiling fan installation", first: "Tolu", name: "Tolu Adeniyi", short: "Tolu A.", initials: "TA",
+    she: "they", her: "their", area: "Ikeja", address: "22 Allen Close, Ikeja, Lagos", phone: "0805 730 1186",
+    when: "Thu 10 Dec, 9am", dates: "Thu 10 Dec, from 9am", startDay: "Thursday", startTime: "9am", amount: 18000, ref: "HB-2612-0436", confirmBy: "Tue 8 Dec, 2:30pm", at: 40,
+  },
+  {
+    id: "bola", state: "needs", title: "Kitchen socket replacement", first: "Bola", name: "Bola Fashola", short: "Bola F.", initials: "BF",
+    she: "they", her: "their", area: "Yaba", address: "9 Harvey Road, Yaba, Lagos", phone: "0816 402 5538",
+    when: "Fri 18 Dec, 11am", dates: "Fri 18 Dec, from 11am", startDay: "Friday", startTime: "11am", amount: 22000, ref: "HB-2612-0451", confirmBy: "Wed 16 Dec, 6:20pm", at: 48,
+  },
+];
+const december = () => ({ dec: DECEMBER.slice(0, 1), late: [...DECEMBER] })[loadPlan().month] || [];
 
 /* 46 completed jobs: a mix of the trade's usual work across the four areas.
    Ratings follow the 38 reviews (34 five-star, 3 four-star, 1 three-star);
@@ -116,7 +137,7 @@ export const naira = (n) => "₦" + Number(n).toLocaleString("en-NG");
 const KEY = "hilora:bookings";
 /* every booking, with this session's changes applied */
 export function loadBookings() {
-  const all = [...ACTIVE, ...completed(), ...CANCELLED].map((b) => ({ ...b, updates: [...(b.updates || [])] }));
+  const all = [...december().reverse(), ...ACTIVE, ...completed(), ...CANCELLED].map((b) => ({ ...b, updates: [...(b.updates || [])] }));
   let changes = {};
   try {
     changes = JSON.parse(sessionStorage.getItem(KEY)) || {};

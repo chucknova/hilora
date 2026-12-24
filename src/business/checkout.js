@@ -14,7 +14,8 @@
  */
 import { gsap } from "gsap";
 import { loadBookings, saveBooking } from "./bookings-data.js";
-import { subscribe, renew, loadPlan, planStatus } from "./plan.js";
+import { subscribe, renew, planDates, planStatus, resetPlan, savePlan, setPlanState, FREE } from "./plan.js";
+import { previewPicker } from "../market/preview.js";
 
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -58,13 +59,15 @@ export function initCheckout() {
   if (!booking) document.querySelector(".bz-co-head a").href = home;
   if (!booking) document.querySelector(".bz-co-head a").setAttribute("aria-label", "Hilora, back to your subscription");
 
+  const rows = document.querySelectorAll(".bz-co__rows dd");
+  rows[1].textContent = `Today, ${planDates().today}`;
+  rows[2].textContent = planDates().renewsFull;
   if (renewing) {
-    const rows = document.querySelectorAll(".bz-co__rows dd");
     rows[1].textContent = "Today";
-    rows[2].textContent = "22 Jan 2027";
+    rows[2].textContent = status === "lapsed" ? "30 Jan 2027" : "20 Jan 2027";
     if (!booking) {
       after.hidden = false;
-      after.querySelector("span").textContent = status === "lapsed" ? "After you pay, new bookings open again straight away." : "After you pay, your plan stays active and nothing is paused.";
+      after.querySelector("span").textContent = status === "lapsed" ? "After you pay, you can accept as many bookings as you like again." : "After you pay, your plan stays active with unlimited bookings.";
     }
   }
 
@@ -102,4 +105,17 @@ export function initCheckout() {
       location.href = booking ? `/business/bookings.html?${back}=${booking.id}` : `/business/subscription.html?${back}`;
     }, reduce() ? 300 : 1400);
   });
+
+  /* prototype-only: the ways to get here */
+  const VIEWS = {
+    booking: ["J13-12 · To accept a booking", () => { savePlan({ freeUsed: FREE }); return "?for=kemi&method=card"; }],
+    plan: ["From Upgrade, no booking", () => "?from=subscription"],
+    failed: ["After a failed payment", () => { setPlanState("failed"); return "?renew=1"; }],
+    lapsed: ["After the plan lapsed", () => { setPlanState("lapsed"); return "?renew=1"; }],
+  };
+  previewPicker([["Checkout", Object.entries(VIEWS).map(([k, [name]]) => [k, name])]], renewing ? status : booking ? "booking" : "plan", (k) => {
+    resetPlan();
+    sessionStorage.removeItem("hilora:bookings");
+    location.href = location.pathname + VIEWS[k][1]();
+  }, "bz-picker");
 }

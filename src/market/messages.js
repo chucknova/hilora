@@ -2,11 +2,15 @@
  * MESSAGES (J12-07, J12-07b), in the chat design of the contractor's Requests page
  * (Figma 6760:62714, styles in chat.css).
  *
- * A list with three tabs (Booked, Quotes, Closed) and Hilora support under them;
+ * A list with two tabs (Booked, Closed) and Hilora support under them;
  * the open conversation beside it, or on its own on phones. There is one
- * conversation per job. `?thread=<contractor>&job=<id>` opens one; bookings and
- * quotes link here, `?tab=quotes` opens a tab. The nine below are written by hand;
- * the other jobs' are worked out from the job (jobThread, quoteThread).
+ * conversation per booking. `?thread=<contractor>&job=<id>` opens one; `?tab=closed`
+ * opens a tab. Some below are written by hand; the other jobs' are worked out from
+ * the job (jobThread).
+ *
+ *   - A chat starts once you've booked and paid (the user's decision, 24 Dec). A
+ *     contractor who has only sent a quote has none, and can't write until they
+ *     accept the booking.
  *
  *   - settle() reads the step each job has reached and gives its conversation a tab,
  *     a status, a facts bar and cards. One main message per card, and only the
@@ -31,7 +35,6 @@ import { MAX_PHOTOS } from "./uploads.js";
 import { REWIRE, WORK } from "./photos.js";
 import { initReport } from "./report.js";
 import { otherJobs } from "./job-other.js";
-import { quoteOf, quotesIn, requestFor } from "./requests.js";
 import { shortName } from "./parts.js";
 import { previewPicker } from "./preview.js";
 
@@ -40,13 +43,9 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // sample "today" is Fri 20 Nov (the rewire is on day 2 of 3)
 const THREADS = (() => {
   const c = QUOTES.chinedu;
-  const e = QUOTES.emmanuel;
-  const t = QUOTES.tunde;
   const kemi = byId("kemi");
   const musa = byId("musab");
   const ifeoma = byId("ifeoma");
-  const abubakar = byId("abubakar");
-  const zainab = byId("zainab");
   return [
     {
       id: "chinedu", job: "rewire", booked: true, name: c.business, person: c.name.split(" ")[0], photo: c.photo, unread: 2, time: "4:40pm",
@@ -80,7 +79,6 @@ const THREADS = (() => {
         { day: "Today · Paid, waiting for Musa to accept" },
         { from: "me", text: "Hi, it’s a 7.5kVA petrol generator. It hasn’t been serviced in about 6 months and it smokes a little at start-up.", time: "10:12am" },
       ],
-      reply: "Thanks for the details. Smoke at start-up is usually the air filter or old oil. I’ll accept the booking within the hour.",
     },
     {
       id: "ifeoma", job: "tiles", booked: true, name: ifeoma.business, person: ifeoma.first, photo: ifeoma.photo, time: "Wed",
@@ -104,46 +102,6 @@ const THREADS = (() => {
         { from: "them", text: "We’ve received your report about TileWorks Lagos (Retile bathroom floor). Your ₦120,000 stays held while we look at both sides. We decide within 5 working days.", time: "Wed 7:02pm" },
       ],
     },
-    {
-      id: "emmanuel", job: "rewire", booked: false, name: e.name, photo: e.photo, time: "Tue",
-      meta: `Full rewire of a 3-bedroom flat · Quote ${naira(e.price)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=3" },
-      reply: "I can start today, and it takes 3 days. Book on Hilora and I’ll accept right away.",
-      log: [
-        { day: "Tue 17 November" },
-        { from: "them", text: "Hi Funke, I’ve sent a quote for the rewire. Happy to answer any questions before you book.", time: "Tue 10:05am" },
-        { from: "me", text: "Thanks. Does the price include the new distribution board?", time: "Tue 10:20am" },
-        { from: "them", text: "Yes, the 12-way board and all the cable are included. You only supply the fittings.", time: "Tue 10:31am" },
-      ],
-    },
-    {
-      id: "tunde", job: "rewire", booked: false, name: t.name, photo: t.photo, time: "Tue",
-      meta: `Full rewire of a 3-bedroom flat · Quote ${naira(t.price)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=3" },
-      log: [
-        { day: "Mon 16 November" },
-        { from: "them", text: "My quote includes testing and a certificate for your landlord.", time: "Mon 3:12pm" },
-        { from: "me", text: "Thank you. I’ve gone with another quote this time.", time: "Tue 9:40am" },
-        { from: "them", text: "No problem, maybe next time.", time: "Tue 9:52am" },
-      ],
-    },
-    {
-      id: "abubakar", job: "sink", booked: false, name: abubakar.name, photo: abubakar.photo, time: "Mon",
-      meta: `Fix leaking kitchen sink · Quote ${naira(18000)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?job=sink" },
-      log: [
-        { day: "Mon 16 November" },
-        { from: "them", text: "Hi Funke, from your photo it looks like the joint under the sink, not the tap. I can fix it in about an hour.", time: "Mon 2:10pm" },
-        { from: "me", text: "Does the quote cover a new trap if the old one is cracked?", time: "Mon 2:31pm" },
-        { from: "them", text: "Yes, a new trap and seals are included. If the pipe in the wall is the problem, I’ll tell you before doing anything extra.", time: "Mon 2:40pm" },
-      ],
-      reply: "I can come tomorrow at 10am if you book today.",
-    },
-    {
-      id: "zainab", job: "sink", booked: false, name: zainab.name, photo: zainab.photo, time: "Mon",
-      meta: `Fix leaking kitchen sink · Quote ${naira(22000)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?job=sink" },
-      log: [
-        { day: "Mon 16 November" },
-        { from: "them", text: "I’ve sent my quote. It includes replacing the waste pipe, which looks old in your photo. I can come on Monday morning.", time: "Mon 5:55pm" },
-      ],
-    },
   ];
 })();
 
@@ -155,25 +113,20 @@ const STEP = {
 /* follow what was booked, paid or cancelled in this visit */
 (function sync() {
   const get = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
-  const thread = (id) => THREADS.find((t) => t.id === id && (!t.job || t.job === "rewire"));
-  const waiting = (t, title, href, first) => {
-    if (!t) return;
-    Object.assign(t, { booked: false, name: byId(t.id).name, person: first, unread: 0, meta: `${title} · Waiting for ${first} to accept`, view: { text: "View booking", href } });
-    t.log.push({ day: `Paid, waiting for ${first} to accept` });
-  };
+  /* booked and paid, not accepted yet: only you can write */
+  const waiting = (t, title, href, first) => Object.assign(t, {
+    booked: false, name: byId(t.id).name, person: first, unread: 0, reply: null, meta: `${title} · Waiting for ${first} to accept`, view: { text: "View booking", href },
+    log: t.log.filter((m) => m.day || m.from === "me"),
+  });
   const who = get("hilora:booking") || "chinedu";
-  const state = get("hilora:job-state");
+  const state = get("hilora:job-state") || "working";
   const rewire = "Full rewire of a 3-bedroom flat";
-  const c = thread("chinedu");
-  if (who !== "chinedu" || state === "waiting") {
-    /* Chinedu hasn't accepted: nothing from the job itself yet */
-    Object.assign(c, { booked: false, name: QUOTES.chinedu.name, unread: 0, time: "Tue", reply: null, meta: `${rewire} · Quote ${naira(QUOTES.chinedu.price)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=3" } });
-    c.log = [{ day: "Tue 17 November" }, { from: "them", text: "Hi Funke, my quote is in. We can start Thursday at 8am, and the price includes the new 12-way board.", time: "Tue 9:20am" }];
-  }
-  if (state === "waiting") waiting(thread(who), rewire, "/contractors/booking.html", byId(who).first);
-  else if (who !== "chinedu" && state && !["cancelled", "not-confirmed"].includes(state)) {
-    const t = thread(who);
-    if (t) Object.assign(t, { booked: true, name: QUOTES[who].business, person: byId(who).first, meta: `${rewire} · Booked`, view: { text: "View booking", href: "/contractors/booking.html" } });
+  /* the rewire: another contractor, or a step where Chinedu's own chat doesn't fit yet */
+  if (who !== "chinedu" || ["waiting", "cancelled", "not-confirmed"].includes(state)) {
+    THREADS.splice(THREADS.findIndex((t) => t.id === "chinedu" && t.job === "rewire"), 1, jobThread({
+      id: "rewire", who, state, paid: "Tue 17 Nov", date: "Thu 19 to Sat 21 Nov, 8am",
+      ask: "Full rewire, new distribution board and about 30 socket and light points. I’ve already bought the fittings.",
+    }, rewire, "/contractors/booking.html"));
   }
   /* the other jobs: follow the step each has reached, and add the ones with no
      conversation yet (not once a booking was cancelled or never accepted) */
@@ -181,12 +134,7 @@ const STEP = {
   const plain = (s) => s.replace(/&lt;/g, "<").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
   [...ongoing, ...past].forEach((j) => {
     const href = `/contractors/booking.html?job=${j.id}`;
-    if (j.request) {
-      requestFor(j.id).quotes.slice(0, quotesIn(j.id)).forEach(([p]) => {
-        if (!THREADS.find((t) => t.id === p && t.job === j.id)) THREADS.push(quoteThread(j.id, p, plain(j.title)));
-      });
-      return;
-    }
+    if (j.request) return; // quotes have no chat
     const t = THREADS.find((x) => x.id === j.who && x.job === j.id);
     if (t && j.base) {
       const first = byId(j.who).first;
@@ -209,23 +157,8 @@ function settle({ rewire, jobs, plain }) {
     const p = byId(t.id);
     const first = p.first;
     const j = t.job === "rewire" ? null : jobs.find((x) => x.id === t.job);
-    const mine = j ? !j.request && j.who === t.id : rewire.who === t.id;
-    const state = !mine ? "quote" : j ? j.state : rewire.state;
+    const state = j ? j.state : rewire.state;
     t.person = first;
-
-    /* a quote you haven't taken */
-    if (state === "quote") {
-      const q = j ? quoteOf(t.job, t.id) : QUOTES[t.id];
-      const lost = (j && !j.request) || t.id === "tunde" && rewire.who !== "tunde";
-      const over = j?.tab === "past" || (j?.request && requestFor(j.id).status !== "open");
-      const card = { card: "quote", light: lost || over, price: q.price, start: q.start, takes: q.takes, href: t.view.href, from: "them" };
-      const at = t.log.findIndex((m) => m.day) + 1;
-      t.log.splice(at, 0, card);
-      if (at && t.log[at - 1].day.includes("Quote sent")) t.log[at - 1].day = "Today";
-      return Object.assign(t, lost || over
-        ? { tab: "closed", side: lost ? "Not chosen" : "Closed", pill: soft("plain", lost ? "Not chosen" : "Closed"), open: false, foot: lost ? `You booked someone else for this job.` : "This request is closed." }
-        : { tab: "quotes", side: t.time, pill: soft("plain", "Not booked yet"), open: true });
-    }
 
     /* a booking */
     const amount = j ? naira(j.amount ?? Number(j.money.split(" ")[0].replace(/\D/g, ""))) : naira(QUOTES[t.id].price);
@@ -277,20 +210,8 @@ function jobThread(j, title, href) {
   ];
   if (booked) log.push({ from: "them", text: `Thanks for booking, Funke. ${j.state === "booked" ? `See you ${j.date.replace(", ", " at ")}.` : "I have everything I need."}`, time: `${time} 10:40am` });
   if (/^done|resolved/.test(j.state)) log.push({ day: j.date }, { from: "them", text: "The job is finished. Thank you for having me.", time: "4:30pm" });
-  return { id: p.id, job: j.id, booked, name: booked ? p.business : p.name, person: p.first, photo: p.photo, time: /^done|resolved/.test(j.state) ? j.date.replace(/^\w+ (.* to \w+ )?/, "") : time, meta: `${title} · ${STEP[j.state]}`, view: { text: "View booking", href }, log, reply: `Thanks, Funke. I’ll get back to you shortly.` };
+  return { id: p.id, job: j.id, booked, name: booked ? p.business : p.name, person: p.first, photo: p.photo, time: /^done|resolved/.test(j.state) ? j.date.replace(/^\w+ (.* to \w+ )?/, "") : time, meta: `${title} · ${STEP[j.state]}`, view: { text: "View booking", href }, log, reply: j.state === "waiting" ? null : "Thanks, Funke. I’ll get back to you shortly." };
 }
-/* and for a quote */
-function quoteThread(job, id, title) {
-  const p = byId(id);
-  const q = quoteOf(job, id);
-  return {
-    id, job, booked: false, name: p.name, person: p.first, photo: p.photo, time: "Today", meta: `${title} · Quote ${naira(q.price)}, not booked yet`,
-    view: { text: "View quote", href: `/contractors/quotes.html?job=${job}` },
-    log: [{ day: `Today · Quote sent: ${naira(q.price)}` }, { from: "them", text: `Hi Funke, I’ve sent my quote. ${q.note}`, time: "1:15pm" }],
-    reply: "Thanks for asking. Yes, that’s included in the price.",
-  };
-}
-
 // what counts as contact details
 const CONTACT = [
   { kind: "a phone number", re: /(?:\+?234|0)[\s-]?\d{3}[\s-]?\d{3}[\s-]?\d{4}|\b\d[\d\s-]{8,}\d\b/ },
@@ -307,10 +228,9 @@ const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").r
 const face = (t, size = "") => (t.support || !t.photo
   ? `<span class="rq-face${size}${t.support ? " rq-face--navy" : ""}" aria-hidden="true">${t.support ? "H" : esc(t.name.replace(/^Dr /, "").split(" ").map((w) => w[0]).join("").slice(0, 2))}</span>`
   : `<img class="rq-face${size}" src="${t.photo}" alt="" />`);
-const TAB_NAMES = { booked: "Booked", quotes: "Quotes", closed: "Closed" };
+const TAB_NAMES = { booked: "Booked", closed: "Closed" };
 const EMPTY = {
   booked: ["No bookings yet", "When you book a contractor, your chat with them shows up here."],
-  quotes: ["No quotes to talk about", "Ask for a quote and you can message each contractor here before you book."],
   closed: ["Nothing closed yet", "Finished and cancelled jobs show up here."],
 };
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" /></svg>`;
@@ -373,13 +293,7 @@ export function initMessages() {
     return a.length > 1 ? `<div class="rq-card__acts">${a.map(one).join("")}</div>` : a.map(one).join("");
   };
   function card(m, t) {
-    const line = (title, sub, amount) => `<a class="rq-card rq-card--line" href="${m.href}"><span><strong>${title}</strong><span>${sub}</span></span><b>${amount}</b>${CHEV}</a>`;
-    if (m.card === "line") return line(m.title, m.sub, m.amount);
-    if (m.card === "quote") {
-      const sub = /^First|^It/.test(m.takes) ? `${m.start}, ${m.takes.toLowerCase()}` : `${m.start}, takes ${m.takes.toLowerCase()}`;
-      if (m.light) return line(`${t.person}’s quote`, sub, naira(m.price));
-      return `<a class="rq-card rq-card--quote" href="${m.href}"><span class="rq-card__main"><span>${t.person}’s quote</span><strong class="rq-big">${naira(m.price)}</strong></span><span class="rq-card__stub">${sub}${CHEV}</span></a>`;
-    }
+    if (m.card === "line") return `<a class="rq-card rq-card--line" href="${m.href}"><span><strong>${m.title}</strong><span>${m.sub}</span></span><b>${m.amount}</b>${CHEV}</a>`;
     if (m.card === "date") {
       const long = { Sun: "Sunday", Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday" };
       const cal = m.cal ? `<span class="rq-cal" aria-hidden="true"><i>${m.cal[1]}</i><b>${m.cal[2]}</b><small>${m.cal[3]}</small></span>` : "";
@@ -580,17 +494,33 @@ export function initMessages() {
   open(start || inTab(tab)[0] || null, { view: !!start });
 
   /* prototype-only: the two designed screens and the other kinds of chat */
-  const views = { booked: "?thread=chinedu&job=rewire", waiting: "?thread=musab&job=generator", accepted: "?thread=chinedu&job=fans", check: "?thread=kemi&job=ac", problem: "?thread=ifeoma&job=tiles", quote: "?thread=emmanuel&job=rewire", blocked: "?thread=emmanuel&job=rewire&blocked", done: "?thread=abubakar&job=pipe", cancelled: "?thread=ibrahim&job=gate", lost: "?thread=tunde&job=rewire", support: "?thread=support" };
+  const views = { booked: "?thread=chinedu&job=rewire", waiting: "?thread=musab&job=generator", accepted: "?thread=chinedu&job=fans", check: "?thread=kemi&job=ac", problem: "?thread=ifeoma&job=tiles", blocked: "?thread=musab&job=generator&blocked", done: "?thread=abubakar&job=pipe", cancelled: "?thread=ibrahim&job=gate", support: "?thread=support" };
   const at = params.has("blocked") ? "blocked" : Object.keys(views).find((k) => views[k] === `?${params}`) || "booked";
   previewPicker([
-    ["Booked", [["booked", "Work in progress"], ["waiting", "Waiting for them to accept"], ["accepted", "Accepted, not started"], ["check", "Check the work"], ["problem", "Problem reported"]]],
-    ["Quotes", [["quote", "Quote sent, not booked yet"], ["blocked", "Contact details blocked"]]],
-    ["Closed and more", [["done", "Job done"], ["cancelled", "Booking cancelled"], ["lost", "You booked someone else"], ["support", "Hilora support"]]],
-  ], at, (v) => (location.href = `/contractors/messages.html${views[v]}`));
+    ["Booked", [["booked", "Work in progress"], ["waiting", "Waiting for them to accept"], ["blocked", "Contact details blocked"], ["accepted", "Accepted, not started"], ["check", "Check the work"], ["problem", "Problem reported"]]],
+    ["Closed and more", [["done", "Job done"], ["cancelled", "Booking cancelled"], ["support", "Hilora support"]]],
+  ], at, (v) => {
+    resetJob(new URLSearchParams(views[v]).get("job"));
+    location.href = `/contractors/messages.html${views[v]}`;
+  });
   $(".rq-list").append($(".jb-picker"));
-  if (params.has("blocked")) {
+  if (params.has("blocked") && box()) {
     box().value = "Can you call me on 0803 441 2290 to discuss?";
     fit();
     setBlocked("a phone number");
   }
+}
+
+/* a picked frame shows the job as designed, even if it was moved on earlier in this visit */
+function resetJob(id) {
+  if (!id) return;
+  try {
+    if (id === "rewire") ["hilora:booking", "hilora:job-state"].forEach((k) => sessionStorage.removeItem(k));
+    sessionStorage.removeItem(`hilora:booked-${id}`);
+    ["hilora:other-jobs", "hilora:dropped"].forEach((k) => {
+      const all = JSON.parse(sessionStorage.getItem(k) || "{}");
+      delete all[id];
+      sessionStorage.setItem(k, JSON.stringify(all));
+    });
+  } catch {}
 }

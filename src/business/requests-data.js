@@ -65,6 +65,8 @@ export const SUPPORT = [
 ];
 
 const ASKED = {
+  "Ceiling fan installation": "I’ve bought a ceiling fan for the parlour. The hook is already there.",
+  "Kitchen socket replacement": "Two sockets in the kitchen spark when I plug in the kettle. Please replace them.",
   "Install ceiling fans in 3 rooms": "I have three new ceiling fans that need fitting, one in each bedroom.",
   "Replace 12 ceiling lights with LED": "I’d like the old ceiling lights changed to LED panels.",
   "Fix tripping breaker": "One of the breakers keeps tripping, mostly in the evening.",

@@ -6,15 +6,25 @@
  * /business/booking.html?b=<id>. Funke's booking (the default) is the design's
  * own; the accepted, needs-you, paid and cancelled states have no frames and
  * are filled in from the same cards, as is "response sent" (between J14-04 and
- * J14-05). On Funke's booking a "Preview state" picker (dev server or ?preview)
- * or ?state=<key> switches between the frames.
+ * J14-05). Every booking has a "Preview state" picker (dev server or ?preview);
+ * ?state=<key> does the same. Problems and outcomes are Funke's.
+ *
+ * "Your last update" is the newest thing the customer heard from you, sent here or
+ * in the chat. "See past updates" lists them all in a side drawer.
+ * Accepting, declining, marking as done, offering a refund and disagreeing ask first.
  */
 import { gsap } from "gsap";
 import { openPhotos } from "../market/viewer.js";
 import { loadBookings, saveBooking, naira, stamp, clock, today, OUTCOMES, FUNKE } from "./bookings-data.js";
-import { fadeClose, riseOpen } from "./dialogs.js";
+import { fadeClose, riseOpen, slideClose, slideOpen } from "./dialogs.js";
 import { initToast } from "./toast.js";
-import { needsPlan } from "./plan.js";
+import { countFree, needsPlan } from "./plan.js";
+import { askAccept, askDecline } from "./decisions.js";
+import { confirmFirst } from "../confirm.js";
+import { loadHandled } from "./requests-state.js";
+import { BOOKED } from "./requests-data.js";
+import { renderPlan } from "./sidebar.js";
+import { previewPicker } from "../market/preview.js";
 import { payoutAccount } from "./payouts.js";
 
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -25,8 +35,8 @@ const ORDER = ["booked", "working", "check", "done"];
 /* per state: steps done, the current step, and the cards on the right */
 const VIEW = {
   needs: { done: 0, now: "booked", cards: ["accept"] },
-  confirmed: { done: 1, now: null, cards: ["start", "update", "last"] },
-  working: { done: 1, now: "working", cards: ["update", "last", "finish"] },
+  confirmed: { done: 1, now: null, cards: ["start"] },
+  working: { done: 1, now: "working", cards: ["update", "finish", "last"] },
   check: { done: 2, now: "check", cards: ["waiting", "last"] },
   paid: { done: 4, now: null, cards: ["paid", "last"] },
   cancelled: { done: 0, now: null, cards: ["cancelled"] },
@@ -115,7 +125,7 @@ export function initBooking() {
 
     const cards = b.state === "problem" && b.response ? ["report", "sent"] : v.cards;
     CARDS.forEach((k) => (card(k).hidden = !cards.includes(k)));
-    if (b.state === "needs") set("acceptText", `${b.first} booked and paid. Accept by ${b.confirmBy} or the booking is cancelled and ${b.she} gets a full refund.`);
+    if (b.state === "needs") set("acceptText", `${b.first} booked and paid. Accept by ${b.confirmBy} or the booking is cancelled and ${b.first} gets a full refund.`);
     if (b.state === "check") set("held", `${naira(b.amount)} is paid to you when ${b.first} confirms, or automatically on ${b.autoPay.replace(", ", " at ")}`);
     if (b.state === "paid") {
       set("paidText", b.rating ? `${b.first} confirmed the job and rated you ${b.rating} stars.` : `${b.first} confirmed the job.`);
@@ -234,27 +244,67 @@ export function initBooking() {
     $("[data-out-dispute]").hidden = !o.hilora;
   }
 
+  /* ---------- what you've told the customer: updates, and messages from the chat ---------- */
+  function told() {
+    const first = BOOKED[b.id]?.accepted;
+    const hello = first && b.updates.length ? (BOOKED[b.id].talk || []).filter((m) => m.mine).map((m) => ({ text: m.text, when: `${first}, ${m.time.split(", ")[1]}`, chat: true })) : [];
+    const said = (loadHandled().messages[b.id] || []).map((m) => ({ text: m.text, when: `Today, ${m.time}`, shots: m.photos || [], ts: m.ts, chat: true }));
+    const all = [...hello, ...b.updates, ...said].map((u, i) => [u, i]);
+    return all.sort(([a, i], [c, j]) => (a.ts || 0) - (c.ts || 0) || i - j)
+      /* a later stage: this "today" has passed */
+      .map(([u]) => (b.today && !u.ts ? { ...u, when: u.when.replace("Today", "Fri 20 Nov") } : u));
+  }
+  const shotTiles = (u, max) => {
+    const shots = u.shots || [];
+    const n = shots.length || u.photos || 0;
+    return Array.from({ length: Math.min(n, max) }, (_, i) => shots[i]?.src
+      ? `<li><button type="button" data-shot="${i}" aria-label="Open photo ${i + 1} of ${n}: ${esc(shots[i].alt)}"><img src="${shots[i].src}" alt="" class="is-real" />${i === max - 1 && n > max ? `<span aria-hidden="true">See all ${n}</span>` : ""}</button></li>`
+      : `<li><img src="/assets/business/f3/i-photo.svg" width="22" height="22" alt="Photo ${i + 1} from your update" /></li>`).join("");
+  };
   function renderLast() {
-    const last = b.updates[b.updates.length - 1];
-    if (!last) return (card("last").hidden = true);
+    const all = told();
     const final = b.state === "check" || b.state === "paid";
+    const last = final ? b.updates[b.updates.length - 1] : all[all.length - 1];
+    if (!last) return (card("last").hidden = true);
     set("lastTitle", final ? "Your final update" : "Your last update");
     set("lastWhen", last.when);
     set("lastText", last.text);
     $('[data-b="lastText"]').hidden = !last.text;
     const ul = $("[data-last-photos]");
     lastShots = last.shots || [];
-    const n = lastShots.length || last.photos || 0;
-    ul.hidden = n === 0;
-    ul.innerHTML = Array.from({ length: Math.min(n, SHOWN) }, (_, i) => lastShots[i]
-      ? `<li><button type="button" data-shot="${i}" aria-label="Open photo ${i + 1} of ${n}: ${esc(lastShots[i].alt)}"><img src="${lastShots[i].src}" alt="" class="is-real" />${i === SHOWN - 1 && n > SHOWN ? `<span aria-hidden="true">See all ${n}</span>` : ""}</button></li>`
-      : `<li><img src="/assets/business/f3/i-photo.svg" width="22" height="22" alt="Photo ${i + 1} from your update" /></li>`).join("");
+    ul.innerHTML = shotTiles(last, SHOWN);
+    ul.hidden = !ul.children.length;
+    $("[data-past-row]").hidden = all.length < 2;
   }
 
   $("[data-last-photos]").addEventListener("click", (e) => {
     const x = e.target.closest("[data-shot]");
     if (x) openPhotos(lastShots, Number(x.dataset.shot), $('[data-b="lastTitle"]').textContent);
   });
+
+  const past = $("#past-dialog");
+  $("[data-open-past]").addEventListener("click", () => {
+    const all = told().reverse();
+    let day = "";
+    $("[data-past]").innerHTML = all.map((u, i) => {
+      const [d, time] = u.when.split(", ");
+      const head = d === day ? "" : `<h3 class="bz-past__day">${d}</h3>`;
+      day = d;
+      const tiles = shotTiles(u, 6);
+      return `<li>${head}<div class="bz-past__item" data-i="${i}"><p class="bz-past__meta">${u.chat ? "Message" : "Update"}${time ? ` · ${time}` : ""}</p>${u.text ? `<p class="bz-past__text">${esc(u.text)}</p>` : ""}${tiles ? `<ul class="bz-photos-lg" role="list">${tiles}</ul>` : ""}</div></li>`;
+    }).join("");
+    past.shots = all;
+    slideOpen(past);
+    $("#past-title").focus();
+    $("[data-past]").scrollTop = 0;
+  });
+  past.addEventListener("click", (e) => {
+    const x = e.target.closest("[data-shot]");
+    const u = x && past.shots[x.closest("[data-i]").dataset.i];
+    if (u) openPhotos(u.shots, Number(x.dataset.shot), `${u.chat ? "Message" : "Update"}, ${u.when}`);
+    else if (e.target === past || e.target.closest("[data-past-close]")) slideClose(past);
+  });
+  past.addEventListener("cancel", (e) => { if (e.target !== past) return; e.preventDefault(); slideClose(past); });
 
   /* ---------- J13-09 send an update ---------- */
   const form = $("[data-update]");
@@ -319,10 +369,20 @@ export function initBooking() {
   });
   doneList.addEventListener("click", (e) => removePhoto(e, donePhotos, doneList));
 
-  doneForm.addEventListener("submit", (e) => {
+  doneForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = doneForm.querySelector('[type="submit"]');
     if (btn.classList.contains("is-busy")) return;
+    const sure = await confirmFirst({
+      title: "Is all the work finished?",
+      points: [
+        `${b.first} has 48 hours to check it`,
+        `You’re paid ${naira(b.amount)} when ${b.she} ${b.she === "they" ? "confirm" : "confirms"}, or automatically after that`,
+        "You can’t change it back",
+      ],
+      yes: "Yes, mark as done", no: "Not yet",
+    });
+    if (!sure) return;
     btn.classList.add("is-busy");
     const kept = keepPhotos(donePhotos);
     setTimeout(async () => {
@@ -373,6 +433,8 @@ export function initBooking() {
   help.addEventListener("click", (e) => { if (e.target === help) fadeClose(help); });
   $("[data-cancel-go]").addEventListener("click", () => {
     patch({ state: "cancelled", reason: `You cancelled this booking, so ${b.first} was refunded in full.` });
+    countFree(-1);
+    renderPlan();
     fadeClose(help, () => {
       render();
       swapIn();
@@ -382,30 +444,33 @@ export function initBooking() {
   });
 
   /* ---------- needs-you: accept / decline ---------- */
-  $("[data-accept]").addEventListener("click", (e) => {
+  $("[data-accept]").addEventListener("click", async (e) => {
     /* free bookings used up: the J13-11 paywall lives on Your bookings */
     if (needsPlan()) {
       location.href = `/business/bookings.html?paywall=${b.id}`;
       return;
     }
     const btn = e.currentTarget;
+    if (!(await askAccept(b))) return;
     btn.classList.add("is-busy");
     setTimeout(() => {
       btn.classList.remove("is-busy");
       patch({ state: "confirmed", acceptedAt: clock(), acceptedTs: Date.now() });
+      countFree(1);
+      renderPlan();
       render();
       swapIn();
       focusStatus();
       toast({ title: "Booking accepted", text: `${b.first} can see you’re coming on ${b.startDay} at ${b.startTime}.` });
     }, reduce() ? 0 : 600);
   });
-  $("[data-decline]").addEventListener("click", () => {
-    const before = { state: b.state };
+  $("[data-decline]").addEventListener("click", async () => {
+    if (!(await askDecline(b))) return;
     patch({ state: "cancelled", reason: `You declined, so ${b.first} was refunded in full.` });
     render();
     swapIn();
     focusStatus();
-    toast({ title: "Booking declined", text: `${b.first} has been refunded.`, undo: () => { patch(before); render(); swapIn(); } });
+    toast({ title: "Booking declined", text: `${b.first} has been refunded in full.` });
   });
 
   /* ---------- J14-04a to 04d your response ---------- */
@@ -470,7 +535,7 @@ export function initBooking() {
   });
   respList.addEventListener("click", (e) => removePhoto(e, respPhotos, respList));
 
-  resp.addEventListener("submit", (e) => {
+  resp.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!kind || send.classList.contains("is-busy")) return;
     const bad = [];
@@ -492,6 +557,17 @@ export function initBooking() {
       if (!reduce() && box) gsap.fromTo(box, { x: 0 }, { keyframes: { x: [-5, 5, -3, 3, 0] }, duration: 0.35, ease: "none", clearProps: "transform" });
       return;
     }
+    const n = toNumber(amountIn.value);
+    if (kind === "refund" && !(await confirmFirst({
+      title: `Offer ${b.first} a ${naira(n)} refund?`,
+      text: `If ${b.she} ${b.she === "they" ? "accept" : "accepts"}, you’re paid ${naira(b.amount - n)} for this job. You can’t change the offer after you send it.`,
+      yes: "Send offer",
+    }))) return;
+    if (kind === "disagree" && !(await confirmFirst({
+      title: "Send this to Hilora?",
+      text: `We’ll look at both sides and decide by ${DECIDE_BY}. Check your message and photos first, because you can’t change them after you send.`,
+      yes: "Send to Hilora",
+    }))) return;
     send.classList.add("is-busy");
     setTimeout(() => {
       send.classList.remove("is-busy");
@@ -526,7 +602,7 @@ export function initBooking() {
   }
 
   render();
-  if (b.id === "funke" && (import.meta.env?.DEV || new URLSearchParams(location.search).has("preview"))) addPicker(b);
+  addPicker(b);
 }
 
 /* ?b= names a booking that doesn't exist: say so, with a way back */
@@ -538,43 +614,60 @@ function notFound() {
   document.querySelectorAll('[data-b="sub"]').forEach((el) => (el.textContent = ""));
 }
 
-/* ---------- preview picker for Funke's booking (one entry per frame) ---------- */
+/* ---------- preview picker: every step, for whichever booking is open ---------- */
 const SAMPLE_FIX = { kind: "fix", date: "Tue 24 Nov", time: "From 9am", msg: "Sorry about this. I’ll come back on Tuesday to fix the sockets and the board cover.", photos: 1, at: "Mon 23 Nov, 2:10pm" };
 const FRAMES = [
+  ["needs", "Needs you to accept", { ...FUNKE.working, state: "needs", updates: [], confirmBy: "Wed 18 Nov, 11am" }],
+  ["confirmed", "Booked, not started", { ...FUNKE.working, state: "confirmed", updates: [] }],
   ["working", "J13-09 · Work in progress", FUNKE.working],
   ["check", "J13-10b · Funke checking", FUNKE.check],
-  ["paid", "Filled in · Paid", FUNKE.paid],
+  ["paid", "Paid", FUNKE.paid],
+  ["cancelled", "Cancelled", { ...FUNKE.working, state: "cancelled", reason: "You cancelled this booking, so Funke was refunded in full." }],
   ["problem", "J14-04a · Problem reported", { ...FUNKE.late, state: "problem", response: null }],
-  ["fix-sent", "Filled in · Return visit booked", { ...FUNKE.late, state: "problem", response: SAMPLE_FIX }],
-  ["refund-sent", "Filled in · Refund offered", { ...FUNKE.late, state: "problem", response: { kind: "refund", amount: 20000, msg: "Sorry the sockets weren’t right. I’d like to refund ₦20,000.", photos: 0, at: "Mon 23 Nov, 2:10pm" } }],
-  ["disagree-sent", "Filled in · With Hilora", { ...FUNKE.late, state: "problem", response: { kind: "disagree", msg: "Both sockets worked when I left on Sat 21 Nov. Photos attached.", photos: 1, at: "Mon 23 Nov, 2:10pm" } }],
+  ["fix-sent", "Return visit booked", { ...FUNKE.late, state: "problem", response: SAMPLE_FIX }],
+  ["refund-sent", "Refund offered", { ...FUNKE.late, state: "problem", response: { kind: "refund", amount: 20000, msg: "Sorry the sockets weren’t right. I’d like to refund ₦20,000.", photos: 0, at: "Mon 23 Nov, 2:10pm" } }],
+  ["disagree-sent", "With Hilora", { ...FUNKE.late, state: "problem", response: { kind: "disagree", msg: "Both sockets worked when I left on Sat 21 Nov. Photos attached.", photos: 1, at: "Mon 23 Nov, 2:10pm" } }],
   ["fixed", "J14-05a · Fixed and confirmed", { ...FUNKE.late, state: "resolved", outcome: "fixed" }],
   ["agreed", "J14-05b · Refund agreed", { ...FUNKE.late, state: "resolved", outcome: "agreed", response: { kind: "refund", amount: 20000 } }],
   ["kept", "J14-05c · Hilora: paid in full", { ...FUNKE.late, state: "resolved", outcome: "kept" }],
   ["partial", "J14-05d · Hilora: partly refunded", { ...FUNKE.late, state: "resolved", outcome: "partial" }],
   ["refunded", "J14-05e · Hilora: refunded", { ...FUNKE.late, state: "resolved", outcome: "refunded" }],
 ];
-/* ?state=<key> applies a frame once, then the URL is tidied */
+const STEPS = 6; // the first ones are any booking's; the rest are Funke's problem and outcomes
+function stage(b, key) {
+  if (b.id === "funke") return FRAMES.find(([k]) => k === key)?.[2];
+  const day = b.dates.split(",")[0];
+  const fresh = { updates: undefined, today: null, markedAt: null, markedTs: null, response: null };
+  return {
+    needs: { ...fresh, state: "needs", confirmBy: b.confirmBy || "Sun 22 Nov, 4:10pm", startDay: b.startDay || day, startTime: b.startTime || "9am" },
+    confirmed: { ...fresh, state: "confirmed", startDay: b.startDay || day, startTime: b.startTime || "9am" },
+    working: { ...fresh, state: "working", day: 1, days: b.days || 1, ends: b.ends || day },
+    check: { ...fresh, state: "check", markedAt: "Fri 20 Nov, 1:10pm", autoPay: "Sun 22 Nov, 1:10pm" },
+    paid: { ...fresh, state: "paid", payout: "paid", paidOn: b.paidOn || "Fri 20 Nov" },
+    cancelled: { ...fresh, state: "cancelled", reason: b.reason || `You cancelled this booking, so ${b.first} was refunded in full.` },
+  }[key];
+}
+/* ?state=<key> applies a step once, then the URL is tidied */
 export function applyStateParam() {
   const params = new URLSearchParams(location.search);
-  const f = FRAMES.find(([key]) => key === params.get("state"));
-  if (!f || (params.get("b") || "funke") !== "funke") return;
-  saveBooking("funke", f[2]);
+  const id = params.get("b") || "funke";
+  const b = loadBookings().find((x) => x.id === id);
+  const patch = b && stage(b, params.get("state"));
+  if (!patch) return;
+  saveBooking(id, patch);
   params.delete("state");
   history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}`);
 }
 function addPicker(b) {
-  const current = FRAMES.findIndex(([, , p]) => p.state === b.state
+  const mine = b.id === "funke";
+  const at = FRAMES.find(([, , p]) => p.state === b.state
     && (p.state !== "problem" || (p.response?.kind ?? null) === (b.response?.kind ?? null))
     && (p.state !== "resolved" || p.outcome === b.outcome));
-  const box = document.createElement("label");
-  box.className = "bz-picker";
-  box.innerHTML = `Preview state<select>${FRAMES.map(([, name], i) => `<option value="${i}"${i === current ? " selected" : ""}>${name}</option>`).join("")}</select>`;
-  box.querySelector("select").addEventListener("change", (e) => {
-    saveBooking("funke", FRAMES[e.target.value][2]);
-    location.reload();
-  });
-  document.body.append(box);
+  const list = (from, to) => FRAMES.slice(from, to).map(([k, name]) => [k, mine ? name : name.replace("Funke checking", "Customer checking").replace(/^J\d+-\w+ · /, "")]);
+  previewPicker([["This booking", list(0, STEPS)], [mine ? "Problem reported" : "Problem reported (Funke’s booking)", list(STEPS)]], at?.[0], (k) => {
+    const own = mine || FRAMES.findIndex(([x]) => x === k) < STEPS;
+    location.href = `/business/booking.html?b=${own ? b.id : "funke"}&state=${k}`;
+  }, "bz-picker");
 }
 
 /* ---------- photo thumbnails (update form and the dialog) ---------- */

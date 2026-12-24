@@ -5,16 +5,15 @@
  *   data-requests="3"        show the coral count on Requests (J13-06 onwards)
  *   data-free-used="2"       free-bookings card: "2 of 3 …" with 2 coral bars
  * Copy comes from the Figma frames: J13-16 (0 used), J13-06/J13-19 (2 used),
- * J13-11 (3 used), J13-12b (subscribed) and J13-13a/13/13b (active, payment
+ * J13-11a (3 used), J13-11b/11c (the monthly one), J13-12b (subscribed) and J13-13a/13/13b (active, payment
  * failed, lapsed). The plan kept for the session
  * (plan.js) overrides the page default once there is one.
  */
-import { loadPlan, planStatus } from "./plan.js";
+import { loadPlan, planDates, planStatus } from "./plan.js";
 import { waitingCount } from "./requests-state.js";
 
 /* the client's rule since 22 Dec: the first 3 are free, then 1 every calendar month */
 const FREE_TEXT = "Your first 3 are free, then 1 free every month";
-const USED_UP = "Your next free booking is on 1 December";
 
 export function initSidebar() {
   const { nav, requests } = document.body.dataset;
@@ -50,13 +49,16 @@ export function renderPlan() {
       new: ["Subscribed", `Renews ${sub.renews}`],
       active: ["Monthly plan · Active", `Renews on ${sub.renews}`],
       failed: ["Payment failed", `Update payment by ${sub.grace || "27 Dec"}`],
-      lapsed: ["Plan lapsed", "Renew to accept bookings"],
+      ending: ["Monthly plan · Cancelled", `Unlimited until ${sub.renews}`],
+      lapsed: ["Plan lapsed", "Next free booking: 1 January"],
     }[planStatus(plan)];
     title.textContent = t;
     text.textContent = x;
     return;
   }
-  title.textContent = `${used} of 3 free bookings used`;
-  text.textContent = used === 0 ? FREE_TEXT : used < 3 ? `${3 - used} left, then 1 free booking every month` : USED_UP;
-  bar.querySelectorAll("i").forEach((b, i) => b.classList.toggle("is-used", i < used));
+  const { next, useBy } = planDates(plan);
+  title.textContent = `${used} of ${plan.of} free booking${plan.of === 1 ? "" : "s"} used`;
+  text.textContent = used >= plan.of ? `Next free booking: ${next}` : plan.of === 1 ? `Use it by ${useBy}` : used === 0 ? FREE_TEXT : `${plan.of - used} left, then 1 free booking every month`;
+  /* one bar for the monthly booking, three for the first 3 */
+  bar.innerHTML = Array.from({ length: plan.of }, (_, i) => `<i${i < used ? ' class="is-used"' : ""}></i>`).join("");
 }

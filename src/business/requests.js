@@ -17,8 +17,9 @@
 import { gsap } from "gsap";
 import { fadeClose, riseOpen } from "./dialogs.js";
 import { initToast } from "./toast.js";
-import { needsPlan } from "./plan.js";
-import { renderCount } from "./sidebar.js";
+import { countFree, needsPlan } from "./plan.js";
+import { askAccept } from "./decisions.js";
+import { renderCount, renderPlan } from "./sidebar.js";
 import { conversations, clash, slot, TAB_NAMES } from "./conversations.js";
 import { loadHandled, saveHandled, openRequests } from "./requests-state.js";
 import { saveBooking, naira, clock, FUNKE } from "./bookings-data.js";
@@ -337,13 +338,15 @@ export function initRequests() {
   }
 
   /* ---------- accept or decline a booking ---------- */
-  function accept(btn) {
+  async function accept(btn) {
     if (needsPlan()) return (location.href = `/business/bookings.html?paywall=${current}`);
-    if (btn.classList.contains("is-busy")) return;
+    if (btn.classList.contains("is-busy") || !(await askAccept(find(current).booking))) return;
     btn.classList.add("is-busy");
     const id = current;
     setTimeout(() => {
       saveBooking(id, { state: "confirmed", acceptedAt: clock(), acceptedTs: Date.now() });
+      countFree(1);
+      renderPlan();
       all = conversations();
       if (current !== id) return drawList();
       refresh(id, { focus: true, rise: false });

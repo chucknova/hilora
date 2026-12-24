@@ -138,11 +138,6 @@
             <h2 class="qr__title" id="qr-title-describe">Send request for a quote for this job</h2>
             <div class="qr__fields">
               <label class="qr-field">
-                <span class="qr-field__label">Short job title</span>
-                <input name="title" type="text" required maxlength="80" placeholder="e.g. Fix sockets that keep tripping" data-examples="Fix sockets that keep tripping|Install a new distribution board|Full rewire of a 3-bedroom flat|Set up a 5kVA inverter and batteries|Add outdoor security lights" aria-describedby="qr-title-err" />
-                <span class="qr-field__err" id="qr-title-err">Give the job a short title.</span>
-              </label>
-              <label class="qr-field">
                 <span class="qr-field__label">What needs doing?</span>
                 <textarea name="job" rows="4" required placeholder="Describe the job you want to be done" aria-describedby="qr-job-err"></textarea>
                 <span class="qr-field__err" id="qr-job-err">Tell the <span data-plural>electricians</span> a little about the job.</span>
@@ -150,14 +145,15 @@
               <fieldset class="qr-when">
                 <legend class="qr-field__label">When do you need it done?</legend>
                 <div class="qr-when__opts">
-                  <label class="qr-opt"><input type="radio" name="when" value="asap" checked /><span class="qr-opt__dot" aria-hidden="true"></span><span><strong>As soon as possible</strong><span>Within 2 days</span></span></label>
+                  <label class="qr-opt"><input type="radio" name="when" value="asap" /><span class="qr-opt__dot" aria-hidden="true"></span><span><strong>As soon as possible</strong><span>Within 2 days</span></span></label>
                   <label class="qr-opt"><input type="radio" name="when" value="dates" /><span class="qr-opt__dot" aria-hidden="true"></span><span><strong>Pick dates</strong><span>Set the date yourself</span></span></label>
                 </div>
                 <div class="qr-when__dates" hidden>
                   <label class="qr-field"><span class="qr-field__label">From</span><input type="date" name="from" min="2026-11-20" aria-describedby="qr-dates-err" /></label>
                   <label class="qr-field"><span class="qr-field__label">To</span><input type="date" name="to" min="2026-11-20" aria-describedby="qr-dates-err" /></label>
                 </div>
-                <p class="qr-dates__err" id="qr-dates-err" role="alert" hidden></p>
+                <p class="qr-dates__err" data-pick-err="when" role="alert" hidden>Pick when you need it done.</p>
+                <p class="qr-dates__err" id="qr-dates-err" data-dates-err role="alert" hidden></p>
               </fieldset>
               <div class="qr-row">
                 <div class="qr-field" data-area>
@@ -183,6 +179,72 @@
               </div>
             </div>
             <button type="submit" class="qr__cta"><span class="qr__cta-label">Send quote request</span><span class="qr__faces" aria-hidden="true"></span></button>
+          </form>
+
+          <!-- 1b · What nannies need to know instead (J12-03d) -->
+          <form class="qr__step qr__step--care" data-step="care" novalidate hidden>
+            <h2 class="qr__title">Tell nannies what you need</h2>
+            <div class="qr__fields">
+              <label class="qr-field">
+                <span class="qr-field__label">Children’s ages</span>
+                <input name="ages" type="text" maxlength="80" required placeholder="e.g. 8 months and 4 years" autocomplete="off" aria-describedby="qc-ages-note qc-ages-err" />
+                <span class="qr-field__note" id="qc-ages-note">Leave out names and schools.</span>
+                <span class="qr-field__err" id="qc-ages-err">Add each child’s age.</span>
+              </label>
+              <fieldset class="qr-when">
+                <legend class="qr-field__label">Where will the nanny live?</legend>
+                <div class="qr-when__opts">
+                  <label class="qr-opt"><input type="radio" name="live" value="out" /><span class="qr-opt__dot" aria-hidden="true"></span><span><strong>Live-out</strong><span>Goes home each day</span></span></label>
+                  <label class="qr-opt"><input type="radio" name="live" value="in" /><span class="qr-opt__dot" aria-hidden="true"></span><span><strong>Live-in</strong><span>Stays with your family</span></span></label>
+                </div>
+                <p class="qr-dates__err" data-pick-err="live" role="alert" hidden>Pick live-out or live-in.</p>
+              </fieldset>
+              <div class="qr-row">
+                <label class="qr-field">
+                  <span class="qr-field__label">Days</span>
+                  <input name="days" type="text" maxlength="60" required placeholder="e.g. Mon to Fri" autocomplete="off" aria-describedby="qc-days-err" />
+                  <span class="qr-field__err" id="qc-days-err">Add the days you need care.</span>
+                </label>
+                <label class="qr-field">
+                  <span class="qr-field__label">Hours</span>
+                  <input name="hours" type="text" maxlength="60" required placeholder="e.g. 8am to 5pm" autocomplete="off" aria-describedby="qc-hours-err" />
+                  <span class="qr-field__err" id="qc-hours-err">Add the hours you need care.</span>
+                </label>
+              </div>
+              <fieldset class="qr-when">
+                <legend class="qr-field__label">When should care start?</legend>
+                <div class="qr-when__opts">
+                  <label class="qr-opt"><input type="radio" name="when" value="asap" /><span class="qr-opt__dot" aria-hidden="true"></span><span><strong>As soon as possible</strong><span>Within 2 days</span></span></label>
+                  <label class="qr-opt"><input type="radio" name="when" value="dates" /><span class="qr-opt__dot" aria-hidden="true"></span><span><strong>Pick a date</strong><span>Set the start date</span></span></label>
+                </div>
+                <div class="qr-when__dates" hidden>
+                  <label class="qr-field"><span class="qr-field__label">Start date</span><input type="date" name="from" min="2026-11-20" aria-describedby="qc-dates-err" /></label>
+                </div>
+                <p class="qr-dates__err" data-pick-err="when" role="alert" hidden>Pick when care should start.</p>
+                <p class="qr-dates__err" id="qc-dates-err" data-dates-err role="alert" hidden></p>
+              </fieldset>
+              <div class="qr-row">
+                <div class="qr-field" data-area>
+                  <label class="qr-field__label" for="qc-area">Area</label>
+                  <div class="qr-area">
+                    <input id="qc-area" name="area" type="text" placeholder="e.g. Yaba, Lagos" required autocomplete="address-level2" aria-describedby="qc-area-note qc-area-err" />
+                    <button type="button" class="qr-area__locate" aria-label="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /><circle cx="12" cy="12" r="7" /></svg></button>
+                  </div>
+                  <span class="qr-area__note" id="qc-area-note" aria-live="polite"></span>
+                  <span class="qr-field__err" id="qc-area-err">Add the area so nearby nannies can quote.</span>
+                </div>
+                <label class="qr-field">
+                  <span class="qr-field__label">Street address</span>
+                  <input name="street" type="text" placeholder="Enter your street address" required autocomplete="street-address" aria-describedby="qc-street-err" />
+                  <span class="qr-field__err" id="qc-street-err">Add the street so they can price travel.</span>
+                </label>
+              </div>
+              <label class="qr-field">
+                <span class="qr-field__label">Anything else? <span class="qr-field__opt">(optional)</span></span>
+                <textarea name="notes" rows="4" placeholder="e.g. School run at 2pm, allergies, pets at home"></textarea>
+              </label>
+            </div>
+            <button type="submit" class="qr__cta"><span class="qr__cta-label">Send quote request</span></button>
           </form>
 
           <!-- 2 · Sign in (only when signed out) -->
@@ -214,7 +276,7 @@
             <div class="qr__art"><img src="/assets/market/phone-otp.webp" width="134" height="134" alt="" /></div>
             <div class="qr__head">
               <h2 class="qr__title">Confirm your phone number</h2>
-              <p class="qr__lead">We sent a 6-digit code to <strong>0803 ••• 1290</strong>.<br />Enter it to send your request to the <span data-count-text>3 electricians</span>.</p>
+              <p class="qr__lead">We sent a 6-digit code to <strong>0803 ••• 1290</strong>.<br />Enter it to send your request to the <span data-count-people>3 contractors</span>.</p>
             </div>
             <div class="qr-code">
               <div class="qr-code__boxes" role="group" aria-label="6-digit code">

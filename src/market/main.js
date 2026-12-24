@@ -41,6 +41,7 @@ if (new URLSearchParams(location.search).has("signed-in")) {
 }
 startHeader();
 document.addEventListener("hilora:signed-in", startHeader);
+document.addEventListener("hilora:request-sent", countJobs);
 initMenus();
 initSaves();
 if (page === "directory") initDirectory();
@@ -67,10 +68,13 @@ function startHeader() {
     other.remove();
   }
   initHeader();
-  /* the account menu's "My job bookings" count follows the jobs list */
+  countJobs();
+  initMobileMenu();
+}
+/* the account menu's "My job bookings" count follows the jobs list */
+function countJobs() {
   const jobs = document.querySelector("[data-jobs-count]");
   if (jobs) jobs.textContent = jobLists().ongoing.length;
-  initMobileMenu();
 }
 
 /* ---------- mobile menu (the landing animates it in animations/header.js) ---------- */

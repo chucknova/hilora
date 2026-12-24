@@ -1,8 +1,12 @@
 /**
- * REQUEST A QUOTE (J12-03, 03a, 03b, 03c) — one <dialog>, four steps
+ * REQUEST A QUOTE (J12-03, 03a to 03d) — one <dialog>, four steps
  *
  *   describe → sign in (only if signed out) → confirm phone (only if not yet
  *   confirmed) → request sent
+ *
+ * Nannies get their own first step, "care" (J12-03d): ages, live-in or not,
+ * days, hours and start. Nothing is picked for you in either form.
+ * A sent request is kept in `hilora:requests`, so My job bookings lists it.
  *
  * Opened from the quote tray's send button on the results page. The dialog
  * is a native <dialog> (focus stays inside, Esc closes, page behind is inert).
@@ -17,7 +21,6 @@
  * `hilora:phone-ok`. Any email + password signs in; any 6 digits confirm.
  */
 import { gsap } from "gsap";
-import { typingPlaceholders } from "./placeholders.js";
 import { initLocate } from "./locate.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,12 +29,27 @@ const store = {
   set: (k) => { try { sessionStorage.setItem(k, "1"); } catch {} },
 };
 
+/** Requests sent in this tab, newest first (jobs.js shows them). */
+export function sentRequests() {
+  try { return JSON.parse(sessionStorage.getItem("hilora:requests")) || []; } catch { return []; }
+}
+export function saveRequests(list) {
+  try { sessionStorage.setItem("hilora:requests", JSON.stringify(list)); } catch {}
+}
+// the first sentence of the description, cut at a whole word
+function shortTitle(text) {
+  const first = text.trim().split(/(?<=[.!?])\s|\n/)[0].replace(/[.\s]+$/, "") || "Quote request";
+  if (first.length <= 60) return first[0].toUpperCase() + first.slice(1);
+  const cut = first.slice(0, 60).replace(/\s+\S*$/, "");
+  return `${cut[0].toUpperCase()}${cut.slice(1)}…`;
+}
+
 export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "electrician" : "electricians") }) {
   const dialog = document.querySelector(".qr");
   if (!dialog) return { open() {} };
   const box = dialog.querySelector(".qr__box");
   const steps = Object.fromEntries([...dialog.querySelectorAll("[data-step]")].map((s) => [s.dataset.step, s]));
-  let current = "describe";
+  let first = "describe"; // or "care" when nannies are asked
   let sent = false;
 
   const people = () => getPicked();
@@ -43,26 +61,26 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
     const list = people();
     if (!list.length) return;
     sent = false;
-    show("describe", { instant: true });
-    dialog.querySelector(".qr__step--describe .qr__cta-label").textContent =
+    first = list.every((p) => p.trade === "nanny") ? "care" : "describe";
+    show(first, { instant: true });
+    steps[first].querySelector(".qr__cta-label").textContent =
       list.length === 1 ? "Send quote request" : `Send quote request to all ${list.length}`;
     dialog.querySelectorAll(".qr__faces").forEach((el) => (el.innerHTML = faces(list)));
     dialog.querySelectorAll("[data-count-text]").forEach((el) => (el.textContent = countText(list.length)));
+    const n = list.length;
+    dialog.querySelectorAll("[data-count-people]").forEach((el) => (el.textContent = n === 1 ? (first === "care" ? "nanny" : "contractor") : first === "care" ? countText(n) : `${n} contractors`));
     dialog.showModal();
-    hints.start();
-    area.prefillIfAllowed();
+    forms[first].area.prefillIfAllowed();
     if (!reduce) gsap.fromTo(box, { y: 24, opacity: 0, scale: 0.98 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "power3.out", clearProps: "all" });
-    steps.describe.querySelector('input[name="title"]').focus();
+    steps[first].querySelector("input, textarea").focus();
   }
   dialog.querySelector(".qr__close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => e.target === dialog && dialog.close()); // backdrop
   dialog.addEventListener("close", () => {
     stopTimer();
-    hints.stop();
     if (sent) {
-      steps.describe.reset();
+      Object.values(forms).forEach((f) => f.clear());
       clearPhotos();
-      onSent?.();
     }
   });
 
@@ -75,7 +93,6 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
     const title = steps[name].querySelector(".qr__title");
     if (!title.id) title.id = `qr-title-${name}`;
     dialog.setAttribute("aria-labelledby", title.id);
-    current = name;
     if (instant || reduce || !dialog.open) return;
     const to = box.getBoundingClientRect();
     gsap.fromTo(dialog, { width: from.width }, { width: to.width, duration: 0.45, ease: "power3.inOut", clearProps: "width" });
@@ -89,66 +106,87 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
   };
   const focusFirst = (name) => steps[name].querySelector("input, textarea, button:not(.qr__close)")?.focus();
 
-  /* ---------- 1 · describe ---------- */
-  const form = steps.describe;
-  const hints = typingPlaceholders(form); // example answers type themselves into the placeholders
-  const area = initLocate(form.querySelector("[data-area]"));
-  const datesRow = form.querySelector(".qr-when__dates");
-  form.querySelectorAll('input[name="when"]').forEach((r) =>
-    r.addEventListener("change", () => {
-      datesRow.hidden = form.when.value !== "dates";
-      if (!datesRow.hidden && !reduce) gsap.from(datesRow, { height: 0, autoAlpha: 0, duration: 0.3, ease: "power2.out", clearProps: "all" });
-    })
-  );
-  const check = (field, ok) => {
-    field.closest(".qr-field, [data-area]").classList.toggle("is-invalid", !ok);
-    field.setAttribute("aria-invalid", String(!ok));
-    return ok;
+  /* ---------- 1 · describe the job, or the childcare ---------- */
+  const TODAY = "2026-11-20"; // Fri 20 Nov 2026 in this prototype
+  const forms = {
+    describe: setupForm(steps.describe, { job: 10, area: 2, street: 2 }),
+    care: setupForm(steps.care, { ages: 1, days: 2, hours: 2, area: 2, street: 2 }),
   };
-  const rules = [
-    [form.title, (v) => v.length >= 3],
-    [form.job, (v) => v.length >= 10],
-    [form.area, (v) => v.length >= 2],
-    [form.street, (v) => v.length >= 2],
-  ];
-  // once a field has shown an error, it re-checks as you type
-  rules.forEach(([field, ok]) =>
-    field.addEventListener("input", () => field.getAttribute("aria-invalid") === "true" && check(field, ok(field.value.trim())))
-  );
-  /* "Pick dates": both set, not before today (Fri 20 Nov 2026 in this prototype), To on or after From */
-  const TODAY = "2026-11-20";
-  const datesErr = form.querySelector(".qr-dates__err");
-  function checkDates() {
-    if (form.when.value !== "dates") return (datesErr.hidden = true);
-    const from = form.from.value;
-    const to = form.to.value;
-    const msg = !from || !to ? "Pick both dates, or choose another option."
-      : from < TODAY ? "The first date can’t be in the past."
-      : to < from ? "The last date has to be on or after the first."
-      : "";
-    [form.from, form.to].forEach((f) => {
-      const bad = !!msg && (!f.value || (f === form.from && from < TODAY) || (f === form.to && to < from));
-      f.closest(".qr-field").classList.toggle("is-invalid", bad);
-      f.setAttribute("aria-invalid", String(bad));
+
+  /* `needs`: the text fields that must be filled, with their shortest answer.
+     Radio groups must have a choice; "dates" shows one or two date fields. */
+  function setupForm(form, needs) {
+    const area = initLocate(form.querySelector("[data-area]"));
+    const datesRow = form.querySelector(".qr-when__dates");
+    const datesErr = form.querySelector("[data-dates-err]");
+    const { from, to } = form.elements; // the childcare form only has a start date
+    const dates = [from, to].filter(Boolean);
+    const groups = [...form.querySelectorAll("[data-pick-err]")];
+
+    const mark = (field, bad) => {
+      field.closest(".qr-field").classList.toggle("is-invalid", bad);
+      field.setAttribute("aria-invalid", String(bad));
+    };
+    const checkText = (field) => {
+      const ok = field.value.trim().length >= needs[field.name];
+      mark(field, !ok);
+      return ok;
+    };
+    const checkPick = (err) => (err.hidden = !!form.elements[err.dataset.pickErr].value);
+    function checkDates() {
+      if (form.elements.when.value !== "dates") return (datesErr.hidden = true);
+      const early = from.value && from.value < TODAY;
+      const swapped = to && from.value && to.value && to.value < from.value;
+      const msg = dates.some((f) => !f.value) ? (to ? "Pick both dates, or choose another option." : "Pick a start date, or choose another option.")
+        : early ? `The ${to ? "first" : "start"} date can’t be in the past.`
+        : swapped ? "The last date has to be on or after the first."
+        : "";
+      dates.forEach((f) => mark(f, !!msg && (!f.value || (f === from && !!early) || (f === to && !!swapped))));
+      datesErr.textContent = msg;
+      datesErr.hidden = !msg;
+      return !msg;
+    }
+
+    // once something has shown an error, it re-checks as you change it
+    Object.keys(needs).forEach((name) => {
+      const field = form.elements[name];
+      field.addEventListener("input", () => field.getAttribute("aria-invalid") === "true" && checkText(field));
     });
-    datesErr.textContent = msg;
-    datesErr.hidden = !msg;
-    return !msg;
+    dates.forEach((f) => f.addEventListener("change", () => datesErr.hidden || checkDates()));
+    form.addEventListener("change", (e) => {
+      if (e.target.type !== "radio") return;
+      groups.forEach((g) => g.hidden || checkPick(g));
+      if (e.target.name !== "when") return;
+      datesRow.hidden = e.target.value !== "dates";
+      if (!datesErr.hidden) checkDates();
+      if (!datesRow.hidden && !reduce) gsap.from(datesRow, { height: 0, autoAlpha: 0, duration: 0.3, ease: "power2.out", clearProps: "all" });
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      Object.keys(needs).forEach((name) => checkText(form.elements[name]));
+      groups.forEach(checkPick);
+      checkDates();
+      // go to the first problem, top to bottom
+      const bad = [...form.elements].find((f) => f.type === "radio" ? groups.some((g) => !g.hidden && g.dataset.pickErr === f.name) : f.getAttribute("aria-invalid") === "true");
+      bad ? bad.focus() : next();
+    });
+
+    return {
+      area,
+      clear() {
+        form.reset();
+        area.reset();
+        datesRow.hidden = true;
+        [datesErr, ...groups].forEach((el) => (el.hidden = true));
+        form.querySelectorAll(".is-invalid").forEach((f) => f.classList.remove("is-invalid"));
+        form.querySelectorAll("[aria-invalid]").forEach((f) => f.removeAttribute("aria-invalid"));
+      },
+    };
   }
-  [form.from, form.to].forEach((f) => f.addEventListener("change", () => datesErr.hidden || checkDates()));
-  form.querySelectorAll('input[name="when"]').forEach((r) => r.addEventListener("change", () => datesErr.hidden || checkDates()));
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const bad = rules.filter(([field, ok]) => !check(field, ok(field.value.trim())));
-    const datesOk = checkDates();
-    if (bad.length) return bad[0][0].focus();
-    if (!datesOk) return (form.from.value && form.from.value >= TODAY ? form.to : form.from).focus();
-    hints.stop();
-    next();
-  });
-
-  // photos: up to 6, previewed as thumbnails with a remove button
+  // photos (jobs only): up to 6, previewed as thumbnails with a remove button
+  const form = steps.describe;
   const MAX_PHOTOS = 6;
   const photoList = form.querySelector(".qr-photos__list");
   const addWrap = form.querySelector(".qr-photos__add-wrap");
@@ -177,11 +215,6 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
       li.remove();
     });
     addWrap.hidden = false;
-    datesRow.hidden = true;
-    datesErr.hidden = true;
-    area.reset();
-    form.querySelectorAll(".is-invalid").forEach((f) => f.classList.remove("is-invalid"));
-    form.querySelectorAll("[aria-invalid]").forEach((f) => f.removeAttribute("aria-invalid"));
   }
 
   /* ---------- 2 · sign in ---------- */
@@ -285,6 +318,19 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
   });
 
   /* ---------- 4 · sent ---------- */
+  function remember(list) {
+    const f = steps[first].elements;
+    const trades = new Set(list.map((p) => p.trade));
+    saveRequests([{
+      id: `request-${Date.now()}`,
+      trade: trades.size === 1 ? list[0].trade : null, // null: a mix of trades
+      title: first === "care" ? `${f.live.value === "in" ? "Live-in" : "Live-out"} nanny, ${f.days.value.trim()}` : shortTitle(f.job.value),
+      area: f.area.value.trim().replace(/,\s*Lagos$/i, ""),
+      to: countText(list.length),
+      faces: list.map((p) => p.photo),
+    }, ...sentRequests()]);
+    document.dispatchEvent(new CustomEvent("hilora:request-sent"));
+  }
   function finish() {
     const list = people();
     const ul = steps.sent.querySelector(".qr-sent");
@@ -292,13 +338,15 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
       .map((p) => `<li><img src="${p.photo}" alt="" /><div class="qr-sent__who"><p class="qr-sent__name">${p.name}</p><p class="qr-sent__meta">Usually replies in ${p.replies}</p></div><span class="qr-sent__chip">Waiting for quote</span></li>`)
       .join("");
     sent = true;
+    remember(list);
+    onSent?.();
     show("sent");
     steps.sent.querySelector(".qr__title").focus();
     if (reduce) return;
     const path = steps.sent.querySelector(".qr__tick path");
     const len = path.getTotalLength();
     gsap.timeline({ delay: 0.15 })
-      .from(steps.sent.querySelector(".qr__tick"), { scale: 0.6, autoAlpha: 0, duration: 0.4, ease: "back.out(2)" })
+      .from(steps.sent.querySelector(".qr__tick svg"), { scale: 0.6, duration: 0.4, ease: "back.out(2)" }) // show() already fades the circle in
       .fromTo(path, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, "-=0.15")
       .from(ul.children, { x: 16, autoAlpha: 0, duration: 0.4, stagger: 0.08, ease: "power3.out" }, "-=0.2");
   }

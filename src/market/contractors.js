@@ -29,7 +29,6 @@ export const TRADES = {
   electrician: {
     label: "Electrician", plural: "electricians", checked: "licence-checked",
     work: ["Rewiring", "Repairs & fault finding", "New installation", "Solar & inverter"],
-    examples: "Fix sockets that keep tripping|Install a new distribution board|Full rewire of a 3-bedroom flat|Set up a 5kVA inverter and batteries|Add outdoor security lights",
     fees: [["Full house wiring", "Conduit, wiring, sockets, lighting and DB for a new build", 650000], ["Solar & inverter install", "Panel mounting, inverter, battery bank and changeover", 180000], ["Fault finding call-out", "Diagnosis and minor repairs, materials extra", 8000]],
     skills: ["House wiring", "DB installation", "Solar PV", "Inverters", "Earthing", "Fault finding", "Load calculation", "Testing and certification", "Generator changeover", "CCTV cabling", "Smart lighting", "Meter relocation"],
     certs: ["NEMSA Electrical Installer Licence", "COREN Registered Engineering Technician", "Solar PV Installation Certificate", "Site Safety Level 1"],
@@ -38,7 +37,6 @@ export const TRADES = {
   plumber: {
     label: "Plumber", plural: "plumbers",
     work: ["Leaks & repairs", "Bathroom & kitchen fitting", "Pumps & boreholes", "Drainage"],
-    examples: "Fix a leaking kitchen sink|Replace a burst pipe|Install a water heater|Service my borehole pump|Unblock the bathroom drain",
     fees: [["Leak repair", "Find and fix leaks, small parts included", 15000], ["Bathroom fitting", "WC, basin, shower and pipework for one bathroom", 120000], ["Water pump service", "Surface or submersible pump, pressure check", 18000]],
     skills: ["Leak detection", "Pipe replacement", "PPR and PVC piping", "Water heaters", "Borehole pumps", "Overhead tanks", "Bathroom fitting", "Kitchen sinks", "Drain unblocking", "Septic tanks"],
     certs: ["NABTEB Plumbing and Pipefitting", "Lagos State Trade Test (Plumbing)", "Site Safety Level 1"],
@@ -47,7 +45,6 @@ export const TRADES = {
   ac: {
     label: "AC repair", plural: "AC technicians", tile: "AC repair",
     work: ["Servicing", "Installation", "Gas refill", "Repairs"],
-    examples: "Service 2 split AC units|Install a new 1.5hp split AC|AC is running but not cooling|Gas top-up for my AC|Move an AC to another room",
     fees: [["Split unit servicing", "Wash, clean filters and check gas, per unit", 15000], ["New installation", "Mount, pipe and test one split unit", 35000], ["Gas refill", "Leak check and R410A or R22 top-up", 25000]],
     skills: ["Split units", "Standing units", "Gas refill", "Leak repair", "Compressor faults", "PCB repair", "Piping", "Ducted systems", "Fridges and freezers"],
     certs: ["Refrigeration and AC Trade Test", "Refrigerant Handling Certificate", "Site Safety Level 1"],
@@ -56,7 +53,6 @@ export const TRADES = {
   painter: {
     label: "Painter", plural: "painters",
     work: ["Interior", "Exterior", "POP & screeding", "Wallpaper"],
-    examples: "Repaint living room and hallway|Paint the front gate|Screed and paint a bedroom|Wallpaper a feature wall|Paint the outside of a bungalow",
     fees: [["Room repaint", "Walls and ceiling of one room, labour only", 45000], ["Exterior painting", "Per storey, scraping and two coats", 250000], ["POP ceiling", "Per room, with cornice and finishing", 90000]],
     skills: ["Emulsion", "Texcote", "Screeding", "POP ceilings", "Wallpaper", "Feature walls", "Gate and metal painting", "Wood varnish"],
     certs: ["NABTEB Painting and Decorating", "Working at Height Certificate"],
@@ -65,7 +61,6 @@ export const TRADES = {
   carpenter: {
     label: "Carpenter", plural: "carpenters",
     work: ["Furniture", "Doors & frames", "Kitchen cabinets", "Roofing"],
-    examples: "Build a wardrobe in the master bedroom|Fix a door that won’t close|New kitchen cabinets|Repair a broken chair|Replace roof timber",
     fees: [["Door fitting", "Hang and fit one door, with locks", 25000], ["Built-in wardrobe", "Per bedroom, with drawers and hanging space", 280000], ["Kitchen cabinets", "Base and wall units for a standard kitchen", 450000]],
     skills: ["Wardrobes", "Kitchen cabinets", "Door fitting", "Lock repair", "TV units", "Furniture repair", "Roof timber", "Wood finishing"],
     certs: ["NABTEB Carpentry and Joinery", "Site Safety Level 1"],
@@ -74,7 +69,6 @@ export const TRADES = {
   generator: {
     label: "Generator mechanic", plural: "generator mechanics", tile: "Generator repair",
     work: ["Servicing", "Repairs", "Changeover install", "Soundproofing"],
-    examples: "Generator servicing, 7.5kVA|Generator won’t start|Install an automatic changeover|Build a soundproof canopy|Generator smokes when running",
     fees: [["Servicing, up to 7.5kVA", "Oil, filters, plugs and a full check", 32000], ["Major repair", "Diagnosis and repair, parts extra", 60000], ["Changeover switch", "Supply and fit a manual changeover", 45000]],
     skills: ["Petrol generators", "Diesel generators", "Rewinding", "Carburettors", "AVR repair", "Changeover switches", "Soundproof canopies", "Load testing"],
     certs: ["Mechanical Trade Test (Generators)", "Site Safety Level 1"],
@@ -83,7 +77,6 @@ export const TRADES = {
   tiler: {
     label: "Tiler", plural: "tilers",
     work: ["Floor tiling", "Wall tiling", "Retiling & repairs", "Interlocking"],
-    examples: "Retile bathroom floor|Tile the kitchen walls|Replace cracked tiles|Interlocking for the compound|Tile a 3-bedroom flat",
     fees: [["Floor tiling", "Per square metre, labour only", 4500], ["Bathroom retile", "Strip, level and retile one bathroom", 120000], ["Interlocking paving", "Per square metre, with kerbs", 3500]],
     skills: ["Floor tiles", "Wall tiles", "Marble", "Granite", "Levelling", "Grouting", "Interlocking", "Bathroom retiling"],
     certs: ["NABTEB Tiling and Masonry", "Site Safety Level 1"],
@@ -92,7 +85,6 @@ export const TRADES = {
   mechanic: {
     label: "Mechanic", plural: "mechanics",
     work: ["Servicing", "Engine & gearbox", "Electrical & AC", "Brakes & suspension"],
-    examples: "Service my 2015 Corolla|Car won’t start in the morning|Brakes are squeaking|Car AC is blowing hot air|Check engine light is on",
     fees: [["Full car service", "Oil, filters, plugs and a 20-point check, parts extra", 35000], ["Brake pads and discs", "Front or rear pair, parts extra", 20000], ["Breakdown call-out", "Diagnosis at home or by the road", 12000]],
     skills: ["Engine servicing", "Computer diagnostics", "Brakes", "Suspension", "Gearbox repair", "Car AC", "Alternators and starters", "Cooling systems", "Wheel alignment", "Pre-purchase checks"],
     certs: ["Lagos State Trade Test Licence (Motor Mechanic)", "NABTEB Motor Vehicle Mechanics", "Computer Diagnostics Certificate"],
@@ -111,7 +103,6 @@ export const TRADES = {
     verify: { id: "ID checked", references: "References checked", firstaid: "First aid certificate" },
     credsTitle: "Checks", credsSub: "A Hilora officer checks these before a nanny’s profile goes live.",
     work: ["Daytime care", "After-school care", "Live-in care", "Night care", "Weekend care"],
-    examples: "Daytime care for my 9-month-old|School runs and homework help|Live-in nanny for twins|Night nanny for a newborn|Weekend care for two children",
     fees: [["Daytime care", "Up to 10 hours at your home", 12000, " a day"], ["After-school care", "School run, meal and homework", 6000, " a day"], ["Live-in care", "Six days a week, with a room at your home", 150000, " a month"]],
     skills: ["Newborn care", "Bath and bedtime", "Children’s meals", "Potty training", "Homework help", "School runs", "Twins", "Sleep training", "First aid"],
     certs: ["Identity", "References from two families", "Paediatric first aid certificate"],
@@ -122,7 +113,6 @@ export const TRADES = {
     fee: "Site visit fee", from: "Site visit from", feeSort: "Lowest site visit fee",
     ranges: { "Under ₦30,000": [0, 29999], "₦30,000 – ₦45,000": [30000, 45000], "Over ₦45,000": [45001, Infinity] },
     work: ["Boundary & beacons", "Survey plans", "Building condition", "Quantity surveying"],
-    examples: "Survey a plot in Ajah before I buy|Replace missing beacons|Check cracks in my building|Bill of quantities for a bungalow",
     fees: [["Land survey, one plot", "Field work, beacons and a signed survey plan", 350000], ["Land title check", "Charting and a search at the land registry", 80000], ["Building condition report", "Site visit and a written report with photos", 120000]],
     skills: ["Boundary surveys", "Beacon replacement", "Survey plans", "Land charting", "Topographic surveys", "GPS and total station", "Building condition reports", "Bills of quantities"],
     certs: ["SURCON Registration Licence", "Nigerian Institution of Surveyors member", "Professional Indemnity Insurance"],
@@ -134,7 +124,6 @@ export const TRADES = {
     ranges: { "Under ₦25,000": [0, 24999], "₦25,000 – ₦35,000": [25000, 35000], "Over ₦35,000": [35001, Infinity] },
     unit: "visits", inTrade: "in practice", unitOnHilora: "visits on Hilora",
     work: ["General check-up", "Fever & infections", "Children’s health", "Long-term conditions"],
-    examples: "Home visit for a child with fever|Blood pressure check for my father|Family check-up at home|Follow-up after a hospital stay",
     fees: [["Home visit", "Examination and treatment plan, medicine extra", 30000], ["Family check-up", "Up to four people at one address", 85000], ["Follow-up visit", "Within 14 days of a home visit", 18000]],
     skills: ["Home visits", "Malaria and fever", "Children’s health", "High blood pressure", "Diabetes", "Care for older adults", "Minor wounds", "Vaccination advice"],
     certs: ["MDCN Practising Licence", "MBBS Degree", "Professional Indemnity Insurance"],
@@ -145,7 +134,6 @@ export const TRADES = {
     fee: "Site visit fee", from: "Site visit from", feeSort: "Lowest site visit fee",
     ranges: { "Under ₦30,000": [0, 29999], "₦30,000 – ₦45,000": [30000, 45000], "Over ₦45,000": [45001, Infinity] },
     work: ["Site inspection", "Risk assessment", "Fire safety", "Lifting & scaffold"],
-    examples: "Safety inspection for a building site|Fire risk check for a small office|Risk assessment before roofing starts|Inspect scaffold on a 3-storey site",
     fees: [["Site safety inspection", "Half-day visit and a written report", 90000], ["Fire risk assessment", "One building, with an action list", 120000], ["Method statement and risk assessment", "Prepared for one job", 65000]],
     skills: ["Site inspections", "Risk assessments", "Fire safety", "Toolbox talks", "Incident reports", "Scaffold checks", "Lifting gear", "ISO 45001"],
     certs: ["ISPON Practising Licence", "NEBOSH International General Certificate", "ISO 45001 Lead Auditor"],

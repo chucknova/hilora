@@ -17,12 +17,17 @@
  *     "Cancelled".
  * Everything else links to the page that handles it.
  *
+ * Requests sent from the quote dialog (quote-request.js) come first in Ongoing,
+ * still getting quotes; cancelling one keeps it in Past.
+ *
  * Tabs: arrow keys move between them (ARIA tabs). Reduced motion: no movement.
  */
 import { gsap } from "gsap";
 import { ONGOING, PAST } from "./jobs-data.js";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { savedOther } from "./job-other.js";
+import { sentRequests, saveRequests } from "./quote-request.js";
+import { TRADES } from "./contractors.js";
 
 /* what an Ongoing card turns into once that job is done or cancelled (this
    page or its own booking page; kept in "hilora:other-jobs") */
@@ -68,6 +73,17 @@ function liveJob() {
   return { ...base, ...(map[state] || map.working) };
 }
 
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const again = (r) => `/contractors/results.html${r.trade ? `?trade=${r.trade}` : "?trade=electrician"}`;
+const DROPPED = (r) => ({ pill: { text: "Cancelled", tone: "muted" }, money: "Nothing paid", meta: "Request cancelled today", text: "You cancelled this request before any quotes came in.", actions: [{ text: "Request again", href: again(r), kind: "outline" }] });
+const requestCard = (r) => ({
+  id: r.id, trade: r.trade, title: esc(r.title), money: "Not paid yet", stage: 0, faces: r.faces,
+  meta: `${r.trade ? TRADES[r.trade].label : "Contractors"} · Requested today · ${esc(r.area)}`,
+  text: `Sent to ${r.to}. Most reply within 24 hours. We’ll text you when a quote comes in.`,
+  actions: [{ text: "Cancel request", act: "cancel-request", kind: "danger" }],
+  ...(r.cancelled ? DROPPED(r) : {}),
+});
+
 const bar = (j) =>
   `<ol class="mj-bar" aria-label="Progress: ${STEPS[j.stage]}${j.alert ? ", under review" : ""}">${STEPS.map((s, i) => {
     const mode = i < j.stage ? "done" : i === j.stage ? (j.alert ? "alert" : "now") : "todo";
@@ -107,6 +123,9 @@ export function jobLists() {
     else { lists.ongoing.splice(i, 1); lists.past.unshift(job); }
   });
   lists[live.tab].unshift(live);
+  const sent = sentRequests();
+  lists.ongoing.unshift(...sent.filter((r) => !r.cancelled).map(requestCard));
+  lists.past.unshift(...sent.filter((r) => r.cancelled).map(requestCard));
   return lists;
 }
 
@@ -171,8 +190,14 @@ export function initJobs() {
       try { sessionStorage.setItem("hilora:other-jobs", JSON.stringify(all)); } catch {}
       retire("ac", AFTER["done-review"](lists.ongoing.find((j) => j.id === "ac")), "Thanks. CoolBreeze has been paid.");
     }
-    if (b.dataset.act === "cancel-request")
-      retire("repaint", { pill: { text: "Cancelled", tone: "muted" }, money: "Nothing paid", meta: "Request cancelled today", text: "You cancelled this request before any quotes came in.", actions: [{ text: "Request again", href: "/contractors/results.html?trade=painter", kind: "outline" }] }, "Request cancelled. The painters have been told.");
+    if (b.dataset.act === "cancel-request") {
+      const id = b.closest(".mj-card").dataset.id;
+      const r = sentRequests().find((x) => x.id === id);
+      if (r) saveRequests(sentRequests().map((x) => (x.id === id ? { ...x, cancelled: true } : x)));
+      const who = r ? (r.trade ? TRADES[r.trade].plural : "contractors") : "painters";
+      const one = r?.faces.length === 1;
+      retire(id, DROPPED(r || { trade: "painter" }), `Request cancelled. ${one ? "They’ve" : `The ${who} have`} been told.`);
+    }
   });
 
   // tabs

@@ -142,7 +142,7 @@ export function initResults() {
   /* ---------- arriving: URL first, else the design's presets ---------- */
   const q = new URLSearchParams(location.search);
   const fromLink = ["trade", "service", "area", "when", "add"].some((k) => q.has(k));
-  const asked = (q.get("trade") || q.get("service") || "").trim();
+  const asked = (q.get("trade") || q.get("service") || byId(q.get("add"))?.trade || "").trim();
   const found = asked ? tradeFromText(asked) : "electrician";
   const startTrade = found || "electrician";
   const notes = [];
@@ -306,26 +306,37 @@ export function initResults() {
 
   /* ---------- quote tray ---------- */
   const MAX = 3;
-  const KEY = "hilora:quote-tray";
   const tray = document.querySelector(".tray");
   const trayList = tray.querySelector(".tray__list");
   const fill = tray.querySelector(".tray__fill");
   const hint = tray.querySelector(".tray__hint");
   const send = tray.querySelector(".tray__send");
 
+  /* Nannies answer a different form, so they have their own tray: the page
+     shows the one that fits the category you're looking at. */
+  const kindOf = (trade) => (trade === "nanny" ? "care" : "jobs");
+  const KEYS = { jobs: "hilora:quote-tray", care: "hilora:quote-tray-care" };
+  let kind;
   let picked;
-  try { picked = JSON.parse(sessionStorage.getItem(KEY)); } catch { picked = null; }
-  if (!Array.isArray(picked)) picked = fromLink ? [] : ["chinedu", "emmanuel"]; // the plain page opens as designed; from a link nobody is picked for you
-  picked = picked.filter((id) => byId(id));
+  const save = () => { try { sessionStorage.setItem(KEYS[kind], JSON.stringify(picked)); } catch {} };
+  function loadTray(next) {
+    kind = next;
+    try { picked = JSON.parse(sessionStorage.getItem(KEYS[kind])); } catch { picked = null; }
+    if (!Array.isArray(picked)) picked = fromLink || kind === "care" ? [] : ["chinedu", "emmanuel"]; // the plain page opens as designed; from a link nobody is picked for you
+    picked = picked.filter((id) => byId(id) && kindOf(byId(id).trade) === kind);
+  }
+  loadTray(kindOf(tradeKey()));
   const add = q.get("add");
-  if (add && byId(add) && !picked.includes(add)) {
-    if (picked.length < MAX) picked.push(add);
+  if (add && byId(add)) {
+    if (kindOf(byId(add).trade) !== kind) loadTray(kindOf(byId(add).trade));
+    if (picked.includes(add)) { /* already there */ }
+    else if (picked.length < MAX) picked.push(add);
     else {
-      notice.textContent = `Your quote request already has 3 contractors, so ${byId(add).name} wasn’t added. Remove one from the list to add ${byId(add).call}.`;
+      notice.textContent = `Your quote request already has 3 ${kind === "care" ? "nannies" : "contractors"}, so ${byId(add).name} wasn’t added. Remove one from the list to add ${byId(add).call}.`;
       notice.hidden = false;
     }
+    save();
   }
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(picked)); } catch {} };
 
   // "electricians" when everyone picked does the same trade, else "contractors"
   function trayPlural(n = 2) {
@@ -347,6 +358,7 @@ export function initResults() {
   };
 
   function paintTray({ animateId, removing } = {}) {
+    if (kind !== kindOf(tradeKey())) loadTray(kindOf(tradeKey()));
     const n = picked.length;
     tray.classList.toggle("has-items", n > 0);
     fill.style.setProperty("--p", n / MAX);
@@ -409,9 +421,6 @@ export function initResults() {
   send.addEventListener("click", (e) => {
     e.preventDefault();
     if (send.getAttribute("aria-disabled") === "true") return;
-    // the job-title examples follow the trade being asked
-    const trade = byId(picked[0]).trade;
-    document.querySelector('.qr input[name="title"]').dataset.examples = TRADES[trade].examples;
     document.querySelectorAll(".qr [data-plural]").forEach((el) => (el.textContent = trayPlural()));
     request.open();
   });

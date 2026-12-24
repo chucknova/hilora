@@ -2,29 +2,36 @@
  * BOOKING STATES (J12-06a–k) — the wording and layout of every state in one place.
  *
  * Each state returns, for a contractor `c` (see data.js) and money `m`:
- *   reveal   — is the business name shown? (only once the booking is confirmed)
+ *   reveal   — are the business name, logo, cover and phone shown? (only once the
+ *              contractor accepts; see parts.js)
  *   track    — the 4-step tracker: { booked, working, check, done } each one of
  *              "done" | "now" | "alert" | "todo" | "off"
- *   title / sub / pill — the status card
- *   pay      — the Payment row's subline
- *   help     — the bottom-left row: { kind: "cancel" | "help", title, sub }
- *   calls    — show call / message buttons on the contractor card
- *   right    — HTML for the right-hand column
+ *   title / sub — the status card
+ *   money    — the third fact under the tracker (after the dates and address)
+ *   help     — the row under Payment: { kind: "cancel" | "help", title, sub }
+ *   message  — can the contractor be messaged from their card?
+ *   body     — HTML for the cards under the status
  *
- * Business rule (product owner): the business name (e.g. Bright Spark
- * Electrical) is hidden until the contractor confirms; after that it leads,
- * with the person's name as the subline.
+ * Wording (product owner): the contractor's name and photo show from the
+ * start; the business shows once they accept. "Accept" is what the contractor
+ * does; "confirm" only ever means the customer approving the finished work.
+ * `m.back` is what a cancellation returns: everything before the contractor
+ * accepts, the quote without the service fee after.
  */
+import { photoRow } from "./parts.js";
+import { WORK, OWN_WORK } from "./photos.js";
+
 const BOOKING_REF = "HB-2611-0418";
 
-const photos = (n, label = "Photo") =>
-  `<ul class="jb-photos">${Array.from({ length: n }, (_, i) => `<li><i class="jb-ico jb-ico--img" aria-hidden="true"></i><span class="sr-only">${label} ${i + 1}</span></li>`).join("")}</ul>`;
-const safe = (text) => `<p class="jb-safe">${text}</p>`;
+const el = WORK.electrician;
+export const REQUEST_PHOTOS = [el[1], el[4], el[3]]; // the customer's own photos of the job
+const UPDATE_PHOTOS = [el[0], OWN_WORK.chinedu[0], el[6]];
+const FINAL_PHOTOS = [OWN_WORK.chinedu[0], OWN_WORK.chinedu[2], el[2]];
 const card = (title, body, { meta = "", tone = "" } = {}) =>
   `<section class="jb-card jb-panel ${tone}"><header class="jb-panel__head"><h3>${title}</h3>${meta}</header>${body}</section>`;
-const reviewCard = (biz) =>
+const reviewCard = (name) =>
   card(
-    `How did ${biz} do?`,
+    `How did ${name} do?`,
     `<p class="jb-text">Your review helps other customers choose. Only people who booked can leave one.</p>
      <form class="jb-review" novalidate>
        <fieldset class="jb-stars"><legend class="sr-only">Your rating</legend>
@@ -37,49 +44,51 @@ const reviewCard = (biz) =>
      </form>`
   );
 
+/** The three steps after a contractor accepts (also used by job-other.js). */
+export const nextSteps = (first) => `<ol class="jb-next">
+    <li>Message ${first} to agree any last details.</li>
+    <li>${first} posts updates here while they work.</li>
+    <li>You check the finished work and confirm. Then we pay ${first}.</li>
+  </ol>`;
+
 export function states(c, m) {
-  const biz = c.business;
-  const short = biz.split(" ").slice(0, 2).join(" ");
-  const first = c.name.split(" ")[0];
+  const { first } = c;
 
   const updatesWhatsNext = card(
     "What happens next",
-    `<p class="jb-text">When ${short} marks the job as done, you’ll have 48 hours to check it before we pay them.</p>${safe(`Your ${m.quote} is safe with Hilora`)}`
+    `<p class="jb-text">When ${first} marks the job as done, you’ll have 48 hours to check it before we pay them.</p>`
   );
   const anotherJob = card(
     "Need more work done?",
-    `<p class="jb-text">Book ${short} again, or request quotes for something new.</p><div class="jb-actions"><a href="/contractors/results.html?add=${c.id}" class="jb-btn jb-btn--primary">Book again</a><a href="/contractors/results.html" class="jb-btn jb-btn--soft">New request</a></div>`
+    `<p class="jb-text">Book ${first} again, or request quotes for something new.</p><div class="jb-actions"><a href="/contractors/results.html?add=${c.id}" class="jb-btn jb-btn--primary">Book again</a><a href="/contractors/results.html" class="jb-btn jb-btn--soft">New request</a></div>`
   );
-  const refund = (date) =>
-    card("Refund", `<p class="jb-text"><strong>${m.total}</strong> back to Visa ending 4417. Refunds usually reach your card in 3–5 working days.</p><p class="jb-done-line">Refund sent ${date}</p>`);
+  const refund = (date, amount) =>
+    card("Refund", `<p class="jb-text"><strong>${amount}</strong> back to Visa ending 4417. Refunds usually reach your card in 3–5 working days.</p><p class="jb-done-line">Refund sent ${date}</p>`);
 
   return {
     waiting: {
-      label: "Waiting for the contractor to confirm",
+      label: "Waiting for the contractor to accept",
       reveal: false,
       track: { booked: "now", working: "todo", check: "todo", done: "todo" },
-      title: "Waiting for the electrician to confirm",
-      sub: "Usually within a few hours. If they don’t confirm in time, you get a full refund.",
-      pill: `${m.quote} held by Hilora`,
-      pay: `${m.quote} held by Hilora · Visa ending 4417`,
-      help: { kind: "cancel", title: "Cancel booking", sub: "Free until the electrician confirms" },
-      calls: false,
-      right:
-        card("What happens next", `<p class="jb-text">Once they confirm, you’ll see their business name and number here and can message them.</p>${safe(`Your ${m.quote} is safe with Hilora`)}`) +
-        card("Your request", `<p class="jb-text jb-text--ink">Full rewire, new distribution board and about 30 socket and light points. The fittings are already bought.</p>${photos(3, "Your photo")}`),
+      title: `Waiting for ${first} to accept`,
+      sub: "This usually takes a few hours. If they don’t accept, you’ll get a full refund.",
+      money: `${m.quote} held by Hilora`,
+      help: { kind: "cancel", title: "Cancel booking", sub: `Free until ${first} accepts` },
+      message: true,
+      body:
+        card("What happens next", `<p class="jb-text">Once ${first} accepts, you’ll see the business name and phone number.</p>`) +
+        card("Your request", `<p class="jb-text">Full rewire, new distribution board and about 30 socket and light points. Fittings already bought.</p>${photoRow(REQUEST_PHOTOS)}`),
     },
     booked: {
       label: "Booked, starts soon",
       reveal: true,
       track: { booked: "now", working: "todo", check: "todo", done: "todo" },
-      title: "You’ve booked successfully",
-      sub: `${short} starts on Thu 19 Nov at 8am.`,
-      pay: `${m.quote} held by Hilora · Visa ending 4417`,
+      title: `${first} has accepted your booking`,
+      sub: "They’ll start on Thu 19 Nov at 8am.",
+      money: `${m.quote} held by Hilora`,
       help: { kind: "cancel", title: "Cancel booking", sub: "Check the cancellation rules before you cancel" },
-      calls: true,
-      right:
-        card("Before the job starts", `<p class="jb-text">Agree any details with ${short} before the start date, and message them if anything changes.</p><div class="jb-actions"><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--primary">Message ${short}</a></div>`) +
-        card("What happens next", `<p class="jb-text">${short} posts updates here as the work goes on.</p>${safe(`Your ${m.quote} is safe with Hilora`)}`),
+      message: true,
+      body: card("What happens next", nextSteps(first)),
     },
     working: {
       label: "Work in progress",
@@ -87,13 +96,13 @@ export function states(c, m) {
       track: { booked: "done", working: "now", check: "todo", done: "todo" },
       title: "Work is in progress",
       sub: "Day 2 of 3. Finishes Sat 21 Nov.",
-      pay: `${m.quote} held by Hilora · Visa ending 4417`,
+      money: `${m.quote} held by Hilora`,
       help: { kind: "help", title: "Need help with something?", sub: "Report a problem with the work" },
-      calls: true,
-      right:
+      message: true,
+      body:
         card(
-          `Latest update from ${short}`,
-          `<p class="jb-text jb-text--ink">First fix done in all three bedrooms and the kitchen. The new board is mounted. Sockets and lights tomorrow.</p>${photos(3, "Work photo")}<div class="jb-actions"><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--primary">Reply</a><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--soft">All messages</a></div>`,
+          `Latest update from ${first}`,
+          `<p class="jb-text jb-text--ink">First fix done in all three bedrooms and the kitchen. The new board is mounted. Sockets and lights tomorrow.</p>${photoRow(UPDATE_PHOTOS)}<div class="jb-actions"><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--primary">Reply</a><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--soft">All messages</a></div>`,
           { meta: `<p class="jb-meta">Today, 4:40pm</p>` }
         ) + updatesWhatsNext,
     },
@@ -103,13 +112,13 @@ export function states(c, m) {
       track: { booked: "done", working: "now", check: "todo", done: "todo" },
       title: "Work is in progress",
       sub: "Day 2 of 3. Finishes Sat 21 Nov.",
-      pay: `${m.quote} held by Hilora · Visa ending 4417`,
+      money: `${m.quote} held by Hilora`,
       help: { kind: "help", title: "Need help with something?", sub: "Report a problem with the work" },
-      calls: true,
-      right:
+      message: true,
+      body:
         card(
-          `Latest update from ${short}`,
-          `<div class="jb-empty"><i class="jb-ico jb-ico--img" aria-hidden="true"></i><p class="jb-empty__title">No updates yet</p><p class="jb-text">${short} can post progress photos and notes here.</p><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--primary">Message ${short}</a></div>`
+          `Latest update from ${first}`,
+          `<div class="jb-empty"><i class="jb-ico jb-ico--img" aria-hidden="true"></i><p class="jb-empty__title">No updates yet</p><p class="jb-text">${first} can post progress photos and notes here.</p><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--primary">Message ${first}</a></div>`
         ) + updatesWhatsNext,
     },
     check: {
@@ -117,17 +126,17 @@ export function states(c, m) {
       reveal: true,
       track: { booked: "done", working: "done", check: "now", done: "todo" },
       title: "Check the work",
-      sub: `${short} marked the job as done on Sat 21 Nov, 5:10pm.`,
-      pay: `${m.quote} held by Hilora · Visa ending 4417`,
+      sub: `${first} marked the job as done on Sat 21 Nov, 5:10pm.`,
+      money: `${m.quote} held by Hilora`,
       help: { kind: "help", title: "Need help with something?", sub: `Report a problem with the job or the contractor · Booking ${BOOKING_REF}` },
-      calls: true,
-      right:
+      message: true,
+      body:
         card(
           "Is the job done properly?",
-          `<p class="jb-text">Confirm to pay ${short}. If you don’t respond within 48 hours, we’ll pay them automatically.</p><div class="jb-actions"><button type="button" class="jb-btn jb-btn--primary" data-go="done-review" data-toast="Thanks. ${short} has been paid.">Confirm job is done</button><button type="button" class="jb-btn jb-btn--soft" data-report="job">Report a problem</button></div>`,
+          `<p class="jb-text">Confirm to pay ${first}. If you don’t respond within 48 hours, we’ll pay them automatically.</p><div class="jb-actions"><button type="button" class="jb-btn jb-btn--primary" data-go="done-review" data-toast="Thanks. ${first} has been paid.">Confirm job is done</button><button type="button" class="jb-btn jb-btn--soft" data-report="job">Report a problem</button></div>`,
           { meta: `<p class="jb-countdown">47 hours left</p>` }
         ) +
-        card(`Final update from ${short}`, `<p class="jb-text jb-text--ink">All sockets and switches fitted and tested. The test certificate is in the photos.</p>${photos(3, "Work photo")}`, {
+        card(`Final update from ${first}`, `<p class="jb-text jb-text--ink">All sockets and switches fitted and tested. The test certificate is in the photos.</p>${photoRow(FINAL_PHOTOS)}`, {
           meta: `<p class="jb-meta">Sat 21 Nov, 5:10pm</p>`,
         }),
     },
@@ -137,38 +146,38 @@ export function states(c, m) {
       track: { booked: "done", working: "done", check: "alert", done: "todo" },
       title: "Problem reported",
       sub: "Hilora is reviewing it. We’ll reply within 2 working days.",
-      pay: `${m.quote} stays held by Hilora`,
+      money: `${m.quote} stays held by Hilora`,
       help: { kind: "help", title: "Need help with something?", sub: `Contact Hilora · Booking ${BOOKING_REF}` },
-      calls: true,
-      right:
+      message: true,
+      body:
         card(
           "Your report",
-          `<p class="jb-text jb-text--ink">Two sockets in bedroom 2 don’t work, and the kitchen light flickers.</p><p class="jb-text">${short} can add their side. We’ll look at both, plus any photos.</p><div class="jb-actions"><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--primary">Add more details</a><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--soft">View messages</a></div>`,
+          `<p class="jb-text jb-text--ink">Two sockets in bedroom 2 don’t work, and the kitchen light flickers.</p><p class="jb-text">${first} can add their side. We’ll look at both, plus any photos.</p><div class="jb-actions"><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--primary">Add more details</a><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--soft">View messages</a></div>`,
           { meta: `<p class="jb-meta">Sent Mon 23 Nov</p>` }
         ) +
-        card("What happens next", `<p class="jb-text">We may release the payment, refund you, or split it, depending on what we find.</p>${safe(`Your ${m.quote} stays held until we decide`)}`),
+        card("What happens next", `<p class="jb-text">We may release the payment, refund you, or split it, depending on what we find.</p>`),
     },
     "done-review": {
       label: "Done, leave a review",
       reveal: true,
       track: { booked: "done", working: "done", check: "done", done: "done" },
       title: "Job done!",
-      sub: `You confirmed on Sun 22 Nov. ${short} has been paid.`,
-      pay: `${m.quote} paid to ${short}`,
+      sub: `You confirmed on Sun 22 Nov. ${first} has been paid.`,
+      money: `${m.quote} paid to ${first}`,
       help: { kind: "help", title: "Need help with something?", sub: `Contact Hilora · Booking ${BOOKING_REF}` },
-      calls: true,
-      right: reviewCard(short) + anotherJob,
+      message: true,
+      body: reviewCard(first) + anotherJob,
     },
     "done-reviewed": {
       label: "Done, reviewed",
       reveal: true,
       track: { booked: "done", working: "done", check: "done", done: "done" },
       title: "Job done!",
-      sub: `You confirmed on Sun 22 Nov. ${short} has been paid.`,
-      pay: `${m.quote} paid to ${short}`,
+      sub: `You confirmed on Sun 22 Nov. ${first} has been paid.`,
+      money: `${m.quote} paid to ${first}`,
       help: { kind: "help", title: "Need help with something?", sub: `Contact Hilora · Booking ${BOOKING_REF}` },
-      calls: true,
-      right:
+      message: true,
+      body:
         card("Your review", `<span class="stars stars--gold" style="--rating: 5" role="img" aria-label="5 out of 5"></span><p class="jb-text jb-text--ink">Neat work and finished on time. Explained everything he changed.</p><p class="jb-review__as">Shown as “Funke, Yaba” · Verified booking</p>`, {
           meta: `<p class="jb-meta">Sun 22 Nov</p>`,
         }) +
@@ -179,12 +188,12 @@ export function states(c, m) {
       reveal: true,
       track: { booked: "done", working: "done", check: "done", done: "done" },
       title: "Job done!",
-      sub: `You didn’t respond within 48 hours, so we paid ${short} on Mon 23 Nov.`,
-      pay: `${m.quote} paid to ${short}`,
+      sub: `You didn’t respond within 48 hours, so we paid ${first} on Mon 23 Nov.`,
+      money: `${m.quote} paid to ${first}`,
       help: { kind: "help", title: "Need help with something?", sub: `Contact Hilora · Booking ${BOOKING_REF}` },
-      calls: true,
-      right:
-        reviewCard(short) +
+      message: true,
+      body:
+        reviewCard(first) +
         card("Something not right?", `<p class="jb-text">You can still report a problem within 7 days of the job.</p><div class="jb-actions"><button type="button" class="jb-btn jb-btn--soft" data-report="job">Report a problem</button></div>`),
     },
     resolved: {
@@ -192,42 +201,40 @@ export function states(c, m) {
       reveal: true,
       track: { booked: "done", working: "done", check: "done", done: "done" },
       title: "Resolved: partly refunded",
-      sub: `We refunded ₦25,000 to your Visa and paid ₦160,000 to ${short}.`,
-      pay: `₦25,000 refunded · ₦160,000 paid to ${short}`,
+      sub: `We refunded ₦25,000 to your Visa and paid ₦160,000 to ${first}.`,
+      money: `₦25,000 refunded · ₦160,000 paid to ${first}`,
       help: { kind: "help", title: "Need help with something?", sub: `Contact Hilora · Booking ${BOOKING_REF}` },
-      calls: true,
-      right:
-        card("Our decision", `<p class="jb-text jb-text--ink">Two sockets needed rework that wasn’t finished. We refunded ₦25,000 for the remaining work and paid the rest to ${short}.</p><div class="jb-actions"><a href="#" class="jb-btn jb-btn--soft">View full decision</a></div>`, {
+      message: true,
+      body:
+        card("Our decision", `<p class="jb-text jb-text--ink">Two sockets needed rework that wasn’t finished. We refunded ₦25,000 for the remaining work and paid the rest to ${first}.</p><div class="jb-actions"><a href="#" class="jb-btn jb-btn--soft">View full decision</a></div>`, {
           meta: `<p class="jb-meta">Fri 27 Nov</p>`,
-        }) + reviewCard(short),
+        }) + reviewCard(first),
     },
     cancelled: {
       label: "Cancelled by you",
       reveal: false,
       track: { booked: "off", working: "off", check: "off", done: "off" },
       title: "You cancelled this booking",
-      sub: "Cancelled before the work started. Your refund is on its way.",
-      pay: `${m.total} refunded · Visa ending 4417`,
+      sub: `Cancelled before the work started. ${m.back === m.total ? "Your full refund is on its way." : "Your refund is on its way, without the ₦1,500 service fee."}`,
+      money: `${m.back} refunded`,
       help: { kind: "help", title: "Need help with something?", sub: `Contact Hilora · Booking ${BOOKING_REF}` },
-      calls: false,
-      whoNote: "Booking cancelled",
-      right:
+      message: false,
+      body:
         card("Still need this done?", `<p class="jb-text">Your other quotes may still be open.</p><div class="jb-actions"><a href="/contractors/quotes.html?quotes=3" class="jb-btn jb-btn--primary">See other quotes</a><a href="/contractors/results.html" class="jb-btn jb-btn--soft">New request</a></div>`) +
-        refund("Tue 17 Nov"),
+        refund("Tue 17 Nov", m.back),
     },
     "not-confirmed": {
-      label: "Contractor didn’t confirm",
+      label: "Contractor didn’t accept",
       reveal: false,
       track: { booked: "off", working: "off", check: "off", done: "off" },
-      title: "The contractor didn’t confirm",
+      title: `${first} didn’t accept in time`,
       sub: `We refunded ${m.total} in full to your Visa.`,
-      pay: `${m.total} refunded · Visa ending 4417`,
+      money: `${m.total} refunded`,
       help: { kind: "help", title: "Need help with something?", sub: `Contact Hilora · Booking ${BOOKING_REF}` },
-      calls: false,
-      whoNote: "Didn’t confirm in time",
-      right:
+      message: false,
+      body:
         card("Book someone else", `<p class="jb-text">You had 2 other quotes for this job.</p><div class="jb-actions"><a href="/contractors/quotes.html?quotes=3" class="jb-btn jb-btn--primary">See other quotes</a><a href="/contractors/results.html" class="jb-btn jb-btn--soft">New request</a></div>`) +
-        refund("Wed 18 Nov"),
+        refund("Wed 18 Nov", m.total),
     },
   };
 }
@@ -239,7 +246,7 @@ export function states(c, m) {
  * `hold` (from a contractor report with "hold my payment") forces "on hold".
  */
 export function payment(state, c, m, { hold = false } = {}) {
-  const short = c.business.split(" ").slice(0, 2).join(" ");
+  const { first } = c;
   const paid = { title: "Paid", sub: "Tue 17 Nov, 9:41am", mode: "done" };
   const charges = [["Quote", m.quote], ["Hilora service fee", "₦1,500"]];
   const refundBack = "back to Visa ending 4417, usually within 3–5 working days";
@@ -252,8 +259,8 @@ export function payment(state, c, m, { hold = false } = {}) {
     };
   if (["done-review", "done-reviewed", "done-auto"].includes(state))
     return {
-      label: `Paid to ${short}`, amount: m.quote, badge: { text: "Released", tone: "ok" },
-      steps: [paid, { title: "Held by Hilora", sub: "Tue 17 to Sun 22 Nov", mode: "done" }, { title: `Paid to ${short}`, sub: state === "done-auto" ? "Mon 23 Nov, 48 hours after they marked it done" : "Sun 22 Nov, after you confirmed the job", mode: "done" }],
+      label: `Paid to ${first}`, amount: m.quote, badge: { text: "Released", tone: "ok" },
+      steps: [paid, { title: "Held by Hilora", sub: "Tue 17 to Sun 22 Nov", mode: "done" }, { title: `Paid to ${first}`, sub: state === "done-auto" ? "Mon 23 Nov, 48 hours after they marked it done" : "Sun 22 Nov, after you confirmed the job", mode: "done" }],
       rows: charges, total: ["Total paid", m.total],
     };
   if (state === "resolved") {
@@ -262,25 +269,26 @@ export function payment(state, c, m, { hold = false } = {}) {
     return {
       label: "Refunded to you", amount: "₦25,000", badge: { text: "Partly refunded", tone: "muted" },
       steps: [paid, { title: "Held while we reviewed your report", sub: "Mon 23 to Fri 27 Nov", mode: "done" }, { title: "Resolved", sub: `Fri 27 Nov. ₦25,000 ${refundBack}`, mode: "done" }],
-      rows: [["Total paid", m.total], [`Paid to ${short}`, `₦${toThem.toLocaleString("en-NG")}`], ["Hilora service fee", "₦1,500"]],
+      rows: [["Total paid", m.total], [`Paid to ${first}`, `₦${toThem.toLocaleString("en-NG")}`], ["Hilora service fee", "₦1,500"]],
       total: ["Refunded to you", "₦25,000"],
     };
   }
   if (state === "cancelled" || state === "not-confirmed")
     return {
-      label: "Refunded to you", amount: m.total, badge: { text: "Refunded", tone: "muted" },
+      label: "Refunded to you", amount: state === "cancelled" ? m.back : m.total, badge: { text: "Refunded", tone: "muted" },
       steps: [
         paid,
         state === "cancelled"
           ? { title: "Booking cancelled", sub: "Tue 17 Nov, before the work started", mode: "done" }
-          : { title: "The contractor didn’t confirm", sub: "Wed 18 Nov, so we cancelled the booking", mode: "done" },
+          : { title: `${first} didn’t accept in time`, sub: "Wed 18 Nov, so we cancelled the booking", mode: "done" },
         { title: "Refund sent", sub: `Back the way you paid, usually within 3–5 working days`, mode: "done" },
       ],
-      rows: [["Total paid", m.total]], total: ["Refunded to you", m.total],
+      rows: [["Total paid", m.total], ...(state === "cancelled" && m.back !== m.total ? [["Hilora service fee, not refunded", "₦1,500"]] : [])],
+      total: ["Refunded to you", state === "cancelled" ? m.back : m.total],
     };
   return {
     label: "Held for this job", amount: m.quote, badge: { text: "Held by Hilora", tone: "ok" },
-    steps: [paid, { title: "Held by Hilora", sub: "Safe with us while the work is done", mode: "now" }, { title: `Paid to ${short}`, sub: "When you confirm the job is done, or automatically 48 hours after they mark it done", mode: "todo" }],
+    steps: [paid, { title: "Held by Hilora", sub: "Safe with us while the work is done", mode: "now" }, { title: `Paid to ${first}`, sub: "When you confirm the job is done, or automatically 48 hours after they mark it done", mode: "todo" }],
     rows: charges, total: ["Total paid", m.total],
   };
 }

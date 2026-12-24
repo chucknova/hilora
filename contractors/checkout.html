@@ -9,7 +9,7 @@
     <!-- ============ J12-05 CHECKOUT HEADER ============ -->
     <header class="co-header">
       <a href="/" class="co-header__logo" aria-label="Hilora home"><img src="/assets/hilora-logo.svg" width="130" height="42" alt="Hilora Staffing Solutions" /></a>
-      <p class="co-header__secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>Secure checkout</p>
+      <p class="co-header__secure"><img src="/assets/market/i-lock.svg" width="16" height="16" alt="" />Secure checkout</p>
     </header>
 
     <main class="co">
@@ -17,33 +17,15 @@
       <div class="co-card">
         <!-- ============ YOUR BOOKING ============ -->
         <section class="co-booking" aria-labelledby="co-booking-title">
-          <h1 class="co-booking__title" id="co-booking-title">Your booking</h1>
-          <div class="co-who">
-            <img src="/assets/market/contractor-1.webp" width="44" height="44" alt="" data-bind="photo" />
-            <div>
-              <p class="co-who__name" data-bind="name">Chinedu Okafor</p>
-              <p class="co-who__meta"><span class="co-who__star" aria-hidden="true">★</span> <span data-bind="rating">4.9 (38 reviews)</span> · <span data-bind="area">Yaba</span></p>
-            </div>
-          </div>
-          <dl class="co-rows">
-            <div><dt>Job</dt><dd>Full rewire, 3-bedroom flat</dd></div>
-            <div><dt>Starts</dt><dd data-bind="start">Thu 19 Nov, 8am</dd></div>
-            <div><dt>Takes</dt><dd data-bind="takes">3 days</dd></div>
-            <div><dt>Address</dt><dd>14 Akinola St, Yaba</dd></div>
-          </dl>
-          <hr class="co-rule" />
+          <h1 class="co-booking__due" id="co-booking-title"><span>Due today</span> <strong data-bind="total">₦186,500</strong></h1>
+          <p class="co-booking__job"><span data-bind="job">Full rewire, 3-bedroom flat</span> <span aria-hidden="true">·</span> <span data-bind="name">Chinedu Okafor</span></p>
           <dl class="co-rows">
             <div><dt>Quote</dt><dd data-bind="quote">₦185,000</dd></div>
             <div><dt>Hilora service fee</dt><dd>₦1,500</dd></div>
+            <div><dt>Starts</dt><dd data-bind="start">Thu 19 Nov, 8am</dd></div>
+            <div><dt>Address</dt><dd data-bind="address">14 Akinola St, Yaba</dd></div>
           </dl>
-          <div class="co-total"><span>Total</span><strong data-bind="total">₦186,500</strong></div>
-          <hr class="co-rule" />
-          <h2 class="co-booking__sub">How your payment works</h2>
-          <ol class="pay-steps">
-            <li><strong>Today</strong><span>You pay Hilora. The contractor isn’t paid yet.</span></li>
-            <li><strong>While the work is done</strong><span>We hold your money safely.</span></li>
-            <li><strong>When you confirm the job is done</strong><span>We pay the contractor.</span></li>
-          </ol>
+          <p class="co-booking__hold">We hold your payment until you confirm the job is done.</p>
         </section>
 
         <!-- ============ PAY ============ -->
@@ -63,17 +45,17 @@
               </div>
             </div>
             <button type="button" class="co-cta"><span class="co-cta__label">Continue to pay <span data-bind="total">₦186,500</span></span></button>
-            <p class="co-small">Free cancellation until the contractor confirms</p>
+            <p class="co-small">Free cancellation until the contractor accepts</p>
           </div>
 
           <!-- shown once paid -->
           <div class="co-done" hidden>
             <div class="co-done__tick" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11 20.5l6 6 12-13" /></svg></div>
             <h2 class="co-pay__title" tabindex="-1">Payment received</h2>
-            <p class="co-done__text"><strong data-bind="total">₦186,500</strong> is held safely by Hilora. <span data-bind="first">Chinedu</span> has a few hours to confirm the booking. If they don’t, you get it all back.</p>
+            <p class="co-done__text"><strong data-bind="total">₦186,500</strong> is held safely by Hilora. <span data-bind="first">Chinedu</span> has a few hours to accept the booking. If they don’t, you get it all back.</p>
             <ol class="co-done__steps">
               <li class="is-done">Paid</li>
-              <li class="is-now">Waiting for <span data-bind="first">Chinedu</span> to confirm</li>
+              <li class="is-now">Waiting for <span data-bind="first">Chinedu</span> to accept</li>
               <li>Booked</li>
             </ol>
             <a href="/contractors/booking.html" class="co-cta">View booking</a>

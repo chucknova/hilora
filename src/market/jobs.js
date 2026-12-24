@@ -3,11 +3,10 @@
  *
  * Two tabs, Ongoing and Past, each a list of job cards (jobs-data.js). Ongoing
  * cards carry the 4-part bar: Getting quotes · Booked · Check the work · Done
- * (navy = done, orange = where the job is now, red = under review, grey = to
- * come). "Needs you" marks jobs waiting on the customer, and a line above the
- * list counts them.
+ * (navy = done, orange = where the job is now, amber = under review, grey = to
+ * come). "Needs you" marks jobs waiting on the customer.
  *
- * The first card is the live booking from the booking page: it reads that
+ * One card is the live booking from the booking page: it reads that
  * page's state (sessionStorage "hilora:job-state") so both pages always agree.
  *
  * Actions that finish right here move the card with a short animation:
@@ -23,9 +22,11 @@
  * Tabs: arrow keys move between them (ARIA tabs). Reduced motion: no movement.
  */
 import { gsap } from "gsap";
-import { ONGOING, PAST } from "./jobs-data.js";
+import { PAST } from "./jobs-data.js";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
-import { savedOther } from "./job-other.js";
+import { ongoingJobs, refundOf, savedOther } from "./job-other.js";
+import { byId } from "./contractors.js";
+import { shortName } from "./parts.js";
 import { sentRequests, saveRequests } from "./quote-request.js";
 import { TRADES } from "./contractors.js";
 
@@ -34,9 +35,9 @@ import { TRADES } from "./contractors.js";
 const AFTER = {
   "done-review": (j) => ({ pill: { text: "Done", tone: "done" }, money: `${j.money.split(" ")[0]} paid`, meta: `${j.meta.split(" · ")[0]} · Finished today`,
     text: `You confirmed the job. How did ${j.meta.split(" ")[0]} do?`, actions: [{ text: "Leave a review", href: `/contractors/booking.html?job=${j.id}`, kind: "primary" }] }),
-  cancelled: (j) => ({ pill: { text: "Cancelled", tone: "muted" }, money: `${j.money.split(" ")[0]} refunded`, meta: "Cancelled today",
+  cancelled: (j) => ({ pill: { text: "Cancelled", tone: "muted" }, money: `${refundOf(j)} refunded`, meta: "Cancelled today",
     text: "You cancelled before work started. Refund sent to your card, usually 3–5 working days.", actions: [{ text: "View refund", href: `/contractors/booking.html?job=${j.id}`, kind: "outline" }] }),
-  problem: () => ({ stage: 2, alert: true, pill: { text: "Under review", tone: "warn" }, text: "Hilora is reviewing both sides. We’ll reply within 2 working days." }),
+  problem: () => ({ stage: 2, alert: true, pill: { text: "Under review", tone: "warn" }, text: "Hilora is reviewing both sides. We decide within 5 working days." }),
 };
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,24 +52,27 @@ function liveJob() {
     id = sessionStorage.getItem("hilora:booking") || id;
   } catch {}
   const c = QUOTES[id] || QUOTES.chinedu;
+  const { first } = byId(id) || byId("chinedu");
+  let back = c.price + SERVICE_FEE;
+  try { if (sessionStorage.getItem("hilora:cancel-fee") === "kept") back = c.price; } catch {}
   const biz = c.business;
   const short = biz.split(" ").slice(0, 2).join(" ");
   const held = `${naira(c.price)} held`;
   const base = { id: "live", title: "Full rewire of a 3-bedroom flat", faces: [c.photo], live: true };
   const view = (text = "View booking", kind = "outline") => ({ text, href: "/contractors/booking.html", kind });
   const map = {
-    waiting: { tab: "ongoing", stage: 1, meta: "Licensed electrician · Paid · Yaba", money: held, text: "Waiting for the electrician to confirm. If they don’t, you get a full refund.", actions: [view()] },
-    booked: { tab: "ongoing", stage: 1, meta: `${biz} · Starts Thu 19 Nov, 8am · Yaba`, money: held, text: `Confirmed. ${short} arrives Thursday at 8am.`, actions: [view()] },
+    waiting: { tab: "ongoing", stage: 1, meta: `${shortName(c.name)}, electrician · Paid Tue 17 Nov · Yaba`, money: held, text: `Waiting for ${first} to accept. If they don’t, you get a full refund.`, actions: [{ text: "Cancel booking", href: "/contractors/booking.html?cancel", kind: "danger" }, view()] },
+    booked: { tab: "ongoing", stage: 1, meta: `${biz} · Starts Thu 19 Nov, 8am · Yaba`, money: held, text: `Booking accepted. ${short} arrives Thursday at 8am.`, actions: [view()] },
     working: { tab: "ongoing", stage: 1, meta: `${biz} · Thu 19 to Sat 21 Nov · Yaba`, money: held, text: "Work started on site. Day 2 of 3, latest update today at 4:40pm.", actions: [view()] },
     "working-empty": { tab: "ongoing", stage: 1, meta: `${biz} · Thu 19 to Sat 21 Nov · Yaba`, money: held, text: "Work started on site. Day 2 of 3, no updates yet.", actions: [view()] },
     check: { tab: "ongoing", stage: 2, pill: { text: "Needs you", tone: "needs" }, meta: `${biz} · Booked Thu 19 Nov · Yaba`, money: `${held} · releases in 47h`, text: `${short} marked the job done. Check it and confirm, or report a problem.`, actions: [view("Check the work", "primary")] },
-    problem: { tab: "ongoing", stage: 2, alert: true, pill: { text: "Under review", tone: "warn" }, meta: `${biz} · Reported Mon 23 Nov · Yaba`, money: held, text: "Hilora is reviewing both sides. We’ll reply within 2 working days.", actions: [view("View report")] },
+    problem: { tab: "ongoing", stage: 2, alert: true, pill: { text: "Under review", tone: "warn" }, meta: `${biz} · Reported Mon 23 Nov · Yaba`, money: held, text: "Hilora is reviewing both sides. We decide within 5 working days.", actions: [view("View report")] },
     "done-review": { tab: "past", pill: { text: "Done", tone: "done" }, meta: `${biz} · Finished Sat 21 Nov`, money: `${naira(c.price)} paid`, text: `You confirmed the job. How did ${short} do?`, actions: [view("Leave a review", "primary")] },
     "done-reviewed": { tab: "past", pill: { text: "Done", tone: "done" }, meta: `${biz} · Finished Sat 21 Nov`, money: `${naira(c.price)} paid`, text: "You rated this job 5 stars.", actions: [{ text: "View receipt", href: "#", kind: "link" }, view("View booking")] },
     "done-auto": { tab: "past", pill: { text: "Done", tone: "done" }, meta: `${biz} · Released Mon 23 Nov`, money: `${naira(c.price)} paid`, text: `Payment was released automatically 48 hours after ${short} marked it done.`, actions: [view("Leave a review")] },
     resolved: { tab: "past", pill: { text: "Partly refunded", tone: "warn" }, meta: `${biz} · Decided Fri 27 Nov`, money: "₦25,000 refunded", text: `Hilora refunded ₦25,000 to your Visa and released ₦160,000 to ${short}.`, actions: [view("View decision")] },
-    cancelled: { tab: "past", pill: { text: "Cancelled", tone: "muted" }, meta: "Cancelled Tue 17 Nov", money: `${naira(c.price + SERVICE_FEE)} refunded`, text: "You cancelled before work started. Refund sent to your card, usually 3–5 working days.", actions: [view("View refund")] },
-    "not-confirmed": { tab: "past", pill: { text: "Cancelled", tone: "muted" }, meta: "Cancelled Wed 18 Nov", money: `${naira(c.price + SERVICE_FEE)} refunded`, text: "The contractor didn’t confirm in time, so we cancelled and refunded you in full.", actions: [view("See other quotes")] },
+    cancelled: { tab: "past", pill: { text: "Cancelled", tone: "muted" }, meta: "Cancelled Tue 17 Nov", money: `${naira(back)} refunded`, text: "You cancelled before work started. Refund sent to your card, usually 3–5 working days.", actions: [view("View refund")] },
+    "not-confirmed": { tab: "past", pill: { text: "Cancelled", tone: "muted" }, meta: "Cancelled Wed 18 Nov", money: `${naira(c.price + SERVICE_FEE)} refunded`, text: "The contractor didn’t accept in time, so we cancelled and refunded you in full.", actions: [view("See other quotes")] },
   };
   return { ...base, ...(map[state] || map.working) };
 }
@@ -96,7 +100,7 @@ const btn = (a) =>
     : `<button type="button" class="mj-btn mj-btn--${a.kind}" data-act="${a.act}">${a.text}</button>`;
 
 const cardHTML = (j, tab) => `
-  <li class="mj-card${j.pill?.tone === "needs" ? " is-needs" : ""}" data-id="${j.id}">
+  <li class="mj-card" data-id="${j.id}">
     <div class="mj-card__top">
       <div class="mj-card__copy">
         <div class="mj-card__title-row"><h2 class="mj-card__title">${j.title}</h2>${j.pill ? `<span class="mj-pill mj-pill--${j.pill.tone}">${j.pill.text}</span>` : ""}</div>
@@ -114,7 +118,7 @@ const cardHTML = (j, tab) => `
 /** Ongoing and past jobs as this session has them (the header count uses it too). */
 export function jobLists() {
   const live = liveJob();
-  const lists = { ongoing: [...ONGOING], past: [...PAST] };
+  const lists = { ongoing: ongoingJobs(), past: [...PAST] };
   Object.entries(savedOther()).forEach(([id, st]) => {
     const i = lists.ongoing.findIndex((j) => j.id === id);
     if (i < 0 || !AFTER[st]) return;
@@ -122,7 +126,9 @@ export function jobLists() {
     if (st === "problem") lists.ongoing[i] = job;
     else { lists.ongoing.splice(i, 1); lists.past.unshift(job); }
   });
-  lists[live.tab].unshift(live);
+  /* ongoing: after the jobs still waiting for something, as designed */
+  if (live.tab === "past") lists.past.unshift(live);
+  else lists.ongoing.splice(lists.ongoing.findIndex((j) => j.id === "generator") + 1 || lists.ongoing.length, 0, live);
   const sent = sentRequests();
   lists.ongoing.unshift(...sent.filter((r) => !r.cancelled).map(requestCard));
   lists.past.unshift(...sent.filter((r) => r.cancelled).map(requestCard));
@@ -132,15 +138,12 @@ export function jobLists() {
 export function initJobs() {
   const lists = jobLists();
   const els = { ongoing: document.querySelector('[data-list="ongoing"]'), past: document.querySelector('[data-list="past"]') };
-  const needs = document.querySelector(".mj__needs");
   const toast = document.querySelector(".jb-toast");
 
   function paintCounts() {
     document.querySelectorAll(".m-account__count").forEach((el) => (el.textContent = lists.ongoing.length));
     document.querySelector('[data-count="ongoing"]').textContent = lists.ongoing.length;
     document.querySelector('[data-count="past"]').textContent = lists.past.length;
-    const n = lists.ongoing.filter((j) => j.pill?.tone === "needs").length;
-    needs.innerHTML = n ? `<span class="mj-dot" aria-hidden="true"></span>${n} job${n > 1 ? "s" : ""} need${n > 1 ? "" : "s"} you` : "Nothing needs you right now";
   }
   const EMPTY = { ongoing: "No jobs on the go. Request quotes to get something started.", past: "Finished and cancelled jobs will show up here." };
   function paint(tab) {

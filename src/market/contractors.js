@@ -210,10 +210,10 @@ const ROWS = [
 
   ["carpenter", "tobi", "Tobi Fashola", "Fashola Joinery", "Ajah", [-1, 0.4], 18, 8000, 4.7, 17, 25, 9, ["home"], ["references", "insured"], "week", 3, [2, 1, 0], 86, "", "Carpenter & Joiner", "Kitchen cabinets, doors and wardrobes for new homes", "English, Yoruba"],
 
-  ["generator", "daniel", "Daniel Okoro", "PowerFix Mechanics", "Ikeja", [-0.5, -1], 20, 7000, 4.7, 50, 130, 12, ["home", "allday"], ["licence", "references"], "today", 1, [0, 1, 2, 3], 94, A("daniel"), "Generator Mechanic", "Servicing for 2.5 to 20kVA sets, rewinding and changeover installs", "English, Pidgin"],
+  ["generator", "daniel", "Daniel Okoro", "Okoro Generator Care", "Ikeja", [-0.5, -1], 20, 7000, 4.7, 50, 130, 12, ["home", "allday"], ["licence", "references"], "today", 1, [0, 1, 2, 3], 94, A("daniel"), "Generator Mechanic", "Servicing for 2.5 to 20kVA sets, rewinding and changeover installs", "English, Pidgin"],
   ["generator", "lateef", "Lateef Ogundipe", "Gen Doctor Lagos", "Yaba", [0.6, 0.9], 15, 5000, 4.6, 34, 75, 10, ["urgent", "allday"], ["references"], "today", 1, [1, 0], 90, "", "Generator Mechanic", "Emergency repairs, carburettor and starter faults", "English, Yoruba"],
   ["generator", "hassan", "Hassan Musa", "Musa Power Engineering", "Surulere", [-0.8, -0.2], 18, 9000, 4.8, 23, 41, 14, ["home"], ["licence", "insured", "references"], "week", 3, [2, 3, 0], 87, "", "Generator Engineer", "Diesel generators, soundproof canopies and automatic changeovers", "English, Hausa"],
-  ["generator", "victor", "Victor Edet", "Edet Generators", "Lekki", [-1.2, 0.2], 15, 8000, 4.4, 10, 14, 6, ["home"], ["references"], "week", 2, [0, 1], 78, "", "Generator Mechanic", "Petrol and diesel generator servicing", "English, Efik"],
+  ["generator", "musab", "Musa Bello", "PowerFix Mechanics", "Ikeja", [-1.2, 0.2], 15, 8000, 4.4, 10, 14, 6, ["home"], ["references"], "week", 2, [0, 1], 78, "", "Generator Mechanic", "Petrol and diesel generator servicing", "English, Hausa"],
 
   ["tiler", "ifeoma", "Ifeoma Okeke", "TileWorks Lagos", "Ikeja", [0, 0.5], 20, 6000, 4.4, 22, 35, 8, ["home"], ["references"], "week", 3, [0, 1, 2], 84, A("ifeoma"), "Tiler", "Floor and wall tiling, and bathroom retiling", "English, Igbo"],
   ["tiler", "babatunde", "Babatunde Salako", "Salako Tiles & Stones", "Surulere", [0.4, -0.6], 18, 5000, 4.7, 31, 52, 13, ["home", "demand"], ["references"], "week", 2, [0, 3], 90, "", "Tiler", "Floor tiling, marble and interlocking paving", "English, Yoruba"],

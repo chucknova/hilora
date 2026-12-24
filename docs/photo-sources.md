@@ -2,7 +2,7 @@
 
 All from Unsplash under the Unsplash License (free to use, no credit needed; not for resale as photos), downloaded 24 December 2026. The people in the portraits are models, not Hilora contractors: replace them before launch.
 
-Not from Unsplash: `work/chinedu-1..3` (AI samples from the Figma file) and `cats/qhse` (from the landing page).
+Not from Unsplash: `work/chinedu-1..3` (AI samples from the Figma file), `cover-chinedu` and `face-chinedu` (from the Figma file) and `cats/qhse` (from the landing page).
 
 | File | Source image |
 |---|---|

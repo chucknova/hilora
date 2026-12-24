@@ -4,10 +4,11 @@
  * Two columns: conversations on the left (searchable), the open conversation
  * on the right. `?thread=<id>` opens one (the booking page and quotes link here).
  *
- *   - Contractors you haven't booked show as "Licensed electrician, <area>":
- *     the business name only appears once a booking is confirmed (same rule as
- *     the booking page). Their header links to the quote; booked ones to the
- *     booking.
+ *   - Contractors show by their own name; the business name replaces it once
+ *     they accept a booking (same rule as the booking page). Their header links
+ *     to the quote; booked ones to the booking.
+ *   - A quote paid for in this visit turns its conversation into "Waiting for
+ *     <name> to accept" (sync()).
  *   - Sending: your message appears straight away; on the booked thread the
  *     contractor "types" and replies a moment later (prototype).
  *   - Contact details are blocked: a message containing a phone number, email
@@ -20,16 +21,10 @@
  */
 import { gsap } from "gsap";
 import { QUOTES, naira } from "./data.js";
-import { byId, plural } from "./contractors.js";
+import { byId } from "./contractors.js";
 import { initReport } from "./report.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// before a booking is confirmed: "Licensed plumber, Yaba", never the name
-const anon = (c) => {
-  const one = plural(c.trade, 1);
-  return `${c.verify.includes("licence") && c.trade !== "generator" ? `Licensed ${one}` : one[0].toUpperCase() + one.slice(1)}, ${c.area}`;
-};
 
 // sample "today" is Fri 20 Nov (the rewire is on day 2 of 3)
 const THREADS = (() => {
@@ -37,7 +32,7 @@ const THREADS = (() => {
   const e = QUOTES.emmanuel;
   const t = QUOTES.tunde;
   const kemi = byId("kemi");
-  const daniel = byId("daniel");
+  const musa = byId("musab");
   const ifeoma = byId("ifeoma");
   const abubakar = byId("abubakar");
   const zainab = byId("zainab");
@@ -46,7 +41,7 @@ const THREADS = (() => {
       id: "chinedu", booked: true, name: c.business, person: c.name.split(" ")[0], photo: c.photo, unread: 2, time: "4:40pm",
       meta: "Full rewire of a 3-bedroom flat · Work in progress", view: { text: "View booking", href: "/contractors/booking.html" },
       log: [
-        { day: "Tue 17 Nov · Booking confirmed" },
+        { day: "Tue 17 Nov · Booking accepted" },
         { from: "them", text: "Hi Funke, thanks for booking. We’ll start on Thursday at 8am. Let me know if anything changes.", time: "Tue 11:02am" },
         { from: "me", text: "Great, thank you. See you on Thursday.", time: "Tue 11:15am" },
         { day: "Today" },
@@ -58,7 +53,7 @@ const THREADS = (() => {
       id: "kemi", booked: true, name: kemi.business, person: kemi.first, photo: kemi.photo, unread: 1, time: "2:15pm",
       meta: "AC servicing, 2 split units · Check the work", view: { text: "View booking", href: "/contractors/booking.html?job=ac" },
       log: [
-        { day: "Sat 14 Nov · Booking confirmed" },
+        { day: "Sat 14 Nov · Booking accepted" },
         { from: "them", text: "Good afternoon Funke. We’ll come on Friday at 11am for the two split units. Please make sure there’s power for testing.", time: "Sat 1:20pm" },
         { from: "me", text: "Okay. The gen will be on if NEPA takes light.", time: "Sat 1:42pm" },
         { day: "Today" },
@@ -68,19 +63,19 @@ const THREADS = (() => {
       reply: "Thank you. If the parlour unit isn’t cold within an hour, tell me and we’ll come back.",
     },
     {
-      id: "daniel", booked: false, name: anon(daniel), photo: daniel.photo, time: "10:12am",
-      meta: "Generator servicing, 7.5kVA · Waiting for them to confirm", view: { text: "View booking", href: "/contractors/booking.html?job=generator" },
+      id: "musab", booked: false, name: musa.name, photo: musa.photo, time: "10:12am",
+      meta: "Generator servicing, 7.5kVA · Waiting for Musa to accept", view: { text: "View booking", href: "/contractors/booking.html?job=generator" },
       log: [
-        { day: "Today · Paid, waiting for confirmation" },
+        { day: "Today · Paid, waiting for Musa to accept" },
         { from: "me", text: "Hi, it’s a 7.5kVA petrol generator. It hasn’t been serviced in about 6 months and it smokes a little at start-up.", time: "10:12am" },
       ],
-      reply: "Thanks for the details. Smoke at start-up is usually the air filter or old oil. I’ll confirm the booking within the hour.",
+      reply: "Thanks for the details. Smoke at start-up is usually the air filter or old oil. I’ll accept the booking within the hour.",
     },
     {
       id: "ifeoma", booked: true, name: ifeoma.business, person: ifeoma.first, photo: ifeoma.photo, time: "Wed",
       meta: "Retile bathroom floor · Under review", view: { text: "View booking", href: "/contractors/booking.html?job=tiles" },
       log: [
-        { day: "Mon 16 Nov · Booking confirmed" },
+        { day: "Mon 16 Nov · Booking accepted" },
         { from: "them", text: "We’ll start on Tuesday morning. Please clear the bathroom the night before.", time: "Mon 9:30am" },
         { day: "Wed 18 Nov" },
         { from: "them", text: "The floor is finished. Please don’t walk on it for 24 hours so the grout can set.", time: "Wed 4:05pm" },
@@ -93,13 +88,13 @@ const THREADS = (() => {
       meta: "We usually reply within an hour, 8am to 8pm", view: null,
       log: [
         { day: "Tue 17 Nov" },
-        { from: "them", text: "Your booking is confirmed. Your ₦185,000 is held safely until you confirm the job is done.", time: "Tue 11:00am" },
+        { from: "them", text: "Chinedu accepted your booking. Your ₦185,000 is held safely until you confirm the job is done.", time: "Tue 11:00am" },
         { day: "Wed 18 Nov" },
         { from: "them", text: "We’ve received your report about TileWorks Lagos (Retile bathroom floor). Your ₦120,000 stays held while we look at both sides. We’ll reply within 2 working days.", time: "Wed 7:02pm" },
       ],
     },
     {
-      id: "emmanuel", booked: false, name: `Licensed electrician, ${e.area}`, photo: e.photo, time: "Tue",
+      id: "emmanuel", booked: false, name: e.name, photo: e.photo, time: "Tue",
       meta: `Full rewire of a 3-bedroom flat · Quote ${naira(e.price)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=3" },
       log: [
         { day: "Tue 17 November" },
@@ -109,7 +104,7 @@ const THREADS = (() => {
       ],
     },
     {
-      id: "tunde", booked: false, name: `Licensed electrician, ${t.area}`, photo: t.photo, time: "Tue",
+      id: "tunde", booked: false, name: t.name, photo: t.photo, time: "Tue",
       meta: `Full rewire of a 3-bedroom flat · Quote ${naira(t.price)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=3" },
       log: [
         { day: "Mon 16 November" },
@@ -119,8 +114,8 @@ const THREADS = (() => {
       ],
     },
     {
-      id: "abubakar", booked: false, name: anon(abubakar), photo: abubakar.photo, time: "Mon",
-      meta: `Fix leaking kitchen sink · Quote ${naira(18000)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=2" },
+      id: "abubakar", booked: false, name: abubakar.name, photo: abubakar.photo, time: "Mon",
+      meta: `Fix leaking kitchen sink · Quote ${naira(18000)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?job=sink" },
       log: [
         { day: "Mon 16 November" },
         { from: "them", text: "Hi Funke, from your photo it looks like the joint under the sink, not the tap. I can fix it in about an hour.", time: "Mon 2:10pm" },
@@ -130,14 +125,41 @@ const THREADS = (() => {
       reply: "I can come tomorrow at 10am if you book today.",
     },
     {
-      id: "zainab", booked: false, name: anon(zainab), photo: zainab.photo, time: "Mon",
-      meta: `Fix leaking kitchen sink · Quote ${naira(22000)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=2" },
+      id: "zainab", booked: false, name: zainab.name, photo: zainab.photo, time: "Mon",
+      meta: `Fix leaking kitchen sink · Quote ${naira(22000)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?job=sink" },
       log: [
         { day: "Mon 16 November" },
-        { from: "them", text: "I’ve sent my quote. It includes replacing the waste pipe, which looks old in your photo. I can come on Thursday morning.", time: "Mon 5:55pm" },
+        { from: "them", text: "I’ve sent my quote. It includes replacing the waste pipe, which looks old in your photo. I can come on Monday morning.", time: "Mon 5:55pm" },
       ],
     },
   ];
+})();
+
+/* follow what was booked, paid or cancelled in this visit */
+(function sync() {
+  const get = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+  const thread = (id) => THREADS.find((t) => t.id === id);
+  const waiting = (t, title, href, first) => {
+    if (!t) return;
+    Object.assign(t, { booked: false, name: byId(t.id).name, person: first, unread: 0, meta: `${title} · Waiting for ${first} to accept`, view: { text: "View booking", href } });
+    t.log.push({ day: `Paid, waiting for ${first} to accept` });
+  };
+  const who = get("hilora:booking") || "chinedu";
+  const state = get("hilora:job-state");
+  const rewire = "Full rewire of a 3-bedroom flat";
+  const c = thread("chinedu");
+  if (who !== "chinedu" || state === "waiting") {
+    /* Chinedu hasn't accepted: nothing from the job itself yet */
+    Object.assign(c, { booked: false, name: QUOTES.chinedu.name, unread: 0, time: "Tue", reply: null, meta: `${rewire} · Quote ${naira(QUOTES.chinedu.price)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=3" } });
+    c.log = [{ day: "Tue 17 November" }, { from: "them", text: "Hi Funke, my quote is in. We can start Thursday at 8am, and the price includes the new 12-way board.", time: "Tue 9:20am" }];
+  }
+  if (state === "waiting") waiting(thread(who), rewire, "/contractors/booking.html", byId(who).first);
+  else if (who !== "chinedu" && state && !["cancelled", "not-confirmed"].includes(state)) {
+    const t = thread(who);
+    if (t) Object.assign(t, { booked: true, name: QUOTES[who].business, person: byId(who).first, meta: `${rewire} · Booked`, view: { text: "View booking", href: "/contractors/booking.html" } });
+  }
+  const sink = get("hilora:booked-sink");
+  if (sink) waiting(thread(sink), "Fix leaking kitchen sink", "/contractors/booking.html?job=sink", byId(sink)?.first);
 })();
 
 // what counts as contact details
@@ -186,7 +208,7 @@ export function initMessages() {
           ${m.text ? `<p class="ms-bubble">${m.text}</p>` : ""}
           ${m.photos ? `<div class="ms-photos">${Array.from({ length: m.photos }, () => `<span class="ms-photo"><i class="jb-ico jb-ico--img" aria-hidden="true"></i></span>`).join("")}</div>` : ""}
           ${m.image ? `<img class="ms-image" src="${m.image}" alt="Photo you sent" />` : ""}
-          <p class="ms-when">${m.from === "them" ? `${t.support ? "Hilora" : t.booked ? t.person : "Contractor"} · ` : ""}${m.time}</p>
+          <p class="ms-when">${m.from === "them" ? `${t.support ? "Hilora" : t.person || t.name.split(" ")[0]} · ` : ""}${m.time}</p>
         </li>`;
 
   function open(t) {
@@ -261,7 +283,7 @@ export function initMessages() {
       t.reply = null; // one canned reply per visit
       const typing = document.createElement("li");
       typing.className = "ms-msg ms-msg--them ms-typing";
-      typing.innerHTML = `<p class="ms-bubble" aria-label="${t.booked ? t.person : "The contractor"} is typing"><span></span><span></span><span></span></p>`;
+      typing.innerHTML = `<p class="ms-bubble" aria-label="${t.person || t.name.split(" ")[0]} is typing"><span></span><span></span><span></span></p>`;
       setTimeout(() => current === t && log.appendChild(typing), 600);
       setTimeout(() => {
         typing.remove();

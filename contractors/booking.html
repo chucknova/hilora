@@ -12,17 +12,14 @@
       <section class="m-band m-band--short">
         <nav class="m-band__crumb" aria-label="Breadcrumb"><a href="/contractors/jobs.html">My jobs</a><span aria-hidden="true">/</span><span aria-current="page">Full rewire of a 3-bedroom flat</span></nav>
         <h1 class="m-band__title">Full rewire of a 3-bedroom flat</h1>
-        <!-- where and when, as the banner's subheader -->
-        <p class="m-band__sub jb-where"><span><span class="sr-only">Where: </span>14 Akinola Street, Yaba, Lagos</span><span class="jb-where__dot" aria-hidden="true">•</span><span><span class="sr-only">When: </span>Thu 19 to Sat 21 Nov, from 8am</span></p>
       </section>
 
-      <!-- J12-06a–k: one page, twelve states. The content of each state lives in
-           src/market/job-states.js; src/market/job.js renders it. -->
+      <!-- J12-06a–k: one page, twelve states. The words of each state live in
+           src/market/job-states.js; job.js and job-other.js render them. -->
       <div class="jb">
-        <div class="jb__left">
-          <!-- status + 4-step tracker -->
+        <div class="jb__main">
+          <!-- status, 4-step tracker, then dates, address and money in one row -->
           <section class="jb-card jb-status" aria-labelledby="jb-title">
-            <div class="jb-status__who"><img class="jb-status__photo" src="" width="32" height="32" alt="" /><p class="jb-status__name"></p></div>
             <div aria-live="polite" aria-atomic="true">
               <h2 class="jb-status__title" id="jb-title" tabindex="-1"></h2>
               <p class="jb-status__sub"></p>
@@ -33,41 +30,46 @@
               <li data-step="check"><span class="jb-track__dot"><i class="jb-ico"></i></span><span class="jb-track__label">Check</span></li>
               <li data-step="done"><span class="jb-track__dot"><i class="jb-ico"></i></span><span class="jb-track__label">Done</span></li>
             </ol>
-            <p class="jb-status__pill"></p>
+            <ul class="jb-facts-row" aria-label="Booking details"></ul>
           </section>
-
-          <section class="jb-card jb-who" aria-label="Your contractor"></section>
-
-          <a href="#" role="button" class="jb-card jb-link jb-pay"><span><strong>Payment</strong><span class="jb-link__sub"></span></span><i class="jb-ico jb-ico--chev" aria-hidden="true"></i></a>
-          <a href="#" role="button" class="jb-card jb-link jb-help"><span><strong></strong><span class="jb-link__sub"></span></span><i class="jb-ico jb-ico--chev" aria-hidden="true"></i></a>
+          <div class="jb__body"></div>
         </div>
 
-        <div class="jb__right"></div>
+        <div class="jb__side">
+          <section class="jb-who" aria-label="Your contractor"></section>
+          <div class="jb-card jb-links">
+            <button type="button" class="jb-link jb-pay"><span><strong>Payment</strong><span class="jb-link__sub">Visa ending 4417</span></span><i class="jb-ico jb-ico--chev" aria-hidden="true"></i></button>
+            <button type="button" class="jb-link jb-help"><span><strong></strong><span class="jb-link__sub"></span></span><i class="jb-ico jb-ico--chev" aria-hidden="true"></i></button>
+          </div>
+        </div>
       </div>
 
-      <!-- H4 · cancel a booking (reason list) -->
+      <!-- H4 · cancel a booking (parts.js fills in the name and the refund) -->
       <dialog class="jb-cancel" aria-labelledby="jb-cancel-title">
         <form method="dialog" class="jb-cancel__form">
-          <button type="submit" value="keep" class="qr__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-          <h2 class="jb-cancel__title" id="jb-cancel-title">Cancel this booking?</h2>
-          <fieldset class="jb-cancel__reasons">
-            <legend>What’s the main reason you’re cancelling?</legend>
+          <header class="jb-cancel__head">
+            <h2 class="jb-cancel__title" id="jb-cancel-title">Cancel this booking?</h2>
+            <button type="submit" value="keep" class="jb-cancel__close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+          </header>
+          <div class="jb-cancel__body">
+            <fieldset class="jb-cancel__reasons">
+              <legend>What’s the main reason you’re cancelling?</legend>
             <label class="jb-reason"><input type="radio" name="reason" value="plans" /><span>My plans changed</span></label>
             <label class="jb-reason"><input type="radio" name="reason" value="other-contractor" /><span>I found another contractor</span></label>
             <label class="jb-reason"><input type="radio" name="reason" value="mistake" /><span>I booked by mistake</span></label>
             <label class="jb-reason"><input type="radio" name="reason" value="price-timing" /><span>The price or timing no longer works</span></label>
             <label class="jb-reason"><input type="radio" name="reason" value="other" /><span>Other</span></label>
-          </fieldset>
-          <label class="qr-field">
-            <span class="qr-field__label">Anything else we should know? <span class="qr-field__opt">(optional)</span></span>
-            <textarea name="more" rows="3" placeholder="e.g. We’ve moved the job to next month."></textarea>
-          </label>
-          <p class="jb-cancel__note"><span data-bind="business">The contractor</span> only sees that the booking was cancelled, not your reason.</p>
-          <p class="jb-cancel__refund">You’ll get <strong data-bind="refund">₦186,500</strong> back to the card you paid with, usually in 3–5 working days.</p>
-          <div class="jb-cancel__actions">
-            <button type="submit" value="keep" class="jb-btn jb-btn--soft">Keep booking</button>
-            <button type="submit" value="cancel" class="jb-btn jb-btn--danger" disabled>Cancel booking</button>
+            </fieldset>
+            <label class="jb-cancel__more">
+              <span>Anything else we should know? <span class="qr-field__opt">(optional)</span></span>
+              <textarea name="more" rows="3"></textarea>
+            </label>
+            <p class="jb-cancel__refund"><img src="/assets/market/i-info.svg" width="16" height="16" alt="" /><span></span></p>
           </div>
+          <footer class="jb-cancel__actions">
+            <button type="submit" value="keep" class="jb-cancel__btn">Keep booking</button>
+            <button type="submit" value="cancel" class="jb-cancel__btn jb-cancel__btn--danger" disabled>Cancel booking</button>
+          </footer>
         </form>
       </dialog>
 

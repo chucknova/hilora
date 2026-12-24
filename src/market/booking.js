@@ -9,6 +9,7 @@
  *   - Tags are worked out from the quotes that are in (only once there are 2+
  *     to compare): Lowest price, Earliest start, Highest rated. A card can hold
  *     more than one.
+ *   - `?job=sink` shows the plumbers' quotes instead (default: the rewire).
  *   - `?quotes=1|2|3` jumps to that state (for reviews and handoff).
  *   - "Learn how payment works" opens the three-step explainer in place.
  *   - Book and pay → checkout.html?q=<id>.
@@ -19,12 +20,12 @@
  *     panel below swaps its icon and wording.
  *   - Continue to pay: the button shows a spinner (stands in for Paystack's
  *     window), then the form gives way to "Payment received", with the money
- *     held by Hilora and the next step (the contractor confirming).
+ *     held by Hilora and the next step (the contractor accepting).
  *
  * Reduced motion: same states, no movement or count-up.
  */
 import { gsap } from "gsap";
-import { QUOTES, SERVICE_FEE, naira } from "./data.js";
+import { QUOTES, JOBS, SERVICE_FEE, naira } from "./data.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const icon = { price: "/assets/market/i-sell.svg", start: "/assets/market/i-event.svg", rated: "/assets/market/i-star-rounded.svg" };
@@ -32,11 +33,18 @@ const tagText = { price: "Lowest price", start: "Earliest start", rated: "Highes
 
 /* =============================== QUOTES =============================== */
 export function initQuotes() {
+  const params = new URLSearchParams(location.search);
+  const job = JOBS[params.get("job")] || JOBS.rewire;
+  document.title = `${job.title} · Quotes · Hilora`;
+  document.querySelectorAll('[data-job="title"]').forEach((el) => (el.textContent = job.title));
+  ["text", "need", "by"].forEach((k) => (document.querySelector(`[data-job="${k}"]`).textContent = job[k]));
+  document.querySelector(".qt__job-photos").innerHTML = job.photos.map((f, i) => `<li><img src="/assets/market/work/${f}.webp" width="62" height="64" alt="Your photo ${i + 1}" /></li>`).join("");
+  document.querySelector(".qt__cards").innerHTML = job.quotes.map(([id, wait]) => `<li class="qcard" data-id="${id}" data-arrive="${wait ?? ""}"></li>`).join("");
   const cards = [...document.querySelectorAll(".qcard")];
   const title = document.querySelector(".qt__title");
   const sub = document.querySelector(".qt__sub");
   const total = cards.length;
-  const forced = Number(new URLSearchParams(location.search).get("quotes")) || 0;
+  const forced = Math.min(Number(params.get("quotes")) || 0, job.quotes.filter(([, wait]) => wait !== null).length);
   const arrived = new Set();
 
   const waitingHTML = (q) => `
@@ -60,8 +68,8 @@ export function initQuotes() {
     title.textContent = n === total ? "Your quotes are in" : `${n} of ${total} quotes in`;
     sub.textContent =
       n === total
-        ? `You sent this request to ${total} electricians. All quotes are in.`
-        : `You sent this request to ${total} electricians. Waiting on ${left} more. You can book now or wait.`;
+        ? `You sent this request to ${total} ${job.trade}. All quotes are in.`
+        : `You sent this request to ${total} ${job.trade}. Waiting on ${left} more. You can book now or wait.`;
   }
 
   function paintTags() {
@@ -108,14 +116,14 @@ export function initQuotes() {
 
   cards.forEach((card, i) => {
     const q = QUOTES[card.dataset.id];
-    const now = forced ? i < forced : Number(card.dataset.arrive) === 0;
+    const now = forced ? i < forced : card.dataset.arrive === "0";
     if (now) {
       arrived.add(card.dataset.id);
       card.innerHTML = quoteHTML(card.dataset.id, q);
     } else {
       card.classList.add("is-waiting");
       card.innerHTML = waitingHTML(q);
-      if (!forced) setTimeout(() => arrive(card), Number(card.dataset.arrive) * 1000);
+      if (!forced && card.dataset.arrive) setTimeout(() => arrive(card), Number(card.dataset.arrive) * 1000);
     }
   });
   paintHead();
@@ -141,18 +149,22 @@ const METHODS = {
 
 export function initCheckout() {
   const id = new URLSearchParams(location.search).get("q");
-  const q = QUOTES[id] || QUOTES.chinedu;
+  const q = QUOTES[id]?.price ? QUOTES[id] : QUOTES.chinedu;
+  const job = JOBS[q.job] || JOBS.rewire;
   const totalText = naira(q.price + SERVICE_FEE);
   const bind = (key, value) => document.querySelectorAll(`[data-bind="${key}"]`).forEach((el) => (el.textContent = value));
-  document.querySelector('[data-bind="photo"]').src = q.photo;
   bind("name", q.name);
   bind("first", q.name.split(" ")[0]);
-  bind("rating", `${q.rating} (${q.reviews} reviews)`);
-  bind("area", q.area);
+  bind("job", job.short);
+  bind("address", job.address);
   bind("start", q.startTime);
-  bind("takes", q.takes);
   bind("quote", naira(q.price));
   bind("total", totalText);
+
+  if (q.job) {
+    document.querySelector(".co-back").href = `/contractors/quotes.html?job=${q.job}`;
+    document.querySelector(".co-done .co-cta").href = `/contractors/booking.html?job=${q.job}`;
+  }
 
   // payment method: a radio group
   const radios = [...document.querySelectorAll(".co-method")];
@@ -190,8 +202,16 @@ export function initCheckout() {
     cta.setAttribute("aria-busy", "true");
     setTimeout(() => {
       try {
-        sessionStorage.setItem("hilora:booking", id || "chinedu");
-        sessionStorage.setItem("hilora:job-state", "waiting"); // the booking page starts here
+        if (q.job) {
+          sessionStorage.setItem(`hilora:booked-${q.job}`, id); // job-other.js picks it up
+          const other = JSON.parse(sessionStorage.getItem("hilora:other-jobs") || "{}");
+          delete other[q.job]; // a fresh booking, even after cancelling one
+          sessionStorage.setItem("hilora:other-jobs", JSON.stringify(other));
+        } else {
+          sessionStorage.setItem("hilora:booking", id || "chinedu");
+          sessionStorage.setItem("hilora:job-state", "waiting"); // the booking page starts here
+          ["hilora:cancel-fee", "hilora:job-hold", "hilora:job-review"].forEach((k) => sessionStorage.removeItem(k));
+        }
       } catch {}
       form.hidden = true;
       done.hidden = false;

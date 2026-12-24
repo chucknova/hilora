@@ -11,8 +11,8 @@
     <main>
       <!-- ============ J12-04 BAND ============ -->
       <section class="m-band m-band--short">
-        <nav class="m-band__crumb" aria-label="Breadcrumb"><a href="/contractors/jobs.html">My jobs</a><span aria-hidden="true">/</span><span aria-current="page">Full rewire of a 3-bedroom flat</span></nav>
-        <h1 class="m-band__title">Full rewire of a 3-bedroom flat</h1>
+        <nav class="m-band__crumb" aria-label="Breadcrumb"><a href="/contractors/jobs.html">My jobs</a><span aria-hidden="true">/</span><span aria-current="page" data-job="title">Full rewire of a 3-bedroom flat</span></nav>
+        <h1 class="m-band__title" data-job="title">Full rewire of a 3-bedroom flat</h1>
       </section>
 
       <div class="qt">
@@ -22,22 +22,16 @@
             <h2 class="qt__title" id="qt-title" aria-live="polite">1 of 3 quotes in</h2>
             <p class="qt__sub">You sent this request to 3 electricians. Waiting on 2 more. You can book now or wait.</p>
           </header>
-          <ul class="qt__cards">
-            <li class="qcard" data-id="chinedu" data-arrive="0"></li>
-            <li class="qcard" data-id="emmanuel" data-arrive="5"></li>
-            <li class="qcard" data-id="tunde" data-arrive="11"></li>
-          </ul>
+          <ul class="qt__cards"></ul>
         </section>
 
         <!-- ============ YOUR JOB ============ -->
         <aside class="qt__job" aria-labelledby="qt-job-title">
           <div class="qt__job-body">
             <h2 class="qt__job-title" id="qt-job-title">Your job</h2>
-            <p class="qt__job-text">We’re planning a complete rewire of the flat, including a new distribution board and about 30 socket and light points. The fittings are already bought, so we’re ready to start.</p>
-            <div class="qt__job-when"><p><strong>Needed as soon as possible</strong></p><p>Within 2 days from Tue, 17 Nov</p></div>
-            <ul class="qt__job-photos" aria-label="Photos you added">
-              <li></li><li></li><li></li><li></li>
-            </ul>
+            <p class="qt__job-text" data-job="text"></p>
+            <div class="qt__job-when"><p><strong data-job="need"></strong></p><p data-job="by"></p></div>
+            <ul class="qt__job-photos" aria-label="Photos you added"></ul>
           </div>
           <div class="qt__how">
             <button type="button" class="qt__how-btn" aria-expanded="false" aria-controls="qt-how"><img src="/assets/market/i-info.svg" width="16" height="16" alt="" />Learn how payment works</button>

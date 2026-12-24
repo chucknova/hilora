@@ -7,18 +7,18 @@
  *               checkout ("hilora:booking", default Chinedu).
  *
  * The page moves on by itself where the real product would:
- *   - waiting  → after ~8s the contractor confirms → booked. The business
- *                name is revealed (the blurred name sharpens in), call and
- *                message appear.
+ *   - waiting  → after ~8s the contractor accepts → booked. Their
+ *                business name, logo, cover photo and call button appear.
  * and by the person's actions:
  *   - Confirm job is done → done-review
  *   - Report a problem → the report form (report.js) → problem
  *   - Need help → "How can we help?" (job problem or the contractor's behaviour)
- *   - Cancel booking → reason dialog (H4) → cancelled
+ *   - Cancel booking → reason dialog (H4) → cancelled. Free until the
+ *     contractor accepts; after that the service fee is kept
  *   - Posting a review → done-reviewed
  *
  * Motion on a state change: the tracker fills step by step to the new state,
- * the status text crossfades, the right column's cards rise in. A short toast
+ * the status text crossfades, the cards under it rise in. A short toast
  * confirms actions. Fades use opacity only, so focus can move to the new
  * heading straight away. Reduced motion: instant.
  *
@@ -28,6 +28,8 @@
 import { gsap } from "gsap";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { states, payment } from "./job-states.js";
+import { byId } from "./contractors.js";
+import { paintContractor, paintFacts, setupCancel } from "./parts.js";
 import { initReport } from "./report.js";
 import { initOtherJob } from "./job-other.js";
 
@@ -38,16 +40,18 @@ const store = {
   set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} },
 };
 // each step has its own icon; a step only shows a tick once it is completed
-const ICON = { booked: "booked", working: "working", check: "fact", done: "task" };
+const ICON = { booked: "booked", working: "build", check: "fact", done: "task" };
 
 export function initJob() {
   /* the other jobs on My jobs open as ?job=<id>, and never touch this booking's state */
   const asked = new URLSearchParams(location.search).get("job");
   if (asked && asked !== "live") return initOtherJob(asked, new URLSearchParams(location.search));
   const id = store.get("hilora:booking") || "chinedu";
-  const c = { id, ...(QUOTES[id] || QUOTES.chinedu) };
-  const m = { quote: naira(c.price), total: naira(c.price + SERVICE_FEE) };
-  const ALL = states(c, m);
+  const c = { ...byId(id), ...(QUOTES[id] || QUOTES.chinedu) };
+  /* what a cancellation gives back: the fee is kept once the contractor accepted */
+  const money = () => ({ quote: naira(c.price), total: naira(c.price + SERVICE_FEE), back: naira(c.price + (store.get("hilora:cancel-fee") === "kept" ? 0 : SERVICE_FEE)) });
+  let m = money();
+  let ALL = states(c, m);
   const params = new URLSearchParams(location.search);
   /* with nothing saved, the booking is mid-job, as My jobs shows it */
   let current = ALL[params.get("state")] ? params.get("state") : ALL[store.get(KEY)] ? store.get(KEY) : "working";
@@ -55,24 +59,13 @@ export function initJob() {
 
   const $ = (s, r = document) => r.querySelector(s);
   const status = $(".jb-status");
-  const right = $(".jb__right");
-  const who = $(".jb-who");
+  const body = $(".jb__body");
   const toast = $(".jb-toast");
-  const short = c.business.split(" ").slice(0, 2).join(" ");
 
-  function paintWho(st) {
-    const hidden = !st.reveal;
-    $(".jb-status__photo").src = c.photo;
-    $(".jb-status__name").textContent = hidden ? "Licensed electrician" : c.business;
-    who.innerHTML = `
-      <img src="${c.photo}" width="48" height="48" alt="" />
-      <div class="jb-who__copy">
-        <p class="jb-who__name">${hidden ? `Licensed electrician, ${c.area}` : c.business}</p>
-        <p class="jb-who__meta"><span class="jb-star" aria-hidden="true">★</span> ${c.rating} · ${hidden ? st.whoNote || "Name and number shown once they confirm" : c.name}</p>
-      </div>
-      ${st.calls ? `<a href="tel:+2348030000000" class="jb-round" aria-label="Call ${c.business}"><i class="jb-ico jb-ico--call" aria-hidden="true"></i></a><a href="/contractors/messages.html?thread=${c.id}" class="jb-round jb-round--dark" aria-label="Message ${c.business}"><i class="jb-ico jb-ico--chat" aria-hidden="true"></i></a>` : ""}`;
-    who.classList.toggle("is-hidden", hidden);
-  }
+  /* set when a contractor report asks to hold the payment; kept for the session */
+  let onHold = store.get("hilora:job-hold") === "1";
+  const holdText = `${m.quote} on hold while Hilora reviews`;
+  const HOLDS = ["booked", "working", "working-empty", "check"];
 
   function paintTrack(st, animate) {
     const steps = [...status.querySelectorAll(".jb-track li")];
@@ -95,38 +88,33 @@ export function initJob() {
     clearTimeout(autoTimer);
     document.body.dataset.state = name;
 
-    paintWho(st);
+    paintContractor({ person: c, reveal: st.reveal, message: st.message });
+    paintFacts(["Thu 19 to Sat 21 Nov, from 8am", "14 Akinola Street, Yaba, Lagos", onHold && HOLDS.includes(name) ? holdText : st.money]);
     paintTrack(st, animate);
     $(".jb-status__title").textContent = st.title;
     $(".jb-status__sub").textContent = st.sub;
-    const pill = $(".jb-status__pill");
-    pill.textContent = st.pill || "";
-    pill.hidden = !st.pill;
-    $(".jb-pay .jb-link__sub").textContent = st.pay;
     const help = $(".jb-help");
     help.querySelector("strong").textContent = st.help.title;
     help.querySelector(".jb-link__sub").textContent = st.help.sub;
-    help.classList.toggle("jb-help--cancel", st.help.kind === "cancel");
-    right.innerHTML = st.right;
+    body.innerHTML = st.body;
     if (name === "done-reviewed") showOwnReview();
-    if (onHold && HOLDS.includes(name)) $(".jb-pay .jb-link__sub").textContent = `${m.quote} on hold while Hilora reviews`;
     initReview();
     syncPicker();
 
     if (animate && !reduce) {
-      gsap.from([".jb-status__who", ".jb-status__title", ".jb-status__sub", ".jb-status__pill"], { opacity: 0, y: 8, duration: 0.4, stagger: 0.05, ease: "power2.out", clearProps: "all" });
-      gsap.from(right.children, { opacity: 0, y: 16, duration: 0.5, stagger: 0.08, delay: 0.15, ease: "power3.out", clearProps: "all" });
+      gsap.from([".jb-status__title", ".jb-status__sub", ".jb-facts-row"], { opacity: 0, y: 8, duration: 0.4, stagger: 0.05, ease: "power2.out", clearProps: "all" });
+      gsap.from(body.children, { opacity: 0, y: 16, duration: 0.5, stagger: 0.08, delay: 0.15, ease: "power3.out", clearProps: "all" });
       if (st.reveal && !ALL[previous]?.reveal) {
-        // the business name sharpens in once the contractor confirms
-        gsap.from([".jb-status__name", ".jb-who__name", ".jb-who__meta"], { filter: "blur(6px)", autoAlpha: 0.3, duration: 0.8, ease: "power2.out", clearProps: "all" });
+        // the cover and the business name come in once the contractor accepts
+        gsap.from([".jb-who__cover img", ".jb-who__biz", ".jb-round"], { opacity: 0, duration: 0.7, stagger: 0.12, ease: "power2.out", clearProps: "all" });
       }
     }
     // a frame later, so a closing dialog handing focus back can't override it
     if (focus) requestAnimationFrame(() => $(".jb-status__title").focus());
 
-    // the contractor confirms by themselves a few seconds after payment
+    // the contractor accepts by themselves a few seconds after payment
     if (name === "waiting" && !params.get("state")) {
-      autoTimer = setTimeout(() => go("booked", `${c.business} confirmed your booking.`), 8000);
+      autoTimer = setTimeout(() => go("booked", `${c.first} accepted your booking.`), 8000);
     }
   }
 
@@ -148,32 +136,28 @@ export function initJob() {
     }, 3800);
   }
 
-  /* set when a contractor report asks to hold the payment; kept for the session */
-  let onHold = store.get("hilora:job-hold") === "1";
-  const HOLDS = ["booked", "working", "working-empty", "check"];
 
   /* the review you posted, with what led to it (confirmed, paid automatically or after a decision) */
   function showOwnReview() {
     let r = null;
     try { r = JSON.parse(store.get("hilora:job-review")); } catch {}
     if (!r) return;
-    const stars = right.querySelector(".stars--gold");
+    const stars = body.querySelector(".stars--gold");
     stars.style.setProperty("--rating", r.stars);
     stars.setAttribute("aria-label", `${r.stars} out of 5`);
     const text = stars.nextElementSibling;
     if (r.text) text.textContent = r.text;
     else text.remove();
-    right.querySelector(".jb-meta").textContent = "Today";
+    body.querySelector(".jb-meta").textContent = "Today";
     if (r.from === "done-auto" || r.from === "resolved") {
       $(".jb-status__sub").textContent = ALL[r.from].sub;
-      $(".jb-pay .jb-link__sub").textContent = ALL[r.from].pay;
+      $(".jb-facts-row li:last-child span").lastChild.textContent = ALL[r.from].money;
     }
   }
 
   // payment details (J12-16a–e): the Payment row opens a breakdown for this state
   const pd = $(".pd");
-  $(".jb-pay").addEventListener("click", (e) => {
-    e.preventDefault();
+  $(".jb-pay").addEventListener("click", () => {
     const p = payment(current, c, m, { hold: onHold });
     $(".pd__label", pd).textContent = p.label;
     $(".pd__num", pd).textContent = p.amount;
@@ -208,20 +192,20 @@ export function initJob() {
   // help and reports (J12-15, J12-10, J12-14): one dialog, see report.js
   const report = initReport({
     context: "booking",
-    data: { short, business: c.business, quote: m.quote, photo: c.photo },
+    data: { short: c.first, business: c.business, quote: m.quote, photo: c.photo },
     onJob: () => go("problem", "Problem reported. Hilora is reviewing it."),
     onContractor: ({ hold }) => {
       say("Report sent. We’ll email you within 2 working days.");
       if (hold) {
         onHold = true;
         store.set("hilora:job-hold", "1");
-        $(".jb-pay .jb-link__sub").textContent = `${m.quote} on hold while Hilora reviews`;
+        $(".jb-facts-row li:last-child span").lastChild.textContent = holdText;
       }
     },
   });
 
-  // actions inside the right column
-  right.addEventListener("click", (e) => {
+  // actions inside the cards
+  body.addEventListener("click", (e) => {
     const rep = e.target.closest("[data-report]");
     if (rep) {
       e.preventDefault();
@@ -235,7 +219,7 @@ export function initJob() {
 
   // inline review: stars → optional text → post
   function initReview() {
-    const form = right.querySelector(".jb-review");
+    const form = body.querySelector(".jb-review");
     if (!form) return;
     const words = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
     const word = form.querySelector(".jb-stars__word");
@@ -258,23 +242,18 @@ export function initJob() {
     });
   }
 
-  // bottom-left row: cancel opens the reason dialog
-  const cancel = $(".jb-cancel");
-  const cancelForm = cancel.querySelector("form");
-  const cancelBtn = cancelForm.querySelector('[value="cancel"]');
-  cancel.querySelectorAll('[data-bind="business"]').forEach((el) => (el.textContent = short));
-  cancel.querySelectorAll('[data-bind="refund"]').forEach((el) => (el.textContent = m.total));
-  $(".jb-help").addEventListener("click", (e) => {
-    e.preventDefault();
-    if (!$(".jb-help").classList.contains("jb-help--cancel")) return report.openHelp();
-    cancelForm.reset();
-    cancelBtn.disabled = true;
-    cancel.showModal();
+  // the row under Payment: cancel while it's still allowed, otherwise help
+  const openCancel = setupCancel((accepted) => {
+    store.set("hilora:cancel-fee", accepted ? "kept" : "");
+    m = money();
+    ALL = states(c, m);
+    go("cancelled", "Booking cancelled. Your refund is on its way.");
   });
-  cancelForm.addEventListener("change", () => (cancelBtn.disabled = !cancelForm.reason.value));
-  cancel.addEventListener("close", () => {
-    if (cancel.returnValue === "cancel") go("cancelled", "Booking cancelled. Your refund is on its way.");
+  $(".jb-help").addEventListener("click", () => {
+    if (ALL[current].help.kind !== "cancel") return report.openHelp();
+    startCancel();
   });
+  const startCancel = () => openCancel(c.first, c.price, ALL[current].reveal);
 
   // prototype-only: jump between states
   function initPicker() {
@@ -290,4 +269,5 @@ export function initJob() {
   function syncPicker() { if (picker) picker.value = current; }
 
   render(current);
+  if (params.has("cancel") && ALL[current].help.kind === "cancel") startCancel(); // from My jobs
 }

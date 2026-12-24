@@ -8,7 +8,7 @@
  *   P1-01a problems to fix · P1-01b the graduate track · P1-01c no licence needed
  */
 import { DISCIPLINES, matchTitles, searchTitles, findTitle, titleRecord, isChildcare, plural } from "./disciplines.js";
-import { loadPro, savePro, normalPhone } from "./account.js";
+import { loadPro, savePro, normalPhone, SAMPLE } from "./account.js";
 import { signupPicker, startState } from "./signup-picker.js";
 import { esc } from "./profile.js";
 import { EMAIL_RE, watchFilled, setError, run, liveCheck, busy } from "../shared/auth-kit.js";
@@ -280,7 +280,18 @@ export function initStart() {
     "P0-05a": () => panel.open({ discipline: "Finance, banking and insurance" }),
     "P0-05b": () => panel.open({ text: "coo" }),
     "P1-01": () => pick(findTitle("Accountant"), { focus: false }),
-    "P1-01a": () => (pick(findTitle("Accountant"), { focus: false }), form.requestSubmit()),
+    "P1-01a": () => {
+      pick(findTitle("Accountant"), { focus: false });
+      const sample = { email: SAMPLE.email, phone: SAMPLE.phone.slice(1, -1), password: "ledger" };
+      savePro({ taken: [...new Set([...taken(), SAMPLE.email])] });
+      Object.entries(sample).forEach(([name, value]) => {
+        const el = form.elements[name];
+        el.value = value;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      form.elements.agree.checked = true;
+      form.requestSubmit();
+    },
     "P1-01b": () => pick(findTitle("Graduate trainee"), { focus: false }),
     "P1-01c": () => pick(findTitle("Business operations manager"), { focus: false }),
   };

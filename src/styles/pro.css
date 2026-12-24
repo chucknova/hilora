@@ -14,12 +14,25 @@
   --pr-coral: #ff6b4a;
 }
 
+/* the lattice is faint here, and gone by the bottom of the page (the employer pages keep theirs) */
+.au-page:is([data-page="pro-start"], [data-page="pro-verify"], [data-page="pro-signin"], [data-page="pro-back"], [data-page="pro-bye"]) {
+  background:
+    radial-gradient(ellipse 640px 560px at 50% 640px, rgba(238, 239, 245, 0.7), rgba(238, 239, 245, 0) 100%),
+    linear-gradient(rgba(232, 235, 244, 0.3) 0, rgba(232, 235, 244, 0.35) 300px, rgba(232, 235, 244, 0.7) 700px, #e8ebf4 960px),
+    #e8eaf4 url("/assets/employer/wash-pattern.png") 0 0 / 120px 120px repeat;
+}
+:is([data-page="pro-verify"], [data-page="pro-signin"], [data-page="pro-back"]) :is(.au-card__sub, .au-form .bz-input input) { font-size: 16px; }
+[data-page="pro-signin"] .au-form .bz-input input { height: 60px; }
+[data-page="pro-signin"] .au-forgot .bz-link { font-size: 16px; }
+
+.au-header .bz-link { text-wrap: balance; }
+
 /* ---------- the wide card (P0-02 to P1-01b) ---------- */
 .pr-steps__list, .pr-suggest, .pr-sector__titles ul, .pr-rules { margin: 0; padding: 0; list-style: none; }
 .au-auth:has(.pr-card) { padding-top: 32px; }
 .pr-card { max-width: 680px; padding: 32px 48px 36px; border-radius: 20px; }
 .pr-card .au-card__title { font-size: 36px; line-height: 41px; letter-spacing: -0.01em; }
-.pr-card .au-card__sub { margin-top: 8px; font-size: 18px; line-height: 25px; color: var(--pr-body); }
+.pr-card .au-card__sub { margin-top: 8px; font-size: 17px; line-height: 25px; color: var(--pr-body); }
 
 /* ---------- three-step tracker ---------- */
 .pr-steps { position: relative; margin-bottom: 22px; }
@@ -42,7 +55,7 @@
 
 /* ---------- job title search ---------- */
 .pr-title-field { position: relative; margin-top: 22px; }
-.pr-card .bz-input input { font-size: 17px; }
+.pr-card .bz-input input { font-size: 16px; }
 .pr-title-field .bz-input:focus-within { border-color: var(--navy-800); box-shadow: inset 0 0 0 1px var(--navy-800); }
 .pr-suggest { margin-top: 22px; overflow: hidden; border: 1px solid var(--pr-line); border-radius: 10px; background: #fff; box-shadow: 0 12px 24px -16px rgba(13, 13, 94, 0.2); }
 .pr-suggest[hidden] { display: none; }
@@ -73,7 +86,7 @@
 .pr-covered svg { flex: none; width: 22px; height: 22px; }
 .pr-account { margin-top: 22px; padding-top: 25px; border-top: 1px solid var(--pr-line); }
 .pr-account__title { font-weight: 700; font-size: 22px; line-height: 28px; color: var(--bz-text); }
-.pr-account__sub { margin-top: 4px; font-size: 17px; line-height: 23px; color: var(--pr-body); }
+.pr-account__sub { margin-top: 4px; font-size: 16px; line-height: 23px; color: var(--pr-body); }
 .pr-account .au-form { margin-top: 16px; }
 .pr-account .au-form .bz-input + .bz-input, .pr-account .au-form .au-note + .bz-input, .pr-account .au-form .pr-rules + .pr-agree { margin-top: 16px; }
 .pr-account .au-form .au-note + .bz-input { margin-top: 16px; }
@@ -81,7 +94,7 @@
 
 /* mobile number with a fixed +234 */
 .pr-phone { position: relative; }
-.pr-phone__cc { position: absolute; left: 17px; top: 25px; height: 27px; font-size: 17px; line-height: 27px; color: var(--bz-text); opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+.pr-phone__cc { position: absolute; left: 17px; top: 25px; height: 27px; font-size: 16px; line-height: 27px; color: var(--bz-text); opacity: 0; pointer-events: none; transition: opacity 0.15s; }
 .pr-phone.is-filled .pr-phone__cc, .pr-phone:focus-within .pr-phone__cc { opacity: 1; }
 .pr-phone.is-filled input, .pr-phone:focus-within input { padding-left: 50px; }
 .pr-phone input { margin-left: -1px; }
@@ -105,7 +118,7 @@
 .pr-agree input:checked + .pr-agree__box svg { opacity: 1; transform: none; }
 .pr-agree input:focus-visible + .pr-agree__box { outline: 3px solid var(--blue-400); outline-offset: 2px; }
 .pr-agree.is-invalid .pr-agree__box { border: 2px solid var(--au-err); }
-.pr-card .au-form__submit { min-height: 59px; margin-top: 22px; font-size: 17px; }
+.pr-card .au-form__submit { min-height: 59px; margin-top: 22px; font-size: 16px; }
 
 /* revealing a section: a short fade and rise */
 .pr-reveal { animation: pr-rise 0.35s var(--ease-out) both; }
@@ -160,36 +173,37 @@
 .pr-code-form { display: flex; flex-direction: column; }
 .pr-code-form .au-code { margin-top: 44px; }
 .pr-code-form .au-code.is-invalid input { border: 2px solid var(--au-err); }
-.pr-code-form .au-code-err { margin-top: 32px; text-align: center; font-size: 15px; }
+.pr-code-form .au-code-err { margin-top: 24px; text-align: center; font-size: 16px; }
 .pr-code-form .au-form__submit { margin-top: 44px; }
 .pr-code-form.is-wrong .au-code { margin-top: 32px; }
 .pr-code-form.is-wrong .au-form__submit { margin-top: 24px; }
-.pr-code-form.is-wrong .au-resend { order: 5; margin-top: 32px; font-size: 15px; }
+.pr-code-form.is-wrong .au-resend { order: 5; margin-top: 32px; font-size: 16px; }
 .pr-code-form.is-wrong [data-change] { display: none; }
 .pr-code-form.is-wrong .au-resend b, .pr-code-form.is-wrong [data-resend-time] { font-weight: 600; color: var(--pr-muted); }
 
-.pr-locked { text-align: left; }
+.pr-locked { padding: 36px; border-color: transparent; border-radius: 20px; box-shadow: none; text-align: left; }
 .pr-locked .au-card__title { font-size: 28px; line-height: 34px; }
-.pr-locked .au-card__sub { margin: 10px 0 0; max-width: 410px; font-size: 17px; line-height: 24px; color: var(--bz-text); }
+.pr-locked .au-card__sub { margin: 8px 0 0; max-width: 410px; font-size: 16px; line-height: 24px; color: var(--bz-text); }
 .pr-wait { display: flex; align-items: center; gap: 12px; margin-top: 32px; padding: 12px 14px; border-radius: 8px; background: #fff4dd; color: #7a4b00; }
 .pr-wait svg { flex: none; width: 18px; height: 18px; }
 .pr-wait strong { display: block; font-weight: 700; font-size: 16px; line-height: 22px; }
-.pr-wait div > span { display: block; font-size: 15px; line-height: 22px; }
+.pr-wait div > span { display: block; font-size: 16px; line-height: 22px; }
 .pr-locked .bz-btn { width: 100%; min-height: 49px; margin-top: 32px; font-size: 16px; }
-.pr-locked__help { margin-top: 24px; font-size: 15px; line-height: 21px; color: var(--pr-muted); }
+.pr-locked__help { margin-top: 24px; font-size: 16px; line-height: 21px; color: var(--pr-muted); }
 .pr-locked__help .bz-link { margin-left: 4px; }
 
 .pr-back { max-width: 558px; }
 .pr-progress { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 26px; }
-.pr-progress i { height: 5px; border-radius: 3px; background: var(--pr-line); }
+.pr-progress i { height: 6px; border-radius: 3px; background: var(--pr-line); }
 .pr-progress i.is-done { background: var(--navy-800); }
-.pr-back__next { margin-top: 10px; font-weight: 600; font-size: 15px; line-height: 21px; color: var(--bz-text); }
+.pr-back__next { margin-top: 10px; font-weight: 600; font-size: 16px; line-height: 22px; color: var(--bz-text); }
 .pr-back .au-form__submit { margin-top: 24px; }
 
 @media (max-width: 640px) {
+  .pr-locked { padding: 28px 20px 32px; }
   .pr-card { padding: 24px 20px 28px; }
   .pr-card .au-card__title { font-size: 28px; line-height: 34px; }
-  .pr-card .au-card__sub { font-size: 17px; }
+  .pr-card .au-card__sub { font-size: 16px; }
   .pr-step__label { font-size: 13px; white-space: normal; max-width: 90px; }
   .pr-step__label { font-size: 14px; }
   .pr-steps__track { left: 30px; right: 30px; }

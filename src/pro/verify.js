@@ -4,7 +4,7 @@
  * pro-back    P1-05 welcome back, carry on where you left off
  *
  * Prototype rule for the code: any 6 digits work, except a code of one digit
- * repeated (000000, 111111 …), which counts as wrong. Five wrong codes pause
+ * repeated (000000, 111111 …) and the design's own 482917, which count as wrong. Five wrong codes pause
  * it for 30 minutes (kept for this browser session).
  */
 import { loadPro, savePro, SAMPLE, PROFILE_STEPS, firstName } from "./account.js";
@@ -13,6 +13,7 @@ import { EMAIL_RE, watchFilled, run, liveCheck, busy, codeBoxes, countdown } fro
 
 const BUILD = "/professional/build.html";
 const TRIES = 5;
+const WRONG = "482917";
 
 const clock = (ms) => {
   const d = new Date(ms);
@@ -86,7 +87,7 @@ function initVerify() {
       code.focusFirstEmpty();
       return;
     }
-    if (/^(\d)\1{5}$/.test(value)) {
+    if (/^(\d)\1{5}$/.test(value) || value === WRONG) {
       const tries = (loadPro().tries || 0) + 1;
       if (tries >= TRIES) {
         const until = Date.now() + 30 * 60 * 1000;
@@ -110,7 +111,7 @@ function initVerify() {
   });
   code.boxes[0].focus();
   if (startState() === "P1-02a") {
-    code.boxes.forEach((b) => (b.value = "0"));
+    code.boxes.forEach((b, i) => (b.value = WRONG[i]));
     form.requestSubmit();
   }
 }

@@ -227,9 +227,10 @@ export function initDashboard() {
     }),
     approved: () => ({
       hello: `Congratulations, ${name}`,
-      top: "You’re verified. Here’s what that means for you.",
-      title: "You’re verified and approved!",
-      sub: `Your references and ${credId ? `${esc(credId)} membership` : "degree"} checked out. Pay the one-off ${FEE} fee to go live.`,
+      flag: true,
+      top: "Your profile isn’t live yet. You have one thing to do.",
+      title: `You’re approved. Pay ${FEE} to go live`,
+      sub: `Your references and ${credId ? `${esc(credId)} membership` : "degree"} checked out. You pay this fee once.`,
       help: "Payment questions or contact Hilora",
       plan: `${FEE}, once. Go live whenever you’re ready.`,
       extra: getsCard(),
@@ -237,8 +238,8 @@ export function initDashboard() {
     }),
     pending: () => ({
       top: "Your profile goes live when your transfer clears.",
-      title: "Confirming your payment",
-      sub: "Transfers usually clear within a few minutes, sometimes up to an hour.",
+      title: `We’re confirming your ${FEE} transfer`,
+      sub: "This usually takes a few minutes, sometimes up to an hour. You don’t need to do anything.",
       fee: { title: `${FEE} transfer sent`, text: `Marked as sent ${pay().sentAt || SENT_AT}`, href: "/professional/checkout.html" },
       help: "Payment questions or contact Hilora",
       plan: `Transfer of ${FEE} sent. We’re confirming it.`,
@@ -247,7 +248,7 @@ export function initDashboard() {
     live: () => ({
       hello: `Welcome, ${name}`,
       top: "Your profile is live.",
-      title: "You’re live",
+      title: "Your profile is live",
       sub: "Employers can now find you in search.",
       fee: { title: `${FEE} paid`, text: `${PAID_DAY}. Receipt emailed` },
       help: "Contact Hilora",

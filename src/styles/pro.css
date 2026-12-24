@@ -14,16 +14,8 @@
   --pr-coral: #ff6b4a;
 }
 
-/* the lattice is faint here, and gone by the bottom of the page (the employer pages keep theirs) */
-.au-page:is([data-page="pro-start"], [data-page="pro-verify"], [data-page="pro-signin"], [data-page="pro-back"], [data-page="pro-bye"]) {
-  background:
-    radial-gradient(ellipse 640px 560px at 50% 640px, rgba(238, 239, 245, 0.7), rgba(238, 239, 245, 0) 100%),
-    linear-gradient(rgba(232, 235, 244, 0.3) 0, rgba(232, 235, 244, 0.35) 300px, rgba(232, 235, 244, 0.7) 700px, #e8ebf4 960px),
-    #e8eaf4 url("/assets/employer/wash-pattern.png") 0 0 / 120px 120px repeat;
-}
 :is([data-page="pro-verify"], [data-page="pro-signin"], [data-page="pro-back"]) :is(.au-card__sub, .au-form .bz-input input) { font-size: 16px; }
 [data-page="pro-signin"] .au-form .bz-input input { height: 60px; }
-[data-page="pro-signin"] .au-forgot .bz-link { font-size: 16px; }
 
 .au-header .bz-link { text-wrap: balance; }
 

@@ -2,6 +2,7 @@
  * E10 HOME, the employer dashboard (Figma 851:13647): /employer/dashboard.html
  *
  *   E10-01  dashboard                          ?home=e10-01 (Amaka has accepted, company verified)
+ *   E0-02a  first visit, with the free month pop-up   ?home=e0-02a (shown once, after the email code)
  *   E10-02  first visit                        ?home=e10-02 (a brand-new account)
  *   E10-03  plan ended, company not verified   ?home=e10-03
  *
@@ -26,10 +27,11 @@
  * (plan.state "none"). Then the greeting says "Welcome," and the shortlist
  * card becomes "Start your first shortlist".
  */
-import { loadAccount, saveAccount } from "./account.js";
+import { SAMPLE, loadAccount, newAccount, saveAccount } from "./account.js";
 import { addPicker, esc } from "./shell.js";
+import { pickerTo } from "../market/preview.js";
 import { isVerified, verification } from "./company.js";
-import { PLANS, initPlanBanner, money, planNow, unlocksLeft } from "./billing.js";
+import { PLANS, daysLeft, initPlanBanner, money, openFreeMonth, planNow, unlocksLeft } from "./billing.js";
 import { TODAY, clock, day, interviews, threadUrl, threads } from "./messages.js";
 import { shortlists } from "./shortlists.js";
 import { SAVED, personOf } from "./talent.js";
@@ -39,6 +41,7 @@ const showPicker = () => import.meta.env?.DEV || params.has("preview");
 const $ = (s, root = document) => root.querySelector(s);
 
 export const HOME_FRAMES = [
+  ["e0-02a", "E0-02a Your first month is free", "/employer/dashboard.html?home=e0-02a"],
   ["e10-01", "E10-01 Dashboard", "/employer/dashboard.html?home=e10-01&e5=e5-03&company=verified"],
   ["e10-02", "E10-02 Dashboard · first visit", "/employer/dashboard.html?home=e10-02"],
   ["e10-03", "E10-03 Plan ended, company not verified", "/employer/dashboard.html?home=e10-03&e5=e5-03&company=declined&plan=ended"],
@@ -51,16 +54,9 @@ const pickedFrame = params.get("home");
 export function applyHomePreview() {
   const frame = params.get("home");
   if (!frame) return;
-  const sample = { fresh: undefined, saved: undefined, team: undefined, mandates: undefined, plan: undefined, unlocks: undefined, shortlists: undefined, threads: undefined, interviews: undefined };
-  if (frame === "e10-02") {
-    saveAccount({
-      ...sample,
-      fresh: true,
-      shortlists: [], threads: [], interviews: {}, saved: [], released: [], mandates: [],
-      plan: { state: "none", currency: "ngn", invoices: [] }, unlocks: 0,
-      verification: undefined,
-      team: { members: [{ id: "folake", name: "Folake Okafor", email: "folake@okaforlogistics.ng", role: "admin", owner: true, pronoun: "she" }], invites: [] },
-    });
+  const sample = { fresh: undefined, intro: undefined, saved: undefined, team: undefined, mandates: undefined, plan: undefined, unlocks: undefined, shortlists: undefined, threads: undefined, interviews: undefined };
+  if (frame === "e10-02" || frame === "e0-02a") {
+    newAccount({ company: SAMPLE.company, email: SAMPLE.email, intro: frame === "e0-02a" });
   } else saveAccount(sample);
   params.delete("home");
   history.replaceState(null, "", location.pathname + (params.size ? `?${params}` : ""));
@@ -119,9 +115,11 @@ export function initHome() {
   const full = acc.fullName || (acc.name === "Folake" ? "Folake Okafor" : acc.name) || acc.email;
   const left = unlocksLeft();
   const side = noPlan
-    ? { pill: "No plan yet", note: "Choose a plan to message professionals.", href: "/employer/plans.html", link: "Choose a plan" }
+    ? { pill: "First month free", note: `Try Starter, then ${money(PLANS.starter[cur], cur)} a month. Cancel any time.`, href: "/employer/confirm-plan.html?plan=starter", link: "Start free month" }
     : ended
       ? { pill: `${plural(left, "contact unlock")} left`, note: `${p.name} plan ended ${longDate(plan.ended)}`, href: `/employer/confirm-plan.html?plan=${encodeURIComponent(plan.id)}${cur === "usd" ? "&currency=usd" : ""}`, link: "Renew plan" }
+      : plan.trial
+        ? { pill: `${plural(daysLeft(plan), "day")} left`, note: `Free on ${p.name} until ${longDate(plan.renews)}, then ${money(p[cur], cur)} a month`, href: "/employer/billing.html", link: "View billing" }
       : { pill: `${plural(left, "contact unlock")} left`, note: `${p.name} plan renews ${longDate(plan.renews)}`, href: "/employer/billing.html", link: "View billing" };
   $("[data-home-hero]").innerHTML = `
     <div class="em-dh-hero__photo">
@@ -205,7 +203,7 @@ export function initHome() {
     });
   if (!noPlan && !ended && plan.renews) {
     const how = plan.method === "card" ? "on your card" : plan.method === "ussd" ? "by USSD" : "by bank transfer";
-    upcoming.push({ date: plan.renews, at: "", title: `${p.name} plan renews`, text: p[cur] ? `${money(p[cur], cur)} ${how}` : "Your plan renews", href: "/employer/billing.html" });
+    upcoming.push({ date: plan.renews, at: "", title: plan.trial ? `First ${p.name} payment` : `${p.name} plan renews`, text: p[cur] ? `${money(p[cur], cur)} ${how}` : "Your plan renews", href: "/employer/billing.html" });
   }
   upcoming.sort((a, b) => `${a.date}T${a.at}`.localeCompare(`${b.date}T${b.at}`));
   const top = upcoming.slice(0, 3);
@@ -268,5 +266,11 @@ export function initHome() {
   if (showPicker()) {
     const now = pickedFrame || (first ? "e10-02" : ended || v.state === "declined" ? "e10-03" : "e10-01");
     addPicker(HOME_FRAMES, now);
+  }
+
+  /* E0-02a: once, straight after the email code */
+  if (acc.intro) {
+    saveAccount({ intro: false });
+    pickerTo(openFreeMonth($("[data-home-hero] .em-dh-hero__link")));
   }
 }

@@ -5,6 +5,10 @@
  *   E6-01b choose a plan, US dollars      employer/plans.html?currency=usd
  *   E6-02  confirm your plan              employer/confirm-plan.html?plan=growth
  *   E6-02b confirm, US dollars            …&currency=usd
+ *   E6-02c start the free month          employer/confirm-plan.html?plan=starter (no plan yet), or &trial
+ *   E6-03b free month started            billing.html?view=trial-started
+ *   E6-04a billing in the free month     billing.html?view=trial
+ *   E0-02a your first month is free      openFreeMonth(): a dialog, first on the dashboard (home.js)
  *   E6-03a payment didn't go through      …&view=declined (Paystack decides, so it's a picker state)
  *   E6-03  plan active                    a dialog over billing.html after paying (?view=paid)
  *   E6-04  billing                        employer/billing.html
@@ -84,6 +88,9 @@ const UNLOCKS = 37; /* E4's sample count (shortlists.js) */
 
 export const planNow = () => loadAccount().plan || structuredClone(SAMPLE_PLAN);
 export const unlocksLeft = () => (planNow().state === "ended" ? 0 : loadAccount().unlocks ?? UNLOCKS);
+/* the free month: nothing paid until `renews`, the first charge */
+export const daysLeft = (plan) => Math.max(0, Math.round((d(plan.renews) - d(TODAY)) / 864e5));
+const trialPlan = (cur = "ngn") => ({ id: "starter", trial: true, currency: cur, state: "active", method: "card", card: CARD, started: TODAY, renews: addMonth(TODAY), invoices: [] });
 const savePlan = (plan, extra = {}) => saveAccount({ plan, ...extra });
 
 /* preview links (any employer page): ?plan=ended|sample, ?unlocks=0, ?outofunlocks */
@@ -181,6 +188,7 @@ export function initConfirmPlan() {
   }
   const cur = params.get("currency") === "usd" ? "usd" : "ngn";
   let declined = params.get("view") === "declined";
+  const trial = id === "starter" && (params.has("trial") || planNow().state === "none");
   const p = PLANS[id];
   const price = money(p[cur], cur);
   const renews = addMonth(TODAY);
@@ -216,6 +224,22 @@ export function initConfirmPlan() {
     if (animate && !reduce()) $("[data-next]").animate([{ opacity: 0.2, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
   }
   show("card", false);
+  if (trial) {
+    /* E6-02c: card only, nothing to pay today */
+    const free = money(0, cur);
+    document.title = "Start your free month · Hilora";
+    $("[data-co-h1]").textContent = "Start your free month on Starter";
+    $("[data-co-amount]").textContent = free;
+    $("[data-co-rows]").innerHTML = [["Free until", short(renews)], ["First charge", `${price} on ${short(renews)}`], ["After that", `${price} every month`]]
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+    $("[data-co-note]").textContent = `Cancel in Billing before ${short(renews, false)} and you won’t be charged.`;
+    $("#eb-pay-title").textContent = "Add your card";
+    methods.hidden = true;
+    $("[data-next-title]").textContent = "Add your card in Paystack’s secure window";
+    $("[data-next-text]").textContent = `We’ll charge this card ${price} on ${short(renews)}, then every month until you cancel.`;
+    $("[data-secured]").textContent = SECURED.ngn;
+    go.textContent = "Start free month";
+  }
   form.addEventListener("change", (e) => e.target.name === "method" && show(e.target.value, true));
 
   form.addEventListener("submit", (e) => {
@@ -225,6 +249,11 @@ export function initConfirmPlan() {
     go.setAttribute("aria-label", "Waiting for Paystack");
     form.querySelectorAll("input").forEach((i) => (i.disabled = true));
     setTimeout(() => {
+      if (trial) {
+        savePlan({ ...trialPlan(cur), celebrate: true }, { unlocks: p.unlocks });
+        location.href = "/employer/billing.html";
+        return;
+      }
       const before = loadAccount().plan || SAMPLE_PLAN;
       const plan = {
         id, currency: cur, state: "active", method, card: method === "card" ? CARD : null,
@@ -236,7 +265,7 @@ export function initConfirmPlan() {
     }, reduce() ? 300 : 1400);
   });
 
-  if (showPicker()) addPicker(FRAMES, declined ? "e6-03a" : cur === "usd" ? "e6-02b" : "e6-02");
+  if (showPicker()) addPicker(FRAMES, trial ? "e6-02c" : declined ? "e6-03a" : cur === "usd" ? "e6-02b" : "e6-02");
 }
 
 /* ---------- E6-04 billing, E6-03 plan active ---------- */
@@ -247,8 +276,15 @@ export function initBilling() {
     params.delete("view");
     history.replaceState(null, "", location.pathname + (params.size ? `?${params}` : ""));
   }
+  if (["trial", "trial-started"].includes(params.get("view"))) {
+    const started = params.get("view") === "trial-started";
+    savePlan({ ...trialPlan(), celebrate: started }, { unlocks: started ? 15 : 12 });
+    params.delete("view");
+    history.replaceState(null, "", location.pathname + (params.size ? `?${params}` : ""));
+  }
   const acc = loadAccount();
   const plan = planNow();
+  const trial = !!plan.trial && plan.state !== "ended";
   if (plan.state === "none") return location.replace("/employer/plans.html"); /* no plan yet (E10-02): nothing to bill */
   const p = PLANS[plan.id] || PLANS.growth;
   const cur = plan.currency === "usd" ? "usd" : "ngn";
@@ -266,9 +302,9 @@ export function initBilling() {
 
   $("[data-billing]").innerHTML = `
     <section class="eb-sum" aria-labelledby="eb-sum-name">
-      <div class="eb-sum__name"><h2 id="eb-sum-name">${esc(p.name)}</h2><span class="eb-status ${ended ? "eb-status--ended" : ""}">${ended ? "Ended" : "Active"}</span></div>
-      <p class="eb-sum__price"><strong>${esc(price)}</strong> <span>per month</span></p>
-      <p class="eb-sum__when ${ended ? "is-ended" : ""}"><img src="/assets/employer/bill/dot-green.svg" width="10" height="10" alt="" />${ended ? `Ended on ${short(plan.ended)}` : `Renews on ${short(plan.renews)}`}</p>
+      <div class="eb-sum__name"><h2 id="eb-sum-name">${esc(p.name)}</h2><span class="eb-status ${ended ? "eb-status--ended" : ""}">${ended ? "Ended" : trial ? "Free month" : "Active"}</span></div>
+      <p class="eb-sum__price"><strong>${esc(trial ? money(0, cur) : price)}</strong> <span>${trial ? `until ${short(plan.renews)}` : "per month"}</span></p>
+      <p class="eb-sum__when ${ended ? "is-ended" : ""}"><img src="/assets/employer/bill/dot-green.svg" width="10" height="10" alt="" />${ended ? `Ended on ${short(plan.ended)}` : trial ? `Then ${esc(price)} a month` : `Renews on ${short(plan.renews)}`}</p>
       <ul class="eb-sum__incl" role="list">
         <li>${p.unlocks} contact unlocks a month</li>${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}
       </ul>
@@ -286,6 +322,8 @@ export function initBilling() {
         <h2 class="eb-details__h" id="eb-h-details">Plan details</h2>
         ${ended
           ? linkRow("Plan ended", "Renew to message professionals again", short(plan.ended)) + linkRow("Recurring charge", "Nothing is charged while your plan has ended", "None")
+          : trial
+          ? linkRow("First charge", "The day your free month ends", short(plan.renews)) + linkRow("Monthly price", `Charged to your ${payWith.toLowerCase()} from ${short(plan.renews, false)}`, esc(price))
           : linkRow("Renewal date", auto ? "Your plan renews every month" : "Pay by this date to keep your plan", short(plan.renews)) +
             `<div class="eb-row"><div class="eb-row__label"><span class="eb-row__title">Recurring charge</span><span class="eb-row__sub">${auto ? `Charged to your card ending ${esc(plan.card || CARD)}` : `You pay by ${plan.method === "ussd" ? "USSD" : "bank transfer"} each month`}</span></div><span class="eb-row__value eb-row__value--bold">${esc(price)}</span></div>`}
         <div class="eb-row"><div class="eb-row__label"><span class="eb-row__title">Contact unlocks</span><span class="eb-row__sub">${ended ? "Renew to get more" : `Resets on ${short(plan.renews, false)}`}</span></div><span class="eb-row__value eb-row__value--ok ${left ? "" : "is-none"}">${left} of ${p.unlocks} left</span></div>
@@ -302,10 +340,10 @@ export function initBilling() {
 
       <section aria-labelledby="eb-h-inv">
         <h2 class="eb-details__h" id="eb-h-inv">Invoices</h2>
-        ${(plan.invoices || []).map((inv) => linkRow(`${esc(PLANS[inv.plan]?.name || "Growth")} plan, ${MONTHS[d(inv.date).getMonth()]}`, short(inv.date), esc(money(inv.amount, inv.currency)), `<a href="#" class="eb-act" data-parked>Download<span class="sr-only"> invoice for ${MONTHS[d(inv.date).getMonth()]} ${d(inv.date).getFullYear()}</span></a>`)).join("") || `<p class="eb-row__sub">No invoices yet.</p>`}
+        ${(plan.invoices || []).map((inv) => linkRow(`${esc(PLANS[inv.plan]?.name || "Growth")} plan, ${MONTHS[d(inv.date).getMonth()]}`, short(inv.date), esc(money(inv.amount, inv.currency)), `<a href="#" class="eb-act" data-parked>Download<span class="sr-only"> invoice for ${MONTHS[d(inv.date).getMonth()]} ${d(inv.date).getFullYear()}</span></a>`)).join("") || `<p class="eb-row__sub">No invoices yet.${trial ? ` Your first one arrives on ${short(plan.renews)}.` : ""}</p>`}
       </section>
 
-      ${ended ? "" : `<p class="eb-cancel">Need to cancel your plan? <a href="#" data-parked>Cancel plan</a></p>`}
+      ${ended ? "" : `<p class="eb-cancel">Need to cancel your ${trial ? "free month" : "plan"}? <a href="#" data-parked>Cancel ${trial ? "free month" : "plan"}</a></p>`}
     </div>`;
 
   /* E6-03 plan active, once, straight after paying */
@@ -327,13 +365,25 @@ export function initBilling() {
       ["Paying with", payWith],
       ["Renews", auto ? "Automatically, monthly" : "You renew each month"],
     ].map(([k, v, b]) => `<div><dt>${k}</dt><dd${b ? ' class="is-bold"' : ""}>${esc(v)}</dd></div>`).join("");
+    if (trial) {
+      /* E6-03b: nothing paid, so no receipt */
+      const first = short(plan.renews, false);
+      $("[data-done-title]").textContent = "Your free month has started";
+      $("[data-done-lead]").innerHTML = `${esc(p.name)} is free until ${short(plan.renews)}.<br />Then it’s ${esc(price)} a month unless you cancel.`;
+      $("[data-done-items]").innerHTML = [`${p.unlocks} contact unlocks`, ...p.features.slice(0, 2)].map((t) => `<li>${esc(t)}</li>`).join("");
+      $("[data-done-sent]").textContent = "We’ve emailed the details to";
+      $("[data-done-ref]").hidden = $("[data-done-dl]").hidden = true;
+      $("[data-done-foot]").textContent = `Cancel in Billing before ${first} and you won’t be charged.`;
+      $("[data-done-rows]").innerHTML = [["Due today", money(0, cur)], ["First charge", `${price} on ${first}`], ["Paying with", payWith], ["Renews", "Automatically, monthly"]]
+        .map(([k, v]) => `<div><dt>${k}</dt><dd class="is-bold">${esc(v)}</dd></div>`).join("");
+    }
     dlg.showModal();
     $("[data-done-close]").addEventListener("click", () => dlg.close());
     dlg.addEventListener("click", (e) => e.target === dlg && dlg.close());
     dlg.addEventListener("close", () => $("#main").focus());
   }
 
-  if (showPicker()) addPicker(FRAMES, plan.celebrate ? "e6-03" : "e6-04");
+  if (showPicker()) addPicker(FRAMES, trial ? (plan.celebrate ? "e6-03b" : "e6-04a") : plan.celebrate ? "e6-03" : "e6-04");
 }
 
 /* ---------- E6-05 out of contact unlocks ---------- */
@@ -343,7 +393,7 @@ export function initBilling() {
  * was clicked so focus goes back to it. The dialog is added to the page the
  * first time, so pages need no extra markup.
  */
-export function openOutOfUnlocks(from = document.activeElement) {
+function outDialog(from) {
   let dlg = $("[data-out-of-unlocks]");
   if (!dlg) {
     dlg = document.createElement("dialog");
@@ -355,6 +405,40 @@ export function openOutOfUnlocks(from = document.activeElement) {
     dlg.addEventListener("click", (e) => (e.target === dlg || e.target.closest("[data-out-close]")) && dlg.close());
     dlg.addEventListener("close", () => dlg._back?.isConnected && dlg._back.focus());
   }
+  dlg._back = from;
+  return dlg;
+}
+
+/* E0-02a "Your first month on Starter is free!": after the email code, and
+   when someone with no plan tries to contact a professional */
+export function openFreeMonth(from = document.activeElement) {
+  const dlg = outDialog(from);
+  const p = PLANS.starter;
+  const cur = planNow().currency === "usd" ? "usd" : "ngn";
+  dlg.innerHTML = `
+    <div class="eb-out__main">
+      <h2 class="eb-out__title" id="eb-out-title">Your first month on Starter is free!</h2>
+      <p class="eb-out__text" id="eb-out-text">Add a card to start. After that it’s ${money(p[cur], cur)} a month, and you can cancel any time.</p>
+      <div class="eb-out__actions">
+        <a href="/employer/confirm-plan.html?plan=starter${cur === "usd" ? "&currency=usd" : ""}" class="em-btn eb-out__go">Start free month</a>
+        <button type="button" class="eb-out__later" data-out-close>Browse first</button>
+      </div>
+    </div>
+    <div class="eb-out__side">
+      <div class="eb-out__plan">
+        <p class="eb-out__plan-name">${p.name}</p>
+        <p class="eb-out__plan-price eb-out__plan-price--free"><strong>${money(0, cur)}</strong> <span>for the first month</span></p>
+        <ul class="eb-out__plan-list" role="list">${[`${p.unlocks} contact unlocks a month`, ...p.features.slice(0, 2)].map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+      </div>
+    </div>`;
+  dlg.showModal();
+  dlg.querySelector(".eb-out__go").focus();
+  return dlg;
+}
+
+export function openOutOfUnlocks(from = document.activeElement) {
+  if (planNow().state === "none") return openFreeMonth(from);
+  const dlg = outDialog(from);
   const plan = planNow();
   const p = PLANS[plan.id] || PLANS.growth;
   const cur = plan.currency === "usd" ? "usd" : "ngn";
@@ -382,7 +466,6 @@ export function openOutOfUnlocks(from = document.activeElement) {
         <ul class="eb-out__plan-list" role="list">${upList.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
       </div>
     </div>`;
-  dlg._back = from;
   dlg.showModal();
   dlg.querySelector(".eb-out__go").focus();
   return dlg;
@@ -418,9 +501,12 @@ const FRAMES = [
   ["e6-01b", "E6-01b Choose a plan · USD", "/employer/plans.html?currency=usd"],
   ["e6-02", "E6-02 Confirm your plan", "/employer/confirm-plan.html?plan=growth"],
   ["e6-02b", "E6-02b Confirm · USD", "/employer/confirm-plan.html?plan=growth&currency=usd"],
+  ["e6-02c", "E6-02c Start the free month", "/employer/confirm-plan.html?plan=starter&trial"],
   ["e6-03", "E6-03 Plan active", "/employer/billing.html?view=paid"],
   ["e6-03a", "E6-03a Payment didn’t go through", "/employer/confirm-plan.html?plan=growth&view=declined"],
+  ["e6-03b", "E6-03b Free month started", "/employer/billing.html?view=trial-started"],
   ["e6-04", "E6-04 Billing", "/employer/billing.html?plan=sample"],
+  ["e6-04a", "E6-04a Billing in the free month", "/employer/billing.html?view=trial"],
   ["e6-05", "E6-05 Out of contact unlocks", "/employer/shortlist.html?id=finance-director&unlocks=0&outofunlocks"],
   ["e6-06", "E6-06 Plan ended", "/employer/search.html?plan=ended"],
 ];

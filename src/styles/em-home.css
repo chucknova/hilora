@@ -136,3 +136,7 @@
   .em-dh-hero { animation: none; }
   .em-dh-need__go { transition: none; }
 }
+
+/* sample rows: the bars give way to the tag, never run under it */
+.em-dh-sample i { min-width: 0; overflow: hidden; }
+.em-dh-sample em { flex: none; }

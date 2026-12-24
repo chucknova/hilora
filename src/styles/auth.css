@@ -13,16 +13,17 @@
   --au-coral-text: #c2391b;
 }
 
-/* "Pattern wash" + "Fade": a pale lattice that fades out behind the card */
+/* "Pattern wash" + "Fade": a faint lattice, gone by the bottom of the page */
 .au-page {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse 640px 560px at 50% 62%, rgba(236, 238, 246, 0.92), rgba(236, 238, 246, 0) 100%),
+    radial-gradient(ellipse 640px 560px at 50% 640px, rgba(238, 239, 245, 0.7), rgba(238, 239, 245, 0) 100%),
+    linear-gradient(rgba(232, 235, 244, 0.3) 0, rgba(232, 235, 244, 0.35) 300px, rgba(232, 235, 244, 0.7) 700px, #e8ebf4 960px),
     #e8eaf4 url("/assets/employer/wash-pattern.png") 0 0 / 120px 120px repeat;
 }
 .au-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 15px 40px; }
 .au-header img { transform: scaleY(-1); } /* the logo file is stored upside down */
-.au-header .bz-link { font-size: 14px; line-height: 18px; overflow-wrap: anywhere; text-align: right; }
+.au-header .bz-link { text-wrap: balance; font-size: 14px; line-height: 18px; overflow-wrap: anywhere; text-align: right; }
 
 .au-auth { padding: 64px 24px 96px; }
 .au-card {
@@ -31,12 +32,12 @@
   box-shadow: 0 24px 48px -24px rgba(13, 13, 94, 0.18);
 }
 .au-card__title { font-weight: 700; font-size: 30px; line-height: 36px; letter-spacing: -0.01em; color: var(--bz-text); }
-.au-card__sub { margin-top: 8px; font-size: 17px; line-height: 24px; color: var(--neutral-600); }
+.au-card__sub { margin-top: 8px; font-size: 16px; line-height: 24px; color: var(--neutral-600); }
 
 .au-form { margin-top: 24px; }
 .au-form .bz-input + .bz-input, .au-form .au-note + .bz-input { margin-top: 24px; }
 .au-form .bz-input { border-color: var(--au-field-line); }
-.au-form .bz-input input { height: 58px; padding-top: 25px; }
+.au-form .bz-input input { height: 58px; padding-top: 25px; font-size: 16px; }
 .au-form .bz-input__label { top: 17px; font-size: 16px; color: var(--au-label); }
 .au-form .bz-input:focus-within .bz-input__label,
 .au-form .bz-input.is-filled .bz-input__label,
@@ -49,14 +50,14 @@
 
 .au-form__submit { width: 100%; min-height: 47px; margin-top: 24px; }
 .au-card__terms { margin-top: 24px; font-size: 14px; line-height: 20px; text-align: center; color: #5f6678; }
-.au-card__alt { margin-top: 10px; font-size: 15px; line-height: 22px; text-align: center; }
+.au-card__alt { margin-top: 10px; font-size: 16px; line-height: 22px; text-align: center; }
 .au-forgot { display: flex; justify-content: flex-end; margin-top: 24px; }
-.au-forgot .bz-link { font-size: 15px; line-height: 21px; }
+.au-forgot .bz-link { font-size: 16px; line-height: 21px; }
 
 /* E0-02 check your email */
 .au-card--code { padding: 36px; border-color: transparent; box-shadow: none; text-align: center; }
 .au-card--code .au-card__title { font-size: 28px; line-height: 32px; letter-spacing: 0; }
-.au-card--code .au-card__sub { margin: 8px 20px 0; font-size: 17px; line-height: 24px; color: var(--bz-text); }
+.au-card--code .au-card__sub { margin: 8px 20px 0; font-size: 16px; line-height: 24px; color: var(--bz-text); }
 .au-card__art { display: block; width: 134px; height: 134px; margin: 0 auto 16px; border-radius: 50%; background: #eef0fa; }
 .au-code { display: flex; justify-content: center; gap: 10px; margin-top: 44px; }
 .au-code input {

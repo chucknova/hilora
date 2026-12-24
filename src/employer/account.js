@@ -40,6 +40,10 @@
  *             E10: state "none" = signed up, never paid ({ state: "none",
  *             currency, invoices: [] }, with unlocks 0); billing.html then
  *             sends people to plans.html.
+ *             Free month: `trial: true` on an active Starter plan. Nothing paid yet;
+ *             `renews` is the first charge, `invoices` is empty.
+ *   intro     true until the "first month is free" pop-up (E0-02a) has been shown,
+ *             once, after the email code.
  *   fresh     true for a brand-new account (E10-02 preview): talent.js's
  *             sample saved searches (SAVED) don't apply.
  *   title     the signed-in person's job title, shown on the dashboard hero
@@ -98,4 +102,17 @@ export function saveAccount(patch) {
   const next = { ...loadAccount(), ...patch };
   try { sessionStorage.setItem(KEY, JSON.stringify(next)); } catch {}
   return next;
+}
+
+/* A brand-new account: nothing saved, no plan, company not checked yet.
+   Used after the email code (E0-02) and by the first-visit previews. */
+export function newAccount(patch = {}) {
+  const { email } = { ...loadAccount(), ...patch };
+  return saveAccount({
+    fresh: true, released: [], shortlists: [], threads: [], interviews: {}, saved: [], mandates: [],
+    plan: { state: "none", currency: "ngn", invoices: [] }, unlocks: 0,
+    verification: undefined, companyProfile: undefined, notify: undefined,
+    team: { members: [{ id: "folake", name: "Folake Okafor", email, role: "admin", owner: true, pronoun: "she" }], invites: [] },
+    ...patch,
+  });
 }

@@ -5,6 +5,7 @@
  *           phone number or a number plate: customers only learn the business
  *           once a booking is accepted.
  * OWN_WORK  one contractor's own photos, shown before the category's
+ * REWIRE    the sample rewire: before, during (20 photos) and finished
  * OWN_FACES portraits for the people written by hand in contractors.js
  * FACES     portraits for the people people.js makes up. `sex` and `group`
  *           pick a name that fits the picture. Each face is used once.
@@ -151,6 +152,35 @@ export const OWN_WORK = {
     w("chinedu-2", "Wall-mounted inverter and battery in a bright room"),
     w("chinedu-3", "Living room with new ceiling lights"),
   ],
+};
+
+/* the live rewire: `site` is the update of day 2, a real one can have 20 */
+const r = (n, alt) => w(`rewire-${n}`, alt);
+export const REWIRE = {
+  before: [r(1596480330945, "Old junction boxes on the outside wall"), w("electrician-1601462904", "Loose cables behind the old board"), w("electrician-1576446470", "The breakers we have now")],
+  site: [
+    r(1695886517913, "Sitting room, walls opened for the new cable runs"),
+    r(1767514536575, "New cables at a socket point in bedroom 2"),
+    r(1695886517975, "Conduits brought down to the switch point"),
+    r(1687819280272, "Marking the first socket position"),
+    w("electrician-1621905251", "Fitting the outdoor switch box"),
+    w("chinedu-1", "New distribution board, wired and labelled"),
+    r(1768321902260, "Cables run through the bedroom 1 partition"),
+    r(1768321902263, "Socket boxes set along the bedroom 1 wall"),
+    r(1768321904126, "Junction box beside the bedroom 2 window"),
+    r(1751486289943, "Old kitchen socket taken off the wall"),
+    r(1751486289945, "Socket point fixed in bedroom 1"),
+    r(1695886517962, "New cable ready to pull in bedroom 3"),
+    r(1768321909805, "Bedroom 3 before the cables went in"),
+    r(1768321903836, "Kitchen wall opened for the cooker cable"),
+    r(1768321912161, "Cables coiled, ready to connect in the corridor"),
+    r(1768321914149, "Corridor ceiling opened for the main cables"),
+    w("electrician-1758101755", "Testing the breakers"),
+    w("electrician-1635335874", "Wiring inside the new board"),
+    w("electrician-1544724569", "Breakers labelled room by room"),
+    w("electrician-1780034766", "Cables tidied before closing up"),
+  ],
+  final: [w("chinedu-1", "New distribution board, wired and labelled"), w("chinedu-3", "Sitting room with all the lights on"), w("electrician-1544724569", "Breakers labelled room by room"), r(1687819280272, "Fitting the last socket cover"), w("electrician-1758101755", "Final test on the breakers")],
 };
 
 export const OWN_FACES = Object.fromEntries(

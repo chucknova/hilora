@@ -30,6 +30,7 @@ import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { states, payment } from "./job-states.js";
 import { byId } from "./contractors.js";
 import { paintContractor, paintExtra, paintFacts, quote, setupCancel, setupReview } from "./parts.js";
+import { photoRow } from "./viewer.js";
 import { initReport } from "./report.js";
 import { initOtherJob } from "./job-other.js";
 
@@ -161,11 +162,12 @@ export function initJob() {
     }
   }
 
+  let sentPhotos = []; // kept until you leave the page
   /* your report, in your own words when you sent one in this visit */
   function showOwnReport() {
     const text = store.get("hilora:job-report");
     if (!text) return;
-    body.querySelector(".jb-quote").outerHTML = quote(text);
+    body.querySelector(".jb-quote").outerHTML = quote(text) + photoRow(sentPhotos, { title: "Your photos" });
     body.querySelector(".jb-meta").textContent = "Sent today";
   }
 
@@ -208,7 +210,7 @@ export function initJob() {
   const report = initReport({
     context: "booking",
     data: { short: c.first, business: c.business, quote: m.quote, photo: c.photo },
-    onJob: (text) => { store.set("hilora:job-report", text); go("problem", "Problem reported. Hilora is reviewing it."); },
+    onJob: (text, photos) => { sentPhotos = photos; store.set("hilora:job-report", text); go("problem", "Problem reported. Hilora is reviewing it."); },
     onContractor: ({ hold }) => {
       say("Report sent. We’ll email you within 2 working days.");
       if (hold) {

@@ -15,13 +15,16 @@
  *     address or link isn't sent. An error explains why, the box turns red, and
  *     it clears as soon as the details are taken out (J12-07b).
  *   - "Report" opens the report-the-contractor dialog (report.js).
- *   - Attach: a photo is sent as an image bubble.
+ *   - Attach: photos (up to 20 at once) are sent as tiles that open.
  *
  * Motion: new bubbles rise in; the typing dots pulse (CSS). Reduced motion: none.
  */
 import { gsap } from "gsap";
 import { QUOTES, naira } from "./data.js";
 import { byId } from "./contractors.js";
+import { photoRow } from "./viewer.js";
+import { MAX_PHOTOS } from "./uploads.js";
+import { REWIRE, WORK } from "./photos.js";
 import { initReport } from "./report.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -45,7 +48,7 @@ const THREADS = (() => {
         { from: "them", text: "Hi Funke, thanks for booking. We’ll start on Thursday at 8am. Let me know if anything changes.", time: "Tue 11:02am" },
         { from: "me", text: "Great, thank you. See you on Thursday.", time: "Tue 11:15am" },
         { day: "Today" },
-        { from: "them", text: "First fix done in all three bedrooms. Board is mounted. Sockets tomorrow.", time: "4:40pm", photos: 2 },
+        { from: "them", text: "First fix done in all three bedrooms. Board is mounted. Sockets tomorrow.", time: "4:40pm", photos: REWIRE.site },
       ],
       reply: "Noted, thanks Funke. I’ll send an update tomorrow.",
     },
@@ -58,7 +61,7 @@ const THREADS = (() => {
         { from: "me", text: "Okay. The gen will be on if NEPA takes light.", time: "Sat 1:42pm" },
         { day: "Today" },
         { from: "them", text: "Hi Funke, we’re on our way. About 20 minutes.", time: "10:40am" },
-        { from: "them", text: "All done. Both units washed, and we topped up the gas on the parlour unit. Please check they’re cooling and confirm on Hilora.", time: "2:15pm", photos: 2 },
+        { from: "them", text: "All done. Both units washed, and we topped up the gas on the parlour unit. Please check they’re cooling and confirm on Hilora.", time: "2:15pm", photos: [WORK.ac[4], WORK.ac[0]].map((p, i) => ({ ...p, alt: i ? "Outdoor unit after washing" : "Parlour unit, cleaned and cooling" })) },
       ],
       reply: "Thank you. If the parlour unit isn’t cold within an hour, tell me and we’ll come back.",
     },
@@ -193,7 +196,7 @@ export function initMessages() {
         (t) => `<li><button type="button" class="ms-thread${t === current ? " is-on" : ""}" data-id="${t.id}" aria-current="${t === current}">
           ${avatar(t)}
           <span class="ms-thread__copy"><span class="ms-thread__top"><span class="ms-thread__name">${t.name}</span><span class="ms-thread__time">${t.time}</span></span>
-          <span class="ms-thread__last">${last(t)?.from === "me" ? "You: " : ""}${last(t)?.text || ""}</span></span>
+          <span class="ms-thread__last">${last(t)?.from === "me" ? "You: " : ""}${last(t)?.text || (last(t)?.photos ? "Sent photos" : "")}</span></span>
           ${t.unread ? `<span class="ms-thread__unread" aria-label="${t.unread} unread">${t.unread}</span>` : ""}
         </button></li>`
       )
@@ -206,8 +209,7 @@ export function initMessages() {
       ? `<li class="ms-day"><span>${m.day}</span></li>`
       : `<li class="ms-msg ms-msg--${m.from}">
           ${m.text ? `<p class="ms-bubble">${m.text}</p>` : ""}
-          ${m.photos ? `<div class="ms-photos">${Array.from({ length: m.photos }, () => `<span class="ms-photo"><i class="jb-ico jb-ico--img" aria-hidden="true"></i></span>`).join("")}</div>` : ""}
-          ${m.image ? `<img class="ms-image" src="${m.image}" alt="Photo you sent" />` : ""}
+          ${m.photos ? photoRow(m.photos, { title: m.from === "me" ? "Photos you sent" : `Photos from ${t.person || t.name.split(" ")[0]}`, small: true }) : ""}
           <p class="ms-when">${m.from === "them" ? `${t.support ? "Hilora" : t.person || t.name.split(" ")[0]} · ` : ""}${m.time}</p>
         </li>`;
 
@@ -293,10 +295,10 @@ export function initMessages() {
     }
   });
 
-  // attach a photo
+  // attach photos, up to 20 at once
   form.querySelector('input[type="file"]').addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (file) append({ from: "me", image: URL.createObjectURL(file), time: now() });
+    const photos = [...e.target.files].slice(0, MAX_PHOTOS).map((f) => ({ src: URL.createObjectURL(f), alt: f.name.replace(/[<>&"]/g, "") }));
+    if (photos.length) append({ from: "me", photos, time: now() });
     e.target.value = "";
   });
 

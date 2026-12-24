@@ -2,7 +2,6 @@
  * Pieces the booking page's two scripts share: job.js (the sample rewire) and
  * job-other.js (the other jobs on My jobs).
  *
- *   photoRow(photos)       a row of up to three photos, { src, alt }
  *   paintFacts([...])      the quiet row under the tracker: dates, address, money
  *   paintContractor({...}) the card on the right. Before the contractor accepts
  *                          it has the Hilora pattern, their name and photo.
@@ -20,9 +19,6 @@ import { gsap } from "gsap";
 import { plural } from "./contractors.js";
 import { WORK } from "./photos.js";
 import { SERVICE_FEE, naira } from "./data.js";
-
-export const photoRow = (photos) =>
-  `<ul class="jb-photos">${photos.map((p) => `<li><img src="${p.src}" alt="${p.alt}" loading="lazy" /></li>`).join("")}</ul>`;
 
 /** "Licensed electrician, Yaba" */
 export function roleLine(p) {

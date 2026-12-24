@@ -21,6 +21,7 @@
  * Reduced motion: instant.
  */
 import { gsap } from "gsap";
+import { setupUploads } from "./uploads.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -28,6 +29,7 @@ export function initReport({ context = "booking", data = {}, onJob, onContractor
   const dlg = document.querySelector(".rp");
   if (!dlg) return { openHelp() {}, openJob() {}, openContractor() {} };
   const steps = Object.fromEntries([...dlg.querySelectorAll("[data-step]")].map((s) => [s.dataset.step, s]));
+  const uploads = setupUploads(steps.job.querySelector(".qr-photos")); // up to 20 (uploads.js)
   let current = "help";
   let entry = "help"; // where this visit started, so Back knows what to do
 
@@ -58,8 +60,8 @@ export function initReport({ context = "booking", data = {}, onJob, onContractor
     Object.values(steps).forEach((f) => {
       f.reset();
       f.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
-      f.querySelectorAll(".qr-photo").forEach((li) => li.remove());
     });
+    uploads.clear();
     dlg.showModal();
     show(name);
     if (!reduce) gsap.fromTo(dlg, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out", clearProps: "all" });
@@ -89,7 +91,7 @@ export function initReport({ context = "booking", data = {}, onJob, onContractor
     e.preventDefault();
     if (!valid(steps.job)) return;
     dlg.close();
-    onJob ? onJob(steps.job.querySelector("textarea").value.trim()) : toast("Problem reported. Hilora is reviewing it.");
+    onJob ? onJob(steps.job.querySelector("textarea").value.trim(), uploads.take()) : toast("Problem reported. Hilora is reviewing it.");
   });
   steps.contractor.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -97,29 +99,6 @@ export function initReport({ context = "booking", data = {}, onJob, onContractor
     const hold = steps.contractor.hold?.checked && context === "booking";
     dlg.close();
     onContractor ? onContractor({ hold }) : toast("Report sent. We’ll email you within 2 working days.");
-  });
-
-  // photos: small previews with remove (up to 6)
-  const list = steps.job.querySelector(".qr-photos__list");
-  const addWrap = list.querySelector(".qr-photos__add-wrap");
-  const input = list.querySelector('input[type="file"]');
-  input.addEventListener("change", () => {
-    const room = 6 - list.querySelectorAll(".qr-photo").length;
-    [...input.files].slice(0, room).forEach((file) => {
-      const li = document.createElement("li");
-      li.className = "qr-photo";
-      const isImg = file.type.startsWith("image/");
-      const url = isImg ? URL.createObjectURL(file) : "";
-      li.innerHTML = `${isImg ? `<img src="${url}" alt="" />` : `<span class="rp-file">PDF</span>`}<button type="button" class="qr-photos__rm" aria-label="Remove ${file.name.replace(/"/g, "")}"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3L3 9" /></svg></button>`;
-      li.querySelector("button").addEventListener("click", () => {
-        if (url) URL.revokeObjectURL(url);
-        li.remove();
-        addWrap.hidden = false;
-      });
-      list.insertBefore(li, addWrap);
-    });
-    addWrap.hidden = list.querySelectorAll(".qr-photo").length >= 6;
-    input.value = "";
   });
 
   const toastEl = document.querySelector(".rp-toast");

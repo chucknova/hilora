@@ -18,6 +18,7 @@ import { byId, plural } from "./contractors.js";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { nextSteps } from "./job-states.js";
 import { checkActions, paintContractor, paintExtra, paintFacts, quote, reviewCard, setupCancel, setupReview, shortName } from "./parts.js";
+import { photoRow } from "./viewer.js";
 import { initReport } from "./report.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -62,6 +63,7 @@ export function initOtherJob(id, params) {
   const person = byId(job.who);
   const { first, business } = person;
   const amount = naira(amountOf(job));
+  let sentPhotos = []; // kept until you leave the page
   let sentReport = savedOther()[`${id}-report`];
   let state = savedOther()[id] || params.get("state") || job.state;
   if (!TRACK[state]) state = job.state;
@@ -86,7 +88,7 @@ export function initOtherJob(id, params) {
   const report = initReport({
     context: "booking",
     data: { short: first, business, quote: amount, photo: person.photo },
-    onJob: (words) => { sentReport = words; save("problem", words); render("problem", true); say("Problem reported. Hilora is reviewing it."); },
+    onJob: (words, photos) => { sentReport = words; sentPhotos = photos; save("problem", words); render("problem", true); say("Problem reported. Hilora is reviewing it."); },
     onContractor: () => say("Report sent. We’ll email you within 2 working days."),
   });
 
@@ -130,7 +132,7 @@ export function initOtherJob(id, params) {
       case "waiting": return card("What happens next", text(`Once ${first} accepts, you’ll see the business name and phone number.`));
       case "booked": return card("What happens next", nextSteps(first));
       case "check": return "";
-      case "problem": return (sentReport ? card("Your report", `${text(`${first} can add their side and photos. We look at both before deciding.`)}${quote(sentReport)}`, `<p class="jb-meta">Sent today</p>`) : "") + card("What happens next", text("We may release the payment, refund you in full or refund part of it. We’ll explain the decision either way."));
+      case "problem": return (sentReport ? card("Your report", `${text(`${first} can add their side and photos. We look at both before deciding.`)}${quote(sentReport)}${photoRow(sentPhotos, { title: "Your photos" })}`, `<p class="jb-meta">Sent today</p>`) : "") + card("What happens next", text("We may release the payment, refund you in full or refund part of it. We’ll explain the decision either way."));
       case "done-reviewed": return card("Your review", `<span class="stars stars--gold" style="--rating: 5" role="img" aria-label="5 out of 5"></span>`) + more("primary");
       case "resolved": return reviewCard(first, { soft: true });
       case "cancelled": case "not-confirmed": return card("Still need this done?", `${text("Send a new request and compare quotes.")}<div class="jb-actions">${link("Find another contractor", again, "primary")}</div>`) + refund();

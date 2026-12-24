@@ -7,8 +7,7 @@
  * cover, about, quick facts, skills, rating bars, reviews and credentials.
  *
  *   - The business name and phone stay hidden until the contractor accepts.
- *   - Photos of past work open in a viewer (J12-02b): arrows, arrow keys or a
- *     swipe move between them. The section and tab are hidden without photos.
+ *   - Photos of past work open in the viewer (J12-02b, viewer.js). The section and tab are hidden without photos.
  *   - Nannies (J12-02a) show types of care, Checks instead of Credentials, and
  *     no photos.
  *   - The section bar (About, Photos, Reviews, Credentials) sticks under the header
@@ -28,6 +27,7 @@
  * Motion: rating bars grow in once on screen; extra reviews rise in.
  */
 import { gsap } from "gsap";
+import { openPhotos } from "./viewer.js";
 import { byId, profile, TRADES, BADGES, CONTRACTORS, km, areaPoint } from "./contractors.js";
 import { initReport } from "./report.js";
 
@@ -234,39 +234,9 @@ function initPhotos(photos) {
     })
     .join("");
 
-  const dialog = $(".pv");
-  const img = $(".pv__img");
-  const stage = $(".pv__stage");
-  let at = 0;
-  function show(i, dir = 0) {
-    at = (i + n) % n;
-    img.src = photos[at].src;
-    img.alt = photos[at].alt;
-    $(".pv__count").textContent = `${at + 1} of ${n}`;
-    [at + 1, at - 1].forEach((k) => (new Image().src = photos[(k + n) % n].src)); // the next one is ready before it's asked for
-    if (dir && !reduce) gsap.fromTo(img, { x: dir * 24, opacity: 0.2 }, { x: 0, opacity: 1, duration: 0.3, ease: "power2.out", clearProps: "all" });
-  }
   $("[data-photos]").addEventListener("click", (e) => {
     const b = e.target.closest("[data-i]");
-    if (!b) return;
-    show(+b.dataset.i);
-    dialog.showModal();
-  });
-  $$(".pv__nav").forEach((b) => (b.hidden = n < 2));
-  $(".pv__nav--prev").addEventListener("click", () => show(at - 1, -1));
-  $(".pv__nav--next").addEventListener("click", () => show(at + 1, 1));
-  $(".pv__close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
-  dialog.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") show(at + 1, 1);
-    if (e.key === "ArrowLeft") show(at - 1, -1);
-  });
-  let startX = null;
-  stage.addEventListener("pointerdown", (e) => (startX = e.clientX));
-  stage.addEventListener("pointerup", (e) => {
-    const moved = startX === null ? 0 : e.clientX - startX;
-    startX = null;
-    if (Math.abs(moved) > 40) show(at + (moved < 0 ? 1 : -1), moved < 0 ? 1 : -1);
+    if (b) openPhotos(photos, Number(b.dataset.i), "Photos of past work");
   });
 }
 

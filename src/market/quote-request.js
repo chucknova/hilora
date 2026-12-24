@@ -21,6 +21,7 @@
  * `hilora:phone-ok`. Any email + password signs in; any 6 digits confirm.
  */
 import { gsap } from "gsap";
+import { setupUploads } from "./uploads.js";
 import { initLocate } from "./locate.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -80,7 +81,7 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
     stopTimer();
     if (sent) {
       Object.values(forms).forEach((f) => f.clear());
-      clearPhotos();
+      uploads.clear();
     }
   });
 
@@ -185,37 +186,8 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
     };
   }
 
-  // photos (jobs only): up to 6, previewed as thumbnails with a remove button
-  const form = steps.describe;
-  const MAX_PHOTOS = 6;
-  const photoList = form.querySelector(".qr-photos__list");
-  const addWrap = form.querySelector(".qr-photos__add-wrap");
-  const fileInput = form.querySelector('input[type="file"]');
-  const photoCount = () => photoList.querySelectorAll(".qr-photo").length;
-  fileInput.addEventListener("change", () => {
-    [...fileInput.files].slice(0, MAX_PHOTOS - photoCount()).forEach((file) => {
-      const url = URL.createObjectURL(file);
-      const li = document.createElement("li");
-      li.className = "qr-photo";
-      li.innerHTML = `<img src="${url}" alt="" /><button type="button" class="qr-photos__rm" aria-label="Remove ${file.name.replace(/"/g, "")}"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3L3 9" /></svg></button>`;
-      li.querySelector("button").addEventListener("click", () => {
-        URL.revokeObjectURL(url);
-        li.remove();
-        addWrap.hidden = false;
-      });
-      photoList.insertBefore(li, addWrap);
-      if (!reduce) gsap.from(li, { scale: 0.85, autoAlpha: 0, duration: 0.3, ease: "back.out(2)", clearProps: "all" });
-    });
-    addWrap.hidden = photoCount() >= MAX_PHOTOS;
-    fileInput.value = "";
-  });
-  function clearPhotos() {
-    photoList.querySelectorAll(".qr-photo").forEach((li) => {
-      URL.revokeObjectURL(li.querySelector("img").src);
-      li.remove();
-    });
-    addWrap.hidden = false;
-  }
+  // photos (jobs only): up to 20, previews open in the viewer (uploads.js)
+  const uploads = setupUploads(steps.describe.querySelector(".qr-photos"));
 
   /* ---------- 2 · sign in ---------- */
   const signin = steps.signin;

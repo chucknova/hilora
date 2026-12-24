@@ -22,15 +22,12 @@
  * `m.back` is what a cancellation returns: everything before the contractor
  * accepts, the quote without the service fee after.
  */
-import { checkActions, photoRow, quote, reviewCard } from "./parts.js";
-import { WORK, OWN_WORK } from "./photos.js";
+import { checkActions, quote, reviewCard } from "./parts.js";
+import { photoRow } from "./viewer.js";
+import { REWIRE } from "./photos.js";
 
 const BOOKING_REF = "HB-2611-0418";
 
-const el = WORK.electrician;
-export const REQUEST_PHOTOS = [el[1], el[4], el[3]]; // the customer's own photos of the job
-const UPDATE_PHOTOS = [el[0], OWN_WORK.chinedu[0], el[6]];
-const FINAL_PHOTOS = [OWN_WORK.chinedu[0], OWN_WORK.chinedu[2], el[2]];
 const card = (title, body, { meta = "", tone = "" } = {}) =>
   `<section class="jb-card jb-panel ${tone}"><header class="jb-panel__head"><h3>${title}</h3>${meta}</header>${body}</section>`;
 
@@ -68,7 +65,7 @@ export function states(c, m) {
       message: true,
       body:
         card("What happens next", `<p class="jb-text">Once ${first} accepts, you’ll see the business name and phone number.</p>`) +
-        card("Your request", `<p class="jb-text">Full rewire, new distribution board and about 30 socket and light points. Fittings already bought.</p>${photoRow(REQUEST_PHOTOS)}`),
+        card("Your request", `<p class="jb-text">Full rewire, new distribution board and about 30 socket and light points. Fittings already bought.</p>${photoRow(REWIRE.before, { title: "Your photos" })}`),
     },
     booked: {
       label: "Booked, starts soon",
@@ -93,7 +90,7 @@ export function states(c, m) {
       body:
         card(
           "Latest update",
-          `<p class="jb-text jb-text--ink">First fix done in all three bedrooms and the kitchen. New board is mounted. Tomorrow we fit sockets and switches.</p>${photoRow(UPDATE_PHOTOS)}<div class="jb-actions"><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--primary">Reply</a><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--soft">All messages</a></div>`,
+          `<p class="jb-text jb-text--ink">First fix done in all three bedrooms and the kitchen. New board is mounted. Tomorrow we fit sockets and switches.</p>${photoRow(REWIRE.site, { title: "Latest update" })}<div class="jb-actions"><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--primary">Reply</a><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--soft">All messages</a></div>`,
           { meta: `<p class="jb-meta">Today, 4:40pm</p>` }
         ) + updatesWhatsNext,
     },
@@ -125,7 +122,7 @@ export function states(c, m) {
       help: report,
       message: true,
       body:
-        card("Final update", `<p class="jb-text jb-text--ink">All sockets and switches fitted and tested. The test certificate is in the photos.</p>${photoRow(FINAL_PHOTOS)}`, {
+        card("Final update", `<p class="jb-text jb-text--ink">All sockets and switches fitted and tested..</p>${photoRow(REWIRE.final, { title: "Final update" })}`, {
           meta: `<p class="jb-meta">Sat 21 Nov, 5:10pm</p>`,
         }),
     },

@@ -12,12 +12,9 @@
 import { loadPlan, planStatus } from "./plan.js";
 import { openRequests } from "./requests-state.js";
 
-const FREE_TEXT = {
-  0: "Your first 3 completed bookings each month are free",
-  1: "2 more free completed bookings this month",
-  2: "Next completed booking is this month’s last free one",
-  3: "Subscribe to keep accepting bookings this month",
-};
+/* the client's rule since 22 Dec: the first 3 are free, then 1 every calendar month */
+const FREE_TEXT = "Your first 3 are free, then 1 free every month";
+const USED_UP = "Your next free booking is on 1 December";
 
 export function initSidebar() {
   const { nav, requests } = document.body.dataset;
@@ -45,6 +42,7 @@ export function renderPlan() {
   const bar = card.querySelector(".bz-side__free-bar");
   card.classList.toggle("is-subscribed", !!sub);
   bar.hidden = !!sub;
+  card.querySelector("[data-free-up]").hidden = !!sub;
   if (sub) {
     const [t, x] = {
       new: ["Subscribed", `Renews ${sub.renews}`],
@@ -56,7 +54,7 @@ export function renderPlan() {
     text.textContent = x;
     return;
   }
-  title.textContent = `${used} of 3 free bookings this month`;
-  text.textContent = FREE_TEXT[used] ?? FREE_TEXT[3];
+  title.textContent = `${used} of 3 free bookings used`;
+  text.textContent = used < 3 ? FREE_TEXT : USED_UP;
   bar.querySelectorAll("i").forEach((b, i) => b.classList.toggle("is-used", i < used));
 }

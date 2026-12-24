@@ -23,6 +23,8 @@
 import { gsap } from "gsap";
 import { store } from "./store.js";
 import { softClose } from "./dialogs.js";
+import { decision, whoApplied } from "./application.js";
+import { previewPicker } from "../market/preview.js";
 import { loadProfile } from "./profile-data.js";
 import { confetti } from "./confetti.js";
 import { openRequests } from "./requests-state.js";
@@ -54,6 +56,7 @@ export function initDashboard() {
 
   render(state);
   if (state === "active") fillPreview();
+  else fillApplicant(!asked && !!store.getJSON("hilora:biz")?.again);
   const liveBanner = document.querySelector(".bz-banner--live");
   if (state === "live" && !asked && store.get("hilora:biz-banner-closed")) liveBanner.hidden = true;
   entrance();
@@ -73,7 +76,7 @@ export function initDashboard() {
     });
   });
 
-  if (import.meta.env?.DEV || params.has("preview")) addPicker(state, first && !!DIALOG[state]);
+  addPicker(state, first && !!DIALOG[state]);
 }
 
 /* cards rise in one after another; the profile bar fills to its value */
@@ -140,6 +143,51 @@ function fillPreview() {
   gsap.from(".bz-task:not([hidden])", { autoAlpha: 0, x: -8, duration: 0.4, delay: 0.35, stagger: 0.07, ease: "power2.out", clearProps: "all" });
 }
 
+/* the new contractor's dashboards (16a–e) show whoever filled in the application */
+function fillApplicant(again) {
+  const who = whoApplied();
+  const no = decision(who.trade);
+  const words = { first: who.first, where: who.where, checking: who.checking, by: again ? "Fri 27 Nov" : "Wed 25 Nov", areas: `${who.areas.length || 1} area${who.areas.length === 1 ? "" : "s"}`, problem: no.problem, message: no.message };
+  document.querySelectorAll("[data-app]").forEach((el) => (el.textContent = words[el.dataset.app]));
+  const face = (el) => {
+    el.textContent = who.photo ? "" : who.initials;
+    if (who.photo) el.append(Object.assign(new Image(), { src: who.photo, alt: "" }));
+  };
+  face(document.querySelector("[data-app-avatar]"));
+
+  /* the account row, and no Messages: chats now live inside each request */
+  const me = document.querySelector(".bz-side__me");
+  const avatar = Object.assign(document.createElement("span"), { className: "bz-initials" });
+  avatar.setAttribute("aria-hidden", "true");
+  face(avatar);
+  me.querySelector("img").replaceWith(avatar);
+  me.querySelector("strong").textContent = who.short;
+  me.querySelector("strong + span").textContent = who.line;
+  document.querySelector('[data-nav="messages"]')?.closest("li").remove();
+
+  /* the checklist: a photo added while applying is already done; work photos and
+     a logo are for businesses, not nannies */
+  if (who.care) document.querySelectorAll('[data-setup="biz"]').forEach((li) => li.remove());
+  if (who.photo) {
+    const item = document.querySelector('[data-setup="photo"] a');
+    item.classList.remove("is-next");
+    item.classList.add("is-done");
+    item.querySelector(".bz-setup__text span").textContent = "Done";
+    item.querySelector(".bz-setup__time").remove();
+    document.querySelector("a.bz-setup__item:not(.is-done)")?.classList.add("is-next");
+  }
+  const all = [...document.querySelectorAll(".bz-setup__item")];
+  const done = `${Math.round((all.filter((i) => i.classList.contains("is-done")).length / all.length) * 100)}%`;
+  document.querySelector("[data-setup-percent]").textContent = done;
+  document.querySelector(".bz-setup__bar i").style.width = done;
+  if (who.care) document.querySelectorAll("main, #live-dialog").forEach(families);
+}
+/* nannies work for families */
+function families(el) {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) walk.currentNode.data = walk.currentNode.data.replace(/\bCustomers\b/g, "Families").replace(/\bcustomers\b/g, "families");
+}
+
 function render(state) {
   document.body.dataset.state = state;
   document.querySelectorAll("[data-show]").forEach((el) => {
@@ -148,18 +196,12 @@ function render(state) {
 }
 
 function addPicker(state, first) {
-  const box = document.createElement("label");
-  box.className = "bz-picker";
-  box.innerHTML = `Preview state<select>${FRAMES.map(
-    ([s, f, name], i) => `<option value="${i}"${s === state && f === first ? " selected" : ""}>${name}</option>`
-  ).join("")}</select>`;
-  box.querySelector("select").addEventListener("change", (e) => {
-    const [s, f] = FRAMES[e.target.value];
+  previewPicker([["Dashboard", FRAMES.map(([, , name], i) => [String(i), name])]], String(FRAMES.findIndex(([s, f]) => s === state && f === first)), (i) => {
+    const [s, f] = FRAMES[i];
     const url = new URL(location.href);
     url.searchParams.set("state", s);
     url.searchParams.delete("first");
     if (f) url.searchParams.set("first", "");
     location.href = url;
-  });
-  document.body.append(box);
+  }, "bz-picker");
 }

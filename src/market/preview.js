@@ -4,8 +4,9 @@
  * opened with ?preview (remembered for the tab, so it follows you from page to
  * page).
  *
- *   previewPicker(groups, now, onPick)
+ *   previewPicker(groups, now, onPick, look)
  *     groups: [[heading, [[value, label], …]], …]
+ *     look: the class name ("bz-picker" on the contractor side)
  *   returns { set(value) }
  */
 function on() {
@@ -16,10 +17,10 @@ function on() {
   return !!import.meta.env?.DEV;
 }
 
-export function previewPicker(groups, now, onPick) {
+export function previewPicker(groups, now, onPick, look = "jb-picker") {
   if (!on()) return { set() {} };
   const wrap = document.createElement("label");
-  wrap.className = "jb-picker";
+  wrap.className = look;
   wrap.innerHTML = `<span>Preview state</span><select>${groups
     .map(([heading, list]) => `<optgroup label="${heading}">${list.map(([v, label]) => `<option value="${v}">${label}</option>`).join("")}</optgroup>`)
     .join("")}</select>`;

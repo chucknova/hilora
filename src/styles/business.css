@@ -68,7 +68,8 @@ button, input, select { font: inherit; color: inherit; }
 .bz-join__sub { margin-top: 8px; font-size: 18px; line-height: 27px; color: var(--bz-body); }
 .bz-types { display: grid; grid-template-columns: repeat(4, minmax(0, 280px)); justify-content: center; gap: 24px; margin: 48px 0 0; padding: 0; list-style: none; }
 .bz-type { position: relative; display: flex; flex-direction: column; align-items: center; padding: 68px 24px 24px; border: 1px solid var(--bz-line); border-radius: 12px; background: var(--neutral-0); }
-.bz-type img { width: 102px; height: auto; }
+.bz-type img { width: 122px; height: 119px; transition: transform 0.35s var(--ease-out); }
+.bz-type:hover img { transform: translateY(-4px); }
 .bz-type__title { margin-top: 26px; font-weight: 700; font-size: 20px; line-height: 1.3; }
 .bz-type__text { margin-top: 10px; max-width: 220px; font-size: 15px; line-height: 1.55; flex: 1; }
 .bz-type .bz-btn { margin-top: 32px; width: 100%; min-height: 47px; }
@@ -879,7 +880,7 @@ a.bz-setup__item { transition: background-color 0.2s, transform 0.15s; }
 @media (prefers-reduced-motion: reduce) {
   .bz-progress__bar i::after, .bz-timeline::before { transition: none; }
   .bz-step__dot svg, .bz-chip svg, .bz-check__box svg, .bz-file__ok svg { animation: none !important; }
-  .bz-type:hover, .bz-photo__circle:hover svg, .bz-side__nav a:hover svg, a.bz-setup__item:hover > svg { transform: none; }
+  .bz-type:hover, .bz-type:hover img, .bz-photo__circle:hover svg, .bz-side__nav a:hover svg, a.bz-setup__item:hover > svg { transform: none; }
   .bz-skip { transition: none; }
   .bz-input__label { transition: color 0.2s; }
   .bz-composer__send:active, .bz-composer__attach:active { transform: none; }
@@ -1516,4 +1517,68 @@ body[data-state="active"] .bz-stats { margin-top: 0; }
 }
 @media (max-width: 640px) {
   .bz-resp__actions { padding: 8px 0 0; }
+}
+
+/* =========================================================================
+   SIGN-UP, updated design (Figma 6760:62145)
+   ========================================================================= */
+.bz-gap { margin-top: 16px; }
+.bz-group .bz-hint + .bz-photo { margin-top: 28px; }
+.bz-pane [data-rest] > .bz-group:first-child { margin-top: 42px; }
+.bz-stack > div > .bz-file { width: 100%; }
+.bz-fix { margin-top: 36px; }
+.bz-fix + div > .bz-group:first-child, .bz-fix + div + div > .bz-group:first-child { margin-top: 36px; }
+.bz-group.is-invalid .bz-option { border-color: #b42318; }
+
+/* the dropdowns open as the designed list where the browser can style it */
+@supports (appearance: base-select) {
+  .bz-input--select select, .bz-input--select select::picker(select) { appearance: base-select; }
+  .bz-input--select select { align-items: center; min-height: 0; line-height: 32px; }
+  .bz-input--select select::picker-icon { display: none; }
+  .bz-input--select select::picker(select) {
+    width: calc(anchor-size(width) + 34px); max-height: min(576px, 60vh); margin: 8px 0 8px -17px; padding: 8px 0;
+    border: 1px solid var(--bz-line); border-radius: 8px; background: var(--neutral-0); box-shadow: 0 16px 32px -8px rgba(13, 13, 94, 0.22);
+    font-family: var(--font-ui); font-size: 16px; color: var(--bz-text);
+  }
+  .bz-input--select option { min-height: 46px; padding: 10px 16px; cursor: pointer; }
+  .bz-input--select option[value=""] { display: none; }
+  .bz-input--select option:is(:hover, :focus-visible) { background: var(--bz-tint); outline: none; }
+  .bz-input--select option:checked { background: var(--bz-tint); font-weight: 600; }
+  .bz-input--select option::checkmark { display: none; }
+}
+
+/* J13-05: "under review" is a clock, because it isn't finished */
+.bz-timeline__dot.is-now { display: grid; place-items: center; border: 2px solid var(--navy-800); box-shadow: inset 0 0 0 2px #fff, 0 0 0 10px var(--neutral-0); background: var(--navy-800); }
+.bz-timeline__dot.is-now svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* initials until there is a photo */
+.bz-initials { flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #dbdff3; font-weight: 700; color: var(--navy-800); }
+.bz-initials img { width: 100%; height: 100%; object-fit: cover; }
+.bz-side__me .bz-initials { flex: none; display: grid; width: 36px; height: 36px; font-size: 14px; color: var(--navy-800); }
+.bz-side__me .bz-initials img { width: 100%; height: 100%; border-radius: 0; }
+.bz-live-art { position: relative; width: 120px; height: 120px; }
+.bz-modal--live { padding-top: 40px; }
+.bz-modal--live .bz-live-art { margin: 0 auto 24px; }
+.bz-live-art .bz-initials { position: relative; width: 120px; height: 120px; font-size: 36px; }
+.bz-live-art__confetti { position: absolute; left: 50%; top: -40px; width: 520px; max-width: none; margin-left: -260px; }
+.bz-live-art__tick { position: absolute; right: -4px; bottom: 2px; width: 36px; height: 36px; overflow: visible; }
+.bz-live-art__tick path:first-child { fill: #15573a; stroke: #fff; stroke-width: 2; stroke-linejoin: round; paint-order: stroke; }
+.bz-live-art__tick path:last-child { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* free bookings card */
+.bz-side__up { display: grid; place-items: center; min-height: 42px; margin-top: 12px; border-radius: 8px; background: #fff; font-weight: 600; font-size: 15px; color: var(--navy-800); transition: background-color 0.2s; }
+.bz-side__up:hover { background: var(--navy-100); }
+
+/* on sign-up the bottom right is Continue, so the preview picker goes to the top */
+.bz-apply-page .bz-picker { top: 16px; bottom: auto; }
+
+/* phones: the file's name gets the full row, its buttons go underneath */
+@media (max-width: 640px) {
+  .bz-file:not(.is-empty) .bz-file__text { flex: 1 0 calc(100% - 60px); }
+  .bz-file:not(.is-empty) .bz-file__actions { width: 100%; }
+  .bz-file:not(.is-empty) .bz-file__actions > * { flex: 1; justify-content: center; }
+  .bz-timeline { grid-template-columns: 1fr 1.2fr 1fr; }
+  .bz-timeline li:nth-child(2) { text-align: center; }
+  .bz-join__header { gap: 16px; }
+  .bz-join__header .bz-link span { display: none; }
 }

@@ -298,8 +298,15 @@ export function initQuoteRequest({ getPicked, onSent, noun = (n) => (n === 1 ? "
       trade: trades.size === 1 ? list[0].trade : null, // null: a mix of trades
       title: first === "care" ? `${f.live.value === "in" ? "Live-in" : "Live-out"} nanny, ${f.days.value.trim()}` : shortTitle(f.job.value),
       area: f.area.value.trim().replace(/,\s*Lagos$/i, ""),
-      to: countText(list.length),
-      faces: list.map((p) => p.photo),
+      people: list.map((p) => p.id),
+      street: f.street.value.trim(),
+      /* the request page shows it all back (requests.js) */
+      text: first === "care"
+        ? `Children: ${f.ages.value.trim()}. ${f.live.value === "in" ? "Live-in" : "Live-out"}, ${f.days.value.trim()}, ${f.hours.value.trim()}.${f.notes.value.trim() ? ` ${f.notes.value.trim()}` : ""}`
+        : f.job.value.trim(),
+      from: f.when.value === "dates" ? f.from.value : "",
+      to: f.when.value === "dates" && f.to ? f.to.value : "",
+      ...(first === "care" ? { live: f.live.value, days: f.days.value } : { photos: uploads.small() }),
     }, ...sentRequests()]);
     document.dispatchEvent(new CustomEvent("hilora:request-sent"));
   }

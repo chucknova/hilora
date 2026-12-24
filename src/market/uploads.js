@@ -70,6 +70,17 @@ export function setupUploads(wrap) {
       photos().forEach((x) => URL.revokeObjectURL(x.src));
       empty();
     },
+    /** Small copies that can be kept for the tab (a file's own address only lasts one page). */
+    small() {
+      return photos().map(({ li }) => {
+        const img = li.querySelector("img");
+        if (!img.naturalWidth) return null;
+        const k = Math.min(1, 560 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = Object.assign(document.createElement("canvas"), { width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k) });
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        return c.toDataURL("image/jpeg", 0.7);
+      }).filter(Boolean);
+    },
     take() {
       const out = photos().map(({ src, alt }) => ({ src, alt }));
       empty();

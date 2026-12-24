@@ -2,7 +2,10 @@
  * MESSAGES (J12-07, J12-07b)
  *
  * Two columns: conversations on the left (searchable), the open conversation
- * on the right. `?thread=<id>` opens one (the booking page and quotes link here).
+ * on the right. `?thread=<contractor>&job=<id>` opens one; bookings and quotes
+ * link here. There is one conversation per job, so messaging a contractor from a
+ * booking always opens the talk about that booking. The nine below are written by
+ * hand; the other jobs' are worked out from the job (jobThread).
  *
  *   - Contractors show by their own name; the business name replaces it once
  *     they accept a booking (same rule as the booking page). Their header links
@@ -26,6 +29,10 @@ import { photoRow } from "./viewer.js";
 import { MAX_PHOTOS } from "./uploads.js";
 import { REWIRE, WORK } from "./photos.js";
 import { initReport } from "./report.js";
+import { otherJobs } from "./job-other.js";
+import { quoteOf, quotesIn, requestFor } from "./requests.js";
+import { shortName } from "./parts.js";
+import { previewPicker } from "./preview.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -41,19 +48,19 @@ const THREADS = (() => {
   const zainab = byId("zainab");
   return [
     {
-      id: "chinedu", booked: true, name: c.business, person: c.name.split(" ")[0], photo: c.photo, unread: 2, time: "4:40pm",
+      id: "chinedu", job: "rewire", booked: true, name: c.business, person: c.name.split(" ")[0], photo: c.photo, unread: 2, time: "4:40pm",
       meta: "Full rewire of a 3-bedroom flat · Work in progress", view: { text: "View booking", href: "/contractors/booking.html" },
       log: [
         { day: "Tue 17 Nov · Booking accepted" },
-        { from: "them", text: "Hi Funke, thanks for booking. We’ll start on Thursday at 8am. Let me know if anything changes.", time: "Tue 11:02am" },
+        { from: "them", text: "Hi Funke, thanks for booking. We’ll start on Thursday at 8am. Let us know if anything changes.", time: "Tue 11:02am" },
         { from: "me", text: "Great, thank you. See you on Thursday.", time: "Tue 11:15am" },
         { day: "Today" },
-        { from: "them", text: "First fix done in all three bedrooms. Board is mounted. Sockets tomorrow.", time: "4:40pm", photos: REWIRE.site },
+        { from: "them", text: "First fix done in all three bedrooms and the kitchen. New board is mounted. Sockets and lights tomorrow.", time: "4:40pm", photos: REWIRE.site },
       ],
       reply: "Noted, thanks Funke. I’ll send an update tomorrow.",
     },
     {
-      id: "kemi", booked: true, name: kemi.business, person: kemi.first, photo: kemi.photo, unread: 1, time: "2:15pm",
+      id: "kemi", job: "ac", booked: true, name: kemi.business, person: kemi.first, photo: kemi.photo, unread: 1, time: "2:15pm",
       meta: "AC servicing, 2 split units · Check the work", view: { text: "View booking", href: "/contractors/booking.html?job=ac" },
       log: [
         { day: "Sat 14 Nov · Booking accepted" },
@@ -66,7 +73,7 @@ const THREADS = (() => {
       reply: "Thank you. If the parlour unit isn’t cold within an hour, tell me and we’ll come back.",
     },
     {
-      id: "musab", booked: false, name: musa.name, photo: musa.photo, time: "10:12am",
+      id: "musab", job: "generator", booked: false, name: musa.name, photo: musa.photo, time: "10:12am",
       meta: "Generator servicing, 7.5kVA · Waiting for Musa to accept", view: { text: "View booking", href: "/contractors/booking.html?job=generator" },
       log: [
         { day: "Today · Paid, waiting for Musa to accept" },
@@ -75,7 +82,7 @@ const THREADS = (() => {
       reply: "Thanks for the details. Smoke at start-up is usually the air filter or old oil. I’ll accept the booking within the hour.",
     },
     {
-      id: "ifeoma", booked: true, name: ifeoma.business, person: ifeoma.first, photo: ifeoma.photo, time: "Wed",
+      id: "ifeoma", job: "tiles", booked: true, name: ifeoma.business, person: ifeoma.first, photo: ifeoma.photo, time: "Wed",
       meta: "Retile bathroom floor · Under review", view: { text: "View booking", href: "/contractors/booking.html?job=tiles" },
       log: [
         { day: "Mon 16 Nov · Booking accepted" },
@@ -97,7 +104,7 @@ const THREADS = (() => {
       ],
     },
     {
-      id: "emmanuel", booked: false, name: e.name, photo: e.photo, time: "Tue",
+      id: "emmanuel", job: "rewire", booked: false, name: e.name, photo: e.photo, time: "Tue",
       meta: `Full rewire of a 3-bedroom flat · Quote ${naira(e.price)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=3" },
       log: [
         { day: "Tue 17 November" },
@@ -107,7 +114,7 @@ const THREADS = (() => {
       ],
     },
     {
-      id: "tunde", booked: false, name: t.name, photo: t.photo, time: "Tue",
+      id: "tunde", job: "rewire", booked: false, name: t.name, photo: t.photo, time: "Tue",
       meta: `Full rewire of a 3-bedroom flat · Quote ${naira(t.price)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?quotes=3" },
       log: [
         { day: "Mon 16 November" },
@@ -117,7 +124,7 @@ const THREADS = (() => {
       ],
     },
     {
-      id: "abubakar", booked: false, name: abubakar.name, photo: abubakar.photo, time: "Mon",
+      id: "abubakar", job: "sink", booked: false, name: abubakar.name, photo: abubakar.photo, time: "Mon",
       meta: `Fix leaking kitchen sink · Quote ${naira(18000)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?job=sink" },
       log: [
         { day: "Mon 16 November" },
@@ -128,7 +135,7 @@ const THREADS = (() => {
       reply: "I can come tomorrow at 10am if you book today.",
     },
     {
-      id: "zainab", booked: false, name: zainab.name, photo: zainab.photo, time: "Mon",
+      id: "zainab", job: "sink", booked: false, name: zainab.name, photo: zainab.photo, time: "Mon",
       meta: `Fix leaking kitchen sink · Quote ${naira(22000)}, not booked yet`, view: { text: "View quote", href: "/contractors/quotes.html?job=sink" },
       log: [
         { day: "Mon 16 November" },
@@ -137,6 +144,11 @@ const THREADS = (() => {
     },
   ];
 })();
+
+const STEP = {
+  waiting: "Waiting for them to accept", booked: "Booked", working: "Work in progress", check: "Check the work", problem: "Under review",
+  "done-review": "Done", "done-reviewed": "Done", "done-auto": "Done", resolved: "Partly refunded", cancelled: "Cancelled", "not-confirmed": "Cancelled",
+};
 
 /* follow what was booked, paid or cancelled in this visit */
 (function sync() {
@@ -161,9 +173,53 @@ const THREADS = (() => {
     const t = thread(who);
     if (t) Object.assign(t, { booked: true, name: QUOTES[who].business, person: byId(who).first, meta: `${rewire} · Booked`, view: { text: "View booking", href: "/contractors/booking.html" } });
   }
-  const sink = get("hilora:booked-sink");
-  if (sink) waiting(thread(sink), "Fix leaking kitchen sink", "/contractors/booking.html?job=sink", byId(sink)?.first);
+  /* the other jobs: follow the step each has reached, and add the ones with no
+     conversation yet (not once a booking was cancelled or never accepted) */
+  const { ongoing, past } = otherJobs();
+  const plain = (s) => s.replace(/&lt;/g, "<").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  [...ongoing, ...past].forEach((j) => {
+    const href = `/contractors/booking.html?job=${j.id}`;
+    if (j.request) {
+      requestFor(j.id).quotes.slice(0, quotesIn(j.id)).forEach(([p]) => {
+        if (!THREADS.find((t) => t.id === p && t.job === j.id)) THREADS.push(quoteThread(j.id, p, plain(j.title)));
+      });
+      return;
+    }
+    const t = THREADS.find((x) => x.id === j.who && x.job === j.id);
+    if (t && j.base) {
+      const first = byId(j.who).first;
+      if (j.state === "waiting") waiting(t, plain(j.title), href, first);
+      else Object.assign(t, { booked: !["cancelled", "not-confirmed"].includes(j.state), person: first, name: byId(j.who).business, meta: `${plain(j.title)} · ${STEP[j.state]}`, view: { text: "View booking", href } });
+      if (!t.booked) t.name = byId(j.who).name;
+    } else if (!t && !["cancelled", "not-confirmed"].includes(j.state)) THREADS.push(jobThread(j, plain(j.title), href));
+  });
 })();
+
+/* a conversation for a booking that has none written for it */
+function jobThread(j, title, href) {
+  const p = byId(j.who);
+  const booked = j.state !== "waiting";
+  const when = (j.paid || "Today").split(",")[0];
+  const time = when === "Today" ? "2:05pm" : when.split(" ")[0];
+  const log = [
+    { day: booked ? `${when} · Booking accepted` : `Paid, waiting for ${p.first} to accept` },
+    { from: "me", text: j.ask.replace(/</g, "&lt;"), time: when === "Today" ? time : `${time} 10:05am` },
+  ];
+  if (booked) log.push({ from: "them", text: `Thanks for booking, Funke. ${j.state === "booked" ? `See you ${j.date.replace(", ", " at ")}.` : "I have everything I need."}`, time: `${time} 10:40am` });
+  if (/^done|resolved/.test(j.state)) log.push({ day: j.date }, { from: "them", text: "The job is finished. Thank you for having me, and message me here if anything comes up.", time: "4:30pm" });
+  return { id: p.id, job: j.id, booked, name: booked ? p.business : p.name, person: p.first, photo: p.photo, time: /^done|resolved/.test(j.state) ? j.date.replace(/^\w+ (.* to \w+ )?/, "") : time, meta: `${title} · ${STEP[j.state]}`, view: { text: "View booking", href }, log, reply: `Thanks, Funke. I’ll get back to you shortly.` };
+}
+/* and for a quote */
+function quoteThread(job, id, title) {
+  const p = byId(id);
+  const q = quoteOf(job, id);
+  return {
+    id, job, booked: false, name: p.name, person: p.first, photo: p.photo, time: "Today", meta: `${title} · Quote ${naira(q.price)}, not booked yet`,
+    view: { text: "View quote", href: `/contractors/quotes.html?job=${job}` },
+    log: [{ day: `Today · Quote sent: ${naira(q.price)}` }, { from: "them", text: `Hi Funke, I’ve sent my quote. ${q.note}`, time: "1:15pm" }],
+    reply: "Thanks for asking. Yes, that’s included in the price.",
+  };
+}
 
 // what counts as contact details
 const CONTACT = [
@@ -174,6 +230,11 @@ const CONTACT = [
 const findContact = (text) => CONTACT.find((c) => c.re.test(text));
 
 const last = (t) => [...t.log].reverse().find((m) => m.text);
+/* before a booking: "Emmanuel I., Ebute Metta" */
+const label = (t) => (t.support || t.booked ? t.name : `${shortName(t.name)}, ${byId(t.id).area}`);
+/* two conversations with the same person: say which job each is about */
+const several = (t) => THREADS.filter((x) => x.id === t.id).length > 1;
+const keyOf = (t) => `${t.id}:${t.job || ""}`;
 const avatar = (t) => (t.support ? `<span class="ms-avatar ms-avatar--h" aria-hidden="true">H</span>` : `<img class="ms-avatar" src="${t.photo}" alt="" />`);
 
 export function initMessages() {
@@ -186,16 +247,18 @@ export function initMessages() {
   const blocked = document.querySelector(".ms-blocked");
   blocked.querySelector(".ms-blocked__title").id = "ms-blocked-title";
   const params = new URLSearchParams(location.search);
-  let current = THREADS.find((t) => t.id === params.get("thread")) || THREADS[0];
+  const asked = THREADS.filter((t) => t.id === params.get("thread"));
+  let current = asked.find((t) => t.job === params.get("job")) || asked[0] || THREADS[0];
 
   function paintList(filter = "") {
     const q = filter.trim().toLowerCase();
-    const shown = THREADS.filter((t) => !q || `${t.name} ${t.log.map((m) => m.text || "").join(" ")}`.toLowerCase().includes(q));
+    const shown = THREADS.filter((t) => !q || `${t.name} ${t.meta} ${t.log.map((m) => m.text || "").join(" ")}`.toLowerCase().includes(q));
     list.innerHTML = shown
       .map(
-        (t) => `<li><button type="button" class="ms-thread${t === current ? " is-on" : ""}" data-id="${t.id}" aria-current="${t === current}">
+        (t) => `<li><button type="button" class="ms-thread${t === current ? " is-on" : ""}${t.unread ? " is-unread" : ""}" data-id="${keyOf(t)}" aria-current="${t === current}">
           ${avatar(t)}
-          <span class="ms-thread__copy"><span class="ms-thread__top"><span class="ms-thread__name">${t.name}</span><span class="ms-thread__time">${t.time}</span></span>
+          <span class="ms-thread__copy"><span class="ms-thread__top"><span class="ms-thread__name">${label(t)}</span><span class="ms-thread__time">${t.time}</span></span>
+          ${several(t) ? `<span class="ms-thread__job">${t.meta.split(" · ")[0].replace(/</g, "&lt;")}</span>` : ""}
           <span class="ms-thread__last">${last(t)?.from === "me" ? "You: " : ""}${last(t)?.text || (last(t)?.photos ? "Sent photos" : "")}</span></span>
           ${t.unread ? `<span class="ms-thread__unread" aria-label="${t.unread} unread">${t.unread}</span>` : ""}
         </button></li>`
@@ -208,8 +271,8 @@ export function initMessages() {
     m.day
       ? `<li class="ms-day"><span>${m.day}</span></li>`
       : `<li class="ms-msg ms-msg--${m.from}">
-          ${m.text ? `<p class="ms-bubble">${m.text}</p>` : ""}
-          ${m.photos ? photoRow(m.photos, { title: m.from === "me" ? "Photos you sent" : `Photos from ${t.person || t.name.split(" ")[0]}`, small: true }) : ""}
+          ${m.text && !m.photos ? `<p class="ms-bubble">${m.text}</p>` : ""}
+          ${m.photos ? `<div class="ms-bubble ms-bubble--photos">${m.text ? `<p>${m.text}</p>` : ""}${photoRow(m.photos, { title: m.from === "me" ? "Photos you sent" : `Photos from ${t.person || t.name.split(" ")[0]}`, small: true })}</div>` : ""}
           <p class="ms-when">${m.from === "them" ? `${t.support ? "Hilora" : t.person || t.name.split(" ")[0]} · ` : ""}${m.time}</p>
         </li>`;
 
@@ -220,7 +283,7 @@ export function initMessages() {
     const img = head.querySelector(".ms-head__photo");
     img.hidden = !!t.support;
     if (!t.support) img.src = t.photo;
-    head.querySelector(".ms-head__name").textContent = t.name;
+    head.querySelector(".ms-head__name").textContent = label(t);
     head.querySelector(".ms-head__meta").textContent = t.meta;
     const view = head.querySelector(".ms-head__view");
     view.hidden = !t.view;
@@ -230,7 +293,8 @@ export function initMessages() {
     log.scrollTop = log.scrollHeight;
     clearBlocked();
     paintList(document.querySelector(".ms-search input").value);
-    history.replaceState(null, "", `?thread=${t.id}`);
+    history.replaceState(null, "", `?thread=${t.id}${t.job ? `&job=${t.job}` : ""}`);
+    report.bind({ short: t.person || t.name.split(" ")[0] });
   }
 
   function append(m) {
@@ -245,35 +309,59 @@ export function initMessages() {
   // "5:09pm" — strip every kind of space the browser puts before am/pm
   const now = () => new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "").toLowerCase();
 
+  /* the details that stop a message are marked in place: a copy of the text sits
+     over the box, since a textarea can't style part of its own */
+  const mark = form.querySelector(".ms-input__mark");
+  const plain = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  function paintMark() {
+    const hit = findContact(box.value);
+    const at = hit ? box.value.match(hit.re) : null;
+    mark.innerHTML = at ? `${plain(box.value.slice(0, at.index))}<mark>${plain(at[0])}</mark>${plain(box.value.slice(at.index + at[0].length))}` : "";
+    mark.scrollTop = box.scrollTop;
+  }
+  box.addEventListener("scroll", () => (mark.scrollTop = box.scrollTop));
+
   function clearBlocked() {
     blocked.hidden = true;
     form.classList.remove("is-blocked");
     box.removeAttribute("aria-invalid");
+    send.disabled = false;
+    mark.innerHTML = "";
   }
   function showBlocked(kind) {
     blocked.querySelector(".ms-blocked__title").textContent = `Message not sent: it includes ${kind}`;
     blocked.hidden = false;
     form.classList.add("is-blocked");
     box.setAttribute("aria-invalid", "true");
+    send.disabled = true;
+    paintMark();
+    log.scrollTop = log.scrollHeight;
+    box.focus();
     if (!reduce) gsap.from(blocked, { y: 8, opacity: 0, duration: 0.3, ease: "power2.out", clearProps: "all" });
   }
 
-  box.addEventListener("input", () => {
-    send.disabled = !box.value.trim();
+  const fit = () => {
     box.style.height = "auto";
-    box.style.height = `${Math.min(box.scrollHeight, 140)}px`;
-    if (!blocked.hidden && !findContact(box.value)) clearBlocked(); // clears once the details are gone
+    box.style.height = `${Math.min(box.scrollHeight + 2, 140)}px`;
+  };
+  box.addEventListener("input", () => {
+    fit();
+    if (blocked.hidden) return;
+    const hit = findContact(box.value);
+    if (!hit) return clearBlocked(); // clears once the details are gone
+    blocked.querySelector(".ms-blocked__title").textContent = `Message not sent: it includes ${hit.kind}`;
+    paintMark();
   });
   box.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      form.requestSubmit();
+      if (!send.disabled) form.requestSubmit();
     }
   });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const text = box.value.trim();
-    if (!text) return;
+    if (!text) return box.focus();
     const hit = findContact(text);
     if (hit) return showBlocked(hit.kind);
     append({ from: "me", text: text.replace(/</g, "&lt;"), time: now() });
@@ -304,7 +392,7 @@ export function initMessages() {
 
   list.addEventListener("click", (e) => {
     const b = e.target.closest(".ms-thread");
-    if (b) open(THREADS.find((t) => t.id === b.dataset.id));
+    if (b) open(THREADS.find((t) => keyOf(t) === b.dataset.id));
   });
   document.querySelector(".ms-search input").addEventListener("input", (e) => paintList(e.target.value));
 
@@ -312,4 +400,14 @@ export function initMessages() {
   document.querySelector(".ms-head__report").addEventListener("click", () => report.openContractor());
 
   open(current);
+
+  /* prototype-only: the two designed screens and a chat before booking */
+  const views = { booked: "?thread=chinedu&job=rewire", quote: "?thread=emmanuel&job=rewire", blocked: "?thread=emmanuel&job=rewire&blocked" };
+  previewPicker([["Messages", [["booked", "Booked, work in progress"], ["quote", "Quote sent, not booked yet"], ["blocked", "Contact details blocked"]]]],
+    params.has("blocked") ? "blocked" : current.booked ? "booked" : "quote", (v) => (location.href = views[v]));
+  if (params.has("blocked")) {
+    box.value = "Can you call me on 0803 441 2290 to discuss?";
+    fit();
+    showBlocked("a phone number");
+  }
 }

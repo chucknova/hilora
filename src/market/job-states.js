@@ -90,7 +90,7 @@ export function states(c, m) {
       body:
         card(
           "Latest update",
-          `<p class="jb-text jb-text--ink">First fix done in all three bedrooms and the kitchen. New board is mounted. Tomorrow we fit sockets and switches.</p>${photoRow(REWIRE.site, { title: "Latest update" })}<div class="jb-actions"><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--primary">Reply</a><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--soft">All messages</a></div>`,
+          `<p class="jb-text jb-text--ink">First fix done in all three bedrooms and the kitchen. New board is mounted. Tomorrow we fit sockets and switches.</p>${photoRow(REWIRE.site, { title: "Latest update" })}<div class="jb-actions"><a href="/contractors/messages.html?thread=${c.id}&job=rewire" class="jb-btn jb-btn--primary">Reply</a><a href="/contractors/messages.html?thread=${c.id}&job=rewire" class="jb-btn jb-btn--soft">All messages</a></div>`,
           { meta: `<p class="jb-meta">Today, 4:40pm</p>` }
         ) + updatesWhatsNext,
     },
@@ -122,7 +122,7 @@ export function states(c, m) {
       help: report,
       message: true,
       body:
-        card("Final update", `<p class="jb-text jb-text--ink">All sockets and switches fitted and tested..</p>${photoRow(REWIRE.final, { title: "Final update" })}`, {
+        card("Final update", `<p class="jb-text jb-text--ink">All sockets and switches fitted and tested.</p>${photoRow(REWIRE.final, { title: "Final update" })}`, {
           meta: `<p class="jb-meta">Sat 21 Nov, 5:10pm</p>`,
         }),
     },
@@ -138,7 +138,7 @@ export function states(c, m) {
       body:
         card(
           "Your report",
-          `<p class="jb-text">${first} can add their side and photos. We look at both before deciding.</p>${quote("Two sockets in bedroom 2 don’t work and the board cover is loose.")}<div class="jb-actions"><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--primary">Add more details</a><a href="/contractors/messages.html?thread=${c.id}" class="jb-btn jb-btn--soft">View messages</a></div>`,
+          `<p class="jb-text">${first} can add their side and photos. We look at both before deciding.</p>${quote("Two sockets in bedroom 2 don’t work and the board cover is loose.")}<div class="jb-actions"><a href="/contractors/messages.html?thread=${c.id}&job=rewire" class="jb-btn jb-btn--primary">Add more details</a><a href="/contractors/messages.html?thread=${c.id}&job=rewire" class="jb-btn jb-btn--soft">View messages</a></div>`,
           { meta: `<p class="jb-meta">Sent Mon 23 Nov</p>` }
         ) +
         card("What happens next", `<p class="jb-text">We may release the payment, refund you in full or refund part of it. We’ll explain the decision either way.</p>`),
@@ -179,7 +179,7 @@ export function states(c, m) {
       help: { kind: "help", title: "Need help with something?", sub: `Contact Hilora · Booking ${BOOKING_REF}` },
       message: true,
       body:
-        reviewCard(first) +
+        reviewCard(first, { open: true }) +
         card("Something not right?", `<p class="jb-text">You can still report a problem within 7 days of the job being done.</p><div class="jb-actions"><button type="button" class="jb-btn jb-btn--soft" data-report="job">Report a problem</button></div>`),
     },
     resolved: {
@@ -192,7 +192,7 @@ export function states(c, m) {
       help: { kind: "help", title: "Need help with something?", sub: `Contact Hilora · Booking ${BOOKING_REF}` },
       message: true,
       body:
-        card("Our decision", `<p class="jb-text jb-text--ink">We encountered two sockets that required rework, which ${first} unfortunately did not complete. As a result, we decided to refund the cost associated with that portion of the job to ensure customer satisfaction.</p><div class="jb-actions"><button type="button" class="jb-btn jb-btn--primary" data-parked>View full decision</button></div>`, {
+        card("Our decision", `<p class="jb-text jb-text--ink">We encountered two sockets that required rework, which ${first} unfortunately did not complete. As a result, we decided to refund the cost associated with that portion of the job to ensure customer satisfaction.</p><div class="jb-actions"><button type="button" class="jb-btn jb-btn--primary" data-decision>View full decision</button></div>`, {
           meta: `<p class="jb-meta">Fri 27 Nov</p>`,
         }) + reviewCard(first, { soft: true }),
     },
@@ -237,6 +237,9 @@ export function states(c, m) {
  * `hold` (from a contractor report with "hold my payment") forces "on hold".
  */
 export function payment(state, c, m, { hold = false } = {}) {
+  return { ref: BOOKING_REF, paid: "Tue 17 Nov, 9:41am", title: "Full rewire of a 3-bedroom flat", business: c.business, ...breakdown(state, c, m, hold) };
+}
+function breakdown(state, c, m, hold) {
   const { first } = c;
   const paid = { title: "Paid", sub: "Tue 17 Nov, 9:41am", mode: "done" };
   const charges = [["Quote", m.quote], ["Hilora service fee", "₦1,500"]];

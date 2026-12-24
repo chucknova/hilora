@@ -27,17 +27,18 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function initReport({ context = "booking", data = {}, onJob, onContractor } = {}) {
   const dlg = document.querySelector(".rp");
-  if (!dlg) return { openHelp() {}, openJob() {}, openContractor() {} };
+  if (!dlg) return { bind() {}, openHelp() {}, openJob() {}, openContractor() {} };
   const steps = Object.fromEntries([...dlg.querySelectorAll("[data-step]")].map((s) => [s.dataset.step, s]));
   const uploads = setupUploads(steps.job.querySelector(".qr-photos")); // up to 20 (uploads.js)
   let current = "help";
   let entry = "help"; // where this visit started, so Back knows what to do
 
   // fill names and money, and show only this page's bits
-  Object.entries(data).forEach(([k, v]) => {
+  const bind = (values) => Object.entries(values).forEach(([k, v]) => {
     dlg.querySelectorAll(`[data-bind="${k}"]`).forEach((el) => (el.textContent = v));
     dlg.querySelectorAll(`[data-bind-src="${k}"]`).forEach((el) => (el.src = v));
   });
+  bind(data);
   dlg.querySelectorAll("[data-only]").forEach((el) => (el.hidden = el.dataset.only !== context));
   const cTitle = steps.contractor.querySelector(".rp__title");
   cTitle.textContent = cTitle.dataset[context === "profile" ? "titleProfile" : "titleBooking"];
@@ -110,5 +111,5 @@ export function initReport({ context = "booking", data = {}, onJob, onContractor
     toast.t = setTimeout(() => (toastEl.hidden = true), 3800);
   }
 
-  return { openHelp: () => open("help"), openJob: () => open("job"), openContractor: () => open("contractor") };
+  return { bind, openHelp: () => open("help"), openJob: () => open("job"), openContractor: () => open("contractor") };
 }

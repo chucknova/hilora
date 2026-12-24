@@ -29,10 +29,11 @@ import { gsap } from "gsap";
 import { QUOTES, SERVICE_FEE, naira } from "./data.js";
 import { states, payment } from "./job-states.js";
 import { byId } from "./contractors.js";
-import { paintContractor, paintExtra, paintFacts, quote, setupCancel, setupReview } from "./parts.js";
+import { paintContractor, paintExtra, paintFacts, openDecision, quote, setupCancel, setupPayment, setupReview } from "./parts.js";
 import { photoRow } from "./viewer.js";
 import { initReport } from "./report.js";
 import { initOtherJob } from "./job-other.js";
+import { BOOKING_STEPS, previewPicker } from "./preview.js";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KEY = "hilora:job-state";
@@ -47,7 +48,7 @@ const CHECK_ICON = (mode, step) => (mode === "done" ? "check" : mode === "alert"
 export function initJob() {
   /* the other jobs on My jobs open as ?job=<id>, and never touch this booking's state */
   const asked = new URLSearchParams(location.search).get("job");
-  if (asked && asked !== "live") return initOtherJob(asked, new URLSearchParams(location.search));
+  if (asked && !["live", "rewire"].includes(asked)) return initOtherJob(asked, new URLSearchParams(location.search));
   const id = store.get("hilora:booking") || "chinedu";
   const c = { ...byId(id), ...(QUOTES[id] || QUOTES.chinedu) };
   /* what a cancellation gives back: the fee is kept once the contractor accepted */
@@ -172,44 +173,12 @@ export function initJob() {
   }
 
   // payment details (J12-16a–e): the Payment row opens a breakdown for this state
-  const pd = $(".pd");
-  $(".jb-pay").addEventListener("click", openPayment);
-  function openPayment() {
-    const p = payment(current, c, m, { hold: onHold });
-    $(".pd__label", pd).textContent = p.label;
-    $(".pd__num", pd).textContent = p.amount;
-    const badge = $(".pd__badge", pd);
-    badge.textContent = p.badge.text;
-    badge.dataset.tone = p.badge.tone;
-    $(".pd-steps", pd).innerHTML = p.steps
-      .map((st) => `<li data-mode="${st.mode}"${st.mode === "now" || st.mode === "hold" ? ' aria-current="step"' : ""}><strong>${st.title}</strong><span>${st.sub}</span></li>`)
-      .join("");
-    $(".pd-sum", pd).innerHTML =
-      p.rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("") +
-      `<div class="pd-sum__total"><dt>${p.total[0]}</dt><dd>${p.total[1]}</dd></div>`;
-    pd.dataset.receipt = JSON.stringify(p);
-    pd.showModal();
-    if (!reduce) gsap.from($(".pd-steps", pd).children, { opacity: 0, x: -8, duration: 0.35, stagger: 0.08, delay: 0.1, ease: "power2.out", clearProps: "all" });
-  }
-  pd.addEventListener("click", (e) => {
-    if (e.target === pd || e.target.closest("[data-close]")) pd.close();
-  });
-  // a simple printable receipt (HTML file) for the prototype
-  $(".pd__receipt", pd).addEventListener("click", () => {
-    const p = JSON.parse(pd.dataset.receipt);
-    const rows = [...p.rows, p.total].map(([k, v]) => `<tr><td>${k}</td><td style="text-align:right">${v}</td></tr>`).join("");
-    const html = `<!doctype html><meta charset="utf-8"><title>Hilora receipt HB-2611-0418</title><body style="font:16px/1.5 system-ui;max-width:560px;margin:40px auto;color:#0d0d5e"><h1 style="font-size:22px">Hilora receipt</h1><p>Booking HB-2611-0418 · Full rewire of a 3-bedroom flat<br>${c.business}<br>Visa ending 4417 · Paid Tue 17 Nov, 9:41am</p><p><strong>${p.label}: ${p.amount}</strong> (${p.badge.text})</p><table style="width:100%;border-collapse:collapse">${rows}</table></body>`;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-    a.download = "hilora-receipt-HB-2611-0418.html";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  });
+  const openPayment = setupPayment(() => payment(current, c, m, { hold: onHold }));
 
   // help and reports (J12-15, J12-10, J12-14): one dialog, see report.js
   const report = initReport({
     context: "booking",
-    data: { short: c.first, business: c.business, quote: m.quote, photo: c.photo },
+    data: { short: c.first, job: "Full rewire of a 3-bedroom flat · Booking HB-2611-0418", business: c.business, quote: m.quote, photo: c.photo },
     onJob: (text, photos) => { sentPhotos = photos; store.set("hilora:job-report", text); go("problem", "Problem reported. Hilora is reviewing it."); },
     onContractor: ({ hold }) => {
       say("Report sent. We’ll email you within 2 working days.");
@@ -225,6 +194,8 @@ export function initJob() {
   $(".jb__main").addEventListener("click", (e) => {
     if (e.target.closest("[data-report]")) return report.openJob();
     if (e.target.closest("[data-receipt]")) return openPayment();
+    if (e.target.closest("[data-decision]"))
+      return openDecision({ first: c.first, date: "Fri 27 Nov", back: "₦25,000", kept: m.rest, said: store.get("hilora:job-report") || "Two sockets in bedroom 2 don’t work and the board cover is loose.", found: `The photos show two sockets that need rework. ${c.first} didn’t come back to fix them, so we refunded the cost of that part. The rest of the job was tested and works.` });
     if (e.target.closest("[data-confirm]")) go("done-review", `Thanks. ${c.first} has been paid.`);
   });
 
@@ -241,19 +212,16 @@ export function initJob() {
   });
   const startCancel = () => openCancel(c.first, c.price, ALL[current].reveal);
 
-  // prototype-only: jump between states
-  function initPicker() {
-    if (!import.meta.env?.DEV && !params.has("preview")) return null;
-    const wrap = document.createElement("label");
-    wrap.className = "jb-picker";
-    wrap.innerHTML = `<span>Preview state</span><select>${Object.entries(ALL).map(([k, s]) => `<option value="${k}">${s.label}</option>`).join("")}</select>`;
-    document.body.appendChild(wrap);
-    wrap.querySelector("select").addEventListener("change", (e) => go(e.target.value));
-    return wrap.querySelector("select");
-  }
-  const picker = initPicker();
-  function syncPicker() { if (picker) picker.value = current; }
+  // prototype-only: jump to any step, from the first quote to the review
+  const picker = previewPicker(
+    [["Quotes", [["quotes:0", "Getting quotes"], ["quotes:1", "1 quote received"], ["quotes:3", "All quotes received"]]],
+      ["Booking", [...BOOKING_STEPS.slice(0, 2), ["booked-plain", ALL["booked-plain"].label], BOOKING_STEPS[2], ["working-empty", ALL["working-empty"].label], ...BOOKING_STEPS.slice(3)]]],
+    current,
+    (v) => (v.startsWith("quotes:") ? (location.href = `/contractors/quotes.html?quotes=${v.slice(7)}`) : go(v))
+  );
+  function syncPicker() { picker.set(current); }
 
   render(current);
   if (params.has("cancel") && ALL[current].help.kind === "cancel") startCancel(); // from My jobs
+  if (params.has("receipt")) openPayment();
 }

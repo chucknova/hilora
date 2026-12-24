@@ -54,7 +54,11 @@ export function initPhoto(ctx) {
       return;
     }
     file = f;
-    const url = URL.createObjectURL(f);
+    openCrop(URL.createObjectURL(f));
+  }
+
+  /* put a picture in the crop dialog and open it */
+  function openCrop(url) {
     img.onload = () => {
       base = Math.max(RING / img.naturalWidth, RING / img.naturalHeight);
       zoom.value = 1;
@@ -149,5 +153,10 @@ export function initPhoto(ctx) {
   return {
     check: (quiet) => !!ctx.P.photo,
     show,
+    /* the picker's P2-01a: the dialog with the sample headshot in it */
+    crop(name, url) {
+      file = { name };
+      openCrop(url);
+    },
   };
 }

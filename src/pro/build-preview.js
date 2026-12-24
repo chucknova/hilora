@@ -25,7 +25,7 @@ export function initials(P, pro) {
 
 export function avatarHtml(P, pro, size) {
   return P.photo
-    ? `<img class="pb-avatar" src="${esc(P.photo)}" width="${size}" height="${size}" alt="" />`
+    ? `<img class="pb-avatar" src="${esc(P.photo)}" width="${size}" height="${size}" style="--s:${size}px" alt="" />`
     : `<span class="pb-avatar pb-avatar--letters" style="--s:${size}px" aria-hidden="true">${esc(initials(P, pro))}</span>`;
 }
 

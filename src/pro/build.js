@@ -189,6 +189,11 @@ export function initBuild() {
     list.push([radio("offshore"), P.offshore ? "" : "Choose yes or no.", "n-offshore"]);
     /* the date selects show red too */
     pane1.querySelectorAll('[data-date="dob"] select').forEach((s) => s.closest(".bz-input").classList.toggle("is-invalid", !!dobProblem && (!s.value || !dobProblem.startsWith("Enter"))));
+    /* an empty city says what to do inside the box too (P2-01b) */
+    if (!P.city) {
+      el("city").options[0].textContent = "Choose your city";
+      el("city").closest(".bz-input").classList.add("is-filled");
+    }
     return report(list, quiet);
   }
 
@@ -380,7 +385,6 @@ export function initBuild() {
     form.querySelector("[data-step-num]").textContent = n;
     form.querySelector("[data-step-name]").textContent = STEP_LABELS[n - 1];
     form.querySelectorAll("[data-bar] i").forEach((b, i) => b.classList.toggle("is-on", i < n));
-    backBtn.hidden = n === 1;
     nextBtn.textContent = n === STEPS ? "Submit for review" : "Continue";
     if (n === 2) work.render();
     if (n === 3) creds.render();
@@ -420,7 +424,8 @@ export function initBuild() {
     savePro({ stepsDone: Math.max(loadPro().stepsDone || 0, step) });
     go(step + 1);
   });
-  backBtn.addEventListener("click", () => step > 1 && go(step - 1));
+  /* from step 1, Back leaves for "Welcome back" (P1-05); everything typed is saved */
+  backBtn.addEventListener("click", () => (step > 1 ? go(step - 1) : location.assign("/professional/welcome-back.html")));
   window.addEventListener("popstate", (e) => go(e.state?.step || 1, { push: false }));
   previewRoot.addEventListener("click", (e) => {
     const b = e.target.closest("[data-goto]");
@@ -443,7 +448,8 @@ export function initBuild() {
 
   /* ---------- the preview picker's frames ---------- */
   if (["P2-01b", "P2-04a", "P2-05a", "P2-06a"].includes(frame)) form.requestSubmit();
-  if (frame === "P2-02a") form.querySelector('[data-edit-role="r2"]').click();
+  if (frame === "P2-01a") photo.crop(SAMPLE_PROFILE.photoName, SAMPLE_PROFILE.photo);
+  if (frame === "P2-02a") work.draftRole(SAMPLE_PROFILE.roles[1]);
   if (frame === "P2-03b") {
     takeFile("cred-ICAN", { name: "ican-certificate-scan.pdf", type: "application/pdf", size: 14 * 1024 * 1024 }, P);
     creds.refreshFiles();

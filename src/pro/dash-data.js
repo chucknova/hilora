@@ -21,7 +21,7 @@ import { yearsOfExperience } from "./profile.js";
 /* the referees Amaka added in F2 (P2-04), used when F2 wasn't filled in this browser */
 export const SAMPLE_REFS = [
   { name: "Tunde Bakare", title: "Finance Manager", company: "Flour Mills of Nigeria", how: "Direct manager", email: "tunde.bakare@fmnplc.com", phone: "0802 555 0144" },
-  { name: "Chioma Eze", title: "Audit Manager", company: "KPMG Nigeria", how: "Direct manager", email: "chioma.eze@ng.kpmg.com", phone: "0809 555 0172" },
+  { name: "Chioma Eze", title: "Audit Manager", company: "KPMG Nigeria", how: "Direct manager", email: "chioma.eze@kpmg.com", phone: "0809 555 0172" },
 ];
 export const SENT = "10 Dec";
 

@@ -90,7 +90,7 @@ export function initWork(ctx, opts = {}) {
     const roles = sortRoles(ctx.P.roles);
     const g = grad();
     let list = roles.map((r) => (editing?.kind === "role" && editing.id === r.id ? roleEditor(r) : roleCard(r))).join("");
-    if (editing?.kind === "role" && !editing.id) list += roleEditor();
+    if (editing?.kind === "role" && !editing.id) list += roleEditor(editing.draft);
     else list += addBtn("role", roles.length ? "Add another role" : g ? "Add a role or internship" : "Add a role");
     return `<section class="pb-section" aria-labelledby="q-roles">
       <div><h2 class="pb-q" id="q-roles">${g ? "Roles and internships" : "Roles you’ve held"}</h2>${g ? `<p class="pb-q-sub">Optional. Add internships, your NYSC posting or part-time work.</p>` : ""}</div>
@@ -210,8 +210,8 @@ export function initWork(ctx, opts = {}) {
     render(`[data-edit-qual="${q.id}"]`);
   }
 
-  function open(kind, id = null) {
-    editing = { kind, id };
+  function open(kind, id = null, draft = undefined) {
+    editing = { kind, id, draft };
     render();
     ed()?.querySelector(".pb-editor__title")?.focus();
   }
@@ -344,6 +344,8 @@ export function initWork(ctx, opts = {}) {
       tried = true;
       return check(false);
     },
+    /* the picker's P2-02a: "Add a role" with a sample typed in */
+    draftRole: (r) => open("role", null, { ...r, id: undefined }),
     refreshFiles: () => render(),
   };
 }

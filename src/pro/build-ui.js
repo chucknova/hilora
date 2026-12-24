@@ -122,6 +122,7 @@ export function report(list, quiet = false) {
 const OK_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 const MAX = 10 * 1024 * 1024;
 const blobs = {}; /* key -> object URL, for "View" in this visit */
+const names = {}; /* key -> the file's name, for the stand-in page */
 const problems = {}; /* key -> { name, msg } */
 
 const PDF = `<span class="pb-file__icon" aria-hidden="true"><img src="/assets/pro/i-pdf.svg" width="22" height="22" alt="" /></span>`;
@@ -134,7 +135,8 @@ export function fileBox(key, file, { label = "Upload your certificate", what = "
     return `<div class="pb-file is-error" data-file-box="${key}">${PDF}<div class="pb-file__text"><strong>${esc(bad.name)}</strong><p class="pb-file__err" role="alert">${ERR}${esc(bad.msg)}</p></div>${input("Upload", `Upload a different ${what}`)}</div>`;
   }
   if (file) {
-    const view = blobs[key] ? `<button type="button" class="pb-sbtn" data-file-view="${key}" aria-label="View ${esc(file.name)}">View</button>` : "";
+    names[key] = file.name;
+    const view = `<button type="button" class="pb-sbtn" data-file-view="${key}" aria-label="View ${esc(file.name)}, opens in a new tab">View</button>`;
     return `<div class="pb-file" data-file-box="${key}">${PDF}<div class="pb-file__text"><strong>${esc(file.name)}</strong><p class="pb-file__meta">${fileSize(file.size)}<span class="pb-file__ok"><img src="/assets/pro/i-ok.svg" width="16" height="16" alt="" />Uploaded</span></p></div><div class="pb-file__actions">${view}${input("Replace", `Replace ${file.name}`)}</div></div>`;
   }
   return `<div class="pb-file is-empty" data-file-box="${key}">${PDF}<div class="pb-file__text"><strong>${esc(label)}</strong><p class="pb-file__meta">PDF, JPG or PNG, up to 10 MB</p></div>${input("Choose file", label)}</div>`;
@@ -156,7 +158,14 @@ export function takeFile(key, f, P) {
 }
 
 export const fileProblem = (key) => !!problems[key];
-export const viewFile = (key) => blobs[key] && window.open(blobs[key], "_blank", "noopener");
+/* a file picked in this visit opens as it is; a sample one, or one from before a reload, opens a plain stand-in page */
+export function viewFile(key) {
+  const url = blobs[key] || URL.createObjectURL(new Blob([standIn(names[key] || "Your file")], { type: "text/html" }));
+  window.open(url, "_blank", "noopener");
+}
+const standIn = (name) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(name)}</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef0fa;font:16px/1.5 Figtree,system-ui,sans-serif;color:#0d0d5e}main{box-sizing:border-box;width:min(560px,calc(100vw - 32px));min-height:min(720px,calc(100vh - 32px));display:flex;flex-direction:column;justify-content:center;gap:8px;padding:40px;border-radius:8px;background:#fff;text-align:center;box-shadow:0 8px 24px rgba(13,13,94,.12)}h1{margin:0;font-size:22px;overflow-wrap:anywhere}p{margin:0;color:#4a4e5a}</style>
+<main><h1>${esc(name)}</h1><p>This page stands in for the uploaded file. The prototype keeps the file’s name, not the file itself.</p></main></html>`;
 export function dropFile(key, P) {
   delete problems[key];
   delete P.files[key];

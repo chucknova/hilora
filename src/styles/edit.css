@@ -79,7 +79,7 @@
 .pe-opt__copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pe-opt__name { font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--pd-navy); }
 .pe-opt__full { font-size: 14px; line-height: 1.45; color: #000; }
-.pe-opt:has(input:checked) { padding: 15.5px 17.5px; border: 1.5px solid var(--pd-navy); background: #eef0fa; }
+.pe-opt:has(input:checked) { padding: 15px 17px; border: 2px solid var(--pd-navy); background: #eef0fa; }
 .pe-opt input:checked + .pe-opt__box { border-color: var(--pd-navy); background: var(--pd-navy); }
 .pe-opt input:checked + .pe-opt__box svg { opacity: 1; }
 .pe-opt:has(input:focus-visible) { outline: 2px solid var(--pd-navy); outline-offset: 2px; }

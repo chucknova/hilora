@@ -24,8 +24,8 @@ const GROUPS = [
   ["F1 Create an account", START, [["P1-01", "P1-01 Covered"], ["P1-01a", "P1-01a Form errors"], ["P1-01b", "P1-01b Graduate track"], ["P1-01c", "P1-01c No licence needed"]]],
   ["F1 Verify and sign in", VERIFY, [["P1-02", "P1-02 Verify your phone"], ["P1-02a", "P1-02a Wrong code"], ["P1-02b", "P1-02b Too many tries"], ["P1-03", "P1-03 Sign in", "/professional/sign-in.html"], ["P1-05", "P1-05 Welcome back", "/professional/welcome-back.html"]]],
   ["F2 Build your profile", BUILD, [
-    ["P2-01", "P2-01 About you"], ["P2-01b", "P2-01b Missing info"], ["P2-01c", "P2-01c Not a citizen"],
-    ["P2-02", "P2-02 Work history"], ["P2-02a", "P2-02a Edit a role"], ["P2-02b", "P2-02b Graduate track"],
+    ["P2-01", "P2-01 About you"], ["P2-01a", "P2-01a Crop your headshot"], ["P2-01b", "P2-01b Missing info"], ["P2-01c", "P2-01c Not a citizen"],
+    ["P2-02", "P2-02 Work history"], ["P2-02a", "P2-02a Add a role"], ["P2-02b", "P2-02b Graduate track"],
     ["P2-03", "P2-03 Credentials, accountant"], ["P2-03a", "P2-03a Credentials, offshore engineer"], ["P2-03b", "P2-03b File too big"], ["P2-03c", "P2-03c No licence needed"],
     ["P2-04", "P2-04 References"], ["P2-04a", "P2-04a Same email twice"], ["P2-05", "P2-05 Summary"], ["P2-05a", "P2-05a Summary too short"],
     ["P2-07", "P2-07 Skills"], ["P2-08", "P2-08 Preferences, yearly salary"], ["P2-08a", "P2-08a Preferences, day rate"], ["P2-06", "P2-06 Review and submit"], ["P2-06a", "P2-06a Submitted"],
@@ -65,13 +65,16 @@ function sample(id) {
   }
   if (id === "P2-03a") Object.assign(P, structuredClone(OFFSHORE), { also: ["Subsea engineer"], creds: { BOSIET: { number: "OPITO 7782-114", date: "2027-08" } }, files: { ...base.files, "cred-BOSIET": file("bosiet-2023.pdf") } });
   if (id === "P2-03c") Object.assign(P, structuredClone(OPERATIONS), { also: ["Service delivery manager"], creds: {}, certs: [{ id: "pmp", name: "Project Management Professional (PMP)", year: "2021" }], files: { ...base.files, "cert-pmp": file("pmp-certificate-2021.pdf") } });
-  if (id === "P2-02b") Object.assign(P, { roles: [], quals: [], files: {} });
+  if (id === "P2-02b") Object.assign(P, { roles: [], quals: [], files: { nysc: file("nysc-call-up-letter.pdf") }, grad: { school: "University of Lagos", course: "Economics", year: 2024, cls: "Second class upper", nysc: "serving", areas: ["Financial analysis", "Data analysis"] } });
+  if (step === 1) Object.assign(P, { roles: [], quals: [], files: {} }); /* work history comes in step 2 */
+  if (id === "P2-02a") P.roles = [P.roles[0]];
+  if (id === "P2-01a") Object.assign(P, { photo: "", photoName: "" });
   if (id === "P2-01b") Object.assign(P, { photo: "", photoName: "", city: "" });
-  if (id === "P2-01c") Object.assign(P, { nationality: "Ghanaian", citizen: "no", citizenship: "Ghanaian" });
+  if (id === "P2-01c") Object.assign(P, { nationality: "Ghanaian", citizen: "no", citizenship: "Ghanaian", permit: "sponsor", offshore: "yes" });
   if (step >= 4) P.refs = structuredClone(SAMPLE_REFS);
   if (id === "P2-04a") P.refs[1].email = P.refs[0].email;
   if (step >= 5) P.summary = SAMPLE_SUMMARY;
-  if (id === "P2-05a") P.summary = "I’m a chartered accountant with five years in audit and corporate finance, most recently at Flour Mills of Nigeria. I lead monthly reporting for three business units and I’m looking for a finance manager role in Lagos.";
+  if (id === "P2-05a") P.summary = "I’m a chartered accountant with five years in audit and corporate finance, most recently at Flour Mills of Nigeria. Before that I was at KPMG.\n\nI’m good at IFRS reporting and month-end close. I’m looking for a financial controller role in Lagos.";
   if (id === "P2-06a") P.declared = true;
   return {
     ...titleRecord(findTitle(role)),
